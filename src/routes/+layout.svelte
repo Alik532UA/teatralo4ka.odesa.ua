@@ -39,6 +39,7 @@
 	import { installTrail } from '$lib/utils/installTrail';
 	import { installImageReveal } from '$lib/utils/installImageReveal';
 	import { logService } from '$lib/services/errorLogger';
+	import { standMode } from '$lib/services/standMode.svelte';
 
 	let { children, data } = $props();
 
@@ -46,6 +47,7 @@
 	$effect(() => webVitals.start());
 
 	onMount(() => {
+		standMode.applyParam(page.url.searchParams.get('stand'));
 		const onRejection = (e: PromiseRejectionEvent) =>
 			logService.error('app', `Unhandled rejection: ${String(e.reason)}`);
 		const onWindowError = (e: ErrorEvent) => {
@@ -369,6 +371,12 @@
 
 <!-- Нічого не малює: лише вирішує, які новини показати тостами (лівий низ). -->
 <HotNews />
+
+{#if standMode.modalOpen}
+	{#await import('$lib/components/ui/QrContactModal.svelte') then { default: QrContactModal }}
+		<QrContactModal />
+	{/await}
+{/if}
 
 <style>
 	.theme-transition-overlay {

@@ -1,6 +1,11 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { asset } from '$app/paths';
+	import { locale } from 'svelte-i18n';
+	import { QrCode } from 'lucide-svelte';
+	import { ADMIN_CONTACTS } from '$lib/config/contacts';
+	import { getQrStrings } from '$lib/data/qrStrings';
+	import { standMode } from '$lib/services/standMode.svelte';
 
 	/**
 	 * Вміст віконця «напиши мені»: аватар адміністратора, підпис і чотири
@@ -105,13 +110,7 @@
 	const БЕЗ_ФОТО = 'Привіт!)\nЩоб надати фото чи внести\nправки — напиши мені';
 
 	const текст = $derived(hint ?? (hasPhoto ? ТИПОВИЙ_ПІДПИС : БЕЗ_ФОТО));
-
-	const contacts = [
-		{ name: 'Telegram', url: 'https://t.me/alik532', icon: 'message_telegram_512.svg' },
-		{ name: 'Viber', url: 'viber://chat?number=%2B380937251208', icon: 'message_viber_512.svg' },
-		{ name: 'WhatsApp', url: 'https://wa.me/380937251208', icon: 'message_whatsapp_512.svg' },
-		{ name: 'LinkedIn', url: 'https://linkedin.com/in/alik-qa-engineer', icon: 'message_linkedin_512.svg' }
-	];
+	const qrStrings = $derived(getQrStrings($locale));
 </script>
 
 {#snippet greetingContent()}
@@ -141,7 +140,7 @@
 {/if}
 
 <div class="icons icons--{size}" class:is-pulsing={isPulsing}>
-	{#each contacts as contact, i (contact.name)}
+	{#each ADMIN_CONTACTS as contact, i (contact.name)}
 		<!--
 			rel="external" — за ним правило проєкту визнає посилання зовнішнім;
 			`stopPropagation` не дає натисканню закрити віконце раніше, ніж
@@ -155,12 +154,31 @@
 			style="--order: {i}"
 			aria-label={contact.name}
 			title={contact.name}
-			onclick={(event) => event.stopPropagation()}
+			onclick={(event) => {
+				event.stopPropagation();
+				standMode.handleContactClick(event);
+			}}
 			data-testid="{testIdPrefix}-link-{contact.name.toLowerCase()}"
 		>
 			<img src={asset(`/social_media/${contact.icon}`)} alt={contact.name} width="28" height="28" />
 		</a>
 	{/each}
+	<button
+		type="button"
+		class="link link--{size} qr-trigger-btn"
+		style="--order: {ADMIN_CONTACTS.length}"
+		aria-label={qrStrings.qrIconLabel}
+		title={qrStrings.qrIconLabel}
+		onclick={(event) => {
+			event.stopPropagation();
+			standMode.openModal();
+		}}
+		data-testid="{testIdPrefix}-qr-btn"
+	>
+		<span class="qr-icon-circle" aria-hidden="true">
+			<QrCode size={16} />
+		</span>
+	</button>
 </div>
 
 <style>
@@ -262,6 +280,31 @@
 		height: 28px;
 		object-fit: contain;
 		filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.3));
+	}
+
+	.qr-trigger-btn {
+		border: none;
+		background: transparent;
+		padding: 0;
+		cursor: pointer;
+	}
+
+	.qr-icon-circle {
+		width: 28px;
+		height: 28px;
+		border-radius: 50%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border: var(--hairline-width) solid var(--border-main);
+		background: var(--bg-surface);
+		color: var(--text-main);
+		box-shadow: 0 2px 4px rgb(0 0 0 / 0.2);
+		transition: background 0.2s ease, box-shadow 0.2s ease;
+	}
+
+	.qr-trigger-btn:hover .qr-icon-circle {
+		box-shadow: 0 4px 8px rgb(0 0 0 / 0.3);
 	}
 
 	.icons.is-pulsing .link {

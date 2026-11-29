@@ -149,6 +149,7 @@
 	}
 
 	function handleMouseLeave() {
+		if (!openOnHover) return;
 		closeTimeout = setTimeout(() => {
 			open = false;
 		}, 300);

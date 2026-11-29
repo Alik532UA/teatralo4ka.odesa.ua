@@ -9,6 +9,7 @@
 	import { Phone, X } from "lucide-svelte";
 	import { focusTrap } from '$lib/utils/focusTrap';
 	import { ui } from "$lib/controllers/ui.svelte";
+	import { standMode } from "$lib/services/standMode.svelte";
 	import { siblingUrl } from "$lib/siblings";
 	import { browser } from '$app/environment';
 	import { page } from '$app/state';
@@ -172,6 +173,7 @@
 						   aria-label="Telegram"
 						   target="_blank"
 						   rel="noopener noreferrer"
+						   onclick={(e) => standMode.handleContactClick(e)}
 						   data-testid="footer-telegram-link"
 					   >
 						   <img src={asset('/social_media/social_media_telegram_se512.svg')} alt="Telegram" width="24" height="24" />

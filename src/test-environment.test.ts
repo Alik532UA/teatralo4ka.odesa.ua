@@ -71,6 +71,7 @@ const МІСЦЯ = ['src', 'vitest/support'];
 const З_JSDOM: Record<string, string> = {
 	'src/lib/controllers/ui.svelte.test.ts': 'підписка на matchMedia і запис у documentElement',
 	'src/lib/services/fullscreen.svelte.test.ts': 'повноекранний режим — API самого документа',
+	'src/lib/services/standMode.test.ts': 'перевіряє window.matchMedia та innerWidth у isMobileOrTouchDevice',
 	'src/lib/services/version.test.ts': 'дросель читає navigator.onLine і адресу вкладки',
 	'src/lib/utils/customScroll.test.ts': 'створює елементи оверлею і знімає з них слухачів',
 	'src/lib/utils/focusTrap.test.ts': 'фокусовані елементи в справжньому дереві',

@@ -4,6 +4,7 @@
 	import { onMount } from "svelte";
 	import { MapPinned, Phone, Mail } from "lucide-svelte";
 	import { ui } from "$lib/controllers/ui.svelte";
+	import { standMode } from "$lib/services/standMode.svelte";
 	import { HERO_PHOTOS, HERO_SIZES, heroSrcset } from '$lib/config/heroPhotos';
 	import { imageSize, type LocalImage } from "$lib/config/localImages";
 	import PhotoLightbox, { type LightboxImage } from "$lib/components/PhotoLightbox.svelte";
@@ -62,7 +63,7 @@
 		<div class="hero__social" data-testid="hero-social-links-menu">
 			{#each socialIcons as icon (icon.id)}
 				{@const size = imageSize(icon.file)}
-				<a href={$t(icon.href)} target="_blank" rel="noopener noreferrer" class="hero__social-btn" aria-label={icon.label} data-testid="hero-social-{icon.id}-btn">
+				<a href={$t(icon.href)} target="_blank" rel="noopener noreferrer" class="hero__social-btn" aria-label={icon.label} onclick={icon.id === 'tg' ? (e) => standMode.handleContactClick(e) : undefined} data-testid="hero-social-{icon.id}-btn">
 					<img src={asset(icon.file)} alt={icon.alt} width={size.width} height={size.height} />
 				</a>
 			{/each}
