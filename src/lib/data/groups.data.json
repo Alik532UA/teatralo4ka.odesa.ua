@@ -1933,26 +1933,27 @@
 		],
 		"graduationYears": [
 			2016,
-			2024
+			2019
 		],
 		"memberIds": [
-			"yuliana-tymonova"
+			"yuliana-tymonova",
+			"vitalina-larionova",
+			"yeva-kosoy",
+			"veronika-tarasenko",
+			"andrii-droviannikov",
+			"sofiya-shatalinska"
 		],
 		"playIds": [
 			"ytohovyi-prazdnyk-uchenykov-hrupp-1e-1-1e-2-2e-3-2-2016",
 			"komakhy-2017",
-			"etiudy-2019",
-			"myshenia-supersyshchyk-2020",
-			"usi-khloptsi-durni-2021",
-			"simia-hraty-2023",
-			"uryvky-z-klasyky-2024"
+			"etiudy-2019"
 		],
 		"photos": [
 			"/groups/kuvyrkom.webp"
 		],
 		"verificationStatus": "possible_errors",
 		"bio": [
-			"Театральна група 2016–2024 років (до обʼєднання в групу «Пріколісти»)."
+			"Театральна група 2014–2019 років (Софія Шаталінська навчалася до 2018 року, згодом повернулася в «Пріколісти»)."
 		]
 	},
 	{
@@ -3061,10 +3062,21 @@
 			}
 		],
 		"graduationYears": [
+			2025,
 			2026
 		],
 		"memberIds": [
 			"yuliana-tymonova",
+			"vitalina-larionova",
+			"yeva-kosoy",
+			"veronika-tarasenko",
+			"andrii-droviannikov",
+			"albina-abuladze",
+			"liora-kazatsker",
+			"oleksandra-karachevska",
+			"sofiya-shatalinska",
+			"oleksandra-halak",
+			"ivan-pitel",
 			"liubov-prepodobna"
 		],
 		"playIds": [
@@ -3073,7 +3085,7 @@
 			"tin-2026"
 		],
 		"bio": [
-			"Театральна група 2024–2026 років."
+			"Театральна група 2024–2026 років. Андрій Дровянніков та Любов Преподобна навчалися у групі до 2025 року."
 		],
 		"verificationStatus": "possible_errors"
 	},
@@ -3123,6 +3135,51 @@
 		],
 		"bio": [
 			"Музичний гурт Одеської театральної школи (2025–2026)."
+		],
+		"verificationStatus": "possible_errors"
+	},
+	{
+		"slug": "pravnuky-stanislavskoho",
+		"name": "Правнуки Станіславського",
+		"abbr": null,
+		"nameEn": "Pravnuky Stanislavskoho",
+		"masters": [
+			{
+				"id": "elmir-hanbarov",
+				"name": "Ганбаров Ельмір",
+				"department": "theatre"
+			},
+			{
+				"id": "yevheniia-osadcha",
+				"name": "Осадча (Бур'ян) Євгенія Іванівна",
+				"department": "theatre"
+			},
+			{
+				"id": "svitlana-ryskina",
+				"name": "Риськіна Світлана Миколаївна",
+				"department": "theatre"
+			}
+		],
+		"graduationYears": [
+			2024
+		],
+		"memberIds": [
+			"yuliana-tymonova",
+			"vitalina-larionova",
+			"yeva-kosoy",
+			"veronika-tarasenko",
+			"andrii-droviannikov",
+			"albina-abuladze"
+		],
+		"playIds": [
+			"etiudy-2019",
+			"myshenia-supersyshchyk-2020",
+			"usi-khloptsi-durni-2021",
+			"simia-hraty-2023",
+			"uryvky-z-klasyky-2024"
+		],
+		"bio": [
+			"Театральна група 2019–2024 років. Також у групі навчався Денис Стойков."
 		],
 		"verificationStatus": "possible_errors"
 	}

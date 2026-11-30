@@ -28,6 +28,13 @@
 	},
 	{
 		"from": "kuvyrkom",
+		"to": "pravnuky-stanislavskoho",
+		"note": "з 2019 року — група «Правнуки Станіславського»",
+		"noteEn": "from 2019 — group Pravnuky Stanislavskoho",
+		"omitFromTimeline": true
+	},
+	{
+		"from": "pravnuky-stanislavskoho",
 		"to": "prikolisty",
 		"note": "з 2024 року — група «Пріколісти»",
 		"noteEn": "from 2024 — group Prikolisty",
