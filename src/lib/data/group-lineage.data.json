@@ -25,5 +25,12 @@
 		"to": "hruffish",
 		"note": "курс перетік, а не набирався заново",
 		"noteEn": "the course flowed on rather than being recruited anew"
+	},
+	{
+		"from": "kuvyrkom",
+		"to": "prikolisty",
+		"note": "з 2024 року — група «Пріколісти»",
+		"noteEn": "from 2024 — group Prikolisty",
+		"omitFromTimeline": true
 	}
 ]

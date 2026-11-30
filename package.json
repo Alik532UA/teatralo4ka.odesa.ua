@@ -1,7 +1,7 @@
 {
 	"name": "teatralo4ka.odesa.ua",
 	"private": true,
-	"version": "0.0.957",
+	"version": "0.0.958",
 	"type": "module",
 	"engines": {
 		"node": ">=22.12.0"

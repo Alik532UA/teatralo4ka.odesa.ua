@@ -1903,25 +1903,57 @@
 		"slug": "kuvyrkom",
 		"name": "«Кувирком»",
 		"abbr": null,
-		"nameEn": "«Kuvyrkom»",
+		"nameEn": "Kuvyrkom",
 		"masters": [
 			{
 				"id": "a-r-poliakova",
 				"name": "Полякова Ася Ростиславівна",
 				"department": "theatre"
+			},
+			{
+				"id": "iryna-kulbaba",
+				"name": "Кульбаба Ірина",
+				"department": "theatre"
+			},
+			{
+				"id": "elmir-hanbarov",
+				"name": "Ганбаров Ельмір",
+				"department": "theatre"
+			},
+			{
+				"id": "yevheniia-osadcha",
+				"name": "Осадча (Бур'ян) Євгенія Іванівна",
+				"department": "theatre"
+			},
+			{
+				"id": "tereza-zaurbekova",
+				"name": "Заурбекова Тереза",
+				"department": "theatre"
 			}
 		],
 		"graduationYears": [
-			2016
+			2016,
+			2024
 		],
-		"memberIds": [],
+		"memberIds": [
+			"yuliana-tymonova"
+		],
 		"playIds": [
-			"ytohovyi-prazdnyk-uchenykov-hrupp-1e-1-1e-2-2e-3-2-2016"
+			"ytohovyi-prazdnyk-uchenykov-hrupp-1e-1-1e-2-2e-3-2-2016",
+			"komakhy-2017",
+			"etiudy-2019",
+			"myshenia-supersyshchyk-2020",
+			"usi-khloptsi-durni-2021",
+			"simia-hraty-2023",
+			"uryvky-z-klasyky-2024"
 		],
 		"photos": [
 			"/groups/kuvyrkom.webp"
 		],
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"bio": [
+			"Театральна група 2016–2024 років (до обʼєднання в групу «Пріколісти»)."
+		]
 	},
 	{
 		"slug": "pauza",
@@ -3013,6 +3045,84 @@
 			"dytbudynok-2019",
 			"uryvky-z-klasyky-2020",
 			"sluzhnytsi-2021"
+		],
+		"verificationStatus": "possible_errors"
+	},
+	{
+		"slug": "prikolisty",
+		"name": "Пріколісти",
+		"abbr": null,
+		"nameEn": "Prikolisty",
+		"masters": [
+			{
+				"id": "svitlana-ryskina",
+				"name": "Риськіна Світлана Миколаївна",
+				"department": "theatre"
+			}
+		],
+		"graduationYears": [
+			2026
+		],
+		"memberIds": [
+			"yuliana-tymonova",
+			"liubov-prepodobna"
+		],
+		"playIds": [
+			"pereviznyk-2025",
+			"vid-zhadana-do-bazhana-2025",
+			"tin-2026"
+		],
+		"bio": [
+			"Театральна група 2024–2026 років."
+		],
+		"verificationStatus": "possible_errors"
+	},
+	{
+		"slug": "baliset",
+		"name": "Музичний гурт «Балісет»",
+		"abbr": "Балісет",
+		"nameEn": "Baliset (Music Band)",
+		"masters": [],
+		"graduationYears": [
+			2024,
+			2025,
+			2026
+		],
+		"memberIds": [
+			"yuliana-tymonova"
+		],
+		"playIds": [],
+		"bio": [
+			"Музичний гурт Одеської театральної школи (2024–2026)."
+		],
+		"verificationStatus": "possible_errors"
+	},
+	{
+		"slug": "krapky-nad-i",
+		"name": "Музичний гурт «Крапки над і»",
+		"abbr": "Крапки над і",
+		"nameEn": "Krapky nad i (Music Band)",
+		"masters": [
+			{
+				"id": "andrii-klymenko",
+				"name": "Клименко Андрій Дмитрович",
+				"department": "music"
+			}
+		],
+		"graduationYears": [
+			2025,
+			2026
+		],
+		"memberIds": [
+			"yuliana-tymonova",
+			"hryhorii-bakhor",
+			"yuliia-tverdokhlib"
+		],
+		"playIds": [
+			"den-narodzhennia-infanty-2026"
+		],
+		"bio": [
+			"Музичний гурт Одеської театральної школи (2025–2026)."
 		],
 		"verificationStatus": "possible_errors"
 	}
