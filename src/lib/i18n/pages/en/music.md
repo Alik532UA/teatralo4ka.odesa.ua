@@ -20,7 +20,7 @@ version: "1.0.0"
 	</a>
 	<div class="department-head-card__info">
 		<a href="/en/residents/adults/hanna-nikolaieva" class="department-head-card__name" data-person-face="card">Hanna Nikolaieva</a>
-		<p class="department-head-card__role">head of the music department, vocal teacher of the first category</p>
+		<p class="department-head-card__role">head of the music department, senior solo singing teacher of the highest category</p>
 	</div>
 </div>
 

@@ -21,7 +21,7 @@ version: "1.0.0"
 	</a>
 	<div class="department-head-card__info">
 		<a href="/residents/adults/hanna-nikolaieva" class="department-head-card__name" data-person-face="card">Ганна Ніколаєва</a>
-		<p class="department-head-card__role">завідувачка музичним відділенням, викладачка вокалу першої категорії</p>
+		<p class="department-head-card__role">завідувачка музичним відділенням, старша викладачка сольного співу, вищої категорії</p>
 	</div>
 </div>
 
