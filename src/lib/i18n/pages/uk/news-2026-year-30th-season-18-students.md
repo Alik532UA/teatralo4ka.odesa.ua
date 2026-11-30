@@ -19,12 +19,12 @@ excerpt: "Вісімнадцять наших випускників стали 
 **МАЄМО АЖ 18-РО СТУДЕНТІВ!!!** (5-ро на бюджеті!) 🤩
 
 1. [Анастасія Іванова](/projects/galaxy-graduates/anastasiia-ivanova) — КНУТКіТ, акторський, курс Д. Богомазова
-2. [Павло Максимов](/projects/galaxy-graduates/pavlo-maksymov) — КНУТКіТ, акторський, курс О. Замятіна
-3. [Юліана Тимонова](/projects/galaxy-graduates/yuliana-tymonova) — КНУТКіТ, акторський, курс О. Замятіна
+2. [Павло Максимов](/projects/galaxy-graduates/obezuanka) — КНУТКіТ, акторський, курс О. Замятіна
+3. [Юліана Тимонова](/projects/galaxy-graduates/ylcchk) — КНУТКіТ, акторський, курс О. Замятіна
 4. [Катерина Нестеренко](/projects/galaxy-graduates/deva144p) — КНУТКіТ, театр ляльок, курс Л. Попова
 5. [Альбіна Абуладзе](/projects/galaxy-graduates/albinaabuladze) — КНУКіМ, акторський, курс О. Печериці
 6. [Ніколь Онищенко](/projects/galaxy-graduates/nikolmett) — КНУТКіТ, акторський, курс Д. Богомазова
-7. [Злата Стоянова](/projects/galaxy-graduates/zlata-stoyanova) — КНУТКіТ, акторський, курс С. Калантая
+7. [Злата Стоянова](/projects/galaxy-graduates/zlatochka) — КНУТКіТ, акторський, курс С. Калантая
 8. [Катерина Петренко](/projects/galaxy-graduates/kateryna-petrenko) — КНУТКіТ, акторський, курс О. Замятіна
 9. [Михайло Забожанов](/projects/galaxy-graduates/mykhailo-zabozhanov) — КНУКіМ, акторський, курс О. Печериці
 10. [Олександра Карачевська](/projects/galaxy-graduates/karachevskasasha) — КНУКіМ, акторський, курс О. Печериці

@@ -1,0 +1,152 @@
+{
+	"id": "pavlo-maksymov",
+	"slug": "obezuanka",
+	"code": "obezuanka",
+	"aliases": [
+		"pavlo-maksymov"
+	],
+	"name": "Павло Максимов",
+	"graduationYear": 2026,
+	"enrollmentYears": [
+		2023
+	],
+	"departments": [
+		"theatre"
+	],
+	"hasPhoto": true,
+	"plays": [
+		{
+			"year": 2024,
+			"text": "Етюди",
+			"playId": "etiudy-2024",
+			"fromRegistry": true
+		},
+		{
+			"year": 2024,
+			"text": "«Аліса»",
+			"playId": "alisa-2024",
+			"role": "Дивак, Білий Лицар, Комар, Шалам-Балам",
+			"fromRegistry": true
+		},
+		{
+			"year": 2025,
+			"text": "«Соловей»",
+			"playId": "solovei-2025",
+			"role": "Соловей",
+			"fromRegistry": true
+		},
+		{
+			"year": 2025,
+			"text": "«Уривки з класики»",
+			"playId": "uryvky-z-klasyky-2025",
+			"role": "Томас Дін, Джим, Ромео",
+			"fromRegistry": true
+		},
+		{
+			"year": 2026,
+			"text": "«Заручини»",
+			"playId": "zaruchyny-2026",
+			"role": "Тіль-Тіль",
+			"fromRegistry": true
+		},
+		{
+			"year": 2026,
+			"text": "«Тінь»",
+			"playId": "tin-2026",
+			"role": "Тінь",
+			"fromRegistry": true
+		}
+	],
+	"bio": [
+		"Вступив на актора театру і кіно у КНУТКіТ імені І. К. Карпенка-Карого, в майстерню О. С. Замятіна.",
+		"Підкаст про театральну школу: https://youtu.be/eWPdZj-k4u4",
+		"Режисерська робота в театральній школі: https://youtu.be/u4-xhGHSrFQ"
+	],
+	"afterGraduation": "Вступ 2026: КНУТКіТ, акторський, курс О. Замятіна",
+	"socials": [
+		{
+			"network": "instagram",
+			"url": "https://www.instagram.com/obezuanka11"
+		}
+	],
+	"festivals": [],
+	"masters": [
+		{
+			"id": "fedir-tkach"
+		}
+	],
+	"teachers": [
+		{
+			"id": "tetiana-stohul",
+			"subjects": [
+				"Танець"
+			]
+		},
+		{
+			"id": "tetiana-minina",
+			"subjects": [
+				"Хореографія"
+			]
+		},
+		{
+			"id": "hanna-nikolaieva",
+			"subjects": [
+				"Вокал"
+			]
+		},
+		{
+			"id": "yevheniia-osadcha",
+			"subjects": [
+				"Грим"
+			]
+		},
+		{
+			"id": "tetiana-stepanchuk",
+			"subjects": [
+				"Грим"
+			]
+		},
+		{
+			"id": "pavlo-prymak",
+			"subjects": [
+				"Сценічний рух"
+			]
+		},
+		{
+			"id": "svitlana-ryskina",
+			"subjects": [
+				"Сценічна мова"
+			]
+		},
+		{
+			"id": "vladyslav-mykhailiuk",
+			"subjects": [
+				"Сценічна мова"
+			]
+		},
+		{
+			"id": "olena-konnikova",
+			"subjects": [
+				"Історія театру"
+			]
+		},
+		{
+			"id": "olena-tkach",
+			"subjects": [
+				"Аудіотеатр"
+			]
+		},
+		{
+			"id": "fedir-tkach",
+			"subjects": [
+				"Акторська майстерність"
+			]
+		}
+	],
+	"gallery": [
+		"/graduates/gallery/obezuanka/01.webp",
+		"/graduates/gallery/obezuanka/02.webp",
+		"/graduates/gallery/obezuanka/03.webp",
+		"/graduates/gallery/obezuanka/04.webp"
+	]
+}

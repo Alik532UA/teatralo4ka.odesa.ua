@@ -395,5 +395,37 @@
 			}
 		],
 		"verificationStatus": "possible_errors"
+	},
+	{
+		"slug": "kyiv-molodyi",
+		"name": "Київський національний академічний Молодий театр",
+		"city": "Київ",
+		"countries": [
+			"UA"
+		],
+		"members": [
+			{
+				"id": "kateryna-moliboha",
+				"role": "акторка",
+				"mention": "Київському Національному Молодому театрі"
+			}
+		],
+		"verificationStatus": "possible_errors"
+	},
+	{
+		"slug": "sumy-shchepkina",
+		"name": "Сумський національний театр імені М. С. Щепкіна",
+		"city": "Суми",
+		"countries": [
+			"UA"
+		],
+		"members": [
+			{
+				"id": "danylo-tomachynskyi",
+				"role": "актор",
+				"mention": "Сумського національного театру ім. М.С. Щепкіна"
+			}
+		],
+		"verificationStatus": "possible_errors"
 	}
 ]

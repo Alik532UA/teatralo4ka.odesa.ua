@@ -49,6 +49,11 @@
 	],
 	"alisa-2024": [
 		{
+			"graduateId": "pavlo-maksymov",
+			"role": "Дивак, Білий Лицар, Комар, Шалам-Балам",
+			"fromRegistry": true
+		},
+		{
 			"graduateId": "sofia-chernova",
 			"fromRegistry": true
 		},
@@ -402,6 +407,13 @@
 			"graduateId": "oleksandra-indichanska-morozova"
 		}
 	],
+	"devochka-so-spychkamy-2016": [
+		{
+			"graduateId": "danylo-tomachynskyi",
+			"role": "Ненажерливість",
+			"fromRegistry": true
+		}
+	],
 	"diadiushka-krolyk-protyv-diadiushky-iahuara-2007": [
 		{
 			"graduateId": "anastasiia-chalchynska"
@@ -420,6 +432,16 @@
 		}
 	],
 	"dim-bernardy-alby-2026": [
+		{
+			"graduateId": "marharyta-reznik",
+			"role": "Мартіріо",
+			"fromRegistry": true
+		},
+		{
+			"graduateId": "mila-adamyan",
+			"role": "Понсія",
+			"fromRegistry": true
+		},
 		{
 			"graduateId": "oleksandra-karachevska"
 		}
@@ -563,6 +585,13 @@
 			"graduateId": "anisiia-stasevych"
 		}
 	],
+	"dytbudynok-2019": [
+		{
+			"graduateId": "mariia-beluhina",
+			"role": "Надя",
+			"fromRegistry": true
+		}
+	],
 	"dyvni-baby-2009": [
 		{
 			"graduateId": "alina-tkach",
@@ -593,6 +622,10 @@
 	"e-t-iu-d-y-2013": [
 		{
 			"graduateId": "anastasiia-ihnatovych"
+		},
+		{
+			"graduateId": "yevheniia-burian",
+			"fromRegistry": true
 		}
 	],
 	"edyt-pyaf-2019": [
@@ -634,6 +667,10 @@
 		},
 		{
 			"graduateId": "vitalina-larionova"
+		},
+		{
+			"graduateId": "yuliana-tymonova",
+			"fromRegistry": true
 		}
 	],
 	"etiudy-2020": [
@@ -644,12 +681,24 @@
 			"graduateId": "mariia-mandriesk"
 		}
 	],
+	"etiudy-2022": [
+		{
+			"graduateId": "zlata-stoyanova",
+			"fromRegistry": true
+		}
+	],
 	"etiudy-2023": [
 		{
 			"graduateId": "sofia-chernova"
 		},
 		{
 			"graduateId": "violetta-nezvinska"
+		}
+	],
+	"etiudy-2024": [
+		{
+			"graduateId": "pavlo-maksymov",
+			"fromRegistry": true
 		}
 	],
 	"etiudy-klounessa-italianka-druhoriadni-roli-2022": [
@@ -1018,6 +1067,23 @@
 			"graduateId": "yevhen-lysenko"
 		}
 	],
+	"kazky-kriz-kaminnia-2024": [
+		{
+			"graduateId": "marharyta-reznik",
+			"role": "Марія",
+			"fromRegistry": true
+		},
+		{
+			"graduateId": "mila-adamyan",
+			"role": "Жанна",
+			"fromRegistry": true
+		},
+		{
+			"graduateId": "zlata-stoyanova",
+			"role": "Маусі",
+			"fromRegistry": true
+		}
+	],
 	"kazky-na-vsiak-vypadok-2021": [
 		{
 			"graduateId": "karyna-kaminieva"
@@ -1098,6 +1164,11 @@
 	"klubnychnoe-korolevstvo-2010": [
 		{
 			"graduateId": "anastasiia-ihnatovych"
+		},
+		{
+			"graduateId": "yevheniia-burian",
+			"role": "Королева лісу",
+			"fromRegistry": true
 		}
 	],
 	"kolobonia-2015": [
@@ -1111,6 +1182,11 @@
 	"komakhy-2017": [
 		{
 			"graduateId": "vitalina-larionova"
+		},
+		{
+			"graduateId": "yuliana-tymonova",
+			"role": "Муха",
+			"fromRegistry": true
 		}
 	],
 	"koralina-v-kraini-koshmariv-2020": [
@@ -1288,9 +1364,21 @@
 			"fromRegistry": true
 		}
 	],
+	"matroska-tysha-2016": [
+		{
+			"graduateId": "danylo-tomachynskyi",
+			"role": "Давид",
+			"fromRegistry": true
+		}
+	],
 	"misto-monstriv-2010": [
 		{
 			"graduateId": "daria-rybalchenko"
+		},
+		{
+			"graduateId": "mariia-beluhina",
+			"role": "Дитина",
+			"fromRegistry": true
 		}
 	],
 	"mizh-nebom-i-zemleiu-2019": [
@@ -1394,6 +1482,13 @@
 			"fromRegistry": true
 		}
 	],
+	"mukha-tsokotukha-2008": [
+		{
+			"graduateId": "yevheniia-burian",
+			"role": "Муха",
+			"fromRegistry": true
+		}
+	],
 	"musornyi-miuzykl-2019": [
 		{
 			"graduateId": "khrystia-oslavska"
@@ -1422,6 +1517,11 @@
 		},
 		{
 			"graduateId": "vadym-krusser"
+		},
+		{
+			"graduateId": "viktor-furdui",
+			"role": "Мина Мазайло",
+			"fromRegistry": true
 		},
 		{
 			"graduateId": "volodymyr-obiedalin",
@@ -1476,6 +1576,11 @@
 		},
 		{
 			"graduateId": "vitalina-larionova"
+		},
+		{
+			"graduateId": "yuliana-tymonova",
+			"role": "Королева Мурлика",
+			"fromRegistry": true
 		}
 	],
 	"natashi-2013": [
@@ -1552,6 +1657,11 @@
 	"nedetskye-yhrushky-2015": [
 		{
 			"graduateId": "anastasiia-ihnatovych"
+		},
+		{
+			"graduateId": "yevheniia-burian",
+			"role": "Мама",
+			"fromRegistry": true
 		}
 	],
 	"nesportyvna-istoriia-2018": [
@@ -1687,6 +1797,18 @@
 	"oblachko-2009": [
 		{
 			"graduateId": "anastasiia-ihnatovych"
+		},
+		{
+			"graduateId": "yevheniia-burian",
+			"role": "Квітка",
+			"fromRegistry": true
+		}
+	],
+	"oblomoff-2006": [
+		{
+			"graduateId": "viktor-furdui",
+			"role": "Обломов",
+			"fromRegistry": true
 		}
 	],
 	"obruchenye-2006": [
@@ -1697,6 +1819,11 @@
 	"obshchezhytye-2014": [
 		{
 			"graduateId": "anastasiia-ihnatovych"
+		},
+		{
+			"graduateId": "yevheniia-burian",
+			"role": "Студент",
+			"fromRegistry": true
 		}
 	],
 	"oliver-tvist-2015": [
@@ -1771,6 +1898,11 @@
 		},
 		{
 			"graduateId": "vitalina-larionova"
+		},
+		{
+			"graduateId": "yuliana-tymonova",
+			"role": "Подоба жінки, Маргарита",
+			"fromRegistry": true
 		}
 	],
 	"performans-2014": [
@@ -1788,6 +1920,10 @@
 		},
 		{
 			"graduateId": "kateryna-kurchenko",
+			"fromRegistry": true
+		},
+		{
+			"graduateId": "kateryna-moliboha",
 			"fromRegistry": true
 		},
 		{
@@ -1904,10 +2040,6 @@
 	"pokaz-etiudiv-2024-2": [
 		{
 			"graduateId": "kira-husyeva",
-			"fromRegistry": true
-		},
-		{
-			"graduateId": "pavlo-maksymov",
 			"fromRegistry": true
 		}
 	],
@@ -2209,6 +2341,13 @@
 			"graduateId": "alona-kozlova"
 		}
 	],
+	"prykliuchenyia-olyvera-tvysta-2015": [
+		{
+			"graduateId": "mariia-beluhina",
+			"role": "Дитина з дитбудинку",
+			"fromRegistry": true
+		}
+	],
 	"repka-2008": [
 		{
 			"graduateId": "polina-hedzenko"
@@ -2401,6 +2540,11 @@
 		},
 		{
 			"graduateId": "vitalina-larionova"
+		},
+		{
+			"graduateId": "yuliana-tymonova",
+			"role": "Софія",
+			"fromRegistry": true
 		}
 	],
 	"skazka-o-hlupom-myshonke-2006": [
@@ -2469,6 +2613,11 @@
 		{
 			"graduateId": "anastasiia-moldovanu",
 			"role": "Клер"
+		},
+		{
+			"graduateId": "mariia-beluhina",
+			"role": "Клер",
+			"fromRegistry": true
 		}
 	],
 	"smarahdove-misto-2007": [
@@ -2508,6 +2657,30 @@
 			"role": "Біла Королева"
 		}
 	],
+	"sobachyi-yar-2023": [
+		{
+			"graduateId": "marharyta-reznik",
+			"role": "Такса",
+			"fromRegistry": true
+		},
+		{
+			"graduateId": "mila-adamyan",
+			"role": "Нова",
+			"fromRegistry": true
+		},
+		{
+			"graduateId": "zlata-stoyanova",
+			"role": "Крихітка",
+			"fromRegistry": true
+		}
+	],
+	"sobachyi-yar-2024": [
+		{
+			"graduateId": "marharyta-reznik",
+			"role": "Такса",
+			"fromRegistry": true
+		}
+	],
 	"sobaky-yakudza-2010": [
 		{
 			"graduateId": "marharyta-zhovnenko"
@@ -2536,6 +2709,11 @@
 		{
 			"graduateId": "nikol-onyshchenko",
 			"role": "китаянка, привид, придворна"
+		},
+		{
+			"graduateId": "pavlo-maksymov",
+			"role": "Соловей",
+			"fromRegistry": true
 		},
 		{
 			"graduateId": "sofiia-skuratovych"
@@ -2582,6 +2760,13 @@
 	"sorok-pershyi-2018": [
 		{
 			"graduateId": "kateryna-yevtushenko",
+			"fromRegistry": true
+		}
+	],
+	"star-light-2016": [
+		{
+			"graduateId": "mariia-beluhina",
+			"role": "Вагон-ресторан",
 			"fromRegistry": true
 		}
 	],
@@ -2748,7 +2933,17 @@
 			"graduateId": "oleksandra-karachevska"
 		},
 		{
+			"graduateId": "pavlo-maksymov",
+			"role": "Тінь",
+			"fromRegistry": true
+		},
+		{
 			"graduateId": "vitalina-larionova"
+		},
+		{
+			"graduateId": "yuliana-tymonova",
+			"role": "Юлія Джулія",
+			"fromRegistry": true
 		}
 	],
 	"tini-zabutykh-predkiv-2019": [
@@ -3567,6 +3762,10 @@
 			"fromRegistry": true
 		},
 		{
+			"graduateId": "yevheniia-burian",
+			"fromRegistry": true
+		},
+		{
 			"graduateId": "yuliia-zaslavska",
 			"fromRegistry": true
 		}
@@ -3620,9 +3819,19 @@
 			"fromRegistry": true
 		}
 	],
+	"uryvky-z-klasyky-2020": [
+		{
+			"graduateId": "mariia-beluhina",
+			"fromRegistry": true
+		}
+	],
 	"uryvky-z-klasyky-2024": [
 		{
 			"graduateId": "liora-kazatsker"
+		},
+		{
+			"graduateId": "yuliana-tymonova",
+			"fromRegistry": true
 		}
 	],
 	"uryvky-z-klasyky-2025": [
@@ -3640,6 +3849,11 @@
 			]
 		},
 		{
+			"graduateId": "pavlo-maksymov",
+			"role": "Томас Дін, Джим, Ромео",
+			"fromRegistry": true
+		},
+		{
 			"graduateId": "sofia-chernova",
 			"items": [
 				"romeo-i-dzhulietta"
@@ -3653,6 +3867,23 @@
 		},
 		{
 			"graduateId": "violetta-nezvinska"
+		}
+	],
+	"uryvky-z-klasyky-2025-feieriia": [
+		{
+			"graduateId": "marharyta-reznik",
+			"role": "Еліза Дуліттл («Пігмаліон»), Ніна («Гріх»)",
+			"fromRegistry": true
+		},
+		{
+			"graduateId": "mila-adamyan",
+			"role": "Марія Антонівна («Ревізор»), Зося («Відьма», «Будка»)",
+			"fromRegistry": true
+		},
+		{
+			"graduateId": "zlata-stoyanova",
+			"role": "Циганка («Відьма»), Мати («Чудовий день для рибки бананки»), Лібі Такер («Хочу зніматися в кіно»)",
+			"fromRegistry": true
 		}
 	],
 	"uryvky-z-klasyky-mama-2024": [
@@ -3693,6 +3924,11 @@
 	"usi-khloptsi-durni-2021": [
 		{
 			"graduateId": "vitalina-larionova"
+		},
+		{
+			"graduateId": "yuliana-tymonova",
+			"role": "Вчителька",
+			"fromRegistry": true
 		}
 	],
 	"utrennyky-2003-2008-2003": [
@@ -3732,9 +3968,22 @@
 			"graduateId": "yevhen-lysenko"
 		}
 	],
+	"vid-zhadana-do-bazhana-2025": [
+		{
+			"graduateId": "yuliana-tymonova",
+			"fromRegistry": true
+		}
+	],
 	"vinehret-2018": [
 		{
 			"graduateId": "vitalina-larionova"
+		}
+	],
+	"vir-ta-mrii-2018": [
+		{
+			"graduateId": "mariia-beluhina",
+			"role": "Білосніжка",
+			"fromRegistry": true
 		}
 	],
 	"vir-u-sebe-2020": [
@@ -3766,6 +4015,11 @@
 	"volshebnyi-kolodets-2012": [
 		{
 			"graduateId": "anastasiia-ihnatovych"
+		},
+		{
+			"graduateId": "yevheniia-burian",
+			"role": "Баба Яга",
+			"fromRegistry": true
 		}
 	],
 	"vpered-kotenok-2009": [
@@ -3901,6 +4155,11 @@
 		},
 		{
 			"graduateId": "anastasiia-ihnatovych"
+		},
+		{
+			"graduateId": "danylo-tomachynskyi",
+			"role": "Режисер",
+			"fromRegistry": true
 		}
 	],
 	"zaruchyny-2019": [
@@ -3937,6 +4196,11 @@
 		{
 			"graduateId": "nikol-onyshchenko",
 			"role": "Розарель"
+		},
+		{
+			"graduateId": "pavlo-maksymov",
+			"role": "Тіль-Тіль",
+			"fromRegistry": true
 		},
 		{
 			"graduateId": "sofiya-rudenko"
@@ -3988,6 +4252,11 @@
 		},
 		{
 			"graduateId": "anastasiia-ihnatovych"
+		},
+		{
+			"graduateId": "yevheniia-burian",
+			"role": "Директор",
+			"fromRegistry": true
 		}
 	],
 	"zolushka-2006": [
@@ -3998,6 +4267,11 @@
 	"zolushka-2011": [
 		{
 			"graduateId": "anastasiia-ihnatovych"
+		},
+		{
+			"graduateId": "yevheniia-burian",
+			"role": "Фея",
+			"fromRegistry": true
 		}
 	],
 	"zona-turbulentnosti-2017": [

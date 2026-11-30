@@ -1,0 +1,157 @@
+{
+	"id": "yuliana-tymonova",
+	"slug": "ylcchk",
+	"code": "ylcchk",
+	"aliases": [
+		"yuliana-tymonova"
+	],
+	"name": "Юліана Тимонова",
+	"graduationYear": 2026,
+	"enrollmentYears": [
+		2016
+	],
+	"departments": [
+		"theatre"
+	],
+	"hasPhoto": true,
+	"plays": [
+		{
+			"year": 2017,
+			"text": "«Комахи»",
+			"playId": "komakhy-2017",
+			"role": "Муха",
+			"fromRegistry": true
+		},
+		{
+			"year": 2019,
+			"text": "«Етюди»",
+			"playId": "etiudy-2019",
+			"fromRegistry": true
+		},
+		{
+			"year": 2020,
+			"text": "«Мишеня — суперсищик»",
+			"playId": "myshenia-supersyshchyk-2020",
+			"role": "Королева Мурлика",
+			"fromRegistry": true
+		},
+		{
+			"year": 2021,
+			"text": "«Усі хлопці — дурні»",
+			"playId": "usi-khloptsi-durni-2021",
+			"role": "Вчителька",
+			"fromRegistry": true
+		},
+		{
+			"year": 2023,
+			"text": "«Сім'я–Грати»",
+			"playId": "simia-hraty-2023",
+			"role": "Софія",
+			"fromRegistry": true
+		},
+		{
+			"year": 2024,
+			"text": "«Уривки з класики»",
+			"playId": "uryvky-z-klasyky-2024",
+			"fromRegistry": true
+		},
+		{
+			"year": 2025,
+			"text": "«Перевізник»",
+			"playId": "pereviznyk-2025",
+			"role": "Подоба жінки, Маргарита",
+			"fromRegistry": true
+		},
+		{
+			"year": 2025,
+			"text": "«Від Жадана до Бажана»",
+			"playId": "vid-zhadana-do-bazhana-2025",
+			"fromRegistry": true
+		},
+		{
+			"year": 2026,
+			"text": "«Тінь»",
+			"playId": "tin-2026",
+			"role": "Юлія Джулія",
+			"fromRegistry": true
+		},
+		{
+			"year": 2026,
+			"text": "«День народження Інфанти»",
+			"playId": "den-narodzhennia-infanty-2026",
+			"role": "Хор (гурт «Крапки над «і»)",
+			"fromRegistry": true
+		}
+	],
+	"bio": [],
+	"afterGraduation": "Вступ 2026: КНУТКіТ, акторський, курс О. Замятіна",
+	"socials": [
+		{
+			"network": "instagram",
+			"url": "https://www.instagram.com/wizxx.xar"
+		}
+	],
+	"festivals": [],
+	"masters": [
+		{
+			"id": "a-r-poliakova"
+		},
+		{
+			"id": "iryna-kulbaba"
+		},
+		{
+			"id": "elmir-hanbarov"
+		},
+		{
+			"id": "yevheniia-osadcha"
+		},
+		{
+			"id": "tereza-zaurbekova"
+		},
+		{
+			"id": "svitlana-ryskina"
+		}
+	],
+	"teachers": [
+		{
+			"id": "tetiana-stohul",
+			"subjects": [
+				"Танець"
+			]
+		},
+		{
+			"id": "hanna-nikolaieva",
+			"subjects": [
+				"Вокал"
+			]
+		},
+		{
+			"id": "pavlo-prymak",
+			"subjects": [
+				"Сценічний рух"
+			]
+		},
+		{
+			"id": "olena-tkach",
+			"subjects": [
+				"Аудіотеатр"
+			]
+		},
+		{
+			"id": "svitlana-ryskina",
+			"subjects": [
+				"Сценічна мова",
+				"Акторська майстерність"
+			]
+		},
+		{
+			"id": "yevheniia-osadcha",
+			"subjects": [
+				"Грим"
+			]
+		}
+	],
+	"gallery": [
+		"/graduates/gallery/ylcchk/01.webp"
+	]
+}

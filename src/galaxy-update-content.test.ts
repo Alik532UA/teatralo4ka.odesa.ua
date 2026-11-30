@@ -138,7 +138,15 @@ const ПО_СКІЛЬКИ = 2;
 const СТЕЛЯ_КБ = 90;
 
 /** Випускники з галереєю, чиї кадри не виводяться у вітальному вікні демонстрації. */
-const БЕЗ_ДЕМОНСТРАЦІЇ = new Set<string>(['kolomiiets', 'alina-demediuk', 'sofiia-podiakova']);
+const БЕЗ_ДЕМОНСТРАЦІЇ = new Set<string>([
+	'kolomiiets',
+	'alina-demediuk',
+	'sofiia-podiakova',
+	'milaadam',
+	'obezuanka',
+	'pocherkdushi',
+	'zlatochka'
+]);
 
 /** Анкети з непорожньою галереєю: адреса теки → список кадрів (щонайменше ПО_СКІЛЬКИ для двох кіл демонстрації). */
 const галереї = (() => {

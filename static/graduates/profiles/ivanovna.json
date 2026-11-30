@@ -1,0 +1,149 @@
+{
+	"id": "yevheniia-burian",
+	"slug": "ivanovna",
+	"code": "ivanovna",
+	"aliases": [
+		"yevheniia-burian"
+	],
+	"name": "Євгенія Бур'ян",
+	"graduationYear": 2018,
+	"enrollmentYears": [
+		2005
+	],
+	"departments": [
+		"theatre"
+	],
+	"hasPhoto": true,
+	"plays": [
+		{
+			"year": 2008,
+			"text": "«Муха-Цокотуха»",
+			"playId": "mukha-tsokotukha-2008",
+			"role": "Муха",
+			"fromRegistry": true
+		},
+		{
+			"year": 2009,
+			"text": "«Хмаринка»",
+			"playId": "oblachko-2009",
+			"role": "Квітка",
+			"fromRegistry": true
+		},
+		{
+			"year": 2010,
+			"text": "«Суничне королівство»",
+			"playId": "klubnychnoe-korolevstvo-2010",
+			"role": "Королева лісу",
+			"fromRegistry": true
+		},
+		{
+			"year": 2011,
+			"text": "«Попелюшка»",
+			"playId": "zolushka-2011",
+			"role": "Фея",
+			"fromRegistry": true
+		},
+		{
+			"year": 2012,
+			"text": "«Чарівний колодязь»",
+			"playId": "volshebnyi-kolodets-2012",
+			"role": "Баба Яга",
+			"fromRegistry": true
+		},
+		{
+			"year": 2013,
+			"text": "«Е. Т. Ю. Д. И.»",
+			"playId": "e-t-iu-d-y-2013",
+			"fromRegistry": true
+		},
+		{
+			"year": 2014,
+			"text": "«Гуртожиток»",
+			"playId": "obshchezhytye-2014",
+			"role": "Студент",
+			"fromRegistry": true
+		},
+		{
+			"year": 2015,
+			"text": "«Недитячі іграшки»",
+			"playId": "nedetskye-yhrushky-2015",
+			"role": "Мама",
+			"fromRegistry": true
+		},
+		{
+			"year": 2016,
+			"text": "«Уривки з класики»",
+			"playId": "uryvky-z-klasyky-2016",
+			"fromRegistry": true
+		},
+		{
+			"year": 2017,
+			"text": "«Золота лавина»",
+			"playId": "zolotaia-lavyna-2017",
+			"role": "Директор",
+			"fromRegistry": true
+		},
+		{
+			"year": 2022,
+			"text": "Посвята в Мистецтво, «Енеїда», Муза музики",
+			"playId": "posviata-2022",
+			"role": "Муза музики",
+			"fromRegistry": true
+		},
+		{
+			"year": 2023,
+			"text": "Посвята в Мистецтво, «Ken & Barbi team», Barbie friend singer",
+			"playId": "posviata-2023",
+			"role": "Barbie friend singer",
+			"fromRegistry": true
+		},
+		{
+			"year": 2025,
+			"text": "Посвята в Мистецтво, «Океанічна театралка»",
+			"playId": "posviata-2025",
+			"fromRegistry": true
+		}
+	],
+	"bio": [
+		"Закінчила КНУТКіТ імені І. К. Карпенка-Карого за спеціальністю акторка театру ляльок, пройшла курси з гриму у Румунії, викладаю в ДТШ."
+	],
+	"socials": [
+		{
+			"network": "facebook",
+			"url": "https://www.facebook.com/share/1FZ3wSv65w/?mibextid=wwXIfr"
+		},
+		{
+			"network": "instagram",
+			"url": "https://www.instagram.com/by_ivanovna"
+		}
+	],
+	"festivals": [],
+	"masters": [
+		{
+			"id": "nadiia-rybakova"
+		},
+		{
+			"id": "svitlana-myronenko"
+		},
+		{
+			"id": "pavlo-koshka"
+		},
+		{
+			"id": "oleh-shevchuk"
+		},
+		{
+			"id": "iryna-ovcharenko"
+		},
+		{
+			"id": "olena-prorok"
+		},
+		{
+			"id": "anastasiia-nikolaieva"
+		}
+	],
+	"teachers": [
+		{
+			"id": "svitlana-ryskina"
+		}
+	]
+}

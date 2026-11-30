@@ -2759,8 +2759,8 @@
 	},
 	{
 		"id": "danylo-tomachynskyi",
-		"slug": "danylo-tomachynskyi",
-		"name": "Данило Томачинський",
+		"slug": "danio",
+		"name": "Даніїл Томачинський",
 		"graduationYear": 2018,
 		"departments": [
 			"theatre"
@@ -2781,7 +2781,16 @@
 			{
 				"id": "anastasiia-nikolaieva"
 			}
-		]
+		],
+		"code": "danio",
+		"aliases": [
+			"danylo-tomachynskyi"
+		],
+		"enrollmentYears": [
+			2014
+		],
+		"playCount": 3,
+		"profileSize": 2301
 	},
 	{
 		"id": "dar-ia-hurevych",
@@ -4797,10 +4806,11 @@
 	{
 		"id": "kateryna-moliboha",
 		"slug": "kateryna-moliboha",
-		"name": "Катерина Молібога",
+		"name": "Катрена Молібога",
 		"graduationYear": 2022,
 		"departments": [
-			"theatre"
+			"theatre",
+			"music"
 		],
 		"masters": [
 			{
@@ -4810,8 +4820,18 @@
 				"id": "svitlana-ryskina"
 			}
 		],
-		"profileSize": 506,
-		"playCount": 1
+		"profileSize": 1111,
+		"playCount": 2,
+		"code": "kateryna-moliboha",
+		"enrollmentYears": [
+			2020
+		],
+		"hasPhoto": true,
+		"teachers": [
+			{
+				"id": "svitlana-ryskina"
+			}
+		]
 	},
 	{
 		"id": "kateryna-muntian",
@@ -6234,7 +6254,7 @@
 	},
 	{
 		"id": "marharyta-reznik",
-		"slug": "marharyta-reznik",
+		"slug": "margarita",
 		"name": "Маргарита Резнік",
 		"graduationYear": 2026,
 		"departments": [
@@ -6244,7 +6264,43 @@
 			{
 				"id": "svitlana-ryskina"
 			}
-		]
+		],
+		"code": "margarita",
+		"aliases": [
+			"marharyta-reznik"
+		],
+		"enrollmentYears": [
+			2021
+		],
+		"hasPhoto": true,
+		"teachers": [
+			{
+				"id": "svitlana-ryskina"
+			},
+			{
+				"id": "pavlo-prymak"
+			},
+			{
+				"id": "yevheniia-osadcha"
+			},
+			{
+				"id": "olena-tkach"
+			},
+			{
+				"id": "tetiana-stohul"
+			},
+			{
+				"id": "hanna-nikolaieva"
+			},
+			{
+				"id": "olena-konnikova"
+			},
+			{
+				"id": "vladyslav-mykhailiuk"
+			}
+		],
+		"playCount": 5,
+		"profileSize": 2097
 	},
 	{
 		"id": "marharyta-zhovnenko",
@@ -6329,7 +6385,7 @@
 	},
 	{
 		"id": "mariia-beluhina",
-		"slug": "mariia-beluhina",
+		"slug": "pocherkdushi",
 		"name": "Марія Белугіна",
 		"graduationYear": 2022,
 		"departments": [
@@ -6337,9 +6393,22 @@
 		],
 		"masters": [
 			{
+				"id": "hanna-tkach"
+			},
+			{
 				"id": "tetiana-isachkina"
 			}
-		]
+		],
+		"code": "pocherkdushi",
+		"aliases": [
+			"mariia-beluhina"
+		],
+		"enrollmentYears": [
+			2009
+		],
+		"hasPhoto": true,
+		"playCount": 7,
+		"profileSize": 2294
 	},
 	{
 		"id": "mariia-chashchyna",
@@ -7024,7 +7093,7 @@
 	},
 	{
 		"id": "mila-adamyan",
-		"slug": "mila-adamyan",
+		"slug": "milaadam",
 		"name": "Міла Адамян",
 		"graduationYear": 2026,
 		"departments": [
@@ -7034,7 +7103,43 @@
 			{
 				"id": "svitlana-ryskina"
 			}
-		]
+		],
+		"code": "milaadam",
+		"aliases": [
+			"mila-adamyan"
+		],
+		"enrollmentYears": [
+			2022
+		],
+		"hasPhoto": true,
+		"teachers": [
+			{
+				"id": "svitlana-ryskina"
+			},
+			{
+				"id": "pavlo-prymak"
+			},
+			{
+				"id": "yevheniia-osadcha"
+			},
+			{
+				"id": "olena-tkach"
+			},
+			{
+				"id": "tetiana-stohul"
+			},
+			{
+				"id": "hanna-nikolaieva"
+			},
+			{
+				"id": "olena-konnikova"
+			},
+			{
+				"id": "vladyslav-mykhailiuk"
+			}
+		],
+		"playCount": 4,
+		"profileSize": 2170
 	},
 	{
 		"id": "milena-binkovska",
@@ -8893,7 +8998,7 @@
 	},
 	{
 		"id": "pavlo-maksymov",
-		"slug": "pavlo-maksymov",
+		"slug": "obezuanka",
 		"name": "Павло Максимов",
 		"graduationYear": 2026,
 		"departments": [
@@ -8904,8 +9009,51 @@
 				"id": "fedir-tkach"
 			}
 		],
-		"profileSize": 524,
-		"playCount": 1
+		"profileSize": 2992,
+		"playCount": 6,
+		"code": "obezuanka",
+		"aliases": [
+			"pavlo-maksymov"
+		],
+		"enrollmentYears": [
+			2023
+		],
+		"hasPhoto": true,
+		"teachers": [
+			{
+				"id": "tetiana-stohul"
+			},
+			{
+				"id": "tetiana-minina"
+			},
+			{
+				"id": "hanna-nikolaieva"
+			},
+			{
+				"id": "yevheniia-osadcha"
+			},
+			{
+				"id": "tetiana-stepanchuk"
+			},
+			{
+				"id": "pavlo-prymak"
+			},
+			{
+				"id": "svitlana-ryskina"
+			},
+			{
+				"id": "vladyslav-mykhailiuk"
+			},
+			{
+				"id": "olena-konnikova"
+			},
+			{
+				"id": "olena-tkach"
+			},
+			{
+				"id": "fedir-tkach"
+			}
+		]
 	},
 	{
 		"id": "pavlo-zhukov",
@@ -10408,12 +10556,19 @@
 		"id": "viktor-furdui",
 		"slug": "viktor-furdui",
 		"name": "Віктор Фурдуй",
-		"graduationYear": 2010,
+		"graduationYear": 2006,
 		"departments": [
-			"intensive"
+			"theatre"
 		],
 		"kind": "intensiveCourse",
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"code": "viktor-furdui",
+		"enrollmentYears": [
+			2004
+		],
+		"masters": [],
+		"playCount": 2,
+		"profileSize": 591
 	},
 	{
 		"id": "viktor-voiutskyi",
@@ -11637,7 +11792,7 @@
 	},
 	{
 		"id": "yevheniia-burian",
-		"slug": "yevheniia-burian",
+		"slug": "ivanovna",
 		"name": "Євгенія Бур'ян",
 		"graduationYear": 2018,
 		"departments": [
@@ -11666,13 +11821,21 @@
 				"id": "anastasiia-nikolaieva"
 			}
 		],
-		"profileSize": 1165,
-		"playCount": 3,
+		"profileSize": 3217,
+		"playCount": 13,
 		"teachers": [
 			{
 				"id": "svitlana-ryskina"
 			}
-		]
+		],
+		"code": "ivanovna",
+		"aliases": [
+			"yevheniia-burian"
+		],
+		"enrollmentYears": [
+			2005
+		],
+		"hasPhoto": true
 	},
 	{
 		"id": "yevheniia-futynets",
@@ -11846,7 +12009,7 @@
 	},
 	{
 		"id": "yuliana-tymonova",
-		"slug": "yuliana-tymonova",
+		"slug": "ylcchk",
 		"name": "Юліана Тимонова",
 		"graduationYear": 2026,
 		"departments": [
@@ -11854,17 +12017,32 @@
 		],
 		"teachers": [
 			{
-				"id": "iryna-kaplia",
-				"subjects": [
-					"Вокал"
-				]
+				"id": "tetiana-stohul"
+			},
+			{
+				"id": "hanna-nikolaieva"
+			},
+			{
+				"id": "pavlo-prymak"
+			},
+			{
+				"id": "olena-tkach"
+			},
+			{
+				"id": "svitlana-ryskina"
+			},
+			{
+				"id": "yevheniia-osadcha"
 			}
 		],
-		"profileSize": 792,
-		"playCount": 1,
+		"profileSize": 2949,
+		"playCount": 10,
 		"masters": [
 			{
-				"id": "svitlana-myronenko"
+				"id": "a-r-poliakova"
+			},
+			{
+				"id": "iryna-kulbaba"
 			},
 			{
 				"id": "elmir-hanbarov"
@@ -11873,9 +12051,20 @@
 				"id": "yevheniia-osadcha"
 			},
 			{
+				"id": "tereza-zaurbekova"
+			},
+			{
 				"id": "svitlana-ryskina"
 			}
-		]
+		],
+		"code": "ylcchk",
+		"aliases": [
+			"yuliana-tymonova"
+		],
+		"enrollmentYears": [
+			2016
+		],
+		"hasPhoto": true
 	},
 	{
 		"id": "yuliia-buchatska",
@@ -12249,17 +12438,48 @@
 	},
 	{
 		"id": "zlata-stoyanova",
-		"slug": "zlata-stoyanova",
+		"slug": "zlatochka",
 		"name": "Злата Стоянова",
 		"graduationYear": 2026,
 		"departments": [
 			"theatre"
 		],
-		"profileSize": 406,
-		"playCount": 0,
+		"profileSize": 2909,
+		"playCount": 4,
 		"masters": [
 			{
 				"id": "svitlana-ryskina"
+			}
+		],
+		"code": "zlatochka",
+		"aliases": [
+			"zlata-stoyanova"
+		],
+		"enrollmentYears": [
+			2021
+		],
+		"hasPhoto": true,
+		"teachers": [
+			{
+				"id": "hanna-nikolaieva"
+			},
+			{
+				"id": "tetiana-stohul"
+			},
+			{
+				"id": "olena-konnikova"
+			},
+			{
+				"id": "pavlo-prymak"
+			},
+			{
+				"id": "olena-tkach"
+			},
+			{
+				"id": "vladyslav-mykhailiuk"
+			},
+			{
+				"id": "yevheniia-osadcha"
 			}
 		]
 	},

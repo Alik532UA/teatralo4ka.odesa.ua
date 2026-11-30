@@ -1,0 +1,118 @@
+{
+	"id": "mila-adamyan",
+	"slug": "milaadam",
+	"code": "milaadam",
+	"aliases": [
+		"mila-adamyan"
+	],
+	"name": "Міла Адамян",
+	"graduationYear": 2026,
+	"enrollmentYears": [
+		2022
+	],
+	"departments": [
+		"theatre"
+	],
+	"hasPhoto": true,
+	"plays": [
+		{
+			"year": 2023,
+			"text": "«Собачий яр»",
+			"playId": "sobachyi-yar-2023",
+			"role": "Нова",
+			"fromRegistry": true
+		},
+		{
+			"year": 2024,
+			"text": "«Казки крізь каміння»",
+			"playId": "kazky-kriz-kaminnia-2024",
+			"role": "Жанна",
+			"fromRegistry": true
+		},
+		{
+			"year": 2025,
+			"text": "«Уривки з класики»",
+			"playId": "uryvky-z-klasyky-2025-feieriia",
+			"role": "Марія Антонівна («Ревізор»), Зося («Відьма», «Будка»)",
+			"fromRegistry": true
+		},
+		{
+			"year": 2026,
+			"text": "«Дім Бернарди Альби»",
+			"playId": "dim-bernardy-alby-2026",
+			"role": "Понсія",
+			"fromRegistry": true
+		}
+	],
+	"bio": [],
+	"socials": [
+		{
+			"network": "instagram",
+			"url": "https://www.instagram.com/kanon_miil"
+		}
+	],
+	"festivals": [],
+	"masters": [
+		{
+			"id": "svitlana-ryskina"
+		}
+	],
+	"teachers": [
+		{
+			"id": "svitlana-ryskina",
+			"subjects": [
+				"Акторська майстерність"
+			]
+		},
+		{
+			"id": "pavlo-prymak",
+			"subjects": [
+				"Сценічний рух"
+			]
+		},
+		{
+			"id": "yevheniia-osadcha",
+			"subjects": [
+				"Грим"
+			]
+		},
+		{
+			"id": "olena-tkach",
+			"subjects": [
+				"Аудіотеатр"
+			]
+		},
+		{
+			"id": "tetiana-stohul",
+			"subjects": [
+				"Танець"
+			]
+		},
+		{
+			"id": "hanna-nikolaieva",
+			"subjects": [
+				"Вокал"
+			]
+		},
+		{
+			"id": "olena-konnikova",
+			"subjects": [
+				"Історія театру"
+			]
+		},
+		{
+			"id": "vladyslav-mykhailiuk",
+			"subjects": [
+				"Сценічна мова"
+			]
+		}
+	],
+	"gallery": [
+		"/graduates/gallery/milaadam/01.webp",
+		"/graduates/gallery/milaadam/02.webp",
+		"/graduates/gallery/milaadam/03.webp",
+		"/graduates/gallery/milaadam/04.webp",
+		"/graduates/gallery/milaadam/05.webp",
+		"/graduates/gallery/milaadam/06.webp"
+	]
+}

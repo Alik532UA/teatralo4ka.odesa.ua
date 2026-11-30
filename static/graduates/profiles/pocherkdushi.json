@@ -1,0 +1,98 @@
+{
+	"id": "mariia-beluhina",
+	"slug": "pocherkdushi",
+	"code": "pocherkdushi",
+	"aliases": [
+		"mariia-beluhina"
+	],
+	"name": "Марія Белугіна",
+	"graduationYear": 2022,
+	"enrollmentYears": [
+		2009
+	],
+	"departments": [
+		"theatre"
+	],
+	"hasPhoto": true,
+	"plays": [
+		{
+			"year": 2010,
+			"text": "«Місто монстрів»",
+			"playId": "misto-monstriv-2010",
+			"role": "Дитина",
+			"fromRegistry": true
+		},
+		{
+			"year": 2015,
+			"text": "«Пригоди Олівера Твіста»",
+			"playId": "prykliuchenyia-olyvera-tvysta-2015",
+			"role": "Дитина з дитбудинку",
+			"fromRegistry": true
+		},
+		{
+			"year": 2016,
+			"text": "«Star light»",
+			"playId": "star-light-2016",
+			"role": "Вагон-ресторан",
+			"fromRegistry": true
+		},
+		{
+			"year": 2018,
+			"text": "«Вірь та Мрій»",
+			"playId": "vir-ta-mrii-2018",
+			"role": "Білосніжка",
+			"fromRegistry": true
+		},
+		{
+			"year": 2019,
+			"text": "«Дитбудинок»",
+			"playId": "dytbudynok-2019",
+			"role": "Надя",
+			"fromRegistry": true
+		},
+		{
+			"year": 2020,
+			"text": "Уривки з класики",
+			"playId": "uryvky-z-klasyky-2020",
+			"fromRegistry": true
+		},
+		{
+			"year": 2021,
+			"text": "«Служниці»",
+			"playId": "sluzhnytsi-2021",
+			"role": "Клер",
+			"fromRegistry": true
+		}
+	],
+	"bio": [
+		"Живу в Німеччині, працюю в лікарні і б'ю татуювання. Через війну не зіграли наш випускний спектакль, сподіваюся колись надолужимо втрачене.",
+		"Трошки вірші тут пишу: https://t.me/mashiinkaa"
+	],
+	"socials": [
+		{
+			"network": "instagram",
+			"url": "https://www.instagram.com/pocherkdushi"
+		},
+		{
+			"network": "telegram",
+			"url": "https://t.me/mashiinkaa"
+		}
+	],
+	"festivals": [],
+	"masters": [
+		{
+			"id": "hanna-tkach"
+		},
+		{
+			"id": "tetiana-isachkina"
+		}
+	],
+	"gallery": [
+		"/graduates/gallery/pocherkdushi/01.webp",
+		"/graduates/gallery/pocherkdushi/02.webp",
+		"/graduates/gallery/pocherkdushi/03.webp",
+		"/graduates/gallery/pocherkdushi/04.webp",
+		"/graduates/gallery/pocherkdushi/05.webp",
+		"/graduates/gallery/pocherkdushi/06.webp"
+	]
+}

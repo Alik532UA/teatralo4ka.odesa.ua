@@ -2,26 +2,50 @@
 	"id": "kateryna-moliboha",
 	"slug": "kateryna-moliboha",
 	"code": "kateryna-moliboha",
-	"name": "Катерина Молібога",
+	"name": "Катрена Молібога",
 	"graduationYear": 2022,
-	"departments": [
-		"theatre"
+	"enrollmentYears": [
+		2020
 	],
+	"departments": [
+		"theatre",
+		"music"
+	],
+	"hasPhoto": true,
 	"plays": [
 		{
 			"year": 2021,
 			"text": "Показ етюдів та вербатімів",
 			"playId": "pokaz-etiudiv-ta-verbatimiv-2021",
 			"fromRegistry": true
+		},
+		{
+			"year": 2022,
+			"text": "«Піду до зірок»",
+			"playId": "pidu-do-zirok-2022",
+			"fromRegistry": true
 		}
 	],
-	"bio": [],
-	"socials": [],
+	"bio": [
+		"Закінчила КНУТКіТ ім. Карпенка-Карого (майстерня С.Г. Калантая).",
+		"Працюю в [Київському Національному Молодому театрі](/projects/galaxy-graduates/theatres/kyiv-molodyi/)."
+	],
+	"socials": [
+		{
+			"network": "instagram",
+			"url": "https://www.instagram.com/kkatrenaaa"
+		}
+	],
 	"festivals": [],
 	"masters": [
 		{
 			"id": "fedir-tkach"
 		},
+		{
+			"id": "svitlana-ryskina"
+		}
+	],
+	"teachers": [
 		{
 			"id": "svitlana-ryskina"
 		}

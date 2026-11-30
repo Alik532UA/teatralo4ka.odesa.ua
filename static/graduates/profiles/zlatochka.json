@@ -1,0 +1,113 @@
+{
+	"id": "zlata-stoyanova",
+	"slug": "zlatochka",
+	"code": "zlatochka",
+	"aliases": [
+		"zlata-stoyanova"
+	],
+	"name": "Злата Стоянова",
+	"graduationYear": 2026,
+	"enrollmentYears": [
+		2021
+	],
+	"departments": [
+		"theatre"
+	],
+	"hasPhoto": true,
+	"plays": [
+		{
+			"year": 2022,
+			"text": "Етюди",
+			"playId": "etiudy-2022",
+			"fromRegistry": true
+		},
+		{
+			"year": 2023,
+			"text": "«Собачий яр»",
+			"playId": "sobachyi-yar-2023",
+			"role": "Крихітка",
+			"fromRegistry": true
+		},
+		{
+			"year": 2024,
+			"text": "«Казки крізь каміння»",
+			"playId": "kazky-kriz-kaminnia-2024",
+			"role": "Маусі",
+			"fromRegistry": true
+		},
+		{
+			"year": 2025,
+			"text": "«Уривки з класики»",
+			"playId": "uryvky-z-klasyky-2025-feieriia",
+			"role": "Циганка («Відьма»), Мати («Чудовий день для рибки бананки»), Лібі Такер («Хочу зніматися в кіно»)",
+			"fromRegistry": true
+		}
+	],
+	"bio": [
+		"Я з дитинства мріяла опинитися на сцені і пробувати себе в різних ролях, Театралочка допомогла мені в цьому, я закохалась в можливість існувати на сцені, дарувати емоції глядачу і проживати різні життя.",
+		"Тож після випуску я вступила до Київського національного університету театру, кіно і телебачення імені І. Карпенка-Карого, майстерня Сергія Гавриловича Калантая, де продовжую навчатись професії і рухаюсь до своєї мети)."
+	],
+	"afterGraduation": "Вступ 2026: КНУТКіТ, акторський, курс С. Калантая",
+	"socials": [
+		{
+			"network": "instagram",
+			"url": "https://www.instagram.com/zlatikiiss"
+		}
+	],
+	"festivals": [],
+	"masters": [
+		{
+			"id": "svitlana-ryskina"
+		}
+	],
+	"teachers": [
+		{
+			"id": "hanna-nikolaieva",
+			"subjects": [
+				"Вокал"
+			]
+		},
+		{
+			"id": "tetiana-stohul",
+			"subjects": [
+				"Танець"
+			]
+		},
+		{
+			"id": "olena-konnikova",
+			"subjects": [
+				"Історія театру"
+			]
+		},
+		{
+			"id": "pavlo-prymak",
+			"subjects": [
+				"Сценічний рух"
+			]
+		},
+		{
+			"id": "olena-tkach",
+			"subjects": [
+				"Аудіотеатр"
+			]
+		},
+		{
+			"id": "vladyslav-mykhailiuk",
+			"subjects": [
+				"Сценічна мова"
+			]
+		},
+		{
+			"id": "yevheniia-osadcha",
+			"subjects": [
+				"Грим"
+			]
+		}
+	],
+	"gallery": [
+		"/graduates/gallery/zlatochka/01.webp",
+		"/graduates/gallery/zlatochka/02.webp",
+		"/graduates/gallery/zlatochka/03.webp",
+		"/graduates/gallery/zlatochka/04.webp"
+	]
+}

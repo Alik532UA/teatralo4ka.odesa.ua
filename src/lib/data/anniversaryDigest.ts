@@ -205,14 +205,45 @@ export const ANNIVERSARY_DIGEST_EPISODES: readonly DigestEpisode[] = [
 	},
 	{
 		number: 5,
-		published: false,
-		dateUk: 'Скоро',
-		dateEn: 'Coming soon',
-		titleUk: 'Серія 5 · Фінал',
-		titleEn: 'Episode 5 · Finale',
-		subtitleUk: 'Фінальна серія дайджесту — скоро',
-		subtitleEn: 'The final episode of the digest — coming soon',
-		youtubeUrl: '',
-		questions: []
+		published: true,
+		dateUk: '29 листопада 2026',
+		dateEn: 'November 29, 2026',
+		titleUk: 'Серія 5 · 1996–2006 рр. (Фінал)',
+		titleEn: 'Episode 5 · 1996–2006 (Finale)',
+		subtitleUk: 'Остання серія ювілейного дайджесту: 1996–2006 — перші кроки нашої іменинниці ❤️',
+		subtitleEn:
+			'The final episode of the anniversary digest: 1996–2006 — the first steps of our birthday school ❤️',
+		youtubeUrl: 'https://youtube.com/shorts/s7gTWsYjfvM',
+		questions: [
+			{
+				id: 'ep5-q1',
+				questionUk:
+					'Чому Світлана Миколаївна Риськіна працює в школі навіть більше ніж 30 років?',
+				questionEn:
+					'Why has Svitlana Mykolaivna Ryskina been working at the school for even more than 30 years?',
+				hintLabelUk: 'Підказка — на сторінці історії школи',
+				hintLabelEn: 'Hint — on the school history page',
+				hintUrl: '/history',
+				isInternalHint: true
+			},
+			{
+				id: 'ep5-q2',
+				questionUk: 'Назвіть прізвища 3 випускників, які ви побачите на цьому відео.',
+				questionEn: 'Name the surnames of 3 graduates you see in this video.',
+				hintLabelUk: 'Підказка — у відео на YouTube',
+				hintLabelEn: 'Hint — in the YouTube video',
+				hintUrl: 'https://youtu.be/i-WfyNbpBeU'
+			},
+			{
+				id: 'ep5-q3',
+				questionUk:
+					'Дізнайтесь у нашої бібліотекарки Наталії Валентинівни прізвище випускника, який вискакує з коробки.',
+				questionEn:
+					'Ask our librarian Nataliia Valentynivna for the surname of the graduate who pops out of the box.',
+				hintLabelUk: 'Підказка — у відео на YouTube',
+				hintLabelEn: 'Hint — in the YouTube video',
+				hintUrl: 'https://youtu.be/14oKYLwPyz8'
+			}
+		]
 	}
 ];

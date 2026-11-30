@@ -19,12 +19,12 @@ And on the eve of the new 2026–2027 (“six-seven” 😜) academic year we wa
 **WE HAVE AS MANY AS 18 STUDENTS!!!** (five of them on state-funded places!) 🤩
 
 1. [Anastasiia Ivanova](/en/projects/galaxy-graduates/anastasiia-ivanova) — KNUTKiT (Kyiv), acting, course of D. Bohomazov
-2. [Pavlo Maksymov](/en/projects/galaxy-graduates/pavlo-maksymov) — KNUTKiT (Kyiv), acting, course of O. Zamiatin
-3. [Yuliana Tymonova](/en/projects/galaxy-graduates/yuliana-tymonova) — KNUTKiT (Kyiv), acting, course of O. Zamiatin
+2. [Pavlo Maksymov](/en/projects/galaxy-graduates/obezuanka) — KNUTKiT (Kyiv), acting, course of O. Zamiatin
+3. [Yuliana Tymonova](/en/projects/galaxy-graduates/ylcchk) — KNUTKiT (Kyiv), acting, course of O. Zamiatin
 4. [Kateryna Nesterenko](/en/projects/galaxy-graduates/deva144p) — KNUTKiT (Kyiv), puppet theatre, course of L. Popov
 5. [Albina Abuladze](/en/projects/galaxy-graduates/albinaabuladze) — KNUKiM (Kyiv), acting, course of O. Pecherytsia
 6. [Nikol Onyshchenko](/en/projects/galaxy-graduates/nikolmett) — KNUTKiT (Kyiv), acting, course of D. Bohomazov
-7. [Zlata Stoianova](/en/projects/galaxy-graduates/zlata-stoyanova) — KNUTKiT (Kyiv), acting, course of S. Kalantai
+7. [Zlata Stoianova](/en/projects/galaxy-graduates/zlatochka) — KNUTKiT (Kyiv), acting, course of S. Kalantai
 8. [Kateryna Petrenko](/en/projects/galaxy-graduates/kateryna-petrenko) — KNUTKiT (Kyiv), acting, course of O. Zamiatin
 9. [Mykhailo Zabozhanov](/en/projects/galaxy-graduates/mykhailo-zabozhanov) — KNUKiM (Kyiv), acting, course of O. Pecherytsia
 10. [Oleksandra Karachevska](/en/projects/galaxy-graduates/karachevskasasha) — KNUKiM (Kyiv), acting, course of O. Pecherytsia

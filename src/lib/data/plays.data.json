@@ -56,7 +56,11 @@
 		"masters": [
 			"svitlana-ryskina"
 		],
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Маргарита Резнік",
+			"Міла Адамян"
+		]
 	},
 	{
 		"id": "dumky-vholos-2026",
@@ -104,7 +108,8 @@
 			"Михайло Забожанов",
 			"Катерина Тютюнник",
 			"Аліна Галач",
-			"Софія Руденко"
+			"Софія Руденко",
+			"Павло Максимов"
 		],
 		"extraParticipants": [
 			"Олександр Яновський",
@@ -166,7 +171,11 @@
 		"masters": [
 			"svitlana-ryskina"
 		],
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Юліана Тимонова",
+			"Павло Максимов"
+		]
 	},
 	{
 		"id": "pokaz-etiudiv-2026",
@@ -258,7 +267,10 @@
 		"masters": [
 			"svitlana-ryskina"
 		],
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Юліана Тимонова"
+		]
 	},
 	{
 		"id": "solovei-2025",
@@ -273,7 +285,10 @@
 		"institution": "Одеська театральна школа",
 		"theatreGroup": "гр. «ХлопаФФки»",
 		"isDtsh": true,
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Павло Максимов"
+		]
 	},
 	{
 		"id": "tramvai-bazhannia-2025",
@@ -414,7 +429,10 @@
 		"theatreGroup": "гр. «ХлопаФФки»",
 		"isDtsh": true,
 		"dateNote": "28.05 середа, 18.00 (ауд. 7); 29.05 четвер, 17.30 (ауд. 7); 02.06 понеділок, 18.00 (ауд. 7); 03.06 вівторок, 18.00 (ауд. 7)",
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Павло Максимов"
+		]
 	},
 	{
 		"id": "4-stina-2024",
@@ -448,7 +466,8 @@
 		"isDtsh": true,
 		"participants": [
 			"Соф’я Чернова",
-			"Катерина"
+			"Катерина",
+			"Павло Максимов"
 		],
 		"dateNote": "23.05 четвер, 18.00 (ауд. 7); 24.05 п’ятниця, 18.00 (ауд. 7)",
 		"verificationStatus": "possible_errors",
@@ -513,7 +532,10 @@
 			"svitlana-ryskina",
 			"d-rybalchenko"
 		],
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Юліана Тимонова"
+		]
 	},
 	{
 		"id": "chetverta-stina-2024",
@@ -759,7 +781,10 @@
 			"yevheniia-osadcha"
 		],
 		"verificationStatus": "possible_errors",
-		"videoUrl": "https://www.youtube.com/watch?v=Yv56G_y4fsw"
+		"videoUrl": "https://www.youtube.com/watch?v=Yv56G_y4fsw",
+		"participants": [
+			"Юліана Тимонова"
+		]
 	},
 	{
 		"id": "son-zabrokhy-2023",
@@ -922,7 +947,8 @@
 		"participants": [
 			"Катерина Курченко",
 			"Єлизавета Малюженко",
-			"Марина Кравчук"
+			"Марина Кравчук",
+			"Катрена Молібога"
 		],
 		"extraParticipants": [
 			"Марія Кульбаба",
@@ -1082,7 +1108,10 @@
 		"id": "usi-khloptsi-durni-2021",
 		"title": "«Усі хлопці — дурні»",
 		"year": 2021,
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Юліана Тимонова"
+		]
 	},
 	{
 		"id": "chapaiev-ta-vasylisa-2021",
@@ -1135,7 +1164,7 @@
 			"Катерина Курченко",
 			"Єлизавета Малюженко (Широкова)",
 			"Марина Кравчук",
-			"Катерина Молібога",
+			"Катрена Молібога",
 			"Вікторія Єфремова",
 			"Олександр",
 			"Анастасія",
@@ -1282,7 +1311,10 @@
 		"id": "myshenia-supersyshchyk-2020",
 		"title": "«Мишеня — суперсищик»",
 		"year": 2020,
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Юліана Тимонова"
+		]
 	},
 	{
 		"id": "prosto-vir-u-sebe-2020",
@@ -1401,7 +1433,10 @@
 			"karen-petikian",
 			"samuil-imas"
 		],
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Юліана Тимонова"
+		]
 	},
 	{
 		"id": "kotyhoroshivka-2019",
@@ -1538,7 +1573,10 @@
 		"masters": [
 			"oleh-shevchuk"
 		],
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Даніїл Томачинський"
+		]
 	},
 	{
 		"id": "a-mozhe-ni-ta-inshi-kazky-2018",
@@ -1701,7 +1739,10 @@
 		"masters": [
 			"oleh-shevchuk"
 		],
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Євгенія Бур'ян"
+		]
 	},
 	{
 		"id": "aeroport-2017",
@@ -1834,7 +1875,10 @@
 		"id": "komakhy-2017",
 		"title": "«Комахи»",
 		"year": 2017,
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Юліана Тимонова"
+		]
 	},
 	{
 		"id": "kroki-2017",
@@ -1966,7 +2010,8 @@
 			"Олександра Явник",
 			"Анастасія Ковтуненко",
 			"Юлія Заславська",
-			"Аліна Наконечна"
+			"Аліна Наконечна",
+			"Євгенія Бур'ян"
 		],
 		"masters": [
 			"fedir-tkach",
@@ -2095,7 +2140,10 @@
 		"author": "за п’єсою Б. Срблянович «Сімейні історії»",
 		"theatreGroup": "гр. 6Т-17",
 		"dateNote": "24 травня неділя, 18.00 (ауд. 7)",
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Євгенія Бур'ян"
+		]
 	},
 	{
 		"id": "oliver-tvist-2015",
@@ -2472,7 +2520,10 @@
 		"id": "obshchezhytye-2014",
 		"title": "«Гуртожиток»",
 		"year": 2014,
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Євгенія Бур'ян"
+		]
 	},
 	{
 		"id": "performans-2014",
@@ -2757,7 +2808,10 @@
 		"masters": [
 			"pavlo-koshka"
 		],
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Євгенія Бур'ян"
+		]
 	},
 	{
 		"id": "uryvky-z-klasyky-2013",
@@ -2878,7 +2932,10 @@
 		"id": "volshebnyi-kolodets-2012",
 		"title": "«Чарівний колодязь»",
 		"year": 2012,
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Євгенія Бур'ян"
+		]
 	},
 	{
 		"id": "husy-lebedy-2012",
@@ -3120,7 +3177,10 @@
 		"id": "zolushka-2011",
 		"title": "«Попелюшка»",
 		"year": 2011,
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Євгенія Бур'ян"
+		]
 	},
 	{
 		"id": "ydyot-2011",
@@ -3292,7 +3352,10 @@
 		"id": "klubnychnoe-korolevstvo-2010",
 		"title": "«Суничне королівство»",
 		"year": 2010,
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Євгенія Бур'ян"
+		]
 	},
 	{
 		"id": "koshkyn-dom-2010",
@@ -3311,7 +3374,10 @@
 		"id": "misto-monstriv-2010",
 		"title": "«Місто монстрів»",
 		"year": 2010,
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Марія Белугіна"
+		]
 	},
 	{
 		"id": "noch-na-yvana-kupala-2010",
@@ -3572,7 +3638,10 @@
 		"id": "oblachko-2009",
 		"title": "«Хмаринка»",
 		"year": 2009,
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Євгенія Бур'ян"
+		]
 	},
 	{
 		"id": "otryvky-yz-klassyky-2009",
@@ -3919,7 +3988,8 @@
 			"Надія Рибакова",
 			"Павло Кошка",
 			"Євгеній Тищенко",
-			"Вадим Круссер"
+			"Вадим Круссер",
+			"Віктор Фурдуй"
 		],
 		"verificationStatus": "possible_errors",
 		"videoUrl": "https://www.youtube.com/watch?v=rrQkB1tdAN4"
@@ -4641,7 +4711,10 @@
 		"author": "Мюзикл Л. Барта (за мотивами роману Ч. Діккенса)",
 		"theatreGroup": "гр. 1Т-3 2Т-5",
 		"dateNote": "24 травня неділя, 16.00 (ауд. 7); 6 червня субота, 16.00 (ауд. 7)",
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Марія Белугіна"
+		]
 	},
 	{
 		"id": "novye-ystoryy-kroshky-enota-2015",
@@ -4833,7 +4906,10 @@
 		"masters": [
 			"oleh-shevchuk"
 		],
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Даніїл Томачинський"
+		]
 	},
 	{
 		"id": "hadkyi-utenok-2016",
@@ -5369,7 +5445,10 @@
 		"masters": [
 			"tetiana-isachkina"
 		],
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Марія Белугіна"
+		]
 	},
 	{
 		"id": "tsyrk-pryntipram-2018",
@@ -6273,7 +6352,10 @@
 		"masters": [
 			"svitlana-ryskina"
 		],
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Марія Белугіна"
+		]
 	},
 	{
 		"id": "ispyty-sol-noho-spivu-2021",
@@ -6597,7 +6679,10 @@
 		"masters": [
 			"tetiana-isachkina"
 		],
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Марія Белугіна"
+		]
 	},
 	{
 		"id": "pidsumkove-sviato-1e-1-3e-4-3e-6-muzychne-viddilen-2021",
@@ -6752,7 +6837,10 @@
 			"liubov-savina",
 			"elmir-hanbarov"
 		],
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Злата Стоянова"
+		]
 	},
 	{
 		"id": "kyts-ky-myshky-2022",
@@ -7211,7 +7299,10 @@
 			"d-rybalchenko",
 			"liubov-savina"
 		],
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Павло Максимов"
+		]
 	},
 	{
 		"id": "telefon-2024",
@@ -7330,7 +7421,12 @@
 		"masters": [
 			"svitlana-ryskina"
 		],
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Маргарита Резнік",
+			"Міла Адамян",
+			"Злата Стоянова"
+		]
 	},
 	{
 		"id": "stan-doroslym-2024",
@@ -8230,7 +8326,10 @@
 			"nadiia-rybakova",
 			"adelina-tetradova"
 		],
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Євгенія Бур'ян"
+		]
 	},
 	{
 		"id": "a-liubov-ly-eto-2008",
@@ -9308,10 +9407,11 @@
 		"masters": [
 			"samuil-imas"
 		],
-		"participants": [
+		"participants": [],
+		"verificationStatus": "possible_errors",
+		"extraParticipants": [
 			"Віктор Фурдуй"
-		],
-		"verificationStatus": "possible_errors"
+		]
 	},
 	{
 		"id": "slon-khorton-2010",
@@ -9343,6 +9443,131 @@
 		"year": 2010,
 		"masters": [
 			"fedir-tkach"
+		],
+		"verificationStatus": "possible_errors"
+	},
+	{
+		"id": "sobachyi-yar-2023",
+		"title": "«Собачий яр»",
+		"year": 2023,
+		"masters": [
+			"svitlana-ryskina"
+		],
+		"institution": "Одеська театральна школа",
+		"theatreGroup": "гр. «Феєрія»",
+		"isDtsh": true,
+		"participants": [
+			"Маргарита Резнік",
+			"Міла Адамян",
+			"Злата Стоянова"
+		],
+		"verificationStatus": "possible_errors"
+	},
+	{
+		"id": "sobachyi-yar-2024",
+		"title": "«Собачий яр»",
+		"year": 2024,
+		"masters": [
+			"svitlana-ryskina"
+		],
+		"institution": "Одеська театральна школа",
+		"theatreGroup": "гр. «Феєричний квартал!»",
+		"isDtsh": true,
+		"participants": [
+			"Маргарита Резнік"
+		],
+		"verificationStatus": "possible_errors"
+	},
+	{
+		"id": "uryvky-z-klasyky-2025-feieriia",
+		"title": "«Уривки з класики»",
+		"year": 2025,
+		"masters": [
+			"svitlana-ryskina"
+		],
+		"institution": "Одеська театральна школа",
+		"theatreGroup": "гр. «Феєричний квартал!»",
+		"isDtsh": true,
+		"participants": [
+			"Маргарита Резнік",
+			"Міла Адамян",
+			"Злата Стоянова"
+		],
+		"verificationStatus": "possible_errors"
+	},
+	{
+		"id": "oblomoff-2006",
+		"title": "«Обломoff»",
+		"year": 2006,
+		"masters": [
+			"fedir-tkach"
+		],
+		"institution": "Одеська театральна школа",
+		"theatreGroup": "гр. Театр випускників",
+		"isDtsh": true,
+		"participants": [
+			"Віктор Фурдуй"
+		],
+		"verificationStatus": "possible_errors"
+	},
+	{
+		"id": "star-light-2016",
+		"title": "«Star light»",
+		"year": 2016,
+		"masters": [
+			"hanna-tkach"
+		],
+		"institution": "Одеська театральна школа",
+		"theatreGroup": "гр. «Мзгов.net»",
+		"isDtsh": true,
+		"participants": [
+			"Марія Белугіна"
+		],
+		"verificationStatus": "possible_errors"
+	},
+	{
+		"id": "dytbudynok-2019",
+		"title": "«Дитбудинок»",
+		"year": 2019,
+		"masters": [
+			"tetiana-isachkina"
+		],
+		"institution": "Одеська театральна школа",
+		"theatreGroup": "гр. «Чому ви запізнилися»",
+		"isDtsh": true,
+		"participants": [
+			"Марія Белугіна"
+		],
+		"verificationStatus": "possible_errors"
+	},
+	{
+		"id": "matroska-tysha-2016",
+		"title": "«Матроська тиша»",
+		"year": 2016,
+		"masters": [
+			"samuil-imas",
+			"oleh-shevchuk"
+		],
+		"institution": "Одеська театральна школа",
+		"theatreGroup": "гр. «Чайники»",
+		"isDtsh": true,
+		"participants": [
+			"Даніїл Томачинський"
+		],
+		"verificationStatus": "possible_errors"
+	},
+	{
+		"id": "vid-zhadana-do-bazhana-2025",
+		"title": "«Від Жадана до Бажана»",
+		"year": 2025,
+		"masters": [
+			"svitlana-ryskina"
+		],
+		"institution": "Одеська театральна школа",
+		"theatreGroup": "гр. 8Т-21",
+		"isDtsh": true,
+		"participants": [
+			"Юліана Тимонова"
 		],
 		"verificationStatus": "possible_errors"
 	}

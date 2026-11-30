@@ -323,7 +323,15 @@ const PUBLIC_ENTRIES = [
 	'/projects/galaxy-graduates/krystyna-nykolaieva',
 	'/projects/galaxy-graduates/roman-arabadzhi',
 	'/projects/galaxy-graduates/alla-brynza',
-	'/projects/galaxy-graduates/yeva-shestaka'
+	'/projects/galaxy-graduates/yeva-shestaka',
+	'/projects/galaxy-graduates/danylo-tomachynskyi',
+	'/projects/galaxy-graduates/marharyta-reznik',
+	'/projects/galaxy-graduates/mariia-beluhina',
+	'/projects/galaxy-graduates/mila-adamyan',
+	'/projects/galaxy-graduates/pavlo-maksymov',
+	'/projects/galaxy-graduates/yevheniia-burian',
+	'/projects/galaxy-graduates/yuliana-tymonova',
+	'/projects/galaxy-graduates/zlata-stoyanova'
 ];
 
 /**

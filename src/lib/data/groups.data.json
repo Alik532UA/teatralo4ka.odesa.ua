@@ -1265,9 +1265,12 @@
 			"marta-smerechynska",
 			"anna-rodonaia",
 			"kateryna-kudlach",
-			"oleksandra-sydorova"
+			"oleksandra-sydorova",
+			"danylo-tomachynskyi"
 		],
-		"playIds": [],
+		"playIds": [
+			"matroska-tysha-2016"
+		],
 		"verificationStatus": "possible_errors",
 		"photos": [
 			"/groups/chainyky-2013.webp"
@@ -1904,7 +1907,7 @@
 		"masters": [
 			{
 				"id": "a-r-poliakova",
-				"name": "Полякова А.Р.",
+				"name": "Полякова Ася Ростиславівна",
 				"department": "theatre"
 			}
 		],
@@ -2571,7 +2574,9 @@
 		"graduationYears": [
 			2013
 		],
-		"memberIds": [],
+		"memberIds": [
+			"yevheniia-burian"
+		],
 		"playIds": [
 			"e-t-iu-d-y-2013"
 		],
@@ -2922,6 +2927,92 @@
 		"playIds": [],
 		"photos": [
 			"/groups/karandashi.webp"
+		],
+		"verificationStatus": "possible_errors"
+	},
+	{
+		"slug": "feierychnyi-kvartal",
+		"name": "Феєричний квартал! (Феєрія)",
+		"abbr": "Феєрія",
+		"nameEn": "Feierychnyi Kvartal (Feieriia)",
+		"masters": [
+			{
+				"id": "svitlana-ryskina",
+				"name": "Риськіна Світлана Миколаївна",
+				"department": "theatre"
+			}
+		],
+		"graduationYears": [
+			2026
+		],
+		"memberIds": [
+			"marharyta-reznik",
+			"mila-adamyan",
+			"zlata-stoyanova"
+		],
+		"playIds": [
+			"etiudy-2022",
+			"sobachyi-yar-2023",
+			"sobachyi-yar-2024",
+			"kazky-kriz-kaminnia-2024",
+			"uryvky-z-klasyky-2025-feieriia",
+			"dim-bernardy-alby-2026"
+		],
+		"verificationStatus": "possible_errors"
+	},
+	{
+		"slug": "mzgov-net",
+		"name": "Мзгов.net",
+		"abbr": null,
+		"nameEn": "Mzgov.net",
+		"masters": [
+			{
+				"id": "hanna-tkach",
+				"name": "Ткач (Комадовська) Ганна Федорівна",
+				"department": "theatre"
+			},
+			{
+				"id": "tetiana-isachkina",
+				"name": "Ісачкіна Тетяна Валеріївна",
+				"department": "theatre"
+			}
+		],
+		"graduationYears": [
+			2022
+		],
+		"memberIds": [
+			"mariia-beluhina"
+		],
+		"playIds": [
+			"misto-monstriv-2010",
+			"prykliuchenyia-olyvera-tvysta-2015",
+			"star-light-2016"
+		],
+		"verificationStatus": "possible_errors"
+	},
+	{
+		"slug": "chomu-vy-zapiznylysia",
+		"name": "Чому ви запізнилися",
+		"abbr": null,
+		"nameEn": "Chomu vy zapiznylysia",
+		"masters": [
+			{
+				"id": "tetiana-isachkina",
+				"name": "Ісачкіна Тетяна Валеріївна",
+				"department": "theatre"
+			}
+		],
+		"graduationYears": [
+			2022
+		],
+		"memberIds": [
+			"mariia-beluhina"
+		],
+		"playIds": [
+			"vir-ta-mrii-2018",
+			"dytbudynok-2019",
+			"uryvky-z-klasyky-2020",
+			"sluzhnytsi-2021"
 		],
 		"verificationStatus": "possible_errors"
 	}

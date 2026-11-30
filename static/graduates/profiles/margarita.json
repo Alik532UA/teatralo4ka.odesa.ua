@@ -1,0 +1,118 @@
+{
+	"id": "marharyta-reznik",
+	"slug": "margarita",
+	"code": "margarita",
+	"aliases": [
+		"marharyta-reznik"
+	],
+	"name": "Маргарита Резнік",
+	"graduationYear": 2026,
+	"enrollmentYears": [
+		2021
+	],
+	"departments": [
+		"theatre"
+	],
+	"hasPhoto": true,
+	"plays": [
+		{
+			"year": 2023,
+			"text": "«Собачий яр»",
+			"playId": "sobachyi-yar-2023",
+			"role": "Такса",
+			"fromRegistry": true
+		},
+		{
+			"year": 2024,
+			"text": "«Собачий яр»",
+			"playId": "sobachyi-yar-2024",
+			"role": "Такса",
+			"fromRegistry": true
+		},
+		{
+			"year": 2024,
+			"text": "«Казки крізь каміння»",
+			"playId": "kazky-kriz-kaminnia-2024",
+			"role": "Марія",
+			"fromRegistry": true
+		},
+		{
+			"year": 2025,
+			"text": "«Уривки з класики»",
+			"playId": "uryvky-z-klasyky-2025-feieriia",
+			"role": "Еліза Дуліттл («Пігмаліон»), Ніна («Гріх»)",
+			"fromRegistry": true
+		},
+		{
+			"year": 2026,
+			"text": "«Дім Бернарди Альби»",
+			"playId": "dim-bernardy-alby-2026",
+			"role": "Мартіріо",
+			"fromRegistry": true
+		}
+	],
+	"bio": [],
+	"socials": [
+		{
+			"network": "instagram",
+			"url": "https://www.instagram.com/margarito4ka.r"
+		}
+	],
+	"festivals": [],
+	"masters": [
+		{
+			"id": "svitlana-ryskina"
+		}
+	],
+	"teachers": [
+		{
+			"id": "svitlana-ryskina",
+			"subjects": [
+				"Акторська майстерність",
+				"Сценічна мова"
+			]
+		},
+		{
+			"id": "pavlo-prymak",
+			"subjects": [
+				"Сценічний рух"
+			]
+		},
+		{
+			"id": "yevheniia-osadcha",
+			"subjects": [
+				"Грим"
+			]
+		},
+		{
+			"id": "olena-tkach",
+			"subjects": [
+				"Аудіотеатр"
+			]
+		},
+		{
+			"id": "tetiana-stohul",
+			"subjects": [
+				"Танець"
+			]
+		},
+		{
+			"id": "hanna-nikolaieva",
+			"subjects": [
+				"Вокал"
+			]
+		},
+		{
+			"id": "olena-konnikova",
+			"subjects": [
+				"Історія театру"
+			]
+		},
+		{
+			"id": "vladyslav-mykhailiuk",
+			"subjects": [
+				"Сценічна мова"
+			]
+		}
+	]
+}

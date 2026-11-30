@@ -1,0 +1,33 @@
+{
+	"id": "viktor-furdui",
+	"slug": "viktor-furdui",
+	"code": "viktor-furdui",
+	"name": "Віктор Фурдуй",
+	"graduationYear": 2006,
+	"enrollmentYears": [
+		2004
+	],
+	"departments": [
+		"theatre"
+	],
+	"plays": [
+		{
+			"year": 2006,
+			"text": "«Мина Мазайло»",
+			"playId": "myna-mazailo-2006",
+			"role": "Мина Мазайло",
+			"fromRegistry": true
+		},
+		{
+			"year": 2006,
+			"text": "«Обломoff»",
+			"playId": "oblomoff-2006",
+			"role": "Обломов",
+			"fromRegistry": true
+		}
+	],
+	"bio": [],
+	"socials": [],
+	"festivals": [],
+	"masters": []
+}

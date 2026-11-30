@@ -786,7 +786,8 @@
 		"category": "directors",
 		"roleTitle": "викладач акторської майстерності, майстер курсу",
 		"subjects": [
-			"Акторська майстерність"
+			"Акторська майстерність",
+			"Сценічна мова"
 		],
 		"portrait": "/masters/portraits/vladyslav-mykhailiuk.webp",
 		"photo": "/masters/vladyslav-mykhailiuk.webp",
@@ -2645,16 +2646,16 @@
 	{
 		"id": "a-r-poliakova",
 		"slug": "a-r-poliakova",
-		"fullName": "Полякова А.Р.",
-		"displayName": "А.Р. ПОЛЯКОВА",
+		"fullName": "Полякова Ася Ростиславівна",
+		"displayName": "Ася Ростиславівна ПОЛЯКОВА",
 		"category": "directors",
 		"status": "former",
 		"departments": [
 			"theatre"
 		],
 		"visibility": "linked",
-		"displayNameEn": "A.R. POLIAKOVA",
-		"fullNameEn": "A.R. Poliakova",
+		"displayNameEn": "Asia Rostyslavivna POLIAKOVA",
+		"fullNameEn": "Asia Rostyslavivna Poliakova",
 		"subjects": [
 			"Акторська майстерність"
 		],

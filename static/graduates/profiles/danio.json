@@ -1,0 +1,76 @@
+{
+	"id": "danylo-tomachynskyi",
+	"slug": "danio",
+	"code": "danio",
+	"aliases": [
+		"danylo-tomachynskyi"
+	],
+	"name": "Даніїл Томачинський",
+	"graduationYear": 2018,
+	"enrollmentYears": [
+		2014
+	],
+	"departments": [
+		"theatre"
+	],
+	"plays": [
+		{
+			"year": 2016,
+			"text": "«Матроська тиша»",
+			"playId": "matroska-tysha-2016",
+			"role": "Давид",
+			"fromRegistry": true
+		},
+		{
+			"year": 2016,
+			"text": "«Дівчинка із сірниками»",
+			"playId": "devochka-so-spychkamy-2016",
+			"role": "Ненажерливість",
+			"fromRegistry": true
+		},
+		{
+			"year": 2018,
+			"text": "«Замазура»",
+			"playId": "zamarashka-2018",
+			"role": "Режисер",
+			"fromRegistry": true
+		}
+	],
+	"bio": [
+		"Після випуску поїхав до Польщі з думкою вступати до Варшавської академії. Під час навчання на підготовчому році встиг зіграти в одній виставі польською мовою «Салемські Відьми» Гейла. Потім вступати передумав. Натомість поїхав до Києва та вступив на режисуру. Потім збився зі шляху і потім — хеппі енд. Знову повернувся на творчий шлях.",
+		"Зараз музикант та вокаліст гурту «Теорія Невідомих» та актор [Сумського національного театру ім. М.С. Щепкіна](/projects/galaxy-graduates/theatres/sumy-shchepkina/).",
+		"Маю музичний проєкт «Теорія Невідомих»: https://youtube.com/channel/UCkBayqyCEh_WnYYFcNYMykA"
+	],
+	"socials": [
+		{
+			"network": "facebook",
+			"url": "https://www.facebook.com/share/19qkjBAv74/"
+		},
+		{
+			"network": "instagram",
+			"url": "https://www.instagram.com/tomachynskyi"
+		},
+		{
+			"network": "youtube",
+			"url": "https://youtube.com/channel/UCkBayqyCEh_WnYYFcNYMykA"
+		}
+	],
+	"festivals": [],
+	"masters": [
+		{
+			"id": "samuil-imas"
+		},
+		{
+			"id": "oleh-shevchuk"
+		},
+		{
+			"id": "iryna-ovcharenko"
+		},
+		{
+			"id": "olena-prorok"
+		},
+		{
+			"id": "anastasiia-nikolaieva"
+		}
+	]
+}
