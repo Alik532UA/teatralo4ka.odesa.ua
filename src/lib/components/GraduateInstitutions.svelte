@@ -185,6 +185,7 @@
 	.master-badge__photo {
 		width: 22px;
 		height: 22px;
+		flex-shrink: 0;
 		border-radius: 50%;
 		object-fit: cover;
 		display: block;

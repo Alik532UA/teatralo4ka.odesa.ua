@@ -2277,11 +2277,13 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
+		flex-shrink: 0;
 		color: var(--galaxy-accent, #8cc4ff);
 	}
 	.master-badge__photo {
 		width: 22px;
 		height: 22px;
+		flex-shrink: 0;
 		border-radius: 50%;
 		object-fit: cover;
 		display: block;
