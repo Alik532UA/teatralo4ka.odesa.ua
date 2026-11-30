@@ -2,6 +2,19 @@ import { z } from 'zod';
 import { isSafeUrl } from '$lib/utils/safeUrl';
 
 export { NewsItemSchema, type NewsItem, validateNews } from './news';
+export {
+	GraduateSubmissionSchema,
+	SUBMISSION_VARIANTS,
+	SUBMISSION_STATUSES,
+	SUBMISSION_DEPARTMENTS,
+	type GraduateSubmission,
+	type SubmissionVariant,
+	type SubmissionStatus,
+	type SubmissionDepartment,
+	type SubmissionPlayEntry,
+	type SubmissionMasterEntry,
+	type SubmissionTeacherEntry
+} from './submissions';
 
 /**
  * Схема для відділення

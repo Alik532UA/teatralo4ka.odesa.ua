@@ -91,7 +91,6 @@ export interface BetaTab {
  */
 export const BETA_UNCOVERED_ROUTES: readonly string[] = [
 	'/projects/galaxy-graduates/update',
-	'/projects/galaxy-graduates/form',
 	/*
 	 * Старі адреси перейменованих новин — ВИВОДЯТЬСЯ, а не перелічуються.
 	 *
@@ -423,7 +422,9 @@ export const BETA_TABS: readonly BetaTab[] = [
 			'/projects/anniversary-digest',
 			'/projects/festival',
 			'/projects/galaxy-graduates',
+			'/projects/galaxy-graduates/form',
 			'/projects/creativity-planet',
+			'/projects/creativity-planet/form',
 			'/projects/photo-archive',
 			'/projects/spring-odesa-theatre',
 			'/projects/support-production',
@@ -532,6 +533,16 @@ export const BETA_TABS: readonly BetaTab[] = [
 				},
 				coverage: 'manual',
 				testid: 'galaxy-card-gallery-card'
+			},
+			{
+				id: 'projects_9',
+				category: { uk: 'Анкета', en: 'Questionnaire' },
+				text: {
+					uk: 'Натисніть «Заповнити анкету» на сторінці «Планета Творчості» або відкрийте анкету випускника. Перемкніть режими «Поетапно», «Усі поля» та «У месенджер», пройдіть кроки й переконайтеся, що введені поля зберігаються при оновленні сторінки.',
+					en: 'Press “Fill out questionnaire” on the “Planet of Creativity” page or open the graduate questionnaire. Switch between “Step-by-step”, “All fields” and “Messenger” modes, walk through the steps and make sure your entered fields stay saved after reloading the page.'
+				},
+				coverage: 'manual',
+				testid: 'creativity-planet-form-btn'
 			}
 		]
 	},
@@ -669,6 +680,7 @@ export const BETA_TABS: readonly BetaTab[] = [
 			'/admin/pages',
 			'/admin/pages/new',
 			'/admin/settings',
+			'/admin/submissions',
 			'/admin/users'
 		],
 		checks: [

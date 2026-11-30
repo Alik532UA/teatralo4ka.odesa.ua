@@ -43,6 +43,8 @@ describe('маршрут → ключ SEO', () => {
 		expect(routeToSeoKey('/projects/support-production/')).toBe('supportProduction');
 		expect(routeToSeoKey('/projects/photo-archive/')).toBe('photoArchive');
 		expect(routeToSeoKey('/projects/creativity-planet/')).toBe('creativityPlanet');
+		expect(routeToSeoKey('/projects/creativity-planet/form/')).toBe('planetForm');
+		expect(routeToSeoKey('/projects/galaxy-graduates/form/')).toBe('galaxyForm');
 		expect(routeToSeoKey('/projects/spring-odesa-theatre/')).toBe('springOdesaTheatre');
 		expect(routeToSeoKey('/projects/festival/')).toBe('festival');
 		expect(routeToSeoKey('/news/')).toBe('news');

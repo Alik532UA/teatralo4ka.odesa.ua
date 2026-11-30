@@ -107,6 +107,32 @@ describe('правила Firestore не розходяться зі схемою
 			expect(RULES, `${field} без обмеження розміру`).toContain(`block.${field}.size() <=`);
 		}
 	});
+
+	it('кожне поле анкети випускника/учня узгоджене між схемою і правилами', () => {
+		const subFile = readFileSync('src/lib/schemas/submissions.ts', 'utf8');
+		const subBlock = subFile.split('export const GraduateSubmissionSchema = z')[1]?.split('\n\t})')[0] ?? '';
+		const schemaFields = [...subBlock.matchAll(/^\t\t([A-Za-z_][\w]*)\s*:/gm)]
+			.map((m) => m[1])
+			.filter((k) => k !== 'id' && k !== 'moderatorNote' && k !== 'updatedAt');
+
+		const fn = RULES.split('function isValidSubmissionCreate')[1] ?? '';
+		const list = /hasOnly\(\[([^\]]+)\]\)/.exec(fn)?.[1] ?? '';
+		const allowedFields = [...list.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+
+		expect(schemaFields.length).toBeGreaterThan(15);
+		expect(allowedFields.length).toBeGreaterThan(15);
+
+		const missingInRules = schemaFields.filter((k) => !allowedFields.includes(k));
+		const staleInRules = allowedFields.filter((k) => !schemaFields.includes(k));
+		expect(
+			missingInRules,
+			`поля є в GraduateSubmissionSchema, але відсутні в isValidSubmissionCreate: ${missingInRules.join(', ')}`
+		).toEqual([]);
+		expect(
+			staleInRules,
+			`зайві поля в isValidSubmissionCreate: ${staleInRules.join(', ')}`
+		).toEqual([]);
+	});
 });
 
 /**

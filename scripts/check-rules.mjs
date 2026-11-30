@@ -237,6 +237,20 @@ await seed(`projects/${SCHOOL}/settings/home`, { updatedAt: new Date('2026-01-01
 await seed(`projects/${SCHOOL}/settings/secretpanel`, { updatedAt: new Date('2026-01-01T00:00:00Z') });
 await seed(`projects/${SCHOOL}/settings/newsOverrides`, { hidden: [], replacedBy: {}, updatedAt: new Date('2026-01-01T00:00:00Z') });
 
+const submission = (over = {}) => ({
+	variant: 'graduate',
+	status: 'new',
+	mode: 'step',
+	name: 'Тест Випускник',
+	departments: ['theatre'],
+	...over
+});
+
+await seed(`projects/${SCHOOL}/submissions/sub-existing`, {
+	...submission(),
+	createdAt: new Date('2026-01-01T00:00:00Z')
+});
+
 // ------------------------------------------------------------------- випадки
 
 const TIMES = ['createdAt', 'updatedAt'];
@@ -333,6 +347,37 @@ const CASES = [
 		name: 'адмін школи видаляє свою статтю',
 		allowed: true,
 		run: () => remove(`projects/${SCHOOL}/articles/new-1`, admin.token)
+	},
+	{
+		name: 'гість надсилає валідну анкету (status=new, час — від сервера)',
+		allowed: true,
+		run: () => write(`projects/${SCHOOL}/submissions/sub-guest`, submission(), ['createdAt'], null, true)
+	},
+	{
+		name: 'адмін школи читає подану анкету',
+		allowed: true,
+		run: () => read(`projects/${SCHOOL}/submissions/sub-existing`, admin.token)
+	},
+	{
+		name: 'адмін школи змінює статус і нотатку анкети',
+		allowed: true,
+		run: () =>
+			write(
+				`projects/${SCHOOL}/submissions/sub-existing`,
+				{
+					...submission(),
+					status: 'approved',
+					moderatorNote: 'Перевірено',
+					createdAt: new Date('2026-01-01T00:00:00Z')
+				},
+				['updatedAt'],
+				admin.token
+			)
+	},
+	{
+		name: 'адмін школи видаляє анкету',
+		allowed: true,
+		run: () => remove(`projects/${SCHOOL}/submissions/sub-existing`, admin.token)
 	},
 
 	// --- сторонній не мусить цього могти ---
@@ -511,6 +556,61 @@ const CASES = [
 		name: 'довільна нова підколекція школи',
 		allowed: false,
 		run: () => write(`projects/${SCHOOL}/backdoor/x`, { any: 1 }, [], admin.token, true)
+	},
+	{
+		name: 'гість читає подані анкети',
+		allowed: false,
+		run: () => read(`projects/${SCHOOL}/submissions/sub-guest`, null)
+	},
+	{
+		name: 'гість надсилає анкету зі статусом approved',
+		allowed: false,
+		run: () =>
+			write(
+				`projects/${SCHOOL}/submissions/sub-bad-status`,
+				submission({ status: 'approved' }),
+				['createdAt'],
+				null,
+				true
+			)
+	},
+	{
+		name: 'гість надсилає анкету з невідомим полем',
+		allowed: false,
+		run: () =>
+			write(
+				`projects/${SCHOOL}/submissions/sub-extra-field`,
+				submission({ pwned: 'так' }),
+				['createdAt'],
+				null,
+				true
+			)
+	},
+	{
+		name: 'гість надсилає анкету в ЧУЖУ школу',
+		allowed: false,
+		run: () =>
+			write(`projects/${OTHER_SCHOOL}/submissions/sub-other`, submission(), ['createdAt'], null, true)
+	},
+	{
+		name: 'адмін ЧУЖОЇ школи читає анкету',
+		allowed: false,
+		run: () => read(`projects/${SCHOOL}/submissions/sub-guest`, outsider.token)
+	},
+	{
+		name: 'адмін школи змінює імʼя поданої анкети (замість лише статусу)',
+		allowed: false,
+		run: () =>
+			write(
+				`projects/${SCHOOL}/submissions/sub-guest`,
+				{
+					...submission({ name: 'Підміна імені' }),
+					status: 'approved',
+					createdAt: new Date('2026-01-01T00:00:00Z')
+				},
+				['updatedAt'],
+				admin.token
+			)
 	}
 ];
 

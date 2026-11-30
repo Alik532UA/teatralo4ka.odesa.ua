@@ -1,0 +1,60 @@
+<script lang="ts">
+	import { t, locale } from 'svelte-i18n';
+	import { ArrowLeft } from 'lucide-svelte';
+	import { localizedPath } from '$lib/i18n/routing';
+	import GraduateQuestionnaire from '$lib/components/GraduateQuestionnaire.svelte';
+
+	const FALLBACK_STUDENT_FORM =
+		'https://docs.google.com/forms/d/e/1FAIpQLSdJJl2M-N0p9lIId8BexVk7zCTXA4xg9inw1uhbTybDzY-LAA/viewform';
+
+	const lang = $derived<'uk' | 'en'>($locale === 'en' ? 'en' : 'uk');
+	const planetHref = $derived(localizedPath('/projects/creativity-planet/', lang));
+</script>
+
+<svelte:head>
+	<title>{$t('seo.pages.planetForm.title')} | {$t('hero.title')}</title>
+</svelte:head>
+
+<section class="form-page container" data-testid="student-form-page-section">
+	<div class="form-page__header">
+		<a class="form-page__back" href={planetHref} data-testid="student-form-page-planet-link">
+			<ArrowLeft size={16} aria-hidden="true" />
+			<span>{$t('planet.backToPlanet', { default: 'До Планети Творчості' })}</span>
+		</a>
+		<h1>{$t('planet.formModalTitle', { default: 'Анкета учня «Планети Творчості»' })}</h1>
+	</div>
+
+	<GraduateQuestionnaire variant="student" fallbackFormUrl={FALLBACK_STUDENT_FORM} />
+</section>
+
+<style>
+	.form-page {
+		max-width: 880px;
+		margin: 0 auto;
+		padding: 2rem 1rem 4rem;
+	}
+	.form-page__header {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		margin-bottom: 1.5rem;
+	}
+	.form-page__header h1 {
+		margin: 0;
+		font-size: clamp(1.5rem, 3vw, 2rem);
+	}
+	.form-page__back {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		width: fit-content;
+		padding: 0.45rem 0.95rem;
+		border-radius: 9999px;
+		border: var(--hairline-width) solid var(--border-main);
+		background: var(--bg-card);
+		color: var(--text-main);
+		text-decoration: none;
+		font-weight: 600;
+		font-size: 0.9rem;
+	}
+</style>

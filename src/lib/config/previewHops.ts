@@ -42,8 +42,7 @@ import { stripLocale } from '../i18n/routing';
  * знає продакшн.
  */
 export const PREVIEW_HOPS = [
-	'/projects/galaxy-graduates/update',
-	'/projects/galaxy-graduates/form'
+	'/projects/galaxy-graduates/update'
 ] as const;
 
 /** Чи це адреса-прев'ю. Приймає шлях із мовним префіксом або без, із рискою або без. */

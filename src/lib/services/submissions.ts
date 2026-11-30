@@ -1,0 +1,158 @@
+import { firestore } from '$lib/firebase/lazy';
+import { errorLogger } from './errorLogger';
+import { rethrowFriendly } from './firebaseErrors';
+import {
+	GraduateSubmissionSchema,
+	type GraduateSubmission,
+	type SubmissionStatus
+} from '$lib/schemas/submissions';
+
+export {
+	SUBMISSION_DEPARTMENT_LABELS,
+	extractNameFromRawText,
+	formatSubmissionAsProfileJson,
+	formatSubmissionAsText,
+	formatSubmissionDate
+} from './submissionFormatters';
+
+const PROJECT_ID = import.meta.env.VITE_PROJECT_ID || 'teatralo4ka';
+
+function cleanValue(value: unknown): unknown {
+	if (value === undefined) return undefined;
+	if (typeof value === 'string') {
+		const trimmed = value.trim();
+		return trimmed === '' ? undefined : trimmed;
+	}
+	if (Array.isArray(value)) {
+		const cleaned = value.map(cleanValue).filter((item) => item !== undefined);
+		return cleaned.length === 0 ? undefined : cleaned;
+	}
+	if (value !== null && typeof value === 'object') {
+		return stripEmpty(value as Record<string, unknown>);
+	}
+	return value;
+}
+
+export function stripEmpty<T extends Record<string, unknown>>(obj: T): Record<string, unknown> {
+	const out: Record<string, unknown> = {};
+	for (const [key, value] of Object.entries(obj)) {
+		const cleaned = cleanValue(value);
+		if (cleaned !== undefined) out[key] = cleaned;
+	}
+	return out;
+}
+
+/**
+ * Надіслати нову анкету випускника або учня до Firestore.
+ */
+export async function submitQuestionnaire(
+	raw: Omit<GraduateSubmission, 'id' | 'status' | 'createdAt' | 'updatedAt'>
+): Promise<string> {
+	const parsed = GraduateSubmissionSchema.parse({
+		...raw,
+		status: 'new'
+	});
+
+	const {
+		id: _id,
+		createdAt: _c,
+		updatedAt: _u,
+		moderatorNote: _m,
+		...rest
+	} = parsed;
+
+	const clean = stripEmpty({
+		...rest,
+		status: 'new'
+	});
+
+	const { db, addDoc, collection, serverTimestamp } = await firestore();
+	try {
+		const ref = await addDoc(collection(db, 'projects', PROJECT_ID, 'submissions'), {
+			...clean,
+			createdAt: serverTimestamp()
+		});
+		return ref.id;
+	} catch (error) {
+		errorLogger.logError(error instanceof Error ? error : new Error(String(error)), {
+			component: 'submissions'
+		});
+		rethrowFriendly(error);
+	}
+}
+
+/**
+ * Отримати список усіх поданих анкет для адмін-панелі.
+ */
+export async function listSubmissions(): Promise<GraduateSubmission[]> {
+	const { db, collection, getDocs, limit, orderBy, query } = await firestore();
+	try {
+		const snap = await getDocs(
+			query(
+				collection(db, 'projects', PROJECT_ID, 'submissions'),
+				orderBy('createdAt', 'desc'),
+				limit(200)
+			)
+		);
+		const items: GraduateSubmission[] = [];
+		for (const docSnap of snap.docs) {
+			const res = GraduateSubmissionSchema.safeParse({
+				id: docSnap.id,
+				...docSnap.data()
+			});
+			if (res.success) {
+				items.push(res.data);
+			} else {
+				errorLogger.logWarning(
+					'Skipping invalid submission doc',
+					{ component: 'submissions' },
+					`${docSnap.id}: ${res.error.issues.map((i) => i.message).join('; ')}`
+				);
+			}
+		}
+		return items;
+	} catch (error) {
+		errorLogger.logError(error instanceof Error ? error : new Error(String(error)), {
+			component: 'submissions'
+		});
+		rethrowFriendly(error);
+	}
+}
+
+/**
+ * Оновити статус заявки та коментар модератора.
+ */
+export async function updateSubmissionStatus(
+	id: string,
+	status: SubmissionStatus,
+	moderatorNote?: string
+): Promise<void> {
+	const { db, doc, serverTimestamp, updateDoc } = await firestore();
+	try {
+		await updateDoc(doc(db, 'projects', PROJECT_ID, 'submissions', id), {
+			status,
+			moderatorNote: moderatorNote?.trim() ?? '',
+			updatedAt: serverTimestamp()
+		});
+	} catch (error) {
+		errorLogger.logError(error instanceof Error ? error : new Error(String(error)), {
+			component: 'submissions'
+		});
+		rethrowFriendly(error);
+	}
+}
+
+/**
+ * Видалити спам або помилкову заявку.
+ */
+export async function deleteSubmission(id: string): Promise<void> {
+	const { db, deleteDoc, doc } = await firestore();
+	try {
+		await deleteDoc(doc(db, 'projects', PROJECT_ID, 'submissions', id));
+	} catch (error) {
+		errorLogger.logError(error instanceof Error ? error : new Error(String(error)), {
+			component: 'submissions'
+		});
+		rethrowFriendly(error);
+	}
+}

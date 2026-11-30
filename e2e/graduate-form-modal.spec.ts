@@ -59,19 +59,14 @@ test.describe('вікно з анкетою', () => {
 				Math.min(height * 0.6, 500)
 			);
 
-			/*
-			 * ХТО ЗВЕРХУ. Заставка «завантаження» лежить НА рамці й займає всю її
-			 * площу. Без `pointer-events: none` вона перехоплює і дотики, і
-			 * прокрутку — тобто поки вона видна, форма під нею мертва.
-			 */
 			const зверху = await page.evaluate(() => {
-				const рамка = document.querySelector('[data-testid="graduate-form-frame-container"]');
-				if (!рамка) return 'рамки немає';
-				const r = рамка.getBoundingClientRect();
-				const е = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-				return е?.tagName ?? 'нічого';
+				const панель = document.querySelector('[data-testid="graduate-questionnaire-panel"]');
+				if (!панель) return 'форми немає';
+				const r = панель.getBoundingClientRect();
+				const е = document.elementFromPoint(r.left + r.width / 2, r.top + 40);
+				return е && панель.contains(е) ? 'OK' : е?.tagName ?? 'нічого';
 			});
-			expect(зверху, 'над анкетою лежить щось наше — крізь нього не натиснути').toBe('IFRAME');
+			expect(зверху, 'над анкетою лежить щось зайве — крізь нього не натиснути').toBe('OK');
 		});
 	}
 
@@ -80,23 +75,13 @@ test.describe('вікно з анкетою', () => {
 		await page.getByTestId('creativity-planet-form-btn').click();
 		await expect(page.getByTestId('graduate-form-modal')).toBeVisible();
 
-		/*
-		 * Пастка фокуса замикає Tab усередині вікна — і доти вважала рамку
-		 * нефокусованою. Через це Tab ходив по двох кнопках шапки, НІКОЛИ не
-		 * заходячи в анкету: усе, заради чого вікно відкривали, було недосяжне
-		 * з клавіатури. Шість натискань — це більше, ніж кнопок у шапці, тобто
-		 * коло вже мусило замкнутися.
-		 *
-		 * Ціна названа вголос: далі за рамкою пастка фокус НЕ тримає — Tab іде
-		 * на сторінку під вікном. Інакше й бути не може, бо натискання клавіш
-		 * усередині чужого документа до нас не долітають, а міжсайтову рамку
-		 * ніхто нам не відкриє. Дійти до анкети важливіше, ніж замкнути коло
-		 * навколо неї: доти форма була недосяжна взагалі.
-		 */
 		let дійшли = false;
-		for (let i = 0; i < 6 && !дійшли; i += 1) {
+		for (let i = 0; i < 10 && !дійшли; i += 1) {
 			await page.keyboard.press('Tab');
-			дійшли = await page.evaluate(() => document.activeElement?.tagName === 'IFRAME');
+			дійшли = await page.evaluate(() => {
+				const панель = document.querySelector('[data-testid="graduate-questionnaire-panel"]');
+				return Boolean(панель && document.activeElement && панель.contains(document.activeElement));
+			});
 		}
 		expect(дійшли, 'Tab не заходить в анкету — заповнити її з клавіатури неможливо').toBe(true);
 	});

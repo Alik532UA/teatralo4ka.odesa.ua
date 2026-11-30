@@ -49,12 +49,12 @@
 		const measure = () => {
 			frame = 0;
 			const footer = document.getElementById('main-footer');
-			if (!footer) {
+			const rect = footer?.getBoundingClientRect();
+			if (!rect || (rect.width === 0 && rect.height === 0)) {
 				footerLift = 0;
 				return;
 			}
-			const top = footer.getBoundingClientRect().top;
-			footerLift = Math.max(0, window.innerHeight - top);
+			footerLift = Math.max(0, window.innerHeight - rect.top);
 		};
 
 		/**

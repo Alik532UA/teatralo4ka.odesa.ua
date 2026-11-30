@@ -18,7 +18,9 @@
  * це ловить).
  */
 export {
+	addDoc,
 	collection,
+	deleteDoc,
 	doc,
 	getDoc,
 	getDocs,
@@ -27,6 +29,7 @@ export {
 	query,
 	serverTimestamp,
 	setDoc,
+	updateDoc,
 	where
 } from 'firebase/firestore';
 

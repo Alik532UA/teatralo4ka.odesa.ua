@@ -27,6 +27,12 @@
 	const canManageContent = $derived(canManageArticles || canManagePages);
 	const canManageSettings = $derived(isSuperAdmin || permissions?.canManageSettings);
 	const canManageUsers = $derived(isSuperAdmin || permissions?.canManageUsers);
+	const canManageSubmissions = $derived(
+		isSuperAdmin ||
+			authService.profile?.projects?.[PROJECT_ID]?.role === 'admin' ||
+			permissions?.canEditArticles ||
+			permissions?.canEditPages
+	);
 </script>
 
 <section class="admin-dashboard container" data-testid="admin-dashboard-section-container">
@@ -65,6 +71,14 @@
 					<h2 style="margin-bottom: 1rem;" data-testid="admin-users-card-title">{$t('admin.dashboard.usersTitle')}</h2>
 					<p style="margin-bottom: 1.5rem; opacity: 0.7;" data-testid="admin-users-card-desc-text">{$t('admin.dashboard.usersDesc')}</p>
 					<a href={resolve('/admin/users')} class="btn btn-outline" data-testid="admin-users-btn">{$t('admin.dashboard.usersBtn')}</a>
+				</div>
+			{/if}
+
+			{#if canManageSubmissions}
+				<div style="background: var(--bg-card); padding: 2rem; border-radius: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);" data-testid="admin-submissions-card-container">
+					<h2 style="margin-bottom: 1rem;">Анкети випускників та учнів</h2>
+					<p style="margin-bottom: 1.5rem; opacity: 0.7;">Перегляд заявок із сайту, зміна статусу та експорт JSON для профілів.</p>
+					<a href={resolve('/admin/submissions')} class="btn btn-primary" data-testid="admin-submissions-btn">Відкрити заявки</a>
 				</div>
 			{/if}
 		</div>

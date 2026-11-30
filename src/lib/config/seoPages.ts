@@ -58,6 +58,7 @@ export type SeoPageKey =
 	| 'supportProduction'
 	| 'photoArchive'
 	| 'creativityPlanet'
+	| 'planetForm'
 	| 'springOdesaTheatre'
 	| 'festival'
 	| 'theatreDept'
@@ -257,6 +258,11 @@ export const SEO_FALLBACK = {
 				title: 'Планета творчості',
 				description:
 					'Планета творчості Одеської театральної школи: учні, анкети, майбутні зірки сцени та творче зростання.'
+			},
+			planetForm: {
+				title: 'Анкета учня «Планети Творчості»',
+				description:
+					'Анкета учня Одеської театральної школи для «Планети Творчості»: відділення, група, майстер курсу, вистави, фото й контакти.'
 			},
 			springOdesaTheatre: {
 				title: '«Театральна весна Одеси»',
@@ -495,6 +501,11 @@ export const SEO_FALLBACK = {
 				description:
 					'Planet of Creativity of Odesa Theatre School: current students, profiles, future stars, and creative growth.'
 			},
+			planetForm: {
+				title: 'Student Form — Planet of Creativity',
+				description:
+					'Odesa Theatre School student form for Planet of Creativity: department, group, course master, plays, photos, and contacts.'
+			},
 			springOdesaTheatre: {
 				title: '«Theatre Spring of Odesa»',
 				description:
@@ -620,6 +631,8 @@ export function routeToSeoKey(pathname: string): SeoPageKey {
 			return 'photoArchive';
 		case '/projects/creativity-planet':
 			return 'creativityPlanet';
+		case '/projects/creativity-planet/form':
+			return 'planetForm';
 		case '/projects/spring-odesa-theatre':
 			return 'springOdesaTheatre';
 		case '/projects/festival':

@@ -348,6 +348,62 @@ service cloud.firestore {
       );
     }
 
+    function isValidSubmissionCreate(data) {
+      return data.keys().hasOnly([
+               'variant', 'status', 'mode', 'rawText', 'existingGraduateId', 'name',
+               'departments', 'graduationYear', 'enrollmentYear',
+               'facebook', 'instagram', 'youtube', 'extraSocials',
+               'photoUrl', 'avatarViaMessenger', 'existingAvatarActions', 'extraAvatars', 'galleryPhotos', 'extraPhotoUrl',
+               'contact', 'nickname', 'plays', 'playsRaw', 'bio',
+               'groups', 'masters', 'teachers', 'extra', 'createdAt'
+             ])
+             && data.variant in ['graduate', 'student']
+             && data.status == 'new'
+             && (!('mode' in data) || data.mode in ['step', 'full', 'text'])
+             && (!('rawText' in data) || (data.rawText is string && data.rawText.size() <= 12000))
+             && data.name is string && data.name.size() >= 2 && data.name.size() <= 160
+             && data.departments is list && data.departments.size() >= 1 && data.departments.size() <= 4
+             && (!('existingGraduateId' in data) || (data.existingGraduateId is string && data.existingGraduateId.size() <= 100))
+             && (!('graduationYear' in data) || data.graduationYear == null || (data.graduationYear is int && data.graduationYear >= 1996 && data.graduationYear <= 2035))
+             && (!('enrollmentYear' in data) || data.enrollmentYear == null || (data.enrollmentYear is int && data.enrollmentYear >= 1980 && data.enrollmentYear <= 2035))
+             && (!('facebook' in data) || (data.facebook is string && data.facebook.size() <= 500))
+             && (!('instagram' in data) || (data.instagram is string && data.instagram.size() <= 500))
+             && (!('youtube' in data) || (data.youtube is string && data.youtube.size() <= 500))
+             && (!('extraSocials' in data) || (data.extraSocials is list && data.extraSocials.size() <= 10))
+             && (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500))
+             && (!('avatarViaMessenger' in data) || data.avatarViaMessenger is bool)
+             && (!('existingAvatarActions' in data) || (data.existingAvatarActions is list && data.existingAvatarActions.size() <= 12))
+             && (!('extraAvatars' in data) || (data.extraAvatars is list && data.extraAvatars.size() <= 8))
+             && (!('galleryPhotos' in data) || (data.galleryPhotos is list && data.galleryPhotos.size() <= 64))
+             && (!('extraPhotoUrl' in data) || (data.extraPhotoUrl is string && data.extraPhotoUrl.size() <= 500))
+             && (!('contact' in data) || (data.contact is string && data.contact.size() <= 120))
+             && (!('nickname' in data) || (data.nickname is string && data.nickname.size() <= 80))
+             && (!('plays' in data) || (data.plays is list && data.plays.size() <= 40))
+             && (!('playsRaw' in data) || (data.playsRaw is string && data.playsRaw.size() <= 4000))
+             && (!('bio' in data) || (data.bio is string && data.bio.size() <= 4000))
+             && (!('groups' in data) || (data.groups is list && data.groups.size() <= 20))
+             && (!('masters' in data) || (data.masters is list && data.masters.size() <= 15))
+             && (!('teachers' in data) || (data.teachers is list && data.teachers.size() <= 30))
+             && (!('extra' in data) || (data.extra is string && data.extra.size() <= 3000))
+             && data.createdAt == request.time;
+    }
+
+    function canManageSubmissions(projectId) {
+      return isSuperAdmin() || isProjectAdmin(projectId) || hasArticlePerm(projectId, 'edit') || hasPagePerm(projectId, 'edit');
+    }
+
+    // ---- Анкети випускників та учнів (публічне подання, приватний перегляд) -
+    match /projects/{projectId}/submissions/{submissionId} {
+      allow read: if canManageSubmissions(projectId);
+      allow create: if projectId == 'teatralo4ka' && isValidSubmissionCreate(request.resource.data);
+      allow update: if canManageSubmissions(projectId)
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'moderatorNote', 'updatedAt'])
+                    && request.resource.data.status in ['new', 'approved', 'rejected']
+                    && (!('moderatorNote' in request.resource.data) || (request.resource.data.moderatorNote is string && request.resource.data.moderatorNote.size() <= 1000))
+                    && request.resource.data.updatedAt == request.time;
+      allow delete: if canManageSubmissions(projectId);
+    }
+
     // [H10] Явний catch-all (документує намір; не впливає на працюючі правила вище).
     match /{document=**} {
       allow read, write: if false;

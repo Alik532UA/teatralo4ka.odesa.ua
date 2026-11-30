@@ -793,6 +793,9 @@ const LIMITS: Array<[RegExp, number]> = [
  *   Ювілейний 12-сторінковий буклет «ДНК — ДТШ» до 30-річчя школи (фірмовий жовтий фон з брендбука #ffed00,
  *   режим перегляду розворотами, спуск смуг для двостороннього друку A4, центральний панорамний розворот
  *   колективу викладачів, вертикальні колажі та фотоісторії, тексти 6 п'ятирічок та 3 гімни школи).
+ * 2026-11-30: `data/betaChecklist.ts` 730 -> 740: додано маршрути `/projects/galaxy-graduates/form`,
+ *   `/projects/creativity-planet/form`, `/admin/submissions` та пункт `projects_9` для нової анкети.
+ *   `seoPages.ts` 630 -> 645: додано SEO-метадані для `/projects/creativity-planet/form` (`planetForm`).
  */
 const CEILINGS: Record<string, number> = {
 	'src/lib/components/posters/AnniversaryBookletPoster.svelte': 1350,
@@ -820,7 +823,7 @@ const CEILINGS: Record<string, number> = {
 	'src/routes/beta-test-checklists/+page.svelte': 470,
 	'src/lib/components/calendar/CalendarGradingTablesPoster.svelte': 710,
 	'src/routes/calendar/+page.svelte': 440,
-	'src/lib/config/seoPages.ts': 630,
+	'src/lib/config/seoPages.ts': 645,
 	'src/routes/projects/galaxy-graduates/festivals/[slug]/+page.svelte': 700,
 	'src/routes/admin/settings/+page.svelte': 2185,
 	'src/lib/components/admin/ArticleForm.svelte': 1245,
@@ -848,7 +851,7 @@ const CEILINGS: Record<string, number> = {
 	'src/lib/components/GalleryCarousel.svelte': 368,
 	'src/lib/config/codeNews.ts': 350,
 	'src/lib/config/localImages.ts': 278,
-	'src/lib/data/betaChecklist.ts': 730,
+	'src/lib/data/betaChecklist.ts': 740,
 	'src/lib/data/groups.ts': 256,
 	'src/lib/components/DepartmentsSection.svelte': 353,
 	'src/lib/components/HeroSection.svelte': 370,
