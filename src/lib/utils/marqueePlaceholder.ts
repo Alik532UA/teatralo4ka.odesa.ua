@@ -10,6 +10,7 @@ export function attachMarqueePlaceholders(root: HTMLElement) {
 	let rafId = 0;
 	let canvasCtx: CanvasRenderingContext2D | null | undefined;
 	const overlays = new Map<HTMLElement, HTMLElement>();
+	const observed = new WeakSet<HTMLElement>();
 
 	const measureTextWidth = (text: string, cs: CSSStyleDeclaration): number => {
 		if (canvasCtx === undefined) {
@@ -47,7 +48,9 @@ export function attachMarqueePlaceholders(root: HTMLElement) {
 		const padTop = parseFloat(cs.paddingTop) || 0;
 		const padBottom = parseFloat(cs.paddingBottom) || 0;
 		const borderLeft = parseFloat(cs.borderLeftWidth) || 0;
+		const borderRight = parseFloat(cs.borderRightWidth) || 0;
 		const borderTop = parseFloat(cs.borderTopWidth) || 0;
+		const borderBottom = parseFloat(cs.borderBottomWidth) || 0;
 
 		const availW = Math.max(0, el.clientWidth - padLeft - padRight);
 		const textW = measureTextWidth(placeholder, cs);
@@ -97,16 +100,42 @@ export function attachMarqueePlaceholders(root: HTMLElement) {
 			trackEl.style.setProperty('--gq-marquee-dur', `${dur.toFixed(1)}s`);
 		}
 
-		const fadeInset = Math.min(6, padLeft);
-		overlay.style.left = `${el.offsetLeft + borderLeft + padLeft - fadeInset}px`;
-		overlay.style.top = `${el.offsetTop + borderTop}px`;
-		overlay.style.width = `${Math.max(0, el.clientWidth - padLeft - padRight + fadeInset)}px`;
-		overlay.style.height = `${el.clientHeight}px`;
-		overlay.style.paddingLeft = `${fadeInset}px`;
+		const op = overlay.offsetParent as HTMLElement | null;
+		if (op && op.clientWidth > 0) {
+			const er = el.getBoundingClientRect();
+			const opr = op.getBoundingClientRect();
+			const opCs = getComputedStyle(op);
+			const scaleX = op.offsetWidth > 0 ? opr.width / op.offsetWidth : 1;
+			const scaleY = op.offsetHeight > 0 ? opr.height / op.offsetHeight : 1;
+			const opBorderLeft = parseFloat(opCs.borderLeftWidth) || 0;
+			const opBorderTop = parseFloat(opCs.borderTopWidth) || 0;
+			overlay.style.left = `${((er.left - opr.left) / scaleX - opBorderLeft + borderLeft).toFixed(2)}px`;
+			overlay.style.top = `${((er.top - opr.top) / scaleY - opBorderTop + borderTop).toFixed(2)}px`;
+			overlay.style.width = `${Math.max(0, er.width / scaleX - borderLeft - borderRight).toFixed(2)}px`;
+			overlay.style.height = `${Math.max(0, er.height / scaleY - borderTop - borderBottom).toFixed(2)}px`;
+		} else {
+			overlay.style.left = `${el.offsetLeft + borderLeft}px`;
+			overlay.style.top = `${el.offsetTop + borderTop}px`;
+			overlay.style.width = `${Math.max(0, el.clientWidth)}px`;
+			overlay.style.height = `${el.clientHeight}px`;
+		}
+		overlay.style.paddingLeft = '0px';
+		overlay.style.paddingRight = '0px';
+		overlay.style.maxWidth = 'none';
+		const radius = (prop: string, bx: number) => `${Math.max(0, (parseFloat(prop) || 12) - bx).toFixed(2)}px`;
+		overlay.style.borderRadius = [
+			radius(cs.borderTopLeftRadius, borderLeft),
+			radius(cs.borderTopRightRadius, borderRight),
+			radius(cs.borderBottomRightRadius, borderRight),
+			radius(cs.borderBottomLeftRadius, borderLeft)
+		].join(' ');
 		if (isTextarea) overlay.style.paddingTop = `${padTop}px`;
 		overlay.style.font = cs.font;
 		overlay.style.letterSpacing = cs.letterSpacing;
 	};
+
+	const ro = new ResizeObserver(() => schedule());
+	ro.observe(root);
 
 	const syncAll = () => {
 		const inputs = new Set(
@@ -118,6 +147,10 @@ export function attachMarqueePlaceholders(root: HTMLElement) {
 			}
 		}
 		for (const el of inputs) {
+			if (!observed.has(el)) {
+				observed.add(el);
+				ro.observe(el);
+			}
 			syncInput(el);
 		}
 	};
@@ -137,12 +170,11 @@ export function attachMarqueePlaceholders(root: HTMLElement) {
 		childList: true,
 		subtree: true,
 		attributes: true,
-		attributeFilter: ['placeholder', 'class']
+		attributeFilter: ['placeholder', 'class', 'disabled']
 	});
 
-	const ro = new ResizeObserver(schedule);
-	ro.observe(root);
 	root.addEventListener('transitionend', schedule);
+	root.addEventListener('focusout', schedule);
 
 	if (typeof window !== 'undefined') window.addEventListener('resize', schedule);
 
@@ -151,6 +183,7 @@ export function attachMarqueePlaceholders(root: HTMLElement) {
 		mo.disconnect();
 		ro.disconnect();
 		root.removeEventListener('transitionend', schedule);
+		root.removeEventListener('focusout', schedule);
 		if (typeof window !== 'undefined') window.removeEventListener('resize', schedule);
 		for (const el of [...overlays.keys()]) removeOverlay(el);
 	};

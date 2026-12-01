@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from './questionnaireAnimations';
+
 const fitHandlers = new WeakMap<HTMLElement, () => void>();
 
 /**
@@ -5,6 +7,28 @@ const fitHandlers = new WeakMap<HTMLElement, () => void>();
  */
 export function syncQuestionnaireFit(node: HTMLElement | null): void {
 	if (node) fitHandlers.get(node)?.();
+}
+
+/**
+ * Додає тимчасовий пробний елемент «Вокальне», якщо поле року випуску зараз
+ * приховує його (рік > 2006), щоб на кроці «Контакти» наперед зарезервувати
+ * масштаб `--gq-s` без різкого стрибка при очищенні чи зміні року.
+ */
+function insertContactsVocalProbe(node: HTMLElement): (() => void) | null {
+	if (!node.querySelector('#gq-grad-year')) return null;
+	const depts = node.querySelector('.gq__depts');
+	if (!depts || depts.querySelector('[data-testid="gq-dept-vocal-btn"]')) return null;
+	const sample = depts.querySelector('.gq__dept-btn');
+	if (!sample) return null;
+
+	const probe = sample.cloneNode(true) as HTMLElement;
+	probe.classList.remove('is-selected');
+	probe.removeAttribute('data-testid');
+	probe.setAttribute('aria-hidden', 'true');
+	const label = probe.querySelector('span');
+	if (label) label.textContent = 'Вокальне (до 2006 року)';
+	depts.append(probe);
+	return () => probe.remove();
 }
 
 /**
@@ -20,9 +44,19 @@ export function attachAdaptiveQuestionnaireFit(
 	isEnabled: () => boolean
 ) {
 	let rafId = 0;
+	let tweenRafId = 0;
 	let currentScale = '';
 
+	const stopTween = () => {
+		if (tweenRafId) {
+			cancelAnimationFrame(tweenRafId);
+			tweenRafId = 0;
+		}
+		delete node.dataset.gqAnimating;
+	};
+
 	const reset = () => {
+		stopTween();
 		currentScale = '';
 		node.style.removeProperty('--gq-s');
 		delete node.dataset.gqDense;
@@ -34,12 +68,91 @@ export function attachAdaptiveQuestionnaireFit(
 		node.style.setProperty('--gq-s', val);
 	};
 
+	const tweenScale = (fromVal: number, toStr: string, duration = 360) => {
+		stopTween();
+		const toVal = parseFloat(toStr);
+		if (
+			!Number.isFinite(fromVal) ||
+			!Number.isFinite(toVal) ||
+			Math.abs(toVal - fromVal) <= 0.004 ||
+			prefersReducedMotion()
+		) {
+			applyScale(toStr);
+			return;
+		}
+
+		node.dataset.gqAnimating = 'true';
+		const start = performance.now();
+		const tick = (now: number) => {
+			const t = Math.min(1, (now - start) / duration);
+			const eased = 1 - Math.pow(1 - t, 3);
+			const next = fromVal + (toVal - fromVal) * eased;
+			applyScale(next.toFixed(3));
+			if (t < 1) {
+				tweenRafId = requestAnimationFrame(tick);
+			} else {
+				tweenRafId = 0;
+				applyScale(toStr);
+				delete node.dataset.gqAnimating;
+			}
+		};
+		applyScale(fromVal.toFixed(3));
+		tweenRafId = requestAnimationFrame(tick);
+	};
+
 	const measureOverflow = (modalBody: HTMLElement | null) => {
 		if (!modalBody) return node.scrollHeight - (node.parentElement?.clientHeight ?? 0);
 		return modalBody.scrollHeight - modalBody.clientHeight;
 	};
 
-	const fit = (allowGrow = true) => {
+	const computeTargetScale = (modalBody: HTMLElement | null, availH: number): { scale: string; dense: boolean } => {
+		const removeProbe = insertContactsVocalProbe(node);
+		try {
+			node.style.setProperty('--gq-s', '1');
+			delete node.dataset.gqDense;
+			node.dataset.gqMeasure = 'true';
+			const padTop = modalBody ? parseFloat(getComputedStyle(modalBody).paddingTop) || 0 : 0;
+			const naturalH = node.getBoundingClientRect().height + padTop;
+			delete node.dataset.gqMeasure;
+
+			if (availH <= 0 || naturalH <= 0) return { scale: '1', dense: false };
+
+			const overflow = measureOverflow(modalBody);
+			if (overflow > 1) {
+				const ratio = Math.max(0.7, Math.min(0.95, (availH / naturalH) * 0.96));
+				const candidates = [ratio, 0.88, 0.82, 0.76, 0.7];
+				for (const s of candidates) {
+					const val = s.toFixed(3);
+					node.style.setProperty('--gq-s', val);
+					if (measureOverflow(modalBody) <= 1) return { scale: val, dense: false };
+				}
+				// Досі не вміщується: вмикаємо локальний скрол довгих списків чипів/елементів.
+				node.dataset.gqDense = 'true';
+				for (const s of [0.88, 0.8, 0.72]) {
+					const val = s.toFixed(3);
+					node.style.setProperty('--gq-s', val);
+					if (measureOverflow(modalBody) <= 1) return { scale: val, dense: true };
+				}
+				return { scale: '0.720', dense: true };
+			}
+
+			const spare = availH - naturalH;
+			if (spare > 40) {
+				const target = Math.min(1.34, 1 + spare / (availH * 1.35));
+				for (let s = target; s >= 1.02; s -= 0.04) {
+					const val = s.toFixed(3);
+					node.style.setProperty('--gq-s', val);
+					if (measureOverflow(modalBody) <= 1) return { scale: val, dense: false };
+				}
+			}
+			return { scale: '1', dense: false };
+		} finally {
+			delete node.dataset.gqMeasure;
+			removeProbe?.();
+		}
+	};
+
+	const fit = (allowGrow = true, animate = false) => {
 		if (!isEnabled() || node.querySelector('.gq__card--basics')) {
 			reset();
 			return;
@@ -51,76 +164,53 @@ export function attachAdaptiveQuestionnaireFit(
 			return;
 		}
 
+		const prevScale = currentScale;
+		const prevScaleNum = parseFloat(prevScale) || 1;
+		const prevDense = node.dataset.gqDense === 'true';
+
 		// При внутрішніх змінах на вже відкритій вкладці не «стрибаємо» вгору,
 		// доки контент і так поміщається у вікно без переповнення.
-		if (!allowGrow && currentScale && measureOverflow(modalBody) <= 2) {
+		if (!allowGrow && prevScale && measureOverflow(modalBody) <= 2) {
 			return;
 		}
 
-		// Вимірюємо природну нерозтягнуту висоту контенту при базовому масштабі 1.
-		node.style.setProperty('--gq-s', '1');
-		delete node.dataset.gqDense;
-		node.dataset.gqMeasure = 'true';
-		const padTop = modalBody ? parseFloat(getComputedStyle(modalBody).paddingTop) || 0 : 0;
-		const naturalH = node.getBoundingClientRect().height + padTop;
-		delete node.dataset.gqMeasure;
+		stopTween();
+		const target = computeTargetScale(modalBody, host.clientHeight);
+		mo.takeRecords();
 
-		const availH = host.clientHeight;
-		if (availH <= 0 || naturalH <= 0) return;
+		if (target.dense) node.dataset.gqDense = 'true';
+		else delete node.dataset.gqDense;
 
-		const overflow = measureOverflow(modalBody);
-		if (overflow > 1) {
-			const ratio = Math.max(0.7, Math.min(0.95, (availH / naturalH) * 0.96));
-			const candidates = [ratio, 0.88, 0.82, 0.76, 0.7];
-			for (const s of candidates) {
-				applyScale(s.toFixed(3));
-				if (measureOverflow(modalBody) <= 1) return;
-			}
-			// Досі не вміщується: вмикаємо локальний скрол довгих списків чипів/елементів.
-			node.dataset.gqDense = 'true';
-			for (const s of [0.88, 0.8, 0.72]) {
-				applyScale(s.toFixed(3));
-				if (measureOverflow(modalBody) <= 1) return;
-			}
+		if (!animate || !prevScale || prevDense !== target.dense) {
+			applyScale(target.scale);
 			return;
 		}
 
-		const spare = availH - naturalH;
-		if (spare > 40) {
-			const target = Math.min(1.34, 1 + spare / (availH * 1.35));
-			for (let s = target; s >= 1.02; s -= 0.04) {
-				applyScale(s.toFixed(3));
-				if (measureOverflow(modalBody) <= 1) return;
-			}
-			applyScale('1');
-		} else {
-			applyScale('1');
-		}
+		tweenScale(prevScaleNum, target.scale);
 	};
 
-	const scheduleFit = (allowGrow = true) => {
+	const scheduleFit = (allowGrow = true, animate = true) => {
 		if (rafId) cancelAnimationFrame(rafId);
 		rafId = requestAnimationFrame(() => {
 			rafId = 0;
-			fit(allowGrow);
+			fit(allowGrow, animate);
 		});
 	};
 
-	const syncFit = () => fit(true);
+	const syncFit = () => fit(true, false);
 	fitHandlers.set(node, syncFit);
-	syncFit();
 
 	const modalBody = node.closest('.form-modal__body');
 	let lastBodyW = modalBody ? modalBody.clientWidth : 0;
 	let lastBodyH = modalBody ? modalBody.clientHeight : 0;
 	const ro = new ResizeObserver(() => {
-		if (!modalBody) return;
+		if (!modalBody || node.dataset.gqAnimating === 'true') return;
 		const w = modalBody.clientWidth;
 		const h = modalBody.clientHeight;
 		if (Math.abs(w - lastBodyW) <= 1 && Math.abs(h - lastBodyH) <= 1) return;
 		lastBodyW = w;
 		lastBodyH = h;
-		scheduleFit(true);
+		scheduleFit(true, true);
 	});
 	if (modalBody) ro.observe(modalBody);
 
@@ -135,26 +225,27 @@ export function attachAdaptiveQuestionnaireFit(
 				touched.every(
 					(n) =>
 						n instanceof HTMLElement &&
-						(n.hasAttribute('inert') || n.classList.contains('gq__field-error'))
+						(n.hasAttribute('inert') ||
+							n.classList.contains('gq__field-error') ||
+							n.classList.contains('gq__marquee-ph'))
 				)
 			);
 		});
-		if (!onlyTransient) scheduleFit(false);
+		if (!onlyTransient) scheduleFit(true, true);
 	});
 	mo.observe(node, { childList: true, subtree: true });
 
-	const onResize = () => scheduleFit(true);
+	const onResize = () => scheduleFit(true, true);
 	if (typeof window !== 'undefined') window.addEventListener('resize', onResize);
 
-	return {
-		update: syncFit,
-		destroy() {
-			if (rafId) cancelAnimationFrame(rafId);
-			fitHandlers.delete(node);
-			ro.disconnect();
-			mo.disconnect();
-			if (typeof window !== 'undefined') window.removeEventListener('resize', onResize);
-			reset();
-		}
+	syncFit();
+
+	return () => {
+		if (rafId) cancelAnimationFrame(rafId);
+		fitHandlers.delete(node);
+		ro.disconnect();
+		mo.disconnect();
+		if (typeof window !== 'undefined') window.removeEventListener('resize', onResize);
+		reset();
 	};
 }

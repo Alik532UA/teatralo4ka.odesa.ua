@@ -177,7 +177,7 @@
 				id="gq-person-search"
 				type="search"
 				bind:value={personQuery}
-				placeholder="Пошук за прізвищем або іменем..."
+				placeholder="Пошук за прізвищем або іменем"
 				class="gq__input"
 			/>
 			{#if loadingProfile}

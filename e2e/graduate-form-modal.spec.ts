@@ -195,6 +195,28 @@ test.describe('вікно з анкетою', () => {
 			const extraAvatar = page.locator('#gq-extra-avatar');
 			await expect(extraAvatar).toHaveAttribute('data-gq-marquee', 'true');
 			await expect(page.locator('#gq-extra-avatar + .gq__marquee-ph')).toBeVisible();
+			const marqueeTargets = width <= 375 ? ['#gq-photo', '#gq-extra-avatar'] : ['#gq-extra-avatar'];
+			for (const selector of marqueeTargets) {
+				const marqueeEdgeCheck = await page.evaluate((sel) => {
+					const inp = document.querySelector(sel)!;
+					const ph = document.querySelector(`${sel} + .gq__marquee-ph`)!;
+					const ir = inp.getBoundingClientRect();
+					const pr = ph.getBoundingClientRect();
+					const cs = getComputedStyle(ph);
+					return {
+						leftGap: pr.left - ir.left,
+						rightGap: ir.right - pr.right,
+						mask: cs.maskImage
+					};
+				}, selector);
+				expect(marqueeEdgeCheck.mask, `${selector}: marquee не має мати градієнтної маски`).toBe('none');
+				expect(marqueeEdgeCheck.leftGap, `${selector}: marquee має доходити до лівої межі інпута`).toBeLessThanOrEqual(2);
+				expect(marqueeEdgeCheck.rightGap, `${selector}: marquee має доходити до правої межі інпута`).toBeLessThanOrEqual(2);
+				expect(
+					Math.abs(marqueeEdgeCheck.leftGap - marqueeEdgeCheck.rightGap),
+					`${selector}: відступи marquee з боків мають бути однакові`
+				).toBeLessThanOrEqual(1);
+			}
 			await extraAvatar.fill('https://example.com/extra.jpg');
 			await expect(page.locator('#gq-extra-avatar + .gq__marquee-ph')).toBeHidden();
 			await extraAvatar.fill('');
@@ -429,5 +451,36 @@ test.describe('вікно з анкетою', () => {
 		await expect(page.getByTestId('gq-error')).toHaveCount(0);
 		const nameBoxAfter = await page.getByTestId('gq-name-input').boundingBox();
 		expect(Math.abs((nameBoxAfter?.y ?? 0) - (nameBoxBefore?.y ?? 0))).toBeLessThanOrEqual(1);
+
+		for (const vp of [
+			{ width: 1280, height: 900 },
+			{ width: 740, height: 900 }
+		]) {
+			await page.setViewportSize(vp);
+			const gradInput = page.getByTestId('gq-grad-year-input');
+			await gradInput.fill('2021');
+			await page.waitForTimeout(150);
+			const readScaleAndInput = () =>
+				page.evaluate(() => {
+					const gq = document.querySelector('.gq')!;
+					const inp = document.querySelector('[data-testid="gq-grad-year-input"]')!;
+					return {
+						scale: parseFloat(getComputedStyle(gq).getPropertyValue('--gq-s') || '1'),
+						height: inp.getBoundingClientRect().height
+					};
+				});
+			const beforeClear = await readScaleAndInput();
+			await gradInput.click();
+			await gradInput.fill('');
+			await page.waitForTimeout(150);
+			const afterClear = await readScaleAndInput();
+			await gradInput.fill('2021');
+			await page.waitForTimeout(150);
+			const afterRefill = await readScaleAndInput();
+			expect(Math.abs(afterClear.scale - beforeClear.scale), `${vp.width}×${vp.height}: --gq-s не має стрибати при очищенні року`).toBeLessThanOrEqual(0.005);
+			expect(Math.abs(afterRefill.scale - beforeClear.scale), `${vp.width}×${vp.height}: --gq-s не має стрибати при повторному введенні року`).toBeLessThanOrEqual(0.005);
+			expect(Math.abs(afterClear.height - beforeClear.height)).toBeLessThanOrEqual(1);
+			expect(Math.abs(afterRefill.height - beforeClear.height)).toBeLessThanOrEqual(1);
+		}
 	});
 });

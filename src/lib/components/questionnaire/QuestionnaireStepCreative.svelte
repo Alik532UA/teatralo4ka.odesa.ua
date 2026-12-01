@@ -164,7 +164,7 @@
 				</div>
 			{/if}
 			<div class="gq__add-row">
-				<input id="gq-group-input" type="search" bind:value={groupQuery} placeholder="Пошук або власна назва групи..." class="gq__input" onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), addGroup(groupQuery))} />
+				<input id="gq-group-input" type="search" bind:value={groupQuery} placeholder="Пошук або власна назва групи" class="gq__input" onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), addGroup(groupQuery))} />
 				<button type="button" class="gq__btn gq__btn--outline" disabled={!groupQuery.trim()} onclick={() => addGroup(groupQuery)} data-testid="gq-group-add-btn">
 					<Plus size={16} aria-hidden="true" /><span>Додати</span>
 				</button>
@@ -201,7 +201,7 @@
 				</div>
 			{/if}
 			<div class="gq__add-row">
-				<input id="gq-master-input" type="search" bind:value={masterQuery} placeholder="Пошук або ПІБ майстра..." class="gq__input" onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), addMaster({ name: masterQuery }))} />
+				<input id="gq-master-input" type="search" bind:value={masterQuery} placeholder="Пошук або ПІБ майстра" class="gq__input" onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), addMaster({ name: masterQuery }))} />
 				<button type="button" class="gq__btn gq__btn--outline" disabled={!masterQuery.trim()} onclick={() => addMaster({ name: masterQuery })} data-testid="gq-master-add-btn">
 					<Plus size={16} aria-hidden="true" /><span>Додати</span>
 				</button>
@@ -245,13 +245,13 @@
 							<span class="gq__item-title">{tc.name}</span>
 						</span>
 						<button type="button" class="gq__del" aria-label="Видалити викладача" onclick={() => onTeachersChange(teachers.filter((_, idx) => idx !== i))} data-testid="gq-teacher-remove-{i}-btn"><Trash2 size={14} aria-hidden="true" /></button>
-						<input type="text" value={tc.subject ?? ''} oninput={(e) => updateTeacherSubject(i, e.currentTarget.value)} placeholder="Предмет (вокал, танець...)" aria-label="Предмет викладача {tc.name}" class="gq__input gq__inline-input" />
+						<input type="text" value={tc.subject ?? ''} oninput={(e) => updateTeacherSubject(i, e.currentTarget.value)} placeholder="Предмет (напр. вокал, танець, сценічна мова)" aria-label="Предмет викладача {tc.name}" class="gq__input gq__inline-input" />
 					</li>
 				{/each}
 			</ul>
 		{/if}
 		<div class="gq__add-row">
-			<input id="gq-teacher-input" type="search" bind:value={teacherQuery} placeholder="Пошук або ПІБ викладача..." class="gq__input" onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), addTeacher({ name: teacherQuery }))} />
+			<input id="gq-teacher-input" type="search" bind:value={teacherQuery} placeholder="Пошук або ПІБ викладача" class="gq__input" onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), addTeacher({ name: teacherQuery }))} />
 			<button type="button" class="gq__btn gq__btn--outline" disabled={!teacherQuery.trim()} onclick={() => addTeacher({ name: teacherQuery })} data-testid="gq-teacher-add-btn">
 				<Plus size={16} aria-hidden="true" /><span>Додати</span>
 			</button>

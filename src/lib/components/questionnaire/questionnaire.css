@@ -210,9 +210,14 @@
 	flex: 1 0 auto;
 }
 
-.gq--step > .gq__card--contacts,
-.gq--step .gq__step-pane > .gq__card--contacts {
-	justify-content: space-evenly;
+.gq--step > .gq__card--contacts > :first-child,
+.gq--step .gq__step-pane > .gq__card--contacts > :first-child {
+	margin-top: auto;
+}
+
+.gq--step > .gq__card--contacts > :last-child,
+.gq--step .gq__step-pane > .gq__card--contacts > :last-child {
+	margin-bottom: auto;
 }
 
 .gq--step > .gq__two-col:not(.gq__two-col--fill),
@@ -415,20 +420,6 @@ textarea.gq__input {
 	color: var(--text-muted);
 	box-sizing: border-box;
 	user-select: none;
-	-webkit-mask-image: linear-gradient(
-		to right,
-		transparent 0,
-		#000 6px,
-		#000 calc(100% - 14px),
-		transparent 100%
-	);
-	mask-image: linear-gradient(
-		to right,
-		transparent 0,
-		#000 6px,
-		#000 calc(100% - 14px),
-		transparent 100%
-	);
 }
 
 .gq__marquee-ph--textarea {

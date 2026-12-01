@@ -170,7 +170,7 @@
 										maxlength="500"
 										value={av.replacementUrl ?? ''}
 										oninput={(e) => setExistingReplacementUrl(idx, e.currentTarget.value)}
-										placeholder="Посилання на нову аватарку..."
+										placeholder="Посилання на нову аватарку"
 										class="gq__input gq__inline-input"
 										class:is-required-empty={!av.replacementUrl?.trim() && !avatarViaMessenger}
 									/>
@@ -197,7 +197,7 @@
 			bind:value={photoUrl}
 			oninput={() => { if (photoUrl.trim()) markPrimaryReplaceIfNeeded(); }}
 			disabled={avatarViaMessenger}
-			placeholder="Посилання на фото (Google Диск, Instagram, фотохостинг...)"
+			placeholder="Посилання на фото (Google Диск, Instagram або фотохостинг)"
 			class="gq__input"
 			class:is-required-empty={primaryMissing}
 			data-testid="gq-photo-input"
@@ -239,7 +239,7 @@
 				maxlength="500"
 				bind:value={extraAvatarInput}
 				disabled={extraAvatars.length >= MAX_EXTRA_AVATARS}
-				placeholder="Посилання на додаткову аватарку..."
+				placeholder="Посилання на додаткову аватарку"
 				class="gq__input"
 				onblur={() => commitLinksOnBlur(extraAvatarInput, addExtraAvatars)}
 				onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), addExtraAvatars())}

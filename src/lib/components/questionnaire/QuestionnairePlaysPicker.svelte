@@ -109,7 +109,7 @@
 				id="gq-play-input"
 				type="search"
 				bind:value={playQuery}
-				placeholder="Пошук або назва вистави..."
+				placeholder="Пошук або назва вистави"
 				class="gq__input gq__play-title-input"
 				onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), addPlay(playQuery, playYearDraft))}
 			/>
@@ -166,7 +166,7 @@
 							type="text"
 							value={pl.role ?? ''}
 							oninput={(e) => updatePlayRole(i, e.currentTarget.value)}
-							placeholder="Ваша роль..."
+							placeholder="Ваша роль"
 							aria-label="Роль у виставі {pl.title}"
 							class="gq__input gq__inline-input"
 						/>

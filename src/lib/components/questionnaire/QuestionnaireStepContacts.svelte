@@ -4,6 +4,7 @@
 		Music, Palette, Phone, Search, Theater, User, Video
 	} from 'lucide-svelte';
 	import { asset } from '$app/paths';
+	import { tick } from 'svelte';
 	import { slide } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
 	import { prefersReducedMotion } from '$lib/utils/questionnaireAnimations';
@@ -57,6 +58,39 @@
 	let studentLookupOpen = $state(false);
 	let gradYearFocused = $state(false);
 	let enrollFocused = $state(false);
+	let cardEl = $state<HTMLElement | null>(null);
+	let settledGradYear = $state<number | null>(graduationYear);
+	$effect.pre(() => {
+		if (!gradYearFocused || graduationYear === null || graduationYear >= 1000) {
+			settledGradYear = graduationYear;
+		}
+	});
+	const showVocalDept = $derived(
+		variant === 'graduate' && (settledGradYear === null || settledGradYear <= 2006)
+	);
+	let prevShowVocal: boolean | null = null;
+	$effect.pre(() => {
+		const nextShow = showVocalDept;
+		if (prevShowVocal !== null && prevShowVocal !== nextShow && cardEl && !prefersReducedMotion()) {
+			const children = [...cardEl.children] as HTMLElement[];
+			const beforeTops = new Map(children.map((el) => [el, el.getBoundingClientRect().top]));
+			void tick().then(() => {
+				if (!cardEl) return;
+				for (const el of children) {
+					const oldTop = beforeTops.get(el);
+					if (oldTop === undefined) continue;
+					const dy = oldTop - el.getBoundingClientRect().top;
+					if (Math.abs(dy) >= 0.5) {
+						el.animate?.(
+							[{ transform: `translateY(${dy}px)` }, { transform: 'none' }],
+							{ duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+						);
+					}
+				}
+			});
+		}
+		prevShowVocal = nextShow;
+	});
 	const errDuration = $derived(prefersReducedMotion() ? 0 : 220);
 	const initials = (fullName: string) =>
 		fullName.split(/\s+/).slice(0, 2).map((w) => w[0] ?? '').join('').toUpperCase();
@@ -74,13 +108,13 @@
 
 	const currentYear = new Date().getFullYear();
 	const enrollPlaceholder = $derived(
-		variant === 'graduate' && graduationYear
-			? `наприклад: ${Math.max(1981, graduationYear - 6)}`
+		variant === 'graduate' && settledGradYear
+			? `наприклад: ${Math.max(1981, settledGradYear - 6)}`
 			: `наприклад: ${variant === 'student' ? currentYear - 2 : currentYear - 6}`
 	);
 	const enrollMin = $derived(
-		variant === 'graduate' && graduationYear
-			? graduationYear - 15
+		variant === 'graduate' && settledGradYear
+			? settledGradYear - 15
 			: variant === 'student' ? currentYear - 15 : 1981
 	);
 	const nickPlaceholder = $derived(`наприклад: ${suggestNickname(name)}`);
@@ -110,7 +144,7 @@
 	}
 </script>
 
-<section class="gq__card gq__card--contacts" data-testid="gq-step-2-section">
+<section bind:this={cardEl} class="gq__card gq__card--contacts" data-testid="gq-step-2-section">
 	{#if variant === 'student' && onPickPerson}
 		<div class="gq__student-lookup" data-testid="gq-student-lookup-panel">
 			{#if existingGraduateId}
@@ -138,7 +172,7 @@
 							Сховати
 						</button>
 					</div>
-					<input id="gq-student-search" type="search" bind:value={personQuery} placeholder="Введіть прізвище або імʼя..." class="gq__input" data-testid="gq-student-search-input" />
+					<input id="gq-student-search" type="search" bind:value={personQuery} placeholder="Введіть прізвище або імʼя" class="gq__input" data-testid="gq-student-search-input" />
 					{#if loadingProfile}
 						<p class="gq__muted"><Loader2 size={14} class="spinner" aria-hidden="true" /> Підвантажуємо вашу анкету…</p>
 					{/if}
@@ -179,7 +213,7 @@
 	<div class="gq__field">
 		<span class="gq__label">Відділення</span>
 		<div class="gq__depts" class:is-required-empty={departments.length === 0}>
-			{#each DEPARTMENT_OPTIONS.filter((d) => !(d.graduateOnly && (variant === 'student' || (graduationYear != null && graduationYear > 2006)))) as dept (dept.id)}
+			{#each DEPARTMENT_OPTIONS.filter((d) => !d.graduateOnly || showVocalDept) as dept (dept.id)}
 				<button type="button" class="gq__dept-btn" class:is-selected={departments.includes(dept.id)} onclick={() => onToggleDept(dept.id)} data-testid="gq-dept-{dept.id}-btn">
 					{#if dept.id === 'theatre'}<Theater size={15} aria-hidden="true" />
 					{:else if dept.id === 'art'}<Palette size={15} aria-hidden="true" />
