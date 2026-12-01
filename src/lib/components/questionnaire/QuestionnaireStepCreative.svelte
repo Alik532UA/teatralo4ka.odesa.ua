@@ -12,6 +12,7 @@
 		suggestMasters,
 		suggestTeachers
 	} from '$lib/utils/questionnaireHelpers';
+	import { attachAdaptiveChipLimit } from '$lib/utils/adaptiveChipLimit';
 
 	interface Props {
 		variant: SubmissionVariant;
@@ -170,7 +171,10 @@
 			</div>
 			{#if groupQuery.trim()}<small class="gq__hint">Натисніть «Додати» або Enter, щоб додати групу до анкети</small>{/if}
 			{#if groupSuggestions.length > 0}
-				<div class="gq__chips gq__chips--compact">
+				<div
+					class="gq__chips gq__chips--compact"
+					{@attach (node) => attachAdaptiveChipLimit(node, Boolean(groupQuery.trim()))}
+				>
 					{#each groupSuggestions as g (g.slug)}
 						<button type="button" class="gq__chip" onclick={() => addGroup(g.name)} data-testid="gq-group-chip-{g.slug}-btn">
 							<Plus size={13} aria-hidden="true" /><span>{g.name}</span>
@@ -204,7 +208,10 @@
 			</div>
 			{#if masterQuery.trim()}<small class="gq__hint">Натисніть «Додати» або Enter, щоб додати майстра до анкети</small>{/if}
 			{#if masterSuggestions.length > 0}
-				<div class="gq__chips gq__chips--compact">
+				<div
+					class="gq__chips gq__chips--compact"
+					{@attach (node) => attachAdaptiveChipLimit(node, Boolean(masterQuery.trim()))}
+				>
 					{#each masterSuggestions as m (m.id)}
 						<button type="button" class="gq__chip gq__chip--avatar" onclick={() => addMaster({ id: m.id, name: m.fullName })} data-testid="gq-master-chip-{m.id}-btn">
 							{@render miniAvatar(m.id, m.fullName)}
@@ -243,7 +250,10 @@
 		</div>
 		{#if teacherQuery.trim()}<small class="gq__hint">Натисніть «Додати» або Enter, щоб додати викладача до анкети</small>{/if}
 		{#if teacherSuggestions.length > 0}
-			<div class="gq__chips gq__chips--compact">
+			<div
+				class="gq__chips gq__chips--compact"
+				{@attach (node) => attachAdaptiveChipLimit(node, Boolean(teacherQuery.trim()))}
+			>
 				{#each teacherSuggestions as t (t.id)}
 					<button type="button" class="gq__chip gq__chip--avatar" onclick={() => addTeacher({ id: t.id, name: t.fullName, subject: t.groupSubject, subjects: t.subjects })} data-testid="gq-teacher-chip-{t.id}-btn">
 						{@render miniAvatar(t.id, t.fullName)}

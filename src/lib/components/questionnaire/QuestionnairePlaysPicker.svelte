@@ -6,6 +6,7 @@
 		SubmissionVariant
 	} from '$lib/schemas/submissions';
 	import { suggestPlays } from '$lib/utils/questionnaireHelpers';
+	import { attachAdaptiveChipLimit } from '$lib/utils/adaptiveChipLimit';
 
 	interface Props {
 		variant: SubmissionVariant;
@@ -122,7 +123,10 @@
 		{#if playQuery.trim()}<small class="gq__hint">Натисніть «Додати» або Enter, щоб додати виставу до анкети</small>{/if}
 
 		{#if playSuggestions.length > 0}
-			<div class="gq__chips gq__chips--compact">
+			<div
+				class="gq__chips gq__chips--compact"
+				{@attach (node) => attachAdaptiveChipLimit(node, Boolean(playQuery.trim() || playYearDraft !== null))}
+			>
 				{#each playSuggestions as p (p.id)}
 					<button type="button" class="gq__chip" onclick={() => addPlay(p.title, p.year, p.id)} data-testid="gq-play-chip-{p.id}-btn">
 						<Plus size={13} aria-hidden="true" />

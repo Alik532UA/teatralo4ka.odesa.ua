@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { asset } from '$app/paths';
+	import { slide } from 'svelte/transition';
 	import { Camera, ImagePlus, Images, Plus, Trash2 } from 'lucide-svelte';
 	import ContactMenuBody from '../ContactMenuBody.svelte';
 	import {
@@ -186,6 +187,9 @@
 			<Camera size={15} aria-hidden="true" />
 			<span>{existingAvatarActions.some((a) => a.isPrimary && a.action === 'keep') ? 'Нова основна аватарка (опціонально)' : 'Основна аватарка'}</span>
 		</label>
+		{#if variant === 'graduate'}
+			<small class="gq__hint">Фото бажано кольорове та без рук біля обличчя</small>
+		{/if}
 		<input
 			id="gq-photo"
 			type="text"
@@ -209,16 +213,25 @@
 			<span class="switch-slider"></span>
 			<span class="switch-text">Надішлю основну аватарку особисто в месенджер</span>
 		</label>
-		{#if variant === 'graduate'}
-			<small class="gq__hint">Фото бажано кольорове та без рук біля обличчя</small>
+		{#if avatarViaMessenger}
+			<div
+				class="gq__inline-messengers"
+				transition:slide={{ duration: 200 }}
+				data-testid="gq-photo-inline-messengers-panel"
+			>
+				<span class="gq__muted">Надішліть фото у зручний месенджер:</span>
+				<ContactMenuBody
+					testIdPrefix="gq-photo-inline-contact"
+					size="strip"
+					showGreeting={false}
+					pulseKey={messengerPulseKey}
+				/>
+			</div>
 		{/if}
 	</div>
 
 	<div class="gq__field">
-		<div class="gq__split-head">
-			<label for="gq-extra-avatar"><ImagePlus size={15} aria-hidden="true" /><span>Додаткові аватарки (опціонально)</span></label>
-			<span class="gq__counter">{extraAvatars.length} / {MAX_EXTRA_AVATARS}</span>
-		</div>
+		<label for="gq-extra-avatar"><ImagePlus size={15} aria-hidden="true" /><span>Додаткові аватарки (опціонально)</span></label>
 		<div class="gq__add-row">
 			<input
 				id="gq-extra-avatar"
@@ -256,10 +269,7 @@
 	</div>
 
 	<div class="gq__field">
-		<div class="gq__split-head">
-			<label for="gq-gallery-input"><Images size={15} aria-hidden="true" /><span>Галерея фотографій (опціонально — фото з вистав, репетицій, випуску)</span></label>
-			<span class="gq__counter">{galleryPhotos.length} / {MAX_GALLERY_PHOTOS}</span>
-		</div>
+		<label for="gq-gallery-input"><Images size={15} aria-hidden="true" /><span>Галерея фотографій (опціонально — фото з вистав, репетицій, випуску)</span></label>
 		<div class="gq__add-row gq__add-row--top">
 			<textarea
 				id="gq-gallery-input"

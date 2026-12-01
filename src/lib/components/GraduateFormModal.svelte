@@ -204,8 +204,8 @@
 
 	@container (max-width: 720px) {
 		.form-modal__header {
-			padding: 0.55rem 0.75rem;
-			gap: 0.45rem 0.5rem;
+			padding: 0.48rem 0.7rem;
+			gap: 0.4rem 0.5rem;
 		}
 
 		.form-modal__title-wrap {
@@ -237,7 +237,7 @@
 
 	@container (max-width: 640px) {
 		.form-modal__body {
-			padding: 0.5rem 0.75rem 0;
+			padding: 0.5rem 0 0;
 		}
 	}
 

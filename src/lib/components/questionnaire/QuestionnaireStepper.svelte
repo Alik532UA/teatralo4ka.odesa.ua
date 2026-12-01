@@ -11,8 +11,19 @@
 	let containerEl: HTMLElement | undefined = $state();
 
 	$effect(() => {
-		const active = containerEl?.querySelector<HTMLElement>(`[data-step="${step}"]`);
-		active?.scrollIntoView?.({ inline: 'nearest', block: 'nearest', behavior: 'smooth' });
+		if (!containerEl) return;
+		const active = containerEl.querySelector<HTMLElement>(`[data-step="${step}"]`);
+		if (!active) return;
+		const maxScroll = Math.max(0, containerEl.scrollWidth - containerEl.clientWidth);
+		if (maxScroll <= 0) return;
+		const activeRect = active.getBoundingClientRect();
+		const containerRect = containerEl.getBoundingClientRect();
+		const centeredLeft =
+			containerEl.scrollLeft +
+			(activeRect.left - containerRect.left) -
+			(containerRect.width - activeRect.width) / 2;
+		const targetLeft = Math.min(maxScroll, Math.max(0, centeredLeft));
+		containerEl.scrollTo?.({ left: targetLeft, behavior: 'smooth' });
 	});
 </script>
 
