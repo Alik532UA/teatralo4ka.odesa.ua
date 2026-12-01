@@ -31,7 +31,8 @@ export {
 	setDoc,
 	startAfter,
 	updateDoc,
-	where
+	where,
+	writeBatch
 } from 'firebase/firestore';
 
 /*

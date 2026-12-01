@@ -27,7 +27,7 @@
 	import { masterLabelKey, dualRoleMasterLabelKey } from '$lib/utils/masterLabel';
 	import GraduateFestivals from "$lib/components/GraduateFestivals.svelte";
 	import GraduateTheatres from "$lib/components/GraduateTheatres.svelte";
-	import GraduatePrivateContacts from "$lib/components/GraduatePrivateContacts.svelte";
+	import { hasPrivateContactsViewerHint } from "$lib/services/privateContactsVisibility.svelte";
 	import GroupMatesRow from "$lib/components/GroupMatesRow.svelte";
 	import GraduateBlockEmpty from "$lib/components/GraduateBlockEmpty.svelte";
 	import GroupPhotoBanner from "$lib/components/GroupPhotoBanner.svelte";
@@ -57,6 +57,7 @@
 	let { graduate, profile, headingId, heading = "h2" }: Props = $props();
 
 	let formModalOpen = $state(false);
+	let privateContactsHint = $state(false);
 
 	function syncFormUrl(open: boolean) {
 		if (!browser) return;
@@ -71,6 +72,7 @@
 
 	onMount(() => {
 		if (browser) {
+			privateContactsHint = hasPrivateContactsViewerHint();
 			const param = new URL(window.location.href).searchParams.get(
 				"form",
 			);
@@ -1020,7 +1022,11 @@
 				</ul>
 			{/if}
 
-			<GraduatePrivateContacts graduateId={graduate.id} />
+			{#if privateContactsHint}
+				{#await import('$lib/components/GraduatePrivateContacts.svelte') then { default: GraduatePrivateContacts }}
+					<GraduatePrivateContacts graduateId={graduate.id} />
+				{/await}
+			{/if}
 
 			<GraduateVideoButton videoUrl={profile?.videoUrl} title={graduate.name} />
 

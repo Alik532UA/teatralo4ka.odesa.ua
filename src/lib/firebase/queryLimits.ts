@@ -50,5 +50,5 @@ export const ADMIN_LIST_LIMIT = 500;
 /** Перелік користувачів в адмінці. */
 export const ADMIN_USERS_LIMIT = 500;
 
-/** Перелік приватних контактів випускників в адмінці. */
-export const ADMIN_CONTACTS_LIMIT = 1000;
+/** Розмір сторінки приватних контактів випускників в адмінці (курсорна пагінація). */
+export const ADMIN_CONTACTS_PAGE_SIZE = 200;

@@ -80,10 +80,10 @@
 			{/if}
 
 			{#if canViewContacts}
-				<div style="background: var(--bg-card); padding: 2rem; border-radius: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);" data-testid="admin-contacts-card-container">
-					<h2 style="margin-bottom: 1rem;">Приватні контакти випускників</h2>
-					<p style="margin-bottom: 1.5rem; opacity: 0.7;">Телефони, посилання на Telegram, імпорт CSV та перемикач показу на картках для адмінів.</p>
-					<a href={resolve('/admin/contacts')} class="btn btn-primary" data-testid="admin-contacts-btn">Відкрити контакти</a>
+				<div class="dash-card" data-testid="admin-contacts-card-container">
+					<h2>{$t('admin.dashboard.contactsTitle')}</h2>
+					<p>{$t('admin.dashboard.contactsDesc')}</p>
+					<a href={resolve('/admin/contacts')} class="btn btn-primary" data-testid="admin-contacts-btn">{$t('admin.dashboard.contactsBtn')}</a>
 				</div>
 			{/if}
 		</div>
@@ -115,6 +115,19 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr));
 		gap: 2rem;
+	}
+	.dash-card {
+		background: var(--bg-card);
+		padding: 2rem;
+		border-radius: 30px;
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+	}
+	.dash-card h2 {
+		margin-bottom: 1rem;
+	}
+	.dash-card p {
+		margin-bottom: 1.5rem;
+		opacity: 0.7;
 	}
 	@media (max-width: 600px) {
 		.admin-dashboard { padding: 32px 16px; }

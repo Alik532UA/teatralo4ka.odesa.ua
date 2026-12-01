@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Search, UserCheck, UserX, X } from 'lucide-svelte';
 	import { t } from 'svelte-i18n';
-	import graduatesIndex from '$lib/data/graduates.index.json';
-	import { graduatePhoto, type GraduateIndexEntry } from '$lib/data/graduates';
+	import { getGraduateById, getGraduatesSortedUk } from '$lib/data/graduateLookup';
+	import { graduatePhoto } from '$lib/data/graduates';
 
 	interface Props {
 		value: string;
@@ -13,11 +13,8 @@
 
 	let { value, onchange, compact = false, testId = 'admin-graduate-picker' }: Props = $props();
 
-	const GRADUATES = [...(graduatesIndex as GraduateIndexEntry[])].sort((a, b) =>
-		a.name.localeCompare(b.name, 'uk')
-	);
-	const BY_ID = new Map(GRADUATES.map((g) => [g.id, g]));
-
+	const uid = $props.id();
+	const listboxId = `${uid}-listbox`;
 	let query = $state('');
 	let open = $state(false);
 	let activeIndex = $state(0);
@@ -29,18 +26,19 @@
 		}
 	}
 
-	const selected = $derived(value ? BY_ID.get(value) : undefined);
+	const selected = $derived(getGraduateById(value));
 
 	const results = $derived.by(() => {
+		const all = getGraduatesSortedUk();
 		const q = query.trim().toLowerCase();
 		const list = q
-			? GRADUATES.filter(
+			? all.filter(
 					(g) =>
 						g.name.toLowerCase().includes(q) ||
 						g.id.toLowerCase().includes(q) ||
 						(g.graduationYear != null && String(g.graduationYear).includes(q))
 				)
-			: GRADUATES;
+			: all;
 		return list.slice(0, 14);
 	});
 
@@ -95,7 +93,7 @@
 					open = true;
 					query = '';
 				}}
-				title="Змінити випускника"
+				title={$t('admin.contacts.pickerChange')}
 			>
 				<span class="gp__selected-name">{selected.name}</span>
 				{#if selected.graduationYear}
@@ -106,8 +104,8 @@
 				type="button"
 				class="gp__clear"
 				onclick={() => selectGraduate('')}
-				aria-label={$t('common.clear', { default: 'Скинути привʼязку' })}
-				title="Прибрати привʼязку"
+				aria-label={$t('admin.contacts.pickerClear')}
+				title={$t('admin.contacts.pickerClear')}
 			>
 				<X size={14} aria-hidden="true" />
 			</button>
@@ -119,10 +117,14 @@
 				type="text"
 				class="gp__input"
 				bind:value={query}
-				placeholder={selected ? selected.name : 'Пошук за іменем або роком…'}
+				placeholder={selected ? selected.name : $t('admin.contacts.pickerPlaceholder')}
 				onfocus={() => (open = true)}
 				onkeydown={handleKeydown}
-				aria-label="Пошук випускника в реєстрі"
+				role="combobox"
+				aria-expanded={open}
+				aria-controls={listboxId}
+				aria-autocomplete="list"
+				aria-label={$t('admin.contacts.pickerSearchAria')}
 			/>
 			{#if query || (open && selected)}
 				<button
@@ -133,7 +135,7 @@
 						if (selected) open = false;
 					}}
 					aria-label={$t('common.close')}
-					title="Закрити пошук"
+					title={$t('admin.contacts.pickerCloseSearch')}
 				>
 					<X size={14} aria-hidden="true" />
 				</button>
@@ -142,21 +144,25 @@
 	{/if}
 
 	{#if open}
-		<div class="gp__dropdown" role="listbox" aria-label="Список випускників">
+		<div id={listboxId} class="gp__dropdown" role="listbox" aria-label={$t('admin.contacts.pickerListAria')}>
 			<button
 				type="button"
+				role="option"
+				aria-selected={!value}
 				class="gp__option gp__option--none"
 				onclick={() => selectGraduate('')}
 			>
 				<UserX size={14} aria-hidden="true" />
-				<span>Без привʼязки до профілю в реєстрі</span>
+				<span>{$t('admin.contacts.pickerNone')}</span>
 			</button>
 			{#if results.length === 0}
-				<div class="gp__empty">Збігів у реєстрі не знайдено</div>
+				<div class="gp__empty">{$t('admin.contacts.pickerEmpty')}</div>
 			{:else}
 				{#each results as g, idx (g.id)}
 					<button
 						type="button"
+						role="option"
+						aria-selected={g.id === value}
 						class="gp__option"
 						class:is-highlighted={idx === activeIndex}
 						class:is-chosen={g.id === value}

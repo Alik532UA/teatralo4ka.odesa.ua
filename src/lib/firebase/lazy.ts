@@ -90,6 +90,12 @@ const LIGHTHOUSE_SDK = {
 	setDoc: (() => Promise.resolve()) as unknown as SDK['setDoc'],
 	updateDoc: (() => Promise.resolve()) as unknown as SDK['updateDoc'],
 	deleteDoc: (() => Promise.resolve()) as unknown as SDK['deleteDoc'],
+	writeBatch: (() => ({
+		set: () => {},
+		update: () => {},
+		delete: () => {},
+		commit: () => Promise.resolve()
+	})) as unknown as SDK['writeBatch'],
 	serverTimestamp: (() => ({})) as unknown as SDK['serverTimestamp']
 } as unknown as SDK;
 

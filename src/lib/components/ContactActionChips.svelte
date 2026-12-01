@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { asset } from '$app/paths';
 	import { Check, Copy, Phone } from 'lucide-svelte';
+	import { t } from 'svelte-i18n';
 	import {
 		formatPhoneDisplay,
 		phoneTelegramHref,
@@ -29,14 +30,22 @@
 	}: Props = $props();
 
 	let copiedVal = $state('');
+	let copyTimer: ReturnType<typeof setTimeout> | undefined;
 	const hiddenSet = $derived(new Set(hiddenTelegramPhones));
+
+	$effect(() => {
+		return () => {
+			if (copyTimer) clearTimeout(copyTimer);
+		};
+	});
 
 	async function copyText(val: string) {
 		try {
 			await navigator.clipboard.writeText(val);
 			copiedVal = val;
 			onCopy?.(val);
-			setTimeout(() => {
+			if (copyTimer) clearTimeout(copyTimer);
+			copyTimer = setTimeout(() => {
 				if (copiedVal === val) copiedVal = '';
 			}, 2000);
 		} catch {
@@ -49,7 +58,7 @@
 	{#each phones as phone (phone)}
 		<li class="cac-row">
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-			<a href={phoneTelHref(phone)} class="cac-chip" rel="external" title="Зателефонувати" data-testid="{testIdPrefix}-phone-link">
+			<a href={phoneTelHref(phone)} class="cac-chip" rel="external" title={$t('admin.contacts.callTitle')} data-testid="{testIdPrefix}-phone-link">
 				<Phone size={13} aria-hidden="true" />
 				<span>{formatPhoneDisplay(phone)}</span>
 			</a>
@@ -60,8 +69,8 @@
 					class="cac-guess"
 					target="_blank"
 					rel="external noopener noreferrer"
-					title="Спроба пошуку в Telegram за номером (акаунт не підтверджено)"
-					aria-label={`Спробувати знайти в Telegram за номером ${phone} (не підтверджено)`}
+					title={$t('admin.contacts.tgGuessTitle')}
+					aria-label={$t('admin.contacts.tgGuessAria', { values: { phone } })}
 					data-testid="{testIdPrefix}-tg-guess-link"
 				>
 					<img src={asset('/social_media/social_media_telegram_se512.svg')} alt="" width="14" height="14" aria-hidden="true" />
@@ -73,8 +82,8 @@
 				class="cac-copy"
 				class:is-copied={copiedVal === phone}
 				onclick={() => copyText(phone)}
-				aria-label={`Скопіювати номер ${phone}`}
-				title="Скопіювати номер"
+				aria-label={$t('admin.contacts.copyPhoneAria', { values: { phone } })}
+				title={$t('admin.contacts.copyPhoneTitle')}
 				data-testid="{testIdPrefix}-copy-phone-btn"
 			>
 				{#if copiedVal === phone}
@@ -94,7 +103,7 @@
 				class="cac-chip cac-chip--tg"
 				target="_blank"
 				rel="external noopener noreferrer"
-				title={`Підтверджений Telegram @${tg}`}
+				title={$t('admin.contacts.tgConfirmedTitle', { values: { handle: tg } })}
 				data-testid="{testIdPrefix}-handle-link"
 			>
 				<img src={asset('/social_media/social_media_telegram_se512.svg')} alt="" width="14" height="14" aria-hidden="true" />
@@ -105,8 +114,8 @@
 				class="cac-copy"
 				class:is-copied={copiedVal === `@${tg}`}
 				onclick={() => copyText(`@${tg}`)}
-				aria-label={`Скопіювати Telegram @${tg}`}
-				title="Скопіювати"
+				aria-label={$t('admin.contacts.copyTgAria', { values: { handle: tg } })}
+				title={$t('admin.contacts.copyTitle')}
 				data-testid="{testIdPrefix}-copy-handle-btn"
 			>
 				{#if copiedVal === `@${tg}`}
@@ -145,22 +154,22 @@
 		border: var(--hairline-width) solid var(--border-main); background: transparent; color: var(--text-muted); cursor: pointer;
 	}
 	.cac-copy:hover { color: var(--text-main); border-color: var(--accent-primary); }
-	.cac-copy.is-copied { color: #16a34a; border-color: #16a34a; }
+	.cac-copy.is-copied { color: var(--status-success); border-color: var(--status-success); }
 	.cac-list--galaxy .cac-chip {
-		font-size: 0.78rem; color: var(--galaxy-text, #f8fafc);
-		border-color: color-mix(in srgb, var(--galaxy-accent, #7dd3fc) 32%, transparent);
-		background: color-mix(in srgb, var(--galaxy-accent, #7dd3fc) 12%, transparent);
+		font-size: 0.78rem; color: var(--galaxy-text);
+		border-color: color-mix(in srgb, var(--galaxy-accent) 32%, transparent);
+		background: color-mix(in srgb, var(--galaxy-accent) 12%, transparent);
 	}
-	.cac-list--galaxy .cac-chip:hover { border-color: var(--galaxy-accent, #7dd3fc); }
+	.cac-list--galaxy .cac-chip:hover { border-color: var(--galaxy-accent); }
 	.cac-list--galaxy .cac-guess {
-		color: var(--galaxy-muted, #94a3b8);
-		border-color: color-mix(in srgb, var(--galaxy-muted, #94a3b8) 38%, transparent);
-		background: color-mix(in srgb, var(--galaxy-muted, #94a3b8) 10%, transparent);
+		color: var(--galaxy-muted);
+		border-color: color-mix(in srgb, var(--galaxy-muted) 38%, transparent);
+		background: color-mix(in srgb, var(--galaxy-muted) 10%, transparent);
 	}
-	.cac-list--galaxy .cac-guess:hover { color: var(--galaxy-text, #f8fafc); border-color: var(--galaxy-muted, #94a3b8); }
+	.cac-list--galaxy .cac-guess:hover { color: var(--galaxy-text); border-color: var(--galaxy-muted); }
 	.cac-list--galaxy .cac-copy {
-		width: 1.6rem; height: 1.6rem; color: var(--galaxy-muted, #94a3b8);
-		border-color: color-mix(in srgb, var(--galaxy-muted, #94a3b8) 32%, transparent);
+		width: 1.6rem; height: 1.6rem; color: var(--galaxy-muted);
+		border-color: color-mix(in srgb, var(--galaxy-muted) 32%, transparent);
 	}
-	.cac-list--galaxy .cac-copy:hover { color: var(--galaxy-text, #f8fafc); border-color: var(--galaxy-accent, #7dd3fc); }
+	.cac-list--galaxy .cac-copy:hover { color: var(--galaxy-text); border-color: var(--galaxy-accent); }
 </style>

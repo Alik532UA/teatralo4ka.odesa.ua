@@ -1,4 +1,5 @@
-import graduatesIndex from '$lib/data/graduates.index.json';
+import { CONTACT_IMPORT_ALIASES } from '$lib/data/contactImportAliases';
+import { ALL_GRADUATES, getGraduateById } from '$lib/data/graduateLookup';
 import type { GraduateIndexEntry } from '$lib/data/graduates';
 import {
 	normalizePhoneNumber,
@@ -18,9 +19,6 @@ export interface CsvContactDraft {
 	matchKind: 'id' | 'exact' | 'alias' | 'manual' | 'unmatched';
 	candidates: { id: string; name: string; graduationYear: number | null }[];
 }
-
-const GRADUATES = graduatesIndex as GraduateIndexEntry[];
-const BY_ID = new Map(GRADUATES.map((g) => [g.id, g]));
 
 function foldName(raw: string): string {
 	return raw
@@ -44,41 +42,35 @@ function phoneticFold(raw: string): string {
 		.replace(/э/g, 'е');
 }
 
-const KNOWN_ALIASES: Record<string, string> = {
-	'марина вішталюк(суханова)': 'maryna-sukhanova',
-	'индичанская александра (морозова)': 'oleksandra-indichanska-morozova',
-	'разуменко дима': 'dmytro-rozumenko',
-	'долгожив виктория': 'viktoriia-dolhozhyv',
-	'рыбакова надежда': 'nadiia-rybakova',
-	'ткач мария (лысая )': 'mariia-tkach-lysa',
-	'марина перегуд': 'maryna-perehud',
-	'антон бабіч': 'anton-babich',
-	"дар'я діас валдес": 'daria-dias-valdes-isachkina',
-	'кирилл чеканов': 'kyryll-chekanov',
-	'камелевська танюха)': 'tetiana-kamelevska',
-	'злата скальская': 'zlata-skalska',
-	'рыбальченко даниэла': 'daniela-rybalchenko',
-	'козлова алёна': 'alona-kozlova',
-	'козлова алена': 'alona-kozlova',
-	'дария кулиш': 'dariia-kulish',
-	'михайлова марія (діденко)': 'mariia-mykhailova-didenko',
-	'дарья рыбальченко': 'daria-rybalchenko',
-	'женя лысенко': 'yevhen-lysenko',
-	"дар'я гуревич": 'dar-ia-hurevych',
-	'алла колесник': 'alla-kolesnyk',
-	'чалчинська анастасія олегівна': 'anastasiia-chalchynska',
-	'колесниченко лиза': 'yelyzaveta-kolesnichenko',
-	'ольга полякова': 'olha-poliakova',
-	'кирилл карачебан': 'kyrylo-karacheban',
-	'слівка крістіна (співак)': 'kristina-slivka-spivak',
-	'oleg vizitey': 'oleh-vizitiei',
-	'ославська христя': 'khrystia-oslavska',
-	'крістіян/ яновська': 'daria-kristiian',
-	'єлизавета широкова': 'yelyzaveta-maliuzhenko',
-	'кирил стоянов': 'kyrylo-stoianov',
-	"євгенія осадча бур'ян": 'yevheniia-burian',
-	'наталя воронюк': 'nataliia-voroniuk'
-};
+interface SearchIndex {
+	byFoldedName: Map<string, GraduateIndexEntry[]>;
+	phoneticEntries: { entry: GraduateIndexEntry; phonetic: string }[];
+}
+
+let searchIndexCache: SearchIndex | null = null;
+
+function getSearchIndex(): SearchIndex {
+	if (searchIndexCache) return searchIndexCache;
+	const byFoldedName = new Map<string, GraduateIndexEntry[]>();
+	const addKey = (k: string, g: GraduateIndexEntry) => {
+		const list = byFoldedName.get(k);
+		if (list) list.push(g);
+		else byFoldedName.set(k, [g]);
+	};
+	const phoneticEntries: { entry: GraduateIndexEntry; phonetic: string }[] = [];
+
+	for (const g of ALL_GRADUATES) {
+		const folded = foldName(g.name);
+		addKey(folded, g);
+		const parts = folded.split(' ');
+		if (parts.length === 2) {
+			addKey(`${parts[1]} ${parts[0]}`, g);
+		}
+		phoneticEntries.push({ entry: g, phonetic: phoneticFold(g.name) });
+	}
+	searchIndexCache = { byFoldedName, phoneticEntries };
+	return searchIndexCache;
+}
 
 /** Розбір RFC-4180 CSV із підтримкою лапок і переносів усередині комірок. */
 export function parseCsvMatrix(text: string): string[][] {
@@ -134,31 +126,30 @@ function matchGraduate(name: string, explicitId: string): {
 	candidates: CsvContactDraft['candidates'];
 } {
 	const id = explicitId.trim();
-	if (id && BY_ID.has(id)) {
+	if (id && getGraduateById(id)) {
 		return { graduateId: id, matchKind: 'id', candidates: [] };
 	}
 
 	const folded = foldName(name);
-	if (folded in KNOWN_ALIASES && BY_ID.has(KNOWN_ALIASES[folded])) {
-		return { graduateId: KNOWN_ALIASES[folded], matchKind: 'alias', candidates: [] };
+	const aliasId = CONTACT_IMPORT_ALIASES[folded];
+	if (aliasId && getGraduateById(aliasId)) {
+		return { graduateId: aliasId, matchKind: 'alias', candidates: [] };
 	}
 
-	const exact = GRADUATES.filter((g) => {
-		const gn = foldName(g.name);
-		if (gn === folded) return true;
-		const parts = gn.split(' ');
-		return parts.length === 2 && `${parts[1]} ${parts[0]}` === folded;
-	});
+	const index = getSearchIndex();
+	const exact = index.byFoldedName.get(folded) ?? [];
 	if (exact.length === 1) {
 		return { graduateId: exact[0].id, matchKind: 'exact', candidates: [] };
 	}
 
 	const phon = phoneticFold(name);
 	const tokens = phon.split(' ').filter((t) => t.length > 2);
-	const tokenMatches = GRADUATES.filter((g) => {
-		const gp = phoneticFold(g.name);
-		return tokens.length > 0 && tokens.every((t) => gp.includes(t));
-	});
+	const tokenMatches =
+		tokens.length > 0
+			? index.phoneticEntries
+					.filter((item) => tokens.every((t) => item.phonetic.includes(t)))
+					.map((item) => item.entry)
+			: [];
 	if (tokenMatches.length === 1) {
 		return { graduateId: tokenMatches[0].id, matchKind: 'exact', candidates: [] };
 	}
@@ -212,7 +203,7 @@ export function parseGraduateContactsCsv(text: string): CsvContactDraft[] {
 		if (!csvName || (phones.length === 0 && telegrams.length === 0)) continue;
 
 		const match = matchGraduate(csvName, rawId);
-		const grad = match.graduateId ? BY_ID.get(match.graduateId) : undefined;
+		const grad = getGraduateById(match.graduateId);
 		const key = match.graduateId || `unmatched:${foldName(csvName)}`;
 		const prev = byKey.get(key);
 		if (prev) {

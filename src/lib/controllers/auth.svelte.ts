@@ -1,8 +1,11 @@
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth, db } from "../firebase/config";
 import { doc, getDoc, setDoc, deleteDoc, type DocumentReference } from "firebase/firestore";
-import { normalizeProfile, projectIdsFor } from "../services/userProfile";
+import { canViewGraduateContacts, normalizeProfile, projectIdsFor } from "../services/userProfile";
+import { graduateContactsService } from "../services/graduateContacts.svelte";
 import { errorLogger } from "../services/errorLogger";
+
+const PROJECT_ID = import.meta.env.VITE_PROJECT_ID || "teatralo4ka";
 
 export interface ProjectAccess {
   role: 'admin' | 'moderator' | 'assistant';
@@ -111,8 +114,14 @@ class AuthService {
         }
 
         this.profile = profile;
+        graduateContactsService.applyViewerAuth(
+          u.uid,
+          u.email ?? null,
+          canViewGraduateContacts(profile, PROJECT_ID)
+        );
       } else {
         this.profile = null;
+        graduateContactsService.applyViewerAuth(null, null, false);
       }
       this.loading = false;
       this._resolveInit();
@@ -135,6 +144,7 @@ class AuthService {
     this.user = null;
     this.profile = null;
     this.loading = false;
+    graduateContactsService.applyViewerAuth(null, null, false);
   }
 
   get isAuthenticated() {

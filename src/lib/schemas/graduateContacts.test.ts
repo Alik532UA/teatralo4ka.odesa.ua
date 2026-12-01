@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { GraduateContactSchema } from './graduateContacts';
+import { GraduateContactSchema, normalizeGraduateContact } from './graduateContacts';
 
-describe('GraduateContactSchema', () => {
+describe('GraduateContactSchema & normalizeGraduateContact', () => {
 	it('приймає коректний запис контакту', () => {
 		const res = GraduateContactSchema.safeParse({
 			graduateId: 'volodymyr-chalchynskyi',
@@ -20,19 +20,28 @@ describe('GraduateContactSchema', () => {
 		}
 	});
 
-	it('підставляє порожній hiddenTelegramPhones для старих документів без цього поля', () => {
-		const res = GraduateContactSchema.safeParse({
+	it('схема не підставляє типові масиви сама, а normalizeGraduateContact заповнює порожні', () => {
+		const raw = {
 			name: 'Старий запис',
 			phones: ['+380930000000']
-		});
-		expect(res.success).toBe(true);
-		if (res.success) {
-			expect(res.data.hiddenTelegramPhones).toEqual([]);
+		};
+		const parsed = GraduateContactSchema.safeParse(raw);
+		expect(parsed.success).toBe(true);
+		if (parsed.success) {
+			expect(parsed.data.hiddenTelegramPhones).toBeUndefined();
+			expect(parsed.data.telegrams).toBeUndefined();
 		}
+
+		const normalized = normalizeGraduateContact(raw);
+		expect(normalized).not.toBeNull();
+		expect(normalized?.phones).toEqual(['+380930000000']);
+		expect(normalized?.hiddenTelegramPhones).toEqual([]);
+		expect(normalized?.telegrams).toEqual([]);
 	});
 
 	it('відкидає порожнє імʼя або завелику примітку', () => {
 		expect(GraduateContactSchema.safeParse({ name: '' }).success).toBe(false);
+		expect(normalizeGraduateContact({ name: '' })).toBeNull();
 		expect(
 			GraduateContactSchema.safeParse({
 				name: 'Тест',

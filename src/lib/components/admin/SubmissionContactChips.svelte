@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Save } from 'lucide-svelte';
+	import { t } from 'svelte-i18n';
 	import ContactActionChips from '$lib/components/ContactActionChips.svelte';
 	import { authService } from '$lib/controllers/auth.svelte';
 	import { toast } from '$lib/controllers/toast.svelte';
@@ -33,9 +34,9 @@
 				note: parsed.note,
 				source: 'submission'
 			});
-			toast.success('Контакти збережено у приватну базу випускників!');
+			toast.success($t('admin.contacts.savedToContacts'));
 		} catch (e) {
-			toast.error(e instanceof Error ? e.message : 'Не вдалося зберегти контакти.');
+			toast.error(e instanceof Error ? e.message : $t('admin.contacts.saveToContactsError'));
 		} finally {
 			saving = false;
 		}
@@ -50,11 +51,12 @@
 				phones={parsed.phones}
 				telegrams={parsed.telegrams}
 				testIdPrefix="admin-sub-contact"
-				onCopy={() => onCopy(contact, 'Контакт скопійовано!')}
+				onCopy={() => onCopy(contact, $t('admin.contacts.copied'))}
 			/>
 			{#if canSaveContact}
 				<button type="button" class="btn btn-primary btn-sm" disabled={saving} onclick={saveToContacts}>
-					<Save size={13} aria-hidden="true" /><span>{saving ? 'Збереження…' : 'У базу контактів'}</span>
+					<Save size={13} aria-hidden="true" />
+					<span>{saving ? $t('admin.contacts.saving') : $t('admin.contacts.saveToContacts')}</span>
 				</button>
 			{/if}
 		</div>

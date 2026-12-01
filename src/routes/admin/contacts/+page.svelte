@@ -14,15 +14,12 @@
 		Search,
 		Trash2
 	} from 'lucide-svelte';
+	import { t } from 'svelte-i18n';
 	import { authService } from '$lib/controllers/auth.svelte';
 	import { toast } from '$lib/controllers/toast.svelte';
-	import {
-		graduateAddress,
-		graduatePhoto,
-		graduateProfilePath,
-		type GraduateIndexEntry
-	} from '$lib/data/graduates';
-	import graduatesIndex from '$lib/data/graduates.index.json';
+	import { getGraduateById } from '$lib/data/graduateLookup';
+	import { graduateAddress, graduatePhoto, graduateProfilePath } from '$lib/data/graduates';
+	import { ADMIN_CONTACTS_PAGE_SIZE } from '$lib/firebase/queryLimits';
 	import { localeFromPath, localizedPath } from '$lib/i18n/routing';
 	import type { GraduateContact } from '$lib/schemas/graduateContacts';
 	import { graduateContactsService } from '$lib/services/graduateContacts.svelte';
@@ -33,12 +30,14 @@
 	import ContactsCsvImport from '$lib/components/admin/ContactsCsvImport.svelte';
 
 	const PROJECT_ID = import.meta.env.VITE_PROJECT_ID || 'teatralo4ka';
-	const BY_ID = new Map((graduatesIndex as GraduateIndexEntry[]).map((g) => [g.id, g]));
 
 	const canView = $derived(canViewGraduateContacts(authService.profile, PROJECT_ID));
 
 	let items = $state<GraduateContact[]>([]);
 	let loading = $state(true);
+	let loadingMore = $state(false);
+	let hasMore = $state(false);
+	let nextCursor = $state<unknown | null>(null);
 	let errorMsg = $state('');
 	let queryText = $state('');
 	let filterMode = $state<'all' | 'phone' | 'telegram' | 'unlinked'>('all');
@@ -55,11 +54,56 @@
 		loading = true;
 		errorMsg = '';
 		try {
-			items = await graduateContactsService.listAll();
+			const res = await graduateContactsService.listPage({ pageSize: ADMIN_CONTACTS_PAGE_SIZE });
+			items = res.items;
+			nextCursor = res.nextCursor;
+			hasMore = res.hasMore;
 		} catch (e) {
-			errorMsg = e instanceof Error ? e.message : 'Не вдалося завантажити контакти.';
+			errorMsg = e instanceof Error ? e.message : $t('admin.contacts.loadError');
 		} finally {
 			loading = false;
+		}
+	}
+
+	async function loadMore() {
+		if (!hasMore || !nextCursor || loadingMore) return;
+		loadingMore = true;
+		errorMsg = '';
+		try {
+			const res = await graduateContactsService.listPage({
+				pageSize: ADMIN_CONTACTS_PAGE_SIZE,
+				cursor: nextCursor
+			});
+			const seen = new Set(items.map((i) => i.id));
+			items = [...items, ...res.items.filter((i) => !seen.has(i.id))];
+			nextCursor = res.nextCursor;
+			hasMore = res.hasMore;
+		} catch (e) {
+			errorMsg = e instanceof Error ? e.message : $t('admin.contacts.loadError');
+		} finally {
+			loadingMore = false;
+		}
+	}
+
+	async function loadAllRemaining() {
+		if (!hasMore || loadingMore) return;
+		loadingMore = true;
+		errorMsg = '';
+		try {
+			while (hasMore && nextCursor) {
+				const res = await graduateContactsService.listPage({
+					pageSize: ADMIN_CONTACTS_PAGE_SIZE,
+					cursor: nextCursor
+				});
+				const seen = new Set(items.map((i) => i.id));
+				items = [...items, ...res.items.filter((i) => !seen.has(i.id))];
+				nextCursor = res.nextCursor;
+				hasMore = res.hasMore;
+			}
+		} catch (e) {
+			errorMsg = e instanceof Error ? e.message : $t('admin.contacts.loadError');
+		} finally {
+			loadingMore = false;
 		}
 	}
 
@@ -94,20 +138,20 @@
 	});
 
 	function profileHref(graduateId: string | undefined): string | null {
-		const grad = graduateId ? BY_ID.get(graduateId) : undefined;
+		const grad = getGraduateById(graduateId);
 		if (!grad) return null;
 		return localizedPath(graduateProfilePath(graduateAddress(grad)), localeFromPath(page.url.pathname));
 	}
 
 	async function handleDelete(item: GraduateContact) {
 		if (!item.id) return;
-		if (!(await toast.confirm(`Видалити контакти для «${item.name}»?`))) return;
+		if (!(await toast.confirm($t('admin.contacts.confirmDelete', { values: { name: item.name } })))) return;
 		try {
 			await graduateContactsService.remove(item.id, item.graduateId);
 			items = items.filter((x) => x.id !== item.id);
-			toast.success('Контакт видалено');
+			toast.success($t('admin.contacts.deleted'));
 		} catch (e) {
-			toast.error(e instanceof Error ? e.message : 'Помилка видалення.');
+			toast.error(e instanceof Error ? e.message : $t('admin.contacts.deleteError'));
 		}
 	}
 </script>
@@ -117,21 +161,21 @@
 		<div class="ch-head__left">
 			<a href={resolve('/admin')} class="btn btn-outline btn-sm">
 				<ArrowLeft size={16} aria-hidden="true" />
-				<span>Назад в адмінку</span>
+				<span>{$t('admin.contacts.back')}</span>
 			</a>
-			<h1>Приватні контакти випускників</h1>
-			{#if !loading}<span class="ch-count">{items.length}</span>{/if}
+			<h1>{$t('admin.contacts.title')}</h1>
+			{#if !loading}<span class="ch-count">{items.length}{hasMore ? '+' : ''}</span>{/if}
 		</div>
 
 		{#if canView}
 			<div class="ch-head__actions">
 				<button type="button" class="btn btn-primary btn-sm" onclick={() => { editingItem = null; showCsvImport = false; }}>
-					<Plus size={16} aria-hidden="true" /><span>Додати</span>
+					<Plus size={16} aria-hidden="true" /><span>{$t('admin.contacts.add')}</span>
 				</button>
 				<button type="button" class="btn btn-outline btn-sm" onclick={() => { showCsvImport = !showCsvImport; editingItem = undefined; }}>
-					<FileSpreadsheet size={16} aria-hidden="true" /><span>Імпорт CSV</span>
+					<FileSpreadsheet size={16} aria-hidden="true" /><span>{$t('admin.contacts.importCsv')}</span>
 				</button>
-				<button type="button" class="btn btn-outline btn-sm" onclick={load} disabled={loading} aria-label="Оновити">
+				<button type="button" class="btn btn-outline btn-sm" onclick={load} disabled={loading} aria-label={$t('admin.contacts.refresh')}>
 					<RefreshCw size={16} aria-hidden="true" />
 				</button>
 			</div>
@@ -139,9 +183,9 @@
 	</div>
 
 	{#if authService.loading}
-		<p>Перевірка доступу…</p>
+		<p>{$t('admin.contacts.checkingAccess')}</p>
 	{:else if !canView}
-		<p class="ch-error">У вас немає доступу до приватних контактів випускників. Зверніться до суперадміністратора.</p>
+		<p class="ch-error">{$t('admin.contacts.noAccess')}</p>
 	{:else}
 		<label class="ch-visibility-card switch-label" data-testid="admin-contacts-visibility-checkbox">
 			<input
@@ -153,8 +197,8 @@
 			<span class="switch-slider"></span>
 			<Eye size={18} aria-hidden="true" />
 			<div>
-				<strong>Показувати на сторінках випускників (лише для мене)</strong>
-				<p>Звичайні відвідувачі сайту цих номерів не бачать ніколи. Вимикайте цей перемикач перед записом екрана або скріншотами.</p>
+				<strong>{$t('admin.contacts.visibilityTitle')}</strong>
+				<p>{$t('admin.contacts.visibilityDesc')}</p>
 			</div>
 		</label>
 
@@ -173,10 +217,15 @@
 		<div class="ch-controls">
 			<label class="ch-search">
 				<Search size={16} aria-hidden="true" />
-				<input type="search" bind:value={queryText} placeholder="Пошук за іменем, номером чи Telegram…" />
+				<input type="search" bind:value={queryText} placeholder={$t('admin.contacts.searchPlaceholder')} />
 			</label>
 			<div class="ch-filters">
-				{#each [['all', 'Усі'], ['phone', 'З телефоном'], ['telegram', 'З Telegram'], ['unlinked', 'Без профілю']] as const as [key, lbl] (key)}
+				{#each [
+					['all', $t('admin.contacts.filterAll')],
+					['phone', $t('admin.contacts.filterPhone')],
+					['telegram', $t('admin.contacts.filterTelegram')],
+					['unlinked', $t('admin.contacts.filterUnlinked')]
+				] as const as [key, lbl] (key)}
 					<button type="button" class="ch-pill" class:is-active={filterMode === key} onclick={() => (filterMode = key)}>
 						<span>{lbl}</span>
 						<span class="ch-pill__count">{filterCounts[key]}</span>
@@ -185,16 +234,30 @@
 			</div>
 		</div>
 
+		{#if hasMore && !loading}
+			<div class="ch-partial-banner" data-testid="admin-contacts-partial-banner">
+				<span>{$t('admin.contacts.partialNotice', { values: { count: items.length } })}</span>
+				<div class="ch-partial-banner__actions">
+					<button type="button" class="btn btn-outline btn-sm" disabled={loadingMore} onclick={loadMore} data-testid="admin-contacts-load-more-btn">
+						{$t('admin.contacts.loadMore')}
+					</button>
+					<button type="button" class="btn btn-outline btn-sm" disabled={loadingMore} onclick={loadAllRemaining} data-testid="admin-contacts-load-all-btn">
+						{$t('admin.contacts.loadAll')}
+					</button>
+				</div>
+			</div>
+		{/if}
+
 		{#if errorMsg}<p class="ch-error">{errorMsg}</p>{/if}
 
 		{#if loading}
-			<div class="ch-loading"><Loader2 size={22} class="spinner" aria-hidden="true" /><span>Завантаження…</span></div>
+			<div class="ch-loading"><Loader2 size={22} class="spinner" aria-hidden="true" /><span>{$t('admin.contacts.loading')}</span></div>
 		{:else if filtered.length === 0}
-			<p class="ch-empty">Контактів не знайдено.</p>
+			<p class="ch-empty">{$t('admin.contacts.empty')}</p>
 		{:else}
 			<div class="ch-list">
 				{#each filtered as item (item.id)}
-					{@const grad = item.graduateId ? BY_ID.get(item.graduateId) : undefined}
+					{@const grad = getGraduateById(item.graduateId)}
 					{@const href = profileHref(item.graduateId)}
 					<article class="ch-card" data-testid="admin-contact-row">
 						<div class="ch-card__top">
@@ -223,18 +286,18 @@
 									{/if}
 									<div class="ch-sub">
 										{#if grad?.graduationYear}
-											<span class="ch-year">Випуск {grad.graduationYear}</span>
+											<span class="ch-year">{$t('admin.contacts.graduationYear', { values: { year: grad.graduationYear } })}</span>
 										{:else if !item.graduateId}
-											<span class="ch-tag">Без профілю</span>
+											<span class="ch-tag">{$t('admin.contacts.unlinkedTag')}</span>
 										{/if}
 									</div>
 								</div>
 							</div>
 							<div class="ch-card__btns">
-								<button type="button" class="ch-icon-btn" onclick={() => { editingItem = item; showCsvImport = false; }} aria-label="Редагувати контакт" title="Редагувати">
+								<button type="button" class="ch-icon-btn" onclick={() => { editingItem = item; showCsvImport = false; }} aria-label={$t('admin.contacts.edit')} title={$t('admin.contacts.edit')}>
 									<Pencil size={15} aria-hidden="true" />
 								</button>
-								<button type="button" class="ch-icon-btn ch-icon-btn--danger" onclick={() => handleDelete(item)} aria-label="Видалити контакт" title="Видалити">
+								<button type="button" class="ch-icon-btn ch-icon-btn--danger" onclick={() => handleDelete(item)} aria-label={$t('admin.contacts.delete')} title={$t('admin.contacts.delete')}>
 									<Trash2 size={15} aria-hidden="true" />
 								</button>
 							</div>
@@ -253,6 +316,14 @@
 					</article>
 				{/each}
 			</div>
+
+			{#if hasMore}
+				<div class="ch-load-more">
+					<button type="button" class="btn btn-outline" disabled={loadingMore} onclick={loadMore}>
+						{loadingMore ? $t('admin.contacts.loading') : $t('admin.contacts.loadMore')}
+					</button>
+				</div>
+			{/if}
 		{/if}
 	{/if}
 </section>
@@ -301,6 +372,13 @@
 	}
 	.ch-pill.is-active { background: var(--accent-primary); color: var(--text-on-accent); border-color: var(--accent-primary); }
 	.ch-pill.is-active .ch-pill__count { background: color-mix(in srgb, var(--text-on-accent) 20%, transparent); color: var(--text-on-accent); }
+	.ch-partial-banner {
+		display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+		padding: 0.7rem 1rem; border-radius: 0.85rem; margin-bottom: 1rem;
+		border: 1px dashed var(--warning-color); background: color-mix(in srgb, var(--warning-color) 10%, var(--bg-card));
+		font-size: 0.88rem;
+	}
+	.ch-partial-banner__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 	.ch-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 0.85rem; }
 	.ch-card {
 		background: var(--bg-card); border: var(--hairline-width) solid var(--border-main);
@@ -324,14 +402,15 @@
 	.ch-name-plain { font-size: 0.96rem; color: var(--text-title); }
 	.ch-sub { display: flex; align-items: center; gap: 0.35rem; }
 	.ch-year { font-size: 0.75rem; color: var(--text-muted); }
-	.ch-tag { font-size: 0.72rem; padding: 0.08rem 0.45rem; border-radius: 9999px; background: rgb(245 158 11 / 0.18); color: #d97706; }
+	.ch-tag { font-size: 0.72rem; padding: 0.08rem 0.45rem; border-radius: 9999px; background: color-mix(in srgb, var(--warning-color) 18%, transparent); color: var(--warning-color); }
 	.ch-card__btns { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
 	.ch-icon-btn {
 		display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 9999px;
 		border: var(--hairline-width) solid var(--border-main); background: transparent; color: var(--text-main); cursor: pointer;
 	}
-	.ch-icon-btn--danger { color: #ef4444; }
+	.ch-icon-btn--danger { color: var(--status-danger); }
 	.ch-note { margin: 0; font-size: 0.82rem; opacity: 0.8; }
-	.ch-error { color: #ef4444; }
+	.ch-error { color: var(--status-danger); }
 	.ch-loading { display: flex; align-items: center; gap: 0.6rem; padding: 1.5rem 0; }
+	.ch-load-more { display: flex; justify-content: center; margin-top: 1.5rem; }
 </style>
