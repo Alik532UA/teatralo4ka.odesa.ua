@@ -1,7 +1,11 @@
 <script lang="ts">
+	import { browser } from '$app/environment';
+	import { tick } from 'svelte';
 	import { Loader2 } from 'lucide-svelte';
 	import { asset } from '$app/paths';
 	import { computeYearGridLayout, splitYearsIntoRows } from '$lib/utils/yearGridLayout';
+	import { computeAvatarGridSize } from '$lib/utils/avatarGridLayout';
+	import { animateYearPickAndAvatars, prefersReducedMotion } from '$lib/utils/questionnaireAnimations';
 	import QuestionnaireYearPicker from './QuestionnaireYearPicker.svelte';
 	import type { GraduateIndexEntry } from '$lib/data/graduates';
 	import type { SubmissionVariant } from '$lib/schemas/submissions';
@@ -33,22 +37,92 @@
 	}: Props = $props();
 
 	function initials(fullName: string): string {
-		return fullName
-			.split(/\s+/)
-			.slice(0, 2)
-			.map((w) => w[0] ?? '')
-			.join('')
-			.toUpperCase();
+		return fullName.split(/\s+/).slice(0, 2).map((w) => w[0] ?? '').join('').toUpperCase();
 	}
 
-	function selectYear(y: number | null) {
+	let basicsEl = $state<HTMLElement | null>(null);
+	let pendingHeroFromRect: DOMRect | null = null;
+	let lastAnimatedAvatarYear: number | null = null;
+
+	function selectYear(y: number | null, sourceEl?: HTMLElement) {
+		if (y !== null && activeYear === null && sourceEl && browser && !prefersReducedMotion()) {
+			pendingHeroFromRect = sourceEl.getBoundingClientRect();
+		} else {
+			pendingHeroFromRect = null;
+		}
 		onSelectYear(y);
 	}
 
 	let gridLayout = $state({ cols: 7, fontPx: 20, padY: 10, gapPx: 8 });
+	let avatarGridLayout = $state({ sizePx: 52, gapPx: 8, padY: 6 });
 	const visibleYears = $derived(yearsList.filter((y) => y !== activeYear));
 	const visibleYearsCount = $derived(visibleYears.length);
 	const heroYearRows = $derived(splitYearsIntoRows(visibleYears, gridLayout.cols));
+	const heroRowOffsets = $derived.by(() => {
+		const offsets: number[] = [];
+		let acc = 0;
+		for (const row of heroYearRows) {
+			offsets.push(acc);
+			acc += row.length;
+		}
+		return offsets;
+	});
+
+	$effect(() => {
+		const year = activeYear;
+		const root = basicsEl;
+		if (!browser || !root) return;
+		if (year === null) {
+			lastAnimatedAvatarYear = null;
+			return;
+		}
+		if (prefersReducedMotion()) {
+			pendingHeroFromRect = null;
+			lastAnimatedAvatarYear = year;
+			return;
+		}
+		const fromRect = pendingHeroFromRect;
+		pendingHeroFromRect = null;
+		const shouldAnimatePeople = lastAnimatedAvatarYear !== year;
+		lastAnimatedAvatarYear = year;
+		void tick().then(() => animateYearPickAndAvatars(root, fromRect, shouldAnimatePeople));
+	});
+
+	function attachAdaptiveAvatarGrid(node: HTMLElement, count: number) {
+		let lastW = -1;
+		let lastAvailH = -1;
+		const update = () => {
+			const w = node.clientWidth;
+			const gq = node.closest('.gq') as HTMLElement | null;
+			const modalBody = node.closest('.form-modal__body') as HTMLElement | null;
+			const card = node.closest('.gq__card') as HTMLElement | null;
+			if (!gq || w <= 0) return;
+			const nodeTop = node.getBoundingClientRect().top;
+			const bodyTop = modalBody ? modalBody.getBoundingClientRect().top : 0;
+			const bodyBottom = modalBody
+				? modalBody.getBoundingClientRect().bottom
+				: typeof window !== 'undefined' ? window.innerHeight : 800;
+			const bottomEl = gq.querySelector('.gq__bottom');
+			const bottomH = bottomEl ? bottomEl.getBoundingClientRect().height : 72;
+			const cardPadBottom = card ? parseFloat(getComputedStyle(card).paddingBottom) || 16 : 16;
+			const rootGap = parseFloat(getComputedStyle(gq).rowGap) || 12;
+			const availH = Math.max(90, bodyBottom - Math.max(bodyTop, nodeTop) - bottomH - cardPadBottom - rootGap - 8);
+			if (Math.abs(w - lastW) <= 1 && Math.abs(availH - lastAvailH) <= 1) return;
+			lastW = w;
+			lastAvailH = availH;
+			avatarGridLayout = computeAvatarGridSize(count, w, availH);
+		};
+		update();
+		const ro = new ResizeObserver(update);
+		ro.observe(node);
+		const modalBody = node.closest('.form-modal__body');
+		if (modalBody) ro.observe(modalBody);
+		if (typeof window !== 'undefined') window.addEventListener('resize', update);
+		return () => {
+			ro.disconnect();
+			if (typeof window !== 'undefined') window.removeEventListener('resize', update);
+		};
+	}
 
 	function attachAdaptiveYearGrid(node: HTMLElement) {
 		const update = () => {
@@ -57,23 +131,16 @@
 			const modalBody = node.closest('.form-modal__body');
 			const card = node.closest('.gq__card') as HTMLElement | null;
 			const root = node.closest('.gq') as HTMLElement | null;
-			const bottomEl = root?.querySelector('.gq__bottom');
-			const bottomH = bottomEl?.getBoundingClientRect().height ?? 72;
+			const bottomH = root?.querySelector('.gq__bottom')?.getBoundingClientRect().height ?? 72;
 			const cardPadBottom = card ? parseFloat(getComputedStyle(card).paddingBottom) || 16 : 16;
 			const rootGap = root ? parseFloat(getComputedStyle(root).rowGap) || 12 : 12;
 			const belowReserve = bottomH + cardPadBottom + rootGap + 6;
-			let availH: number;
-			if (modalBody) {
-				const bodyRect = modalBody.getBoundingClientRect();
-				const usedAbove = Math.max(0, rect.top - bodyRect.top);
-				availH = Math.max(130, bodyRect.height - usedAbove - belowReserve);
-			} else {
-				const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
-				availH = Math.max(160, vh - Math.max(0, rect.top) - belowReserve);
-			}
+			const availH = modalBody
+				? Math.max(130, modalBody.getBoundingClientRect().height - Math.max(0, rect.top - modalBody.getBoundingClientRect().top) - belowReserve)
+				: Math.max(160, (typeof window !== 'undefined' ? window.innerHeight : 800) - Math.max(0, rect.top) - belowReserve);
 			gridLayout = computeYearGridLayout(visibleYearsCount, w, availH);
 		};
-		requestAnimationFrame(update);
+		update();
 		const ro = new ResizeObserver(update);
 		ro.observe(node);
 		const modalBody = node.closest('.form-modal__body');
@@ -88,13 +155,20 @@
 
 <p class="gq__intro" data-testid="gq-step-1-intro-text">
 	{#if variant === 'student'}
-		Учень Одеської Театральної Школи? Обери рік вступу!
+		<span class="gq__phrase">Учень Одеської Театральної Школи?</span>
+		<span class="gq__phrase">Обери рік вступу!</span>
 	{:else}
-		Випускник ДТШ/МТШ/ОТШ? Обери рік випуску!
+		<span class="gq__phrase">Випускник ДТШ/МТШ/ОТШ?</span>
+		<span class="gq__phrase">Обери рік випуску!</span>
 	{/if}
 </p>
 
-<section class="gq__card gq__card--basics" class:gq__card--year-picked={activeYear !== null} data-testid="gq-step-1-section">
+<section
+	bind:this={basicsEl}
+	class="gq__card gq__card--basics"
+	class:gq__card--year-picked={activeYear !== null}
+	data-testid="gq-step-1-section"
+>
 	{#if activeYear !== null}
 		<QuestionnaireYearPicker {yearsList} {activeYear} onSelectYear={selectYear} />
 
@@ -110,7 +184,12 @@
 				<p class="gq__muted"><Loader2 size={14} class="spinner" aria-hidden="true" /> Підвантажуємо вашу анкету…</p>
 			{/if}
 			{#if matchedPeople.length > 0}
-				<div class="gq__people-grid" data-testid="gq-people-list">
+				<div
+					class="gq__people-grid"
+					style="--gq-avatar-size:{avatarGridLayout.sizePx}px;--gq-avatar-gap:{avatarGridLayout.gapPx}px;--gq-avatar-pad:{avatarGridLayout.padY}px;"
+					{@attach (node) => attachAdaptiveAvatarGrid(node, matchedPeople.length)}
+					data-testid="gq-people-list"
+				>
 					{#each matchedPeople as person (person.id)}
 						<button
 							type="button"
@@ -150,13 +229,14 @@
 			>
 				{#each heroYearRows as row, rIdx (rIdx)}
 					<div class="gq__years-row">
-						{#each row as y (y)}
+						{#each row as y, cIdx (y)}
 							<button
 								type="button"
 								role="radio"
 								aria-checked={false}
 								class="gq__year-pill gq__year-pill--row"
-								onclick={() => selectYear(y)}
+								style="--yg-idx:{heroRowOffsets[rIdx] + cIdx};"
+								onclick={(e) => selectYear(y, e.currentTarget)}
 								data-testid="gq-year-pill-{y}-btn"
 							>
 								{y}

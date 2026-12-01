@@ -46,7 +46,7 @@ export function attachAdaptiveChipLimit(node: HTMLElement, hasQuery: boolean) {
 	};
 
 	const update = () => {
-		if (hasQuery) {
+		if (hasQuery || node.classList.contains('gq__chips--avatar-rail')) {
 			showAll();
 			return;
 		}

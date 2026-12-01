@@ -150,7 +150,7 @@
 	<div class="gq__col-stack">
 		<div class="gq__subblock">
 			<div class="gq__subblock-head">
-				<label for="gq-group-input"><Users size={15} aria-hidden="true" /><span>Група (назва, не номер)</span></label>
+				<label for="gq-group-input"><Users size={15} aria-hidden="true" /><span><span class="gq__phrase">Група</span> <span class="gq__phrase">(назва, не номер)</span></span></label>
 				{#if groups.length > 0}<span class="gq__badge-count">{groups.length}</span>{/if}
 			</div>
 			{#if groups.length > 0}
@@ -207,15 +207,23 @@
 				</button>
 			</div>
 			{#if masterQuery.trim()}<small class="gq__hint">Натисніть «Додати» або Enter, щоб додати майстра до анкети</small>{/if}
-			{#if masterSuggestions.length > 0}
+			{#if (masters.length === 0 || masterQuery.trim().length > 0) && masterSuggestions.length > 0}
 				<div
 					class="gq__chips gq__chips--compact"
+					class:gq__chips--avatar-rail={!masterQuery.trim()}
 					{@attach (node) => attachAdaptiveChipLimit(node, Boolean(masterQuery.trim()))}
 				>
 					{#each masterSuggestions as m (m.id)}
-						<button type="button" class="gq__chip gq__chip--avatar" onclick={() => addMaster({ id: m.id, name: m.fullName })} data-testid="gq-master-chip-{m.id}-btn">
+						<button
+							type="button"
+							class="gq__chip gq__chip--avatar"
+							aria-label={m.displayName || m.fullName}
+							title={m.displayName || m.fullName}
+							onclick={() => addMaster({ id: m.id, name: m.fullName })}
+							data-testid="gq-master-chip-{m.id}-btn"
+						>
 							{@render miniAvatar(m.id, m.fullName)}
-							<span>{m.displayName || m.fullName}</span>
+							<span class="gq__chip-name">{m.displayName || m.fullName}</span>
 						</button>
 					{/each}
 				</div>
@@ -252,12 +260,20 @@
 		{#if teacherSuggestions.length > 0}
 			<div
 				class="gq__chips gq__chips--compact"
+				class:gq__chips--avatar-rail={!teacherQuery.trim()}
 				{@attach (node) => attachAdaptiveChipLimit(node, Boolean(teacherQuery.trim()))}
 			>
 				{#each teacherSuggestions as t (t.id)}
-					<button type="button" class="gq__chip gq__chip--avatar" onclick={() => addTeacher({ id: t.id, name: t.fullName, subject: t.groupSubject, subjects: t.subjects })} data-testid="gq-teacher-chip-{t.id}-btn">
+					<button
+						type="button"
+						class="gq__chip gq__chip--avatar"
+						aria-label={t.displayName || t.fullName}
+						title={t.displayName || t.fullName}
+						onclick={() => addTeacher({ id: t.id, name: t.fullName, subject: t.groupSubject, subjects: t.subjects })}
+						data-testid="gq-teacher-chip-{t.id}-btn"
+					>
 						{@render miniAvatar(t.id, t.fullName)}
-						<span>{t.displayName || t.fullName}</span>
+						<span class="gq__chip-name">{t.displayName || t.fullName}</span>
 					</button>
 				{/each}
 			</div>

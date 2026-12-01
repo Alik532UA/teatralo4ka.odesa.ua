@@ -45,16 +45,16 @@
 		if (visibleNeighborBtns.length > 0) {
 			let widest = 0;
 			for (const btn of visibleNeighborBtns) {
-				widest = Math.max(widest, btn.getBoundingClientRect().width);
+				widest = Math.max(widest, btn.offsetWidth);
 			}
 			if (widest > 0) measuredPillWidth = Math.ceil(widest);
 		}
 		const pillW = measuredPillWidth > 0 ? measuredPillWidth : stripWidth <= 560 ? 50 : 62;
 
 		const centerWidth =
-			prevBtnEl.getBoundingClientRect().width +
-			heroBtnEl.getBoundingClientRect().width +
-			nextBtnEl.getBoundingClientRect().width +
+			prevBtnEl.offsetWidth +
+			heroBtnEl.offsetWidth +
+			nextBtnEl.offsetWidth +
 			stripGap * 4;
 		const availPerSide = Math.floor((stripWidth - centerWidth) / 2);
 
@@ -69,7 +69,7 @@
 
 	function attachAdaptiveNeighbors(node: HTMLElement) {
 		const schedule = () => requestAnimationFrame(updateVisibleNeighbors);
-		schedule();
+		updateVisibleNeighbors();
 		const ro = new ResizeObserver(() => {
 			measuredPillWidth = 0;
 			schedule();
@@ -112,19 +112,73 @@
 				stepYear(1);
 			}
 		};
+		let swipePtrId: number | null = null;
+		let startX = 0;
+		let startY = 0;
+		let lastStepX = 0;
+		let swiped = false;
+		let suppressClickUntil = 0;
+		const onPointerDown = (e: PointerEvent) => {
+			if (e.button !== 0 && e.pointerType === 'mouse') return;
+			swipePtrId = e.pointerId;
+			startX = e.clientX;
+			startY = e.clientY;
+			lastStepX = e.clientX;
+			swiped = false;
+		};
+		const onPointerMove = (e: PointerEvent) => {
+			if (swipePtrId !== e.pointerId) return;
+			const totalDx = e.clientX - startX;
+			const totalDy = e.clientY - startY;
+			if (!swiped && Math.abs(totalDx) >= 18 && Math.abs(totalDx) > Math.abs(totalDy) * 1.1) {
+				swiped = true;
+			}
+			if (!swiped) return;
+			const stepDx = e.clientX - lastStepX;
+			if (Math.abs(stepDx) >= 34) {
+				stepYear(stepDx < 0 ? 1 : -1);
+				lastStepX = e.clientX;
+			}
+		};
+		const onPointerUpOrCancel = (e: PointerEvent) => {
+			if (swipePtrId !== e.pointerId) return;
+			const totalDx = e.clientX - startX;
+			const totalDy = e.clientY - startY;
+			if (!swiped && Math.abs(totalDx) >= 24 && Math.abs(totalDx) > Math.abs(totalDy) * 1.1) {
+				swiped = true;
+				stepYear(totalDx < 0 ? 1 : -1);
+			}
+			if (swiped) suppressClickUntil = Date.now() + 260;
+			swipePtrId = null;
+			swiped = false;
+		};
+		const onClickCapture = (e: MouseEvent) => {
+			if (Date.now() < suppressClickUntil) {
+				e.preventDefault();
+				e.stopPropagation();
+			}
+		};
 		node.addEventListener('wheel', onWheel, { passive: false });
 		node.addEventListener('keydown', onKey);
+		node.addEventListener('pointerdown', onPointerDown);
+		node.addEventListener('pointermove', onPointerMove);
+		node.addEventListener('pointerup', onPointerUpOrCancel);
+		node.addEventListener('pointercancel', onPointerUpOrCancel);
+		node.addEventListener('click', onClickCapture, true);
 		return () => {
 			node.removeEventListener('wheel', onWheel);
 			node.removeEventListener('keydown', onKey);
+			node.removeEventListener('pointerdown', onPointerDown);
+			node.removeEventListener('pointermove', onPointerMove);
+			node.removeEventListener('pointerup', onPointerUpOrCancel);
+			node.removeEventListener('pointercancel', onPointerUpOrCancel);
+			node.removeEventListener('click', onClickCapture, true);
 		};
 	}
 
 	$effect(() => {
 		void activeYear;
-		if (typeof requestAnimationFrame === 'function') {
-			requestAnimationFrame(updateVisibleNeighbors);
-		}
+		updateVisibleNeighbors();
 	});
 </script>
 

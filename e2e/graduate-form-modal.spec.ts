@@ -102,9 +102,32 @@ test.describe('вікно з анкетою', () => {
 			await page.setViewportSize({ width, height });
 			await gotoReady(page, '/projects/galaxy-graduates/form/');
 
+			const introPhrasesWrap = await page.evaluate(() => {
+				const parts = [...document.querySelectorAll('[data-testid="gq-step-1-intro-text"] .gq__phrase')];
+				return parts.every((el) => {
+					const cs = getComputedStyle(el);
+					const lh = parseFloat(cs.lineHeight) || 22;
+					return el.getBoundingClientRect().height <= lh * 1.45;
+				});
+			});
+			expect(introPhrasesWrap, 'обидві фрази заголовка мають триматися цілими').toBe(true);
+
+			const nextBtn = page.getByTestId('gq-next-step-btn');
+			await expect(nextBtn).toBeEnabled();
+			await expect(nextBtn).toHaveClass(/gq__btn--outline/);
+			await expect(nextBtn).not.toHaveClass(/gq__btn--primary/);
+
 			await page.getByTestId('gq-year-pill-2021-btn').click();
 			await expect(page.getByTestId('gq-hero-year-panel')).toBeVisible();
-			await page.waitForTimeout(150);
+			await expect(nextBtn).toHaveClass(/gq__btn--primary/);
+			await page.evaluate(async () => {
+				await Promise.all(
+					document
+						.querySelectorAll('[data-testid="gq-hero-year-panel"] *')
+						.values()
+						.flatMap((el) => el.getAnimations().map((a) => a.finished.catch(() => {})))
+				);
+			});
 
 			const heroCheck = await page.evaluate(() => {
 				const panel = document.querySelector('[data-testid="graduate-questionnaire-panel"]')!;
@@ -117,10 +140,18 @@ test.describe('вікно з анкетою', () => {
 				});
 				const skipBtn = document.querySelector('[data-testid="gq-skip-year-btn"]')!;
 				const skipRect = skipBtn.getBoundingClientRect();
+				const dots = [...document.querySelectorAll('[data-testid="gq-people-list"] .gq__person-dot')];
+				const hasPhotoFlags = dots.map((d) => Boolean(d.querySelector('.gq__person-avatar')));
+				const firstInitialIdx = hasPhotoFlags.indexOf(false);
+				const photoAfterInitial =
+					firstInitialIdx !== -1 && hasPhotoFlags.slice(firstInitialIdx).some(Boolean);
 				return {
 					neighborCount: neighbors.length,
 					clippedCount: clipped.length,
-					skipRightOverflow: skipRect.right - panelRect.right
+					skipRightOverflow: skipRect.right - panelRect.right,
+					skipHeight: skipRect.height,
+					skipScrollOverflow: skipBtn.scrollWidth - skipBtn.clientWidth,
+					photoAfterInitial
 				};
 			});
 
@@ -129,12 +160,26 @@ test.describe('вікно з анкетою', () => {
 				expect(heroCheck.neighborCount, 'на 375px+ хоча б 2 сусідніх роки мають вміщатися').toBeGreaterThanOrEqual(2);
 			}
 			expect(heroCheck.skipRightOverflow, 'кнопка пропуску вилізла за правий край').toBeLessThanOrEqual(1);
+			expect(heroCheck.skipHeight, 'кнопка пропуску має бути в один рядок').toBeLessThanOrEqual(42);
+			expect(heroCheck.skipScrollOverflow, 'текст кнопки пропуску має вміщатися по ширині').toBeLessThanOrEqual(2);
+			expect(heroCheck.photoAfterInitial, 'спочатку мають іти всі люди з фото, потім без фото').toBe(false);
 
 			await page.getByTestId('gq-step-nav-2-btn').click();
+			await expect(nextBtn).toHaveClass(/gq__btn--outline/);
 			await page.getByTestId('gq-name-input').fill('Тестовий Випускник');
+			await expect(nextBtn).toHaveClass(/gq__btn--primary/);
 			await page.getByTestId('gq-step-nav-3-btn').click();
+			await expect(nextBtn).toHaveClass(/gq__btn--outline/);
 			const gallery = page.locator('#gq-gallery-input');
 			await expect(gallery).toBeVisible();
+			await page.evaluate(async () => {
+				const stage = document.querySelector('.gq__step-stage');
+				if (!stage) return;
+				const finite = stage
+					.getAnimations({ subtree: true })
+					.filter((a) => a.effect?.getComputedTiming().iterations !== Infinity);
+				await Promise.all(finite.map((a) => a.finished.catch(() => {})));
+			});
 			const galleryBox = await gallery.boundingBox();
 			const panelBox = await page.getByTestId('graduate-questionnaire-panel').boundingBox();
 			expect(galleryBox?.height, 'textarea галереї стиснувся по висоті').toBeGreaterThanOrEqual(45);
@@ -142,8 +187,38 @@ test.describe('вікно з анкетою', () => {
 				(panelBox?.x ?? 0) + (panelBox?.width ?? 0) + 1
 			);
 
+			const photoMarquee = page.locator('#gq-photo + .gq__marquee-ph');
+			if (width <= 375) {
+				await expect(photoMarquee).toBeVisible();
+				await expect(page.locator('#gq-photo')).toHaveAttribute('data-gq-marquee', 'true');
+			}
+			const extraAvatar = page.locator('#gq-extra-avatar');
+			await expect(extraAvatar).toHaveAttribute('data-gq-marquee', 'true');
+			await expect(page.locator('#gq-extra-avatar + .gq__marquee-ph')).toBeVisible();
+			await extraAvatar.fill('https://example.com/extra.jpg');
+			await expect(page.locator('#gq-extra-avatar + .gq__marquee-ph')).toBeHidden();
+			await extraAvatar.fill('');
+
 			await page.locator('.gq__switch-label').click();
 			await expect(page.getByTestId('gq-photo-inline-messengers-panel')).toBeVisible();
+			await expect(nextBtn).toHaveClass(/gq__btn--primary/);
+			const focusClearance = await page.evaluate(() => {
+				const card = document.querySelector('[data-testid="gq-step-3-section"]')!;
+				const slider = document.querySelector('.gq__switch-label .switch-slider')!;
+				const stepper = document.querySelector('.gq__stepper')!;
+				const step3 = document.querySelector('[data-testid="gq-step-nav-3-btn"]')!;
+				const sr = stepper.getBoundingClientRect();
+				const r3 = step3.getBoundingClientRect();
+				return {
+					cardOverflowX: getComputedStyle(card).overflowX,
+					sliderLeftClearance: slider.getBoundingClientRect().left - card.getBoundingClientRect().left,
+					stepTopClearance: r3.top - sr.top,
+					stepBottomClearance: sr.bottom - r3.bottom
+				};
+			});
+			expect(focusClearance.cardOverflowX, 'картка не має обрізати фокус з боків').toBe('visible');
+			expect(focusClearance.stepTopClearance, 'кільце фокусу кроку згори не має обрізатися').toBeGreaterThanOrEqual(3.5);
+			expect(focusClearance.stepBottomClearance, 'кільце фокусу кроку знизу не має обрізатися').toBeGreaterThanOrEqual(3.5);
 			await page.getByTestId('gq-step-nav-4-btn').click();
 			await expect
 				.poll(
@@ -152,26 +227,18 @@ test.describe('вікно з анкетою', () => {
 							const stepper = document.querySelector('.gq__stepper');
 							const step4 = document.querySelector('[data-testid="gq-step-nav-4-btn"]');
 							const step5 = document.querySelector('[data-testid="gq-step-nav-5-btn"]');
-							if (!stepper || !step4 || !step5) return { nextVisible: false, centerDelta: 999 };
+							if (!stepper || !step4 || !step5) return { nextVisible: false, centered: false };
 							const sr = stepper.getBoundingClientRect();
 							const r4 = step4.getBoundingClientRect();
 							const r5 = step5.getBoundingClientRect();
 							return {
 								nextVisible: r5.left >= sr.left - 1 && r5.right <= sr.right + 1,
-								centerDelta: Math.abs(sr.left + sr.width / 2 - (r4.left + r4.width / 2))
+								centered: Math.abs(sr.left + sr.width / 2 - (r4.left + r4.width / 2)) <= 20
 							};
 						}),
 					{ message: 'активний крок 4 має бути відцентрований і показувати крок 5' }
 				)
-				.toEqual(expect.objectContaining({ nextVisible: true }));
-			const finalCenterDelta = await page.evaluate(() => {
-				const stepper = document.querySelector('.gq__stepper')!;
-				const step4 = document.querySelector('[data-testid="gq-step-nav-4-btn"]')!;
-				const sr = stepper.getBoundingClientRect();
-				const r4 = step4.getBoundingClientRect();
-				return Math.abs(sr.left + sr.width / 2 - (r4.left + r4.width / 2));
-			});
-			expect(finalCenterDelta, 'активний крок 4 має бути відцентрований').toBeLessThanOrEqual(20);
+				.toEqual({ nextVisible: true, centered: true });
 
 			const innerScrollCheck = await page.evaluate(() => {
 				const boxes = [...document.querySelectorAll('.gq__chips--compact, .gq__items--scroll')];
@@ -189,6 +256,25 @@ test.describe('вікно з анкетою', () => {
 			});
 			expect(innerScrollCheck.withInnerScrollCount, 'на смартфоні не має бути внутрішніх скролів').toBe(0);
 			expect(innerScrollCheck.visibleChipsCount, 'мають відображатися адаптивні підказки').toBeGreaterThan(0);
+
+			const railCheck = await page.evaluate(() => {
+				const rail = document.querySelector('.gq__chips--avatar-rail');
+				const firstName = rail?.querySelector('.gq__chip-name');
+				return {
+					height: rail?.getBoundingClientRect().height ?? 999,
+					canScrollX: (rail?.scrollWidth ?? 0) > (rail?.clientWidth ?? 0),
+					nameHidden: firstName ? getComputedStyle(firstName).display === 'none' : false
+				};
+			});
+			expect(railCheck.height, 'ряд аватарок має займати один рядок').toBeLessThanOrEqual(56);
+			expect(railCheck.canScrollX, 'ряд аватарок має гортатися по горизонталі').toBe(true);
+			expect(railCheck.nameHidden, 'на смартфоні підказки без імен').toBe(true);
+
+			await page.locator('[data-testid^="gq-master-chip-"]').first().click();
+			await expect(page.locator('[data-testid^="gq-master-chip-"]')).toHaveCount(0);
+
+			await page.locator('[data-testid^="gq-teacher-chip-"]').first().click();
+			await expect(page.locator('[data-testid^="gq-teacher-chip-"]').first()).toBeVisible();
 		});
 	}
 
@@ -208,5 +294,140 @@ test.describe('вікно з анкетою', () => {
 		});
 		expect(edgeCheck.leftGap, 'лівий край степпера не доходить до краю модалки').toBeLessThanOrEqual(1);
 		expect(edgeCheck.rightGap, 'правий край степпера не доходить до краю модалки').toBeLessThanOrEqual(1);
+
+		await page.getByTestId('gq-name-input').fill('Тестовий Учень');
+		await page.getByTestId('gq-step-nav-3-btn').click();
+		const modalFocusCheck = await page.evaluate(() => {
+			const modalBody = document.querySelector('.form-modal__body')!;
+			const slider = document.querySelector('.gq__switch-label .switch-slider')!;
+			const gq = document.querySelector('.gq')!;
+			return {
+				gqOverflowX: getComputedStyle(gq).overflowX,
+				sliderLeftClearance: slider.getBoundingClientRect().left - modalBody.getBoundingClientRect().left
+			};
+		});
+		expect(modalFocusCheck.gqOverflowX, 'контейнер .gq не має обрізати контур фокуса').toBe('visible');
+		expect(modalFocusCheck.sliderLeftClearance, 'перемикач має мати запас ліворуч для контуру фокуса').toBeGreaterThanOrEqual(8);
+	});
+
+	test('модалка випускника: заставка, фокус року, свайп і зняття затемнення після вибору року', async ({ page }) => {
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await gotoReady(page, '/projects/galaxy-graduates/?form=open');
+
+		const modal = page.getByTestId('graduate-form-modal');
+		await expect(modal).toBeVisible();
+
+		const panel = page.getByTestId('graduate-questionnaire-panel');
+		await expect(panel).toHaveAttribute('data-gq-stage', 'splash');
+		const pillBox = await page.getByTestId('gq-year-pill-2015-btn').boundingBox();
+		if (pillBox) {
+			await page.mouse.move(pillBox.x + pillBox.width / 2, pillBox.y + pillBox.height / 2);
+		}
+		const hiddenOnSplashHover = await page.evaluate(() => {
+			const pill2025 = document.querySelector('[data-testid="gq-year-pill-2025-btn"]');
+			const pill2015 = document.querySelector('[data-testid="gq-year-pill-2015-btn"]');
+			return {
+				op2025: pill2025 ? parseFloat(getComputedStyle(pill2025).opacity) : -1,
+				op2015: pill2015 ? parseFloat(getComputedStyle(pill2015).opacity) : -1
+			};
+		});
+		expect(hiddenOnSplashHover.op2025, 'при наведенні під час заставки роки не мають проявлятися').toBe(0);
+		expect(hiddenOnSplashHover.op2015, 'під курсором під час заставки рік не має світитися').toBe(0);
+
+		await expect(panel).toHaveAttribute('data-gq-stage', 'intro', { timeout: 3000 });
+		const titleCenteredDuringIntro = await page.evaluate(() => {
+			const header = document.querySelector('[data-testid="graduate-form-header"]')!;
+			const title = document.querySelector('[data-testid="graduate-form-title"]')!;
+			const hr = header.getBoundingClientRect();
+			const tr = title.getBoundingClientRect();
+			return Math.abs(hr.left + hr.width / 2 - (tr.left + tr.width / 2));
+		});
+		expect(titleCenteredDuringIntro, 'під час етапу intro заголовок має лишатися по центру').toBeLessThanOrEqual(8);
+
+		await expect(panel).toHaveAttribute('data-gq-stage', 'ambient', { timeout: 7000 });
+
+		await expect
+			.poll(async () =>
+				page.evaluate(() => {
+					const stepper = document.querySelector('.gq__stepper');
+					const bottom = document.querySelector('.gq__bottom');
+					const modes = document.querySelector('.form-modal__modes');
+					const vals = [stepper, bottom, modes].map((el) =>
+						el ? parseFloat(getComputedStyle(el).opacity) : -1
+					);
+					return vals.every((v) => v >= 0.18 && v <= 0.32);
+				})
+			)
+			.toBe(true);
+
+		await page.locator('.gq__bottom').hover();
+		await expect
+			.poll(async () =>
+				page.evaluate(() => {
+					const bottom = document.querySelector('.gq__bottom');
+					return bottom ? parseFloat(getComputedStyle(bottom).opacity) : 0;
+				})
+			)
+			.toBeGreaterThanOrEqual(0.95);
+
+		await page.getByTestId('gq-year-pill-2021-btn').hover();
+		await expect
+			.poll(async () =>
+				page.evaluate(() => {
+					const other = document.querySelector('[data-testid="gq-year-pill-2025-btn"]');
+					return other ? parseFloat(getComputedStyle(other).opacity) : 1;
+				})
+			)
+			.toBeLessThanOrEqual(0.55);
+
+		await page.mouse.move(10, 10);
+		await page.getByTestId('gq-year-pill-2021-btn').click();
+		await expect(page.getByTestId('gq-hero-year-btn')).toContainText('2021');
+		await expect(panel).not.toHaveAttribute('data-gq-stage', /splash|intro|years|header|ambient/);
+
+		const noScrollOrJump = await page.evaluate(() => {
+			const modalBody = document.querySelector('.form-modal__body');
+			if (!modalBody) return true;
+			return modalBody.scrollHeight <= modalBody.clientHeight + 2;
+		});
+		expect(noScrollOrJump, 'під час вильоту аватарів модалка не має давати вертикальний скрол').toBe(true);
+
+		await page.evaluate(async () => {
+			const strip = document.querySelector('[data-testid="gq-hero-year-panel"]');
+			if (!strip) return;
+			await Promise.all(strip.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {})));
+		});
+
+		const heroBox2021 = await page.getByTestId('gq-hero-year-btn').boundingBox();
+		const searchBox2021 = await page.locator('#gq-person-search').boundingBox();
+
+		const heroPanelBox = await page.getByTestId('gq-hero-year-panel').boundingBox();
+		expect(heroPanelBox).not.toBeNull();
+		const cx = (heroPanelBox?.x ?? 0) + (heroPanelBox?.width ?? 0) / 2;
+		const cy = (heroPanelBox?.y ?? 0) + (heroPanelBox?.height ?? 0) / 2;
+		await page.mouse.move(cx, cy);
+		await page.mouse.down();
+		await page.mouse.move(cx - 56, cy, { steps: 6 });
+		await page.mouse.up();
+		await expect(page.getByTestId('gq-hero-year-btn')).toContainText('2022');
+
+		const heroBox2022 = await page.getByTestId('gq-hero-year-btn').boundingBox();
+		const searchBox2022 = await page.locator('#gq-person-search').boundingBox();
+		expect(Math.abs((heroBox2022?.y ?? 0) - (heroBox2021?.y ?? 0))).toBeLessThanOrEqual(1.5);
+		expect(Math.abs((heroBox2022?.height ?? 0) - (heroBox2021?.height ?? 0))).toBeLessThanOrEqual(1.5);
+		expect(Math.abs((searchBox2022?.y ?? 0) - (searchBox2021?.y ?? 0))).toBeLessThanOrEqual(1.5);
+
+		const nextBtn = page.getByTestId('gq-next-step-btn');
+		await expect(nextBtn).toHaveClass(/gq__btn--primary/);
+		await nextBtn.click();
+		await expect(page.getByTestId('gq-step-2-section')).toBeVisible();
+
+		await expect(nextBtn).toHaveClass(/gq__btn--outline/);
+		const nameBoxBefore = await page.getByTestId('gq-name-input').boundingBox();
+		await nextBtn.click();
+		await expect(page.getByTestId('toast-message-error')).toBeVisible();
+		await expect(page.getByTestId('gq-error')).toHaveCount(0);
+		const nameBoxAfter = await page.getByTestId('gq-name-input').boundingBox();
+		expect(Math.abs((nameBoxAfter?.y ?? 0) - (nameBoxBefore?.y ?? 0))).toBeLessThanOrEqual(1);
 	});
 });

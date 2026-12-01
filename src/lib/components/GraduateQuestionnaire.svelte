@@ -1,12 +1,11 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
+	import { onDestroy } from 'svelte';
+	import { cubicOut } from 'svelte/easing';
+	import { SvelteMap } from 'svelte/reactivity';
+	import { fly, type TransitionConfig } from 'svelte/transition';
 	import './questionnaire/questionnaire.css';
-	import QuestionnaireStepBasics from './questionnaire/QuestionnaireStepBasics.svelte';
-	import QuestionnaireStepContacts from './questionnaire/QuestionnaireStepContacts.svelte';
-	import QuestionnaireStepPhotos from './questionnaire/QuestionnaireStepPhotos.svelte';
-	import QuestionnaireStepCreative from './questionnaire/QuestionnaireStepCreative.svelte';
-	import QuestionnairePlaysPicker from './questionnaire/QuestionnairePlaysPicker.svelte';
-	import QuestionnaireStepAbout from './questionnaire/QuestionnaireStepAbout.svelte';
+	import QuestionnaireStepRenderer from './questionnaire/QuestionnaireStepRenderer.svelte';
 	import QuestionnaireMessengerTab from './questionnaire/QuestionnaireMessengerTab.svelte';
 	import QuestionnaireSuccess from './questionnaire/QuestionnaireSuccess.svelte';
 	import QuestionnaireBottomNav from './questionnaire/QuestionnaireBottomNav.svelte';
@@ -16,8 +15,20 @@
 	import type { SubmissionVariant } from '$lib/schemas/submissions';
 	import { storage } from '$lib/services/storage';
 	import { formatSubmissionAsText } from '$lib/services/submissions';
-	import { filterPeopleForStep, getAvailableYears } from '$lib/utils/questionnaireHelpers';
-	import { attachAdaptiveQuestionnaireFit } from '$lib/utils/adaptiveQuestionnaireFit';
+	import {
+		filterPeopleForStep,
+		getAvailableYears,
+		getPeopleByVariant
+	} from '$lib/utils/questionnaireHelpers';
+	import { attachAdaptiveQuestionnaireFit, syncQuestionnaireFit } from '$lib/utils/adaptiveQuestionnaireFit';
+	import { attachMarqueePlaceholders } from '$lib/utils/marqueePlaceholder';
+	import {
+		animateStepChildrenStagger,
+		prefersReducedMotion,
+		startAmbientSequence,
+		syncSplashIntroPrompt,
+		type AmbientStage
+	} from '$lib/utils/questionnaireAnimations';
 
 	interface Props {
 		variant?: SubmissionVariant;
@@ -26,6 +37,7 @@
 		showFooterNote?: boolean;
 		showTopbar?: boolean;
 		mode?: QuestionnaireMode;
+		ambientStage?: AmbientStage;
 	}
 
 	let {
@@ -34,7 +46,8 @@
 		onclose,
 		showFooterNote = true,
 		showTopbar = true,
-		mode = $bindable<QuestionnaireMode>('step')
+		mode = $bindable<QuestionnaireMode>('step'),
+		ambientStage = $bindable<AmbientStage>('off')
 	}: Props = $props();
 
 	const qf = new QuestionnaireForm();
@@ -43,9 +56,34 @@
 	const effectiveStep: StepNum = $derived(variant === 'student' && qf.step === 1 ? 2 : qf.step);
 	const yearsList = $derived(getAvailableYears(variant));
 	const activeYear = $derived(variant === 'graduate' ? qf.graduationYear : qf.enrollmentYear);
+	const peopleWeights = new SvelteMap<string, number>();
 	const matchedPeople = $derived(
-		filterPeopleForStep(variant, variant === 'student' ? null : activeYear, qf.personQuery)
+		filterPeopleForStep(variant, variant === 'student' ? null : activeYear, qf.personQuery, peopleWeights)
 	);
+	const nextReady = $derived(qf.isStepReady(effectiveStep, variant));
+	const isStep1AmbientEligible = $derived(
+		variant === 'graduate' && qf.mode === 'step' && !qf.submitted && effectiveStep === 1 && activeYear === null
+	);
+
+	let gqRootEl = $state<HTMLElement | null>(null);
+	let splashPlayed = false;
+	let stopSequence: (() => void) | null = null;
+	let prevRenderedStep: StepNum | null = null;
+	let hasNavigatedSteps = false;
+
+	onDestroy(() => {
+		stopSequence?.();
+		stopSequence = null;
+	});
+
+	$effect(() => {
+		if (!browser) return;
+		void activeYear;
+		const list = getPeopleByVariant(variant);
+		peopleWeights.clear();
+		for (const person of list) peopleWeights.set(person.id, Math.random());
+	});
+
 	const STEP_LABELS: ReadonlyArray<readonly [StepNum, string]> = $derived(
 		variant === 'student'
 			? [
@@ -66,31 +104,49 @@
 	);
 
 	let restoredDraft = $state(false);
-
-	$effect(() => {
-		qf.mode = mode;
-	});
-
-	$effect(() => {
-		if (variant === 'student' && qf.step < 2) {
-			qf.step = 2;
-		}
-	});
-
-	$effect(() => {
+	$effect(() => { qf.mode = mode; });
+	$effect(() => { if (variant === 'student' && qf.step < 2) qf.step = 2; });
+	$effect.pre(() => {
 		if (!browser || restoredDraft) return;
 		restoredDraft = true;
 		qf.restoreDraft(storage.get(DRAFT_KEY), variant);
 	});
-
-	$effect(() => {
-		if (!browser || !restoredDraft || qf.submitted) return;
-		storage.set(DRAFT_KEY, JSON.stringify(qf.buildPayload(variant)));
+	$effect.pre(() => {
+		if (prevRenderedStep !== null && prevRenderedStep !== effectiveStep) hasNavigatedSteps = true;
+		prevRenderedStep = effectiveStep;
 	});
-
+	$effect.pre(() => {
+		if (!browser) return;
+		if (!isStep1AmbientEligible) {
+			stopSequence?.();
+			stopSequence = null;
+			ambientStage = 'off';
+			return;
+		}
+		if (!splashPlayed) {
+			splashPlayed = true;
+			if (!prefersReducedMotion()) {
+				stopSequence?.();
+				stopSequence = startAmbientSequence(
+					(next) => (ambientStage = next),
+					() => isStep1AmbientEligible
+				);
+				return;
+			}
+		}
+		if (ambientStage === 'off') ambientStage = 'ambient';
+	});
 	$effect(() => {
-		const invalidVocal =
-			variant === 'student' || (qf.graduationYear !== null && qf.graduationYear > 2006);
+		syncSplashIntroPrompt(gqRootEl, ambientStage === 'splash');
+	});
+	$effect(() => {
+		void effectiveStep;
+		void qf.mode;
+		syncQuestionnaireFit(gqRootEl);
+	});
+	$effect(() => { if (browser && restoredDraft && !qf.submitted) storage.set(DRAFT_KEY, JSON.stringify(qf.buildPayload(variant))); });
+	$effect(() => {
+		const invalidVocal = variant === 'student' || (qf.graduationYear !== null && qf.graduationYear > 2006);
 		if (invalidVocal && qf.departments.includes('vocal')) {
 			const next = qf.departments.filter((d) => d !== 'vocal');
 			qf.departments = next.length ? next : ['theatre'];
@@ -108,13 +164,29 @@
 	}
 
 	const clearDraft = () => browser && storage.remove(DRAFT_KEY);
+	const FULL_STEPS: readonly StepNum[] = [1, 2, 3, 4, 5, 6];
+
+	function stepSlideIn(node: HTMLElement, params: { dir: 1 | -1 }): TransitionConfig {
+		if (!hasNavigatedSteps || prefersReducedMotion()) return { duration: 0 };
+		return fly(node, { x: params.dir * 24, duration: 460, opacity: 0.08, easing: cubicOut });
+	}
+	function stepSlideOut(node: HTMLElement, params: { dir: 1 | -1 }): TransitionConfig {
+		if (prefersReducedMotion()) return { duration: 0 };
+		return fly(node, { x: -params.dir * 68, duration: 340, opacity: 0, easing: cubicOut });
+	}
+	function attachStepStagger(node: HTMLElement) {
+		if (hasNavigatedSteps) animateStepChildrenStagger(node, qf.navDir);
+	}
 </script>
 
 <div
+	bind:this={gqRootEl}
 	class="gq"
 	class:gq--step={qf.mode === 'step' && !qf.submitted}
 	class:gq--full={qf.mode === 'full' && !qf.submitted}
+	data-gq-stage={ambientStage !== 'off' ? ambientStage : undefined}
 	{@attach (node) => attachAdaptiveQuestionnaireFit(node, () => qf.mode !== 'full' || qf.submitted)}
+	{@attach attachMarqueePlaceholders}
 	data-testid="graduate-questionnaire-panel"
 >
 	{#if showTopbar}
@@ -122,8 +194,6 @@
 			<QuestionnaireModeTabs mode={qf.mode} onSelectMode={selectMode} onOpenMessenger={openMessengerMode} />
 		</div>
 	{/if}
-
-	{#if qf.errorMsg}<div class="gq__error" role="alert" data-testid="gq-error">{qf.errorMsg}</div>{/if}
 
 	{#if qf.submitted}
 		<QuestionnaireSuccess
@@ -142,94 +212,27 @@
 	{:else}
 		{#if qf.mode === 'step'}
 			<QuestionnaireStepper labels={STEP_LABELS} step={effectiveStep} onSelect={(s) => qf.goToStep(s, variant)} />
-		{/if}
-
-		{#if variant === 'graduate' && (qf.mode === 'full' || effectiveStep === 1)}
-			<QuestionnaireStepBasics
-				{variant}
-				{yearsList}
-				{activeYear}
-				{matchedPeople}
-				loadingProfile={qf.loadingProfile}
-				existingGraduateId={qf.existingGraduateId}
-				bind:personQuery={qf.personQuery}
-				onSelectYear={(y) => (qf.graduationYear = y)}
-				onPickPerson={(p) => qf.pickExistingPerson(p, variant)}
-				onClearPerson={() => qf.startNewPerson()}
-			/>
-		{/if}
-
-		{#if qf.mode === 'full' || effectiveStep === 2}
-			<QuestionnaireStepContacts
-				{variant}
-				bind:name={qf.name}
-				bind:nickname={qf.nickname}
-				departments={qf.departments}
-				bind:graduationYear={qf.graduationYear}
-				bind:enrollmentYear={qf.enrollmentYear}
-				bind:contact={qf.contact}
-				bind:instagram={qf.instagram}
-				bind:facebook={qf.facebook}
-				bind:youtube={qf.youtube}
-				bind:extraSocials={qf.extraSocials}
-				onToggleDept={(d) => qf.toggleDepartment(d)}
-				{matchedPeople}
-				existingGraduateId={qf.existingGraduateId}
-				loadingProfile={qf.loadingProfile}
-				bind:personQuery={qf.personQuery}
-				onPickPerson={(p) => qf.pickExistingPerson(p, variant)}
-				onClearPerson={() => qf.startNewPerson()}
-			/>
-		{/if}
-
-		{#if qf.mode === 'full' || effectiveStep === 3}
-			<QuestionnaireStepPhotos
-				{variant}
-				existingHasPhoto={qf.existingHasPhoto}
-				bind:existingAvatarActions={qf.existingAvatarActions}
-				bind:photoUrl={qf.photoUrl}
-				bind:avatarViaMessenger={qf.avatarViaMessenger}
-				bind:extraAvatars={qf.extraAvatars}
-				bind:galleryPhotos={qf.galleryPhotos}
-			/>
-		{/if}
-
-		{#if qf.mode === 'full' || effectiveStep === 4}
-			<QuestionnaireStepCreative
-				{variant}
-				{activeYear}
-				departments={qf.departments}
-				groups={qf.groups}
-				masters={qf.masters}
-				teachers={qf.teachers}
-				onGroupsChange={(g) => (qf.groups = g)}
-				onMastersChange={(m) => (qf.masters = m)}
-				onTeachersChange={(t) => (qf.teachers = t)}
-				onPendingChange={(msg) => (qf.pendingStep4 = msg)}
-			/>
-		{/if}
-
-		{#if qf.mode === 'full' || effectiveStep === 5}
-			<QuestionnairePlaysPicker
-				{variant}
-				{activeYear}
-				groups={qf.groups}
-				masters={qf.masters}
-				plays={qf.plays}
-				bind:playsRaw={qf.playsRaw}
-				onPlaysChange={(p) => (qf.plays = p)}
-				onPendingChange={(msg) => (qf.pendingStep5 = msg)}
-			/>
-		{/if}
-
-		{#if qf.mode === 'full' || effectiveStep === 6}
-			<QuestionnaireStepAbout
-				{variant}
-				graduationYear={qf.graduationYear}
-				bind:bio={qf.bio}
-				bind:extra={qf.extra}
-				bind:applicantNote={qf.applicantNote}
-			/>
+			<div class="gq__step-stage">
+				{#key effectiveStep}
+					<div
+						class="gq__step-pane"
+						in:stepSlideIn={{ dir: qf.navDir }}
+						out:stepSlideOut={{ dir: qf.navDir }}
+						onoutrostart={(e) => {
+							const el = e.currentTarget as HTMLElement;
+							el.setAttribute('inert', '');
+							el.style.pointerEvents = 'none';
+						}}
+						{@attach attachStepStagger}
+					>
+						<QuestionnaireStepRenderer {qf} {variant} stepNum={effectiveStep} {yearsList} {activeYear} {matchedPeople} />
+					</div>
+				{/key}
+			</div>
+		{:else}
+			{#each FULL_STEPS as stepItem (stepItem)}
+				<QuestionnaireStepRenderer {qf} {variant} stepNum={stepItem} {yearsList} {activeYear} {matchedPeople} />
+			{/each}
 		{/if}
 
 		<QuestionnaireBottomNav
@@ -240,6 +243,7 @@
 			{showFooterNote}
 			{fallbackFormUrl}
 			submitting={qf.submitting}
+			{nextReady}
 			onStepChange={(s) => qf.goToStep(s, variant)}
 			onStartNewPerson={() => qf.startNewPerson()}
 			onSubmit={() => qf.submitStructured(variant, clearDraft)}

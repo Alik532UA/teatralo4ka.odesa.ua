@@ -2,34 +2,30 @@ import { ZodError } from 'zod';
 import { toast } from './toast.svelte';
 import type { GraduateIndexEntry } from '$lib/data/graduates';
 import type {
-	GraduateSubmission,
-	SubmissionDepartment,
-	SubmissionExistingAvatarDecision,
-	SubmissionMasterEntry,
-	SubmissionPlayEntry,
-	SubmissionSocialEntry,
-	SubmissionTeacherEntry,
-	SubmissionVariant
+	GraduateSubmission, SubmissionDepartment, SubmissionExistingAvatarDecision,
+	SubmissionMasterEntry, SubmissionPlayEntry, SubmissionSocialEntry,
+	SubmissionTeacherEntry, SubmissionVariant
 } from '$lib/schemas/submissions';
 import {
-	extractNameFromRawText,
-	formatSubmissionAsText,
-	submitQuestionnaire
+	extractNameFromRawText, formatSubmissionAsText, submitQuestionnaire
 } from '$lib/services/submissions';
 import {
-	buildSubmissionPayload,
-	getPeopleByVariant,
-	parseDraftJson,
-	validateStep,
-	validateStructuredForm
+	buildSubmissionPayload, getPeopleByVariant, isStepReadyForNext,
+	parseDraftJson, validateStep, validateStructuredForm
 } from '$lib/utils/questionnaireHelpers';
 import {
-	buildExistingAvatarDecisions,
-	extractIndexPrefill,
-	loadPersonProfilePrefill
+	buildExistingAvatarDecisions, extractIndexPrefill, loadPersonProfilePrefill
 } from '$lib/utils/questionnairePrefill';
 import type { QuestionnaireMode } from '$lib/components/questionnaire/QuestionnaireModeTabs.svelte';
 import type { StepNum } from '$lib/components/questionnaire/QuestionnaireStepper.svelte';
+
+const STR_DRAFT_FIELDS = [
+	'name', 'nickname', 'contact', 'instagram', 'facebook', 'youtube',
+	'photoUrl', 'playsRaw', 'bio', 'extra', 'applicantNote', 'rawText'
+] as const;
+const ARR_DRAFT_FIELDS = [
+	'extraSocials', 'extraAvatars', 'galleryPhotos', 'groups', 'masters', 'teachers', 'plays'
+] as const;
 
 /**
  * Стан та бізнес-логіка багатокрокової анкети випускника / учня.
@@ -37,6 +33,7 @@ import type { StepNum } from '$lib/components/questionnaire/QuestionnaireStepper
 export class QuestionnaireForm {
 	mode = $state<QuestionnaireMode>('step');
 	step = $state<StepNum>(1);
+	navDir = $state<1 | -1>(1);
 	existingGraduateId = $state<string | undefined>(undefined);
 	existingHasPhoto = $state(false);
 	name = $state('');
@@ -76,15 +73,11 @@ export class QuestionnaireForm {
 	resetPersonFields() {
 		this.existingHasPhoto = false;
 		this.existingAvatarActions = [];
-		this.name = ''; this.nickname = ''; this.contact = '';
-		this.instagram = ''; this.facebook = ''; this.youtube = '';
-		this.photoUrl = ''; this.playsRaw = '';
-		this.bio = ''; this.extra = ''; this.applicantNote = '';
-		this.rawText = ''; this.lastGeneratedRawText = '';
+		this.lastGeneratedRawText = '';
 		this.avatarViaMessenger = false;
 		this.departments = ['theatre'];
-		this.extraSocials = []; this.extraAvatars = []; this.galleryPhotos = [];
-		this.groups = []; this.masters = []; this.teachers = []; this.plays = [];
+		for (const k of STR_DRAFT_FIELDS) this[k] = '';
+		for (const k of ARR_DRAFT_FIELDS) this[k] = [];
 	}
 
 	buildPayload(variant: SubmissionVariant) {
@@ -125,17 +118,9 @@ export class QuestionnaireForm {
 		if (d.departments?.length) this.departments = d.departments;
 		if (d.graduationYear !== undefined) this.graduationYear = d.graduationYear ?? null;
 		if (d.enrollmentYear !== undefined) this.enrollmentYear = d.enrollmentYear ?? null;
-		if (d.name) this.name = d.name; if (d.nickname) this.nickname = d.nickname;
-		if (d.contact) this.contact = d.contact; if (d.instagram) this.instagram = d.instagram;
-		if (d.facebook) this.facebook = d.facebook; if (d.youtube) this.youtube = d.youtube;
-		if (d.extraSocials) this.extraSocials = d.extraSocials; if (d.photoUrl) this.photoUrl = d.photoUrl;
 		if (d.avatarViaMessenger) this.avatarViaMessenger = d.avatarViaMessenger;
-		if (d.extraAvatars) this.extraAvatars = d.extraAvatars; if (d.galleryPhotos) this.galleryPhotos = d.galleryPhotos;
-		if (d.groups) this.groups = d.groups; if (d.masters) this.masters = d.masters;
-		if (d.teachers) this.teachers = d.teachers; if (d.plays) this.plays = d.plays;
-		if (d.playsRaw) this.playsRaw = d.playsRaw; if (d.bio) this.bio = d.bio;
-		if (d.extra) this.extra = d.extra; if (d.applicantNote) this.applicantNote = d.applicantNote;
-		if (d.rawText) this.rawText = d.rawText;
+		for (const k of STR_DRAFT_FIELDS) { if (d[k]) this[k] = d[k] as never; }
+		for (const k of ARR_DRAFT_FIELDS) { if (d[k]) this[k] = d[k] as never; }
 	}
 
 	toggleDepartment(dept: SubmissionDepartment) {
@@ -177,7 +162,7 @@ export class QuestionnaireForm {
 		} finally {
 			if (seq === this.profileLoadSeq) {
 				this.loadingProfile = false;
-				if (this.mode === 'step') this.step = 2;
+				if (this.mode === 'step') this.moveToStep(2);
 			}
 		}
 	}
@@ -194,7 +179,7 @@ export class QuestionnaireForm {
 		}
 		this.existingGraduateId = undefined;
 		if (this.personQuery.trim() && !this.name.trim()) this.name = this.personQuery.trim();
-		if (this.mode === 'step') this.step = 2;
+		if (this.mode === 'step') this.moveToStep(2);
 	}
 
 	async copyTemplate(text: string) {
@@ -202,7 +187,14 @@ export class QuestionnaireForm {
 			await navigator.clipboard.writeText(text);
 			toast.success('Шаблон анкети скопійовано в буфер обміну!');
 		} catch {
-			this.errorMsg = 'Не вдалося скопіювати автоматично — скопіюйте текст з поля нижче.';
+			this.showError('Не вдалося скопіювати автоматично — скопіюйте текст з поля нижче.');
+		}
+	}
+
+	private showError(message: string) {
+		this.errorMsg = message;
+		if (!toast.messages.some((m) => m.type === 'error' && m.message === message)) {
+			toast.error(message);
 		}
 	}
 
@@ -229,10 +221,9 @@ export class QuestionnaireForm {
 			onSuccess();
 		} catch (e) {
 			if (e instanceof ZodError) {
-				this.errorMsg =
-					e.issues[0]?.message || 'Перевірте коректність заповнених полів анкети.';
+				this.showError(e.issues[0]?.message || 'Перевірте коректність заповнених полів анкети.');
 			} else {
-				this.errorMsg = e instanceof Error ? e.message : 'Не вдалося надіслати анкету.';
+				this.showError(e instanceof Error ? e.message : 'Не вдалося надіслати анкету.');
 			}
 		} finally {
 			this.submitting = false;
@@ -243,11 +234,11 @@ export class QuestionnaireForm {
 		this.errorMsg = '';
 		const cleanText = this.rawText.trim();
 		if (cleanText.length < 10) {
-			this.errorMsg = 'Заповніть текст анкети перед відправкою.';
+			this.showError('Заповніть текст анкети перед відправкою.');
 			return;
 		}
 		if (cleanText.length > 12000) {
-			this.errorMsg = 'Текст анкети не може перевищувати 12000 символів.';
+			this.showError('Текст анкети не може перевищувати 12000 символів.');
 			return;
 		}
 		await this.sendPayload({
@@ -270,6 +261,15 @@ export class QuestionnaireForm {
 		return null;
 	}
 
+	private moveToStep(next: StepNum) {
+		this.navDir = next >= this.step ? 1 : -1;
+		this.step = next;
+	}
+
+	isStepReady(stepNum: StepNum, variant: SubmissionVariant): boolean {
+		return isStepReadyForNext(stepNum, this.validationInput(variant), this);
+	}
+
 	goToStep(next: StepNum, variant: SubmissionVariant): boolean {
 		this.errorMsg = '';
 		if (next > this.step) {
@@ -277,19 +277,19 @@ export class QuestionnaireForm {
 			for (let s = this.step; s < next; s++) {
 				const err = validateStep(s, input);
 				if (err) {
-					this.errorMsg = err.message;
-					this.step = err.step;
+					this.showError(err.message);
+					this.moveToStep(err.step);
 					return false;
 				}
 				const pending = this.pendingErrorFor(s);
 				if (pending) {
-					this.errorMsg = pending;
-					this.step = s as StepNum;
+					this.showError(pending);
+					this.moveToStep(s as StepNum);
 					return false;
 				}
 			}
 		}
-		this.step = next;
+		this.moveToStep(next);
 		return true;
 	}
 
@@ -297,15 +297,15 @@ export class QuestionnaireForm {
 		this.errorMsg = '';
 		const err = validateStructuredForm(this.validationInput(variant), this.formInput(variant));
 		if (err) {
-			this.errorMsg = err.message;
-			if (this.mode === 'step') this.step = err.step;
+			this.showError(err.message);
+			if (this.mode === 'step') this.moveToStep(err.step);
 			return;
 		}
 		for (const s of [4, 5] as const) {
 			const pending = this.pendingErrorFor(s);
 			if (pending) {
-				this.errorMsg = pending;
-				if (this.mode === 'step') this.step = s;
+				this.showError(pending);
+				if (this.mode === 'step') this.moveToStep(s);
 				return;
 			}
 		}

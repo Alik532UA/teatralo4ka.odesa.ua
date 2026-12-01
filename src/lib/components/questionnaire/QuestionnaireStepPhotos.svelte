@@ -188,7 +188,7 @@
 			<span>{existingAvatarActions.some((a) => a.isPrimary && a.action === 'keep') ? 'Нова основна аватарка (опціонально)' : 'Основна аватарка'}</span>
 		</label>
 		{#if variant === 'graduate'}
-			<small class="gq__hint">Фото бажано кольорове та без рук біля обличчя</small>
+			<small class="gq__hint"><span class="gq__phrase">Фото бажано кольорове</span> <span class="gq__phrase">та без рук біля обличчя</span></small>
 		{/if}
 		<input
 			id="gq-photo"
@@ -211,7 +211,7 @@
 				data-testid="gq-photo-messenger-checkbox"
 			/>
 			<span class="switch-slider"></span>
-			<span class="switch-text">Надішлю основну аватарку особисто в месенджер</span>
+			<span class="switch-text"><span class="gq__phrase">Надішлю основну аватарку</span> <span class="gq__phrase">особисто в месенджер</span></span>
 		</label>
 		{#if avatarViaMessenger}
 			<div
@@ -231,7 +231,7 @@
 	</div>
 
 	<div class="gq__field">
-		<label for="gq-extra-avatar"><ImagePlus size={15} aria-hidden="true" /><span>Додаткові аватарки (опціонально)</span></label>
+		<label for="gq-extra-avatar"><ImagePlus size={15} aria-hidden="true" /><span><span class="gq__phrase">Додаткові аватарки</span> <span class="gq__phrase">(опціонально)</span></span></label>
 		<div class="gq__add-row">
 			<input
 				id="gq-extra-avatar"
@@ -269,7 +269,7 @@
 	</div>
 
 	<div class="gq__field">
-		<label for="gq-gallery-input"><Images size={15} aria-hidden="true" /><span>Галерея фотографій (опціонально — фото з вистав, репетицій, випуску)</span></label>
+		<label for="gq-gallery-input"><Images size={15} aria-hidden="true" /><span><span class="gq__phrase">Галерея фотографій</span> <span class="gq__phrase">(опціонально — фото з вистав, репетицій, випуску)</span></span></label>
 		<div class="gq__add-row gq__add-row--top">
 			<textarea
 				id="gq-gallery-input"

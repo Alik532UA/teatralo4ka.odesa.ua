@@ -15,7 +15,7 @@
 
 <div class="gq__success" data-testid="gq-success-panel">
 	<div class="gq__success-icon"><Check size={38} aria-hidden="true" /></div>
-	<h3>Дякуємо! Анкету надіслано</h3>
+	<h3><span class="gq__phrase">Дякуємо!</span> <span class="gq__phrase">Анкету надіслано</span></h3>
 	<p>
 		Протягом місяця ваша заявка буде перевірена модератором та опублікована на сайті
 		{#if variant === 'student'}<a href={resolve('/projects/creativity-planet')} data-testid="gq-success-planet-link">Планети Творчості</a>.{:else}Галактики випускників — Одеська театральна школа.{/if}

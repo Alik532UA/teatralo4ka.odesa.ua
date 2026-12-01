@@ -101,7 +101,7 @@
 <section class="gq__card gq__two-col gq__two-col--even gq__two-col--fill" data-testid="gq-step-5-section">
 	<div class="gq__subblock">
 		<div class="gq__subblock-head">
-			<label for="gq-play-input"><Theater size={15} aria-hidden="true" /><span>Додати виставу з бази або вручну</span></label>
+			<label for="gq-play-input"><Theater size={15} aria-hidden="true" /><span><span class="gq__phrase">Додати виставу</span> <span class="gq__phrase">з бази або вручну</span></span></label>
 		</div>
 
 		<div class="gq__play-builder">
@@ -137,7 +137,7 @@
 		{/if}
 
 		<div class="gq__field">
-			<label for="gq-plays-raw">Список вистав текстом (якщо простіше)</label>
+			<label for="gq-plays-raw"><span class="gq__phrase">Список вистав текстом</span> <span class="gq__phrase">(якщо простіше)</span></label>
 			<textarea
 				id="gq-plays-raw"
 				bind:value={playsRaw}

@@ -18,6 +18,11 @@ export {
 	suggestPlays,
 	suggestTeachers
 } from './questionnaireSuggestions';
+import {
+	validateStep,
+	type ValidationPayload
+} from './questionnaireValidation';
+
 export {
 	getEnrollmentYearError,
 	getNicknameError,
@@ -26,6 +31,39 @@ export {
 	validateStructuredForm,
 	type ValidationPayload
 } from './questionnaireValidation';
+
+export interface StepReadyState {
+	existingGraduateId?: string;
+	groups?: string[];
+	masters?: unknown[];
+	teachers?: unknown[];
+	plays?: unknown[];
+	playsRaw?: string;
+	pendingStep4?: string | null;
+	pendingStep5?: string | null;
+}
+
+export function isStepReadyForNext(
+	stepNum: number,
+	data: ValidationPayload,
+	state: StepReadyState
+): boolean {
+	if (stepNum === 1) {
+		return data.variant === 'graduate'
+			? data.graduationYear !== null || state.existingGraduateId !== undefined
+			: true;
+	}
+	if (stepNum === 2 || stepNum === 3) return validateStep(stepNum, data) === null;
+	if (stepNum === 4) {
+		return Boolean(
+			(state.groups?.length || state.masters?.length || state.teachers?.length) && !state.pendingStep4
+		);
+	}
+	if (stepNum === 5) {
+		return Boolean((state.plays?.length || state.playsRaw?.trim()) && !state.pendingStep5);
+	}
+	return true;
+}
 
 export function getPeopleByVariant(variant: SubmissionVariant): readonly GraduateIndexEntry[] {
 	return variant === 'student' ? STUDENTS : GRADUATES;
@@ -55,25 +93,33 @@ export function getAvailableYears(variant: SubmissionVariant): number[] {
 export function filterPeopleForStep(
 	variant: SubmissionVariant,
 	year: number | null,
-	query: string
+	query: string,
+	orderWeights?: ReadonlyMap<string, number>
 ): GraduateIndexEntry[] {
 	const q = query.trim().toLowerCase();
 	const source = getPeopleByVariant(variant);
-	return source
-		.filter((person) => {
-			if (variant === 'graduate' && year !== null && person.graduationYear !== year) {
-				return false;
-			}
-			if (variant === 'student' && year !== null && !person.enrollmentYears?.includes(year)) {
-				return false;
-			}
-			if (!q) return true;
-			return (
-				person.name.toLowerCase().includes(q) ||
-				person.slug.toLowerCase().includes(q)
-			);
-		})
-		.slice(0, year !== null ? 80 : 24);
+	const filtered = source.filter((person) => {
+		if (variant === 'graduate' && year !== null && person.graduationYear !== year) {
+			return false;
+		}
+		if (variant === 'student' && year !== null && !person.enrollmentYears?.includes(year)) {
+			return false;
+		}
+		if (!q) return true;
+		return (
+			person.name.toLowerCase().includes(q) ||
+			person.slug.toLowerCase().includes(q)
+		);
+	});
+	const sorted = filtered.sort((a, b) => {
+		const photoDiff = Number(Boolean(b.hasPhoto)) - Number(Boolean(a.hasPhoto));
+		if (photoDiff !== 0) return photoDiff;
+		if (orderWeights) {
+			return (orderWeights.get(a.id) ?? 0) - (orderWeights.get(b.id) ?? 0);
+		}
+		return 0;
+	});
+	return sorted.slice(0, year !== null ? 80 : 24);
 }
 
 export function getMasterAvatar(id?: string, name?: string): string | undefined {

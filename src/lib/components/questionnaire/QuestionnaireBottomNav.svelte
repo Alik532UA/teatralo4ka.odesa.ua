@@ -11,6 +11,7 @@
 		showFooterNote: boolean;
 		fallbackFormUrl: string;
 		submitting: boolean;
+		nextReady?: boolean;
 		onStepChange: (next: StepNum) => void;
 		onStartNewPerson: () => void;
 		onSubmit: () => void;
@@ -24,6 +25,7 @@
 		showFooterNote,
 		fallbackFormUrl,
 		submitting,
+		nextReady = true,
 		onStepChange,
 		onStartNewPerson,
 		onSubmit
@@ -56,7 +58,7 @@
 		{#if mode === 'step' && step < 6}
 			<button
 				type="button"
-				class="gq__btn gq__btn--primary"
+				class="gq__btn {nextReady ? 'gq__btn--primary' : 'gq__btn--outline'}"
 				onclick={() => onStepChange(Math.min(6, step + 1) as StepNum)}
 				data-testid="gq-next-step-btn"
 			>

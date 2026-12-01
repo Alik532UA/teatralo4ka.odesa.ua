@@ -1,32 +1,16 @@
 <script lang="ts">
 	import {
-		AtSign,
-		Calendar,
-		Globe,
-		GraduationCap,
-		Loader2,
-		Mic,
-		Music,
-		Palette,
-		Phone,
-		Search,
-		Theater,
-		User,
-		Video
+		AtSign, Calendar, Globe, GraduationCap, Loader2, Mic,
+		Music, Palette, Phone, Search, Theater, User, Video
 	} from 'lucide-svelte';
 	import { asset } from '$app/paths';
+	import { slide } from 'svelte/transition';
+	import { cubicOut } from 'svelte/easing';
+	import { prefersReducedMotion } from '$lib/utils/questionnaireAnimations';
 	import QuestionnaireExtraSocials from './QuestionnaireExtraSocials.svelte';
 	import type { GraduateIndexEntry } from '$lib/data/graduates';
-	import {
-		getEnrollmentYearError,
-		getNicknameError,
-		suggestNickname
-	} from '$lib/utils/questionnaireHelpers';
-	import type {
-		SubmissionDepartment,
-		SubmissionSocialEntry,
-		SubmissionVariant
-	} from '$lib/schemas/submissions';
+	import { getEnrollmentYearError, getNicknameError, suggestNickname } from '$lib/utils/questionnaireHelpers';
+	import type { SubmissionDepartment, SubmissionSocialEntry, SubmissionVariant } from '$lib/schemas/submissions';
 
 	interface Props {
 		variant: SubmissionVariant;
@@ -71,6 +55,9 @@
 	}: Props = $props();
 
 	let studentLookupOpen = $state(false);
+	let gradYearFocused = $state(false);
+	let enrollFocused = $state(false);
+	const errDuration = $derived(prefersReducedMotion() ? 0 : 220);
 	const initials = (fullName: string) =>
 		fullName.split(/\s+/).slice(0, 2).map((w) => w[0] ?? '').join('').toUpperCase();
 
@@ -94,18 +81,19 @@
 	const enrollMin = $derived(
 		variant === 'graduate' && graduationYear
 			? graduationYear - 15
-			: variant === 'student'
-				? currentYear - 15
-				: 1981
+			: variant === 'student' ? currentYear - 15 : 1981
 	);
 	const nickPlaceholder = $derived(`наприклад: ${suggestNickname(name)}`);
 	const enrollError = $derived(
-		getEnrollmentYearError(variant, enrollmentYear, graduationYear)
+		enrollFocused && enrollmentYear !== null && enrollmentYear < 1000
+			? null
+			: getEnrollmentYearError(variant, enrollmentYear, graduationYear)
 	);
 	const nicknameError = $derived(getNicknameError(nickname));
 	const nameMissing = $derived(name.trim().length < 2);
 	const gradYearMissing = $derived(
 		variant === 'graduate' &&
+			!(gradYearFocused && graduationYear !== null && graduationYear < 1000) &&
 			(!graduationYear || graduationYear < 1996 || graduationYear > currentYear + 1)
 	);
 
@@ -137,13 +125,18 @@
 			{:else if !studentLookupOpen}
 				<button type="button" class="gq__link-btn gq__lookup-toggle" onclick={() => (studentLookupOpen = true)} data-testid="gq-student-lookup-btn">
 					<Search size={14} aria-hidden="true" />
-					<span>Вже є картка на «Планеті Творчості»? Знайти себе за іменем</span>
+					<span><span class="gq__phrase">Вже є картка на «Планеті Творчості»?</span> <span class="gq__phrase">Знайти себе за іменем</span></span>
 				</button>
 			{:else}
 				<div class="gq__field">
 					<div class="gq__split-head">
-						<label for="gq-student-search"><Search size={14} aria-hidden="true" /><span>Пошук існуючої картки учня (необовʼязково)</span></label>
-						<button type="button" class="gq__link-btn" onclick={() => { studentLookupOpen = false; personQuery = ''; }} data-testid="gq-student-lookup-hide-btn">Сховати</button>
+						<label for="gq-student-search">
+							<Search size={14} aria-hidden="true" />
+							<span><span class="gq__phrase">Пошук існуючої картки учня</span> <span class="gq__phrase">(необовʼязково)</span></span>
+						</label>
+						<button type="button" class="gq__link-btn" onclick={() => { studentLookupOpen = false; personQuery = ''; }} data-testid="gq-student-lookup-hide-btn">
+							Сховати
+						</button>
 					</div>
 					<input id="gq-student-search" type="search" bind:value={personQuery} placeholder="Введіть прізвище або імʼя..." class="gq__input" data-testid="gq-student-search-input" />
 					{#if loadingProfile}
@@ -177,9 +170,9 @@
 			<input id="gq-name" type="text" maxlength="160" bind:value={name} required placeholder="Якщо зміна прізвища — пиши два" class="gq__input" class:is-required-empty={nameMissing} data-testid="gq-name-input" />
 		</div>
 		<div class="gq__field">
-			<label for="gq-nick"><AtSign size={15} aria-hidden="true" /><span>Nickname (малі латинські літери для /nickname)</span></label>
+			<label for="gq-nick"><AtSign size={15} aria-hidden="true" /><span><span class="gq__phrase">Nickname</span> <span class="gq__phrase gq__label-hint">(малі латинські літери для /nickname)</span></span></label>
 			<input id="gq-nick" type="text" maxlength="80" value={nickname} oninput={handleNicknameInput} placeholder={nickPlaceholder} class="gq__input" aria-invalid={Boolean(nicknameError)} data-testid="gq-nick-input" />
-			{#if nicknameError}<small class="gq__field-error" role="alert">{nicknameError}</small>{/if}
+			{#if nicknameError}<small class="gq__field-error" role="alert" transition:slide={{ duration: errDuration, easing: cubicOut }}>{nicknameError}</small>{/if}
 		</div>
 	</div>
 
@@ -203,7 +196,7 @@
 		{#if variant === 'graduate'}
 			<div class="gq__field">
 				<label for="gq-grad-year"><GraduationCap size={15} aria-hidden="true" /><span>Рік випуску</span></label>
-				<input id="gq-grad-year" type="number" min="1996" max={currentYear + 1} bind:value={graduationYear} class="gq__input" class:is-required-empty={gradYearMissing} data-testid="gq-grad-year-input" />
+				<input id="gq-grad-year" type="number" min="1996" max={currentYear + 1} bind:value={graduationYear} onfocus={() => (gradYearFocused = true)} onblur={() => (gradYearFocused = false)} class="gq__input" class:is-required-empty={gradYearMissing} data-testid="gq-grad-year-input" />
 			</div>
 		{/if}
 		<div class="gq__field">
@@ -214,11 +207,13 @@
 				min={enrollMin}
 				max={variant === 'graduate' && graduationYear ? Math.min(currentYear, graduationYear - 1) : currentYear}
 				bind:value={enrollmentYear}
+				onfocus={() => (enrollFocused = true)}
+				onblur={() => (enrollFocused = false)}
 				placeholder={enrollPlaceholder}
 				aria-invalid={Boolean(enrollError)}
 				class="gq__input"
 			/>
-			{#if enrollError}<small class="gq__field-error" role="alert">{enrollError}</small>{/if}
+			{#if enrollError}<small class="gq__field-error" role="alert" transition:slide={{ duration: errDuration, easing: cubicOut }}>{enrollError}</small>{/if}
 		</div>
 	</div>
 

@@ -1,3 +1,12 @@
+const fitHandlers = new WeakMap<HTMLElement, () => void>();
+
+/**
+ * Синхронно перераховує адаптивний масштаб анкети до першого кадру нового кроку/року.
+ */
+export function syncQuestionnaireFit(node: HTMLElement | null): void {
+	if (node) fitHandlers.get(node)?.();
+}
+
 /**
  * Адаптивне масштабування контенту всередині модальної анкети:
  * зменшує щільність, коли контент не вміщується у висоту вікна (без скролу),
@@ -11,11 +20,18 @@ export function attachAdaptiveQuestionnaireFit(
 	isEnabled: () => boolean
 ) {
 	let rafId = 0;
+	let currentScale = '';
 
 	const reset = () => {
+		currentScale = '';
 		node.style.removeProperty('--gq-s');
 		delete node.dataset.gqDense;
 		delete node.dataset.gqMeasure;
+	};
+
+	const applyScale = (val: string) => {
+		currentScale = val;
+		node.style.setProperty('--gq-s', val);
 	};
 
 	const measureOverflow = (modalBody: HTMLElement | null) => {
@@ -23,8 +39,8 @@ export function attachAdaptiveQuestionnaireFit(
 		return modalBody.scrollHeight - modalBody.clientHeight;
 	};
 
-	const fit = () => {
-		if (!isEnabled() || node.querySelector('.gq__years-rows')) {
+	const fit = (allowGrow = true) => {
+		if (!isEnabled() || node.querySelector('.gq__card--basics')) {
 			reset();
 			return;
 		}
@@ -32,6 +48,12 @@ export function attachAdaptiveQuestionnaireFit(
 		const host = modalBody ?? node.parentElement;
 		if (!host || host.clientHeight <= 0 || host.clientWidth < 640) {
 			reset();
+			return;
+		}
+
+		// При внутрішніх змінах на вже відкритій вкладці не «стрибаємо» вгору,
+		// доки контент і так поміщається у вікно без переповнення.
+		if (!allowGrow && currentScale && measureOverflow(modalBody) <= 2) {
 			return;
 		}
 
@@ -51,13 +73,13 @@ export function attachAdaptiveQuestionnaireFit(
 			const ratio = Math.max(0.7, Math.min(0.95, (availH / naturalH) * 0.96));
 			const candidates = [ratio, 0.88, 0.82, 0.76, 0.7];
 			for (const s of candidates) {
-				node.style.setProperty('--gq-s', s.toFixed(3));
+				applyScale(s.toFixed(3));
 				if (measureOverflow(modalBody) <= 1) return;
 			}
 			// Досі не вміщується: вмикаємо локальний скрол довгих списків чипів/елементів.
 			node.dataset.gqDense = 'true';
 			for (const s of [0.88, 0.8, 0.72]) {
-				node.style.setProperty('--gq-s', s.toFixed(3));
+				applyScale(s.toFixed(3));
 				if (measureOverflow(modalBody) <= 1) return;
 			}
 			return;
@@ -67,39 +89,71 @@ export function attachAdaptiveQuestionnaireFit(
 		if (spare > 40) {
 			const target = Math.min(1.34, 1 + spare / (availH * 1.35));
 			for (let s = target; s >= 1.02; s -= 0.04) {
-				node.style.setProperty('--gq-s', s.toFixed(3));
+				applyScale(s.toFixed(3));
 				if (measureOverflow(modalBody) <= 1) return;
 			}
-			node.style.setProperty('--gq-s', '1');
+			applyScale('1');
+		} else {
+			applyScale('1');
 		}
 	};
 
-	const scheduleFit = () => {
+	const scheduleFit = (allowGrow = true) => {
 		if (rafId) cancelAnimationFrame(rafId);
 		rafId = requestAnimationFrame(() => {
 			rafId = 0;
-			fit();
+			fit(allowGrow);
 		});
 	};
 
-	scheduleFit();
+	const syncFit = () => fit(true);
+	fitHandlers.set(node, syncFit);
+	syncFit();
 
-	const ro = new ResizeObserver(scheduleFit);
 	const modalBody = node.closest('.form-modal__body');
+	let lastBodyW = modalBody ? modalBody.clientWidth : 0;
+	let lastBodyH = modalBody ? modalBody.clientHeight : 0;
+	const ro = new ResizeObserver(() => {
+		if (!modalBody) return;
+		const w = modalBody.clientWidth;
+		const h = modalBody.clientHeight;
+		if (Math.abs(w - lastBodyW) <= 1 && Math.abs(h - lastBodyH) <= 1) return;
+		lastBodyW = w;
+		lastBodyH = h;
+		scheduleFit(true);
+	});
 	if (modalBody) ro.observe(modalBody);
 
-	const mo = new MutationObserver(scheduleFit);
+	const mo = new MutationObserver((mutations) => {
+		const onlyTransient = mutations.every((m) => {
+			if (m.type !== 'childList') return true;
+			const target = m.target as Element;
+			if (target.closest?.('.gq__field-error')) return true;
+			const touched = [...m.addedNodes, ...m.removedNodes];
+			return (
+				touched.length > 0 &&
+				touched.every(
+					(n) =>
+						n instanceof HTMLElement &&
+						(n.hasAttribute('inert') || n.classList.contains('gq__field-error'))
+				)
+			);
+		});
+		if (!onlyTransient) scheduleFit(false);
+	});
 	mo.observe(node, { childList: true, subtree: true });
 
-	if (typeof window !== 'undefined') window.addEventListener('resize', scheduleFit);
+	const onResize = () => scheduleFit(true);
+	if (typeof window !== 'undefined') window.addEventListener('resize', onResize);
 
 	return {
-		update: scheduleFit,
+		update: syncFit,
 		destroy() {
 			if (rafId) cancelAnimationFrame(rafId);
+			fitHandlers.delete(node);
 			ro.disconnect();
 			mo.disconnect();
-			if (typeof window !== 'undefined') window.removeEventListener('resize', scheduleFit);
+			if (typeof window !== 'undefined') window.removeEventListener('resize', onResize);
 			reset();
 		}
 	};

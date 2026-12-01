@@ -1,18 +1,19 @@
 <script lang="ts">
-	import { t, locale } from 'svelte-i18n';
-	import { fade, fly } from 'svelte/transition';
-	import { focusTrap } from '$lib/utils/focusTrap';
-	import { browser } from '$app/environment';
+	import { t, locale } from "svelte-i18n";
+	import { fade, fly } from "svelte/transition";
+	import { focusTrap } from "$lib/utils/focusTrap";
+	import { browser } from "$app/environment";
 	import { localizedPath } from '$lib/i18n/routing';
+	import { syncSplashHeaderTitle, type AmbientStage } from '$lib/utils/questionnaireAnimations';
 	import GraduateQuestionnaire from './GraduateQuestionnaire.svelte';
 	import QuestionnaireModeTabs, { type QuestionnaireMode } from './questionnaire/QuestionnaireModeTabs.svelte';
 	import FormHeaderActions from './questionnaire/FormHeaderActions.svelte';
 
 	const FALLBACK_GOOGLE_FORMS = {
 		graduate:
-			'https://docs.google.com/forms/d/e/1FAIpQLSfT1mDSKiVjVSisavSUCBSfB43IE_Dj7dzP5EngQOA9O1V3Ng/viewform',
+			"https://docs.google.com/forms/d/e/1FAIpQLSfT1mDSKiVjVSisavSUCBSfB43IE_Dj7dzP5EngQOA9O1V3Ng/viewform",
 		student:
-			'https://docs.google.com/forms/d/e/1FAIpQLSdJJl2M-N0p9lIId8BexVk7zCTXA4xg9inw1uhbTybDzY-LAA/viewform'
+			"https://docs.google.com/forms/d/e/1FAIpQLSdJJl2M-N0p9lIId8BexVk7zCTXA4xg9inw1uhbTybDzY-LAA/viewform",
 	} as const;
 
 	interface Props {
@@ -23,37 +24,55 @@
 
 	let { isOpen, onclose, variant = 'graduate' }: Props = $props();
 	let mode = $state<QuestionnaireMode>('step');
+	let ambientStage = $state<AmbientStage>('off');
+	let modalEl = $state<HTMLElement | null>(null);
+	let headerEl = $state<HTMLElement | null>(null);
+	let titleWrapEl = $state<HTMLElement | null>(null);
 	let questionnaireRef: ReturnType<typeof GraduateQuestionnaire> | undefined = $state();
 
-	const TITLE_KEYS = { graduate: 'galaxy.formModalTitle', student: 'planet.formModalTitle' } as const;
-	const lang = $derived<'uk' | 'en'>($locale === 'en' ? 'en' : 'uk');
+	const TITLE_KEYS = {
+		graduate: "galaxy.formModalTitle",
+		student: "planet.formModalTitle",
+	} as const;
+	const lang = $derived<"uk" | "en">($locale === "en" ? "en" : "uk");
 	const FALLBACK_URL = $derived(FALLBACK_GOOGLE_FORMS[variant]);
 	const standalonePath = $derived(
 		localizedPath(
-			variant === 'student' ? '/projects/creativity-planet/form/' : '/projects/galaxy-graduates/form/',
-			lang
-		)
+			variant === "student"
+				? "/projects/creativity-planet/form/"
+				: "/projects/galaxy-graduates/form/",
+			lang,
+		),
 	);
 	const modalTitle = $derived(
-		$t(TITLE_KEYS[variant], { default: variant === 'student' ? 'Анкета учня' : 'Анкета випускника' })
+		$t(TITLE_KEYS[variant], {
+			default:
+				variant === "student" ? "Анкета учня" : "Анкета випускника",
+		}),
 	);
 
 	$effect(() => {
 		if (!isOpen) {
-			mode = 'step';
+			mode = "step";
+			ambientStage = "off";
 			return;
 		}
 		if (!browser) return;
 		const originalOverflow = document.body.style.overflow;
-		document.body.style.overflow = 'hidden';
+		document.body.style.overflow = "hidden";
 		return () => {
 			document.body.style.overflow = originalOverflow;
 		};
 	});
 
+	$effect.pre(() => {
+		const centered = ambientStage === 'splash' || ambientStage === 'intro' || ambientStage === 'years';
+		syncSplashHeaderTitle(headerEl, titleWrapEl, centered);
+	});
+
 	function handleKeydown(e: KeyboardEvent) {
 		if (!isOpen) return;
-		if (e.key === 'Escape') {
+		if (e.key === "Escape") {
 			e.preventDefault();
 			e.stopPropagation();
 			onclose();
@@ -62,7 +81,9 @@
 
 	function handlePopState() {
 		if (isOpen) {
-			const hasFormParam = new URL(window.location.href).searchParams.has('form');
+			const hasFormParam = new URL(window.location.href).searchParams.has(
+				"form",
+			);
 			if (!hasFormParam) {
 				onclose();
 			}
@@ -82,17 +103,27 @@
 	></div>
 
 	<div
+		bind:this={modalEl}
 		class="form-modal"
+		data-gq-stage={ambientStage !== 'off' ? ambientStage : undefined}
 		role="dialog"
 		aria-modal="true"
 		aria-labelledby="graduate-form-title"
 		transition:fly={{ y: 20, duration: 250 }}
-		{@attach focusTrap()}
+		{@attach focusTrap({ initial: () => modalEl })}
 		data-testid="graduate-form-modal"
 	>
-		<div class="form-modal__header" data-testid="graduate-form-header">
-			<div class="form-modal__title-wrap">
-				<h3 class="form-modal__title" id="graduate-form-title" data-testid="graduate-form-title">
+		<div
+			bind:this={headerEl}
+			class="form-modal__header"
+			data-testid="graduate-form-header"
+		>
+			<div bind:this={titleWrapEl} class="form-modal__title-wrap">
+				<h3
+					class="form-modal__title"
+					id="graduate-form-title"
+					data-testid="graduate-form-title"
+				>
 					{modalTitle}
 				</h3>
 			</div>
@@ -101,15 +132,18 @@
 				<QuestionnaireModeTabs
 					{mode}
 					onSelectMode={(m) => (mode = m)}
-					onOpenMessenger={() => questionnaireRef?.openMessengerMode()}
+					onOpenMessenger={() =>
+						questionnaireRef?.openMessengerMode()}
 				/>
 			</div>
 
 			<FormHeaderActions
 				{standalonePath}
 				fallbackUrl={FALLBACK_URL}
-				openInNewTabLabel={$t('galaxy.openInNewTab', { default: 'Відкрити на окремій сторінці' })}
-				closeLabel={$t('common.close')}
+				openInNewTabLabel={$t("galaxy.openInNewTab", {
+					default: "Відкрити на окремій сторінці",
+				})}
+				closeLabel={$t("common.close")}
 				{onclose}
 			/>
 		</div>
@@ -118,6 +152,7 @@
 			<GraduateQuestionnaire
 				bind:this={questionnaireRef}
 				bind:mode
+				bind:ambientStage
 				{variant}
 				fallbackFormUrl={FALLBACK_URL}
 				{onclose}
@@ -163,7 +198,9 @@
 		background: var(--bg-page);
 		border: var(--hairline-width) solid rgb(130 175 245 / 0.3);
 		border-radius: 1.5rem;
-		box-shadow: 0 24px 64px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(130 175 245 / 0.12);
+		box-shadow:
+			0 24px 64px rgb(0 0 0 / 0.6),
+			0 0 0 1px rgb(130 175 245 / 0.12);
 		overflow: hidden;
 		color: var(--text-main);
 	}
@@ -182,11 +219,29 @@
 	}
 
 	.form-modal__title-wrap {
+		position: relative;
+		z-index: 4;
 		min-width: 0;
 		overflow: hidden;
+		transform: translateX(var(--fm-title-dx, 0px));
+		transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.form-modal[data-gq-stage='splash'] .form-modal__title-wrap,
+	.form-modal[data-gq-stage='intro'] .form-modal__title-wrap,
+	.form-modal[data-gq-stage='years'] .form-modal__title-wrap {
+		overflow: visible;
+		transition: none;
+	}
+
+	.form-modal[data-gq-stage='header'] .form-modal__title-wrap,
+	.form-modal[data-gq-stage='ambient'] .form-modal__title-wrap {
+		overflow: visible;
 	}
 
 	.form-modal__title {
+		width: fit-content;
+		max-width: 100%;
 		margin: 0;
 		font-size: 1.1rem;
 		font-weight: 600;
@@ -200,6 +255,13 @@
 		display: flex;
 		justify-content: center;
 		margin: 0 auto;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.form-modal__title-wrap {
+			transform: none;
+			transition: none;
+		}
 	}
 
 	@container (max-width: 720px) {
@@ -255,7 +317,7 @@
 			box-shadow: none;
 		}
 
-		:global(body:has(.form-modal) [data-testid='app-version-value']) {
+		:global(body:has(.form-modal) [data-testid="app-version-value"]) {
 			z-index: 900;
 		}
 	}

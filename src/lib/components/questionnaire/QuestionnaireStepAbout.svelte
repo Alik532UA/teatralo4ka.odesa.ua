@@ -30,7 +30,7 @@
 
 <section class="gq__card gq__card--about" data-testid="gq-step-6-section">
 	<div class="gq__field">
-		<label for="gq-bio"><FileText size={15} aria-hidden="true" /><span>{variant === 'student' ? 'Про себе:' : '«Про себе» та «Життя після випуску»'}</span></label>
+		<label for="gq-bio"><FileText size={15} aria-hidden="true" /><span>{#if variant === 'student'}Про себе:{:else}<span class="gq__phrase">«Про себе» та</span> <span class="gq__phrase">«Життя після випуску»</span>{/if}</span></label>
 		<textarea
 			id="gq-bio"
 			maxlength="4000"
