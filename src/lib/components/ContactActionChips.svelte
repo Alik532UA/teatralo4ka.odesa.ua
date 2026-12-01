@@ -62,21 +62,6 @@
 				<Phone size={13} aria-hidden="true" />
 				<span>{formatPhoneDisplay(phone)}</span>
 			</a>
-			{#if !hiddenSet.has(phone)}
-				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-				<a
-					href={phoneTelegramHref(phone)}
-					class="cac-guess"
-					target="_blank"
-					rel="external noopener noreferrer"
-					title={$t('admin.contacts.tgGuessTitle')}
-					aria-label={$t('admin.contacts.tgGuessAria', { values: { phone } })}
-					data-testid="{testIdPrefix}-tg-guess-link"
-				>
-					<img src={asset('/social_media/social_media_telegram_se512.svg')} alt="" width="14" height="14" aria-hidden="true" />
-					<span class="cac-guess__q" aria-hidden="true">?</span>
-				</a>
-			{/if}
 			<button
 				type="button"
 				class="cac-copy"
@@ -92,6 +77,21 @@
 					<Copy size={13} aria-hidden="true" />
 				{/if}
 			</button>
+			{#if !hiddenSet.has(phone)}
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+				<a
+					href={phoneTelegramHref(phone)}
+					class="cac-guess"
+					target="_blank"
+					rel="external noopener noreferrer"
+					title={$t('admin.contacts.tgGuessTitle')}
+					aria-label={$t('admin.contacts.tgGuessAria', { values: { phone } })}
+					data-testid="{testIdPrefix}-tg-guess-link"
+				>
+					<img src={asset('/social_media/social_media_telegram_se512.svg')} alt="" width="14" height="14" aria-hidden="true" />
+					<span class="cac-guess__q" aria-hidden="true">?</span>
+				</a>
+			{/if}
 		</li>
 	{/each}
 
@@ -133,14 +133,15 @@
 	.cac-list--column { flex-direction: column; align-items: flex-start; gap: 0.35rem; }
 	.cac-row { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.32rem; }
 	.cac-chip {
-		display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.24rem 0.56rem; border-radius: 9999px;
+		display: inline-flex; align-items: center; gap: 0.34rem; min-height: 1.9rem; padding: 0.24rem 0.62rem; border-radius: 9999px;
 		border: var(--hairline-width) solid var(--border-main); background: var(--bg-page); color: var(--text-main);
-		text-decoration: none; font-size: 0.82rem; font-weight: 600; transition: border-color 0.15s ease;
+		text-decoration: none; font-size: 0.82rem; font-weight: 600; font-variant-numeric: tabular-nums;
+		transition: border-color 0.15s ease, background 0.15s ease;
 	}
-	.cac-chip:hover { border-color: var(--accent-primary); }
+	.cac-chip:hover { border-color: var(--accent-primary); background: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-page)); }
 	.cac-chip--tg img { border-radius: 9999px; }
 	.cac-guess {
-		display: inline-flex; align-items: center; gap: 0.16rem; padding: 0.24rem 0.46rem; border-radius: 9999px;
+		display: inline-flex; align-items: center; gap: 0.18rem; min-height: 1.9rem; padding: 0.22rem 0.5rem; border-radius: 9999px;
 		border: 1px dashed color-mix(in srgb, var(--text-muted) 45%, var(--border-main));
 		background: color-mix(in srgb, var(--text-muted) 10%, transparent); color: var(--text-muted);
 		text-decoration: none; font-size: 0.72rem; font-weight: 700; transition: border-color 0.15s ease, color 0.15s ease;
@@ -150,11 +151,18 @@
 	.cac-guess:hover img { filter: grayscale(0.2); opacity: 1; }
 	.cac-guess__q { line-height: 1; }
 	.cac-copy {
-		display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 9999px;
+		display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 9999px;
 		border: var(--hairline-width) solid var(--border-main); background: transparent; color: var(--text-muted); cursor: pointer;
+		transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
 	}
-	.cac-copy:hover { color: var(--text-main); border-color: var(--accent-primary); }
-	.cac-copy.is-copied { color: var(--status-success); border-color: var(--status-success); }
+	.cac-copy:hover {
+		color: var(--text-main); border-color: var(--accent-primary);
+		background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+	}
+	.cac-copy.is-copied {
+		color: var(--status-success); border-color: var(--status-success);
+		background: color-mix(in srgb, var(--status-success) 14%, transparent);
+	}
 	.cac-list--galaxy .cac-chip {
 		font-size: 0.78rem; color: var(--galaxy-text);
 		border-color: color-mix(in srgb, var(--galaxy-accent) 32%, transparent);

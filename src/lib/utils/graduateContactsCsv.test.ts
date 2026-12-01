@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { parseCsvMatrix, parseGraduateContactsCsv } from './graduateContactsCsv';
+import {
+	parseCsvMatrix,
+	parseGraduateContactsCsv,
+	serializeGraduateContactsCsv
+} from './graduateContactsCsv';
 
 describe('parseGraduateContactsCsv', () => {
 	it('розбирає очищений 5-колонковий CSV і зберігає незіставленого окремо', () => {
@@ -39,5 +43,44 @@ describe('parseGraduateContactsCsv', () => {
 		expect(rows[0].graduateId).toBe('zlata-skalska');
 		expect(rows[0].phones).toEqual(['+380951112233']);
 		expect(rows[0].telegrams).toEqual(['zlata_tg']);
+	});
+});
+
+describe('serializeGraduateContactsCsv', () => {
+	it('формує UTF-8 BOM RFC-4180 CSV із круговим імпортом через parseGraduateContactsCsv', () => {
+		const csv = serializeGraduateContactsCsv([
+			{
+				graduateId: 'volodymyr-chalchynskyi',
+				name: 'Володимир Чалчинський',
+				phones: ['+380931112233', '+380671112233'],
+				telegrams: ['vova_tg'],
+				note: 'Примітка, з "лапками"\nі переносом'
+			},
+			{
+				graduateId: '',
+				name: 'Невідомий Випускник',
+				phones: ['+380970001122'],
+				telegrams: ['unknown_tg'],
+				note: '=HYPERLINK("https://evil.example")'
+			}
+		]);
+
+		expect(csv.startsWith('\uFEFFgraduateId,name,phones,telegrams,note\r\n')).toBe(true);
+		expect(csv).toContain("'=HYPERLINK");
+
+		const reimported = parseGraduateContactsCsv(csv);
+		expect(reimported).toHaveLength(2);
+		expect(reimported[0]).toMatchObject({
+			graduateId: 'volodymyr-chalchynskyi',
+			matchKind: 'id',
+			phones: ['+380931112233', '+380671112233'],
+			telegrams: ['vova_tg'],
+			note: 'Примітка, з "лапками"\nі переносом'
+		});
+		expect(reimported[1]).toMatchObject({
+			graduateId: '',
+			phones: ['+380970001122'],
+			telegrams: ['unknown_tg']
+		});
 	});
 });

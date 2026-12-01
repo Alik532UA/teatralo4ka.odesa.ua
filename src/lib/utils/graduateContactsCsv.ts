@@ -1,6 +1,7 @@
 import { CONTACT_IMPORT_ALIASES } from '$lib/data/contactImportAliases';
 import { ALL_GRADUATES, getGraduateById } from '$lib/data/graduateLookup';
 import type { GraduateIndexEntry } from '$lib/data/graduates';
+import type { GraduateContact } from '$lib/schemas/graduateContacts';
 import {
 	normalizePhoneNumber,
 	normalizeTelegramHandle,
@@ -228,4 +229,49 @@ export function parseGraduateContactsCsv(text: string): CsvContactDraft[] {
 	}
 
 	return [...byKey.values()];
+}
+
+export const CONTACTS_CSV_HEADERS = ['graduateId', 'name', 'phones', 'telegrams', 'note'] as const;
+
+function csvCell(raw: string): string {
+	return /[",\r\n]/.test(raw) ? `"${raw.replace(/"/g, '""')}"` : raw;
+}
+
+function guardFormula(raw: string): string {
+	return /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+}
+
+/** Серіалізує контакти в UTF-8 CSV (із BOM для Excel), сумісний із `parseGraduateContactsCsv`. */
+export function serializeGraduateContactsCsv(
+	contacts: readonly Pick<GraduateContact, 'graduateId' | 'name' | 'phones' | 'telegrams' | 'note'>[]
+): string {
+	const lines = [CONTACTS_CSV_HEADERS.join(',')];
+	for (const c of contacts) {
+		lines.push(
+			[
+				csvCell(c.graduateId ?? ''),
+				csvCell(guardFormula(c.name)),
+				csvCell(c.phones.join('; ')),
+				csvCell(c.telegrams.map((tg) => `@${tg.replace(/^@+/, '')}`).join('; ')),
+				csvCell(guardFormula(c.note ?? ''))
+			].join(',')
+		);
+	}
+	return `\uFEFF${lines.join('\r\n')}`;
+}
+
+/** Генерує CSV-файл контактів та запускає його завантаження у браузері. */
+export function downloadGraduateContactsCsv(
+	contacts: readonly Pick<GraduateContact, 'graduateId' | 'name' | 'phones' | 'telegrams' | 'note'>[],
+	filename = `teatralo4ka-contacts-${new Date().toISOString().slice(0, 10)}.csv`
+): void {
+	const blob = new Blob([serializeGraduateContactsCsv(contacts)], { type: 'text/csv;charset=utf-8;' });
+	const url = URL.createObjectURL(blob);
+	const link = document.createElement('a');
+	link.href = url;
+	link.download = filename;
+	document.body.appendChild(link);
+	link.click();
+	link.remove();
+	URL.revokeObjectURL(url);
 }

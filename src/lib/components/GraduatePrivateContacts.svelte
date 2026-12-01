@@ -1,19 +1,41 @@
 <script lang="ts">
-	import { EyeOff, Lock } from 'lucide-svelte';
-	import { onMount } from 'svelte';
+	import { EyeOff, Lock, Phone } from 'lucide-svelte';
+	import { onDestroy, onMount } from 'svelte';
 	import { t } from 'svelte-i18n';
 	import ContactActionChips from '$lib/components/ContactActionChips.svelte';
 	import { graduateContactsService } from '$lib/services/graduateContacts.svelte';
 	import { privateContactsVisibility } from '$lib/services/privateContactsVisibility.svelte';
+	import { containingBlockOffset, placePanel } from '$lib/utils/dropdownPlace';
 
 	interface Props {
 		graduateId: string;
+		asListItem?: boolean;
 	}
 
-	let { graduateId }: Props = $props();
+	let { graduateId, asListItem = false }: Props = $props();
+
+	let wrapper = $state<HTMLElement | null>(null);
+	let trigger = $state<HTMLButtonElement | null>(null);
+	let hovered = $state(false);
+	let pinned = $state(false);
+	let closeTimer: ReturnType<typeof setTimeout> | null = null;
+	let pos = $state({ left: 0, top: 0, minWidth: 260, maxWidth: 320, maxHeight: 260, above: false });
+
+	const open = $derived(hovered || pinned);
 
 	onMount(() => {
 		graduateContactsService.initViewerListener();
+	});
+
+	onDestroy(() => {
+		clearCloseTimer();
+	});
+
+	$effect(() => {
+		if (graduateId) {
+			pinned = false;
+			hovered = false;
+		}
 	});
 
 	$effect(() => {
@@ -34,48 +56,232 @@
 				(contact.phones.length > 0 || contact.telegrams.length > 0 || Boolean(contact.note))
 		)
 	);
+
+	function clearCloseTimer() {
+		if (closeTimer) {
+			clearTimeout(closeTimer);
+			closeTimer = null;
+		}
+	}
+
+	function place() {
+		if (!trigger || typeof window === 'undefined') return;
+		const rect = trigger.getBoundingClientRect();
+		const off = containingBlockOffset(trigger);
+		const raw = placePanel(
+			{
+				top: rect.top,
+				bottom: rect.bottom,
+				left: rect.left + rect.width / 2 - 140,
+				width: rect.width
+			},
+			{ width: window.innerWidth, height: window.innerHeight },
+			{ minWidth: 260, maxWidthCap: 320, preferredHeight: 260 }
+		);
+		pos = {
+			left: raw.left - off.x,
+			top: raw.above ? rect.top - 8 - off.y : raw.top - off.y,
+			minWidth: raw.minWidth,
+			maxWidth: raw.maxWidth,
+			maxHeight: raw.maxHeight,
+			above: raw.above
+		};
+	}
+
+	function handleEnter() {
+		clearCloseTimer();
+		place();
+		hovered = true;
+	}
+
+	function handleLeave() {
+		clearCloseTimer();
+		closeTimer = setTimeout(() => {
+			hovered = false;
+		}, 200);
+	}
+
+	function handleToggle() {
+		clearCloseTimer();
+		if (pinned) {
+			pinned = false;
+			hovered = false;
+		} else {
+			place();
+			pinned = true;
+		}
+	}
+
+	function handleWindowKeydown(e: KeyboardEvent) {
+		if (open && e.key === 'Escape') {
+			pinned = false;
+			hovered = false;
+			trigger?.focus();
+		}
+	}
+
+	function handleWindowClick(e: MouseEvent) {
+		if (open && wrapper && e.target instanceof Node && !wrapper.contains(e.target)) {
+			pinned = false;
+			hovered = false;
+		}
+	}
+
+	function handleViewportChange() {
+		if (open) place();
+	}
 </script>
 
-{#if graduateContactsService.canView && privateContactsVisibility.visible && contact && hasAny}
-	<section class="priv-contacts" aria-label={$t('admin.contacts.privateSectionLabel')} data-testid="graduate-private-contacts-section">
-		<div class="priv-contacts__head">
-			<span class="priv-contacts__badge">
-				<Lock size={12} aria-hidden="true" />
-				<span>{$t('admin.contacts.privateBadge')}</span>
+<svelte:window
+	onkeydown={handleWindowKeydown}
+	onclick={handleWindowClick}
+	onresize={handleViewportChange}
+	onscroll={handleViewportChange}
+/>
+
+{#snippet triggerAndTooltip()}
+	<!-- Обгортка ловить hover для утримання тултіпу при переході курсора на підказку; клавіатура й клік — на кнопці всередині. -->
+	<!-- svelte-ignore a11y_no_static_element_interactions -->
+	<div
+		class="priv-anchor"
+		bind:this={wrapper}
+		onmouseenter={handleEnter}
+		onmouseleave={handleLeave}
+	>
+		<button
+			type="button"
+			class="priv-social-trigger"
+			class:is-open={open}
+			bind:this={trigger}
+			onclick={handleToggle}
+			aria-expanded={open}
+			aria-haspopup="dialog"
+			aria-label={$t('admin.contacts.privateSectionLabel')}
+			title={$t('admin.contacts.privateSectionLabel')}
+			data-testid="graduate-private-contacts-trigger-btn"
+		>
+			<span class="priv-social-icon">
+				<Phone size={18} aria-hidden="true" />
 			</span>
-			<button
-				type="button"
-				class="priv-contacts__hide"
-				onclick={() => privateContactsVisibility.setVisible(false)}
-				title={$t('admin.contacts.hideOnPages')}
-				aria-label={$t('admin.contacts.hideOnPages')}
-				data-testid="graduate-private-contacts-hide-btn"
+		</button>
+
+		{#if open && contact}
+			<div
+				class="priv-contacts"
+				class:priv-contacts--above={pos.above}
+				role="dialog"
+				aria-label={$t('admin.contacts.privateSectionLabel')}
+				data-testid="graduate-private-contacts-section"
+				style="left: {pos.left}px; top: {pos.top}px; min-width: {pos.minWidth}px; max-width: {pos.maxWidth}px; max-height: {pos.maxHeight}px;"
 			>
-				<EyeOff size={13} aria-hidden="true" />
-			</button>
-		</div>
+				<div class="priv-contacts__head">
+					<span class="priv-contacts__badge">
+						<Lock size={12} aria-hidden="true" />
+						<span>{$t('admin.contacts.privateBadge')}</span>
+					</span>
+					<button
+						type="button"
+						class="priv-contacts__hide"
+						onclick={() => privateContactsVisibility.setVisible(false)}
+						title={$t('admin.contacts.hideOnPages')}
+						aria-label={$t('admin.contacts.hideOnPages')}
+						data-testid="graduate-private-contacts-hide-btn"
+					>
+						<EyeOff size={13} aria-hidden="true" />
+					</button>
+				</div>
 
-		<ContactActionChips
-			phones={contact.phones}
-			telegrams={contact.telegrams}
-			hiddenTelegramPhones={contact.hiddenTelegramPhones}
-			tone="galaxy"
-			layout="column"
-			testIdPrefix="graduate-private-contact"
-		/>
+				<ContactActionChips
+					phones={contact.phones}
+					telegrams={contact.telegrams}
+					hiddenTelegramPhones={contact.hiddenTelegramPhones}
+					tone="galaxy"
+					layout="column"
+					testIdPrefix="graduate-private-contact"
+				/>
 
-		{#if contact.note}
-			<p class="priv-contacts__note">{contact.note}</p>
+				{#if contact.note}
+					<p class="priv-contacts__note">{contact.note}</p>
+				{/if}
+			</div>
 		{/if}
-	</section>
+	</div>
+{/snippet}
+
+{#if graduateContactsService.canView && privateContactsVisibility.visible && contact && hasAny}
+	{#if asListItem}
+		<li class="priv-social-item">
+			{@render triggerAndTooltip()}
+		</li>
+	{:else}
+		<div class="priv-socials-solo">
+			{@render triggerAndTooltip()}
+		</div>
+	{/if}
 {/if}
 
 <style>
+	.priv-socials-solo {
+		display: flex;
+		justify-content: center;
+		margin: 0.2rem 0 0.8rem;
+	}
+	.priv-social-item {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+	}
+	.priv-anchor {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+	}
+	.priv-social-trigger {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 44px;
+		min-height: 44px;
+		padding: 0;
+		border: none;
+		background: transparent;
+		color: var(--galaxy-text);
+		cursor: pointer;
+		transition:
+			transform 0.2s ease,
+			filter 0.2s ease;
+	}
+	.priv-social-trigger:hover,
+	.priv-social-trigger.is-open {
+		transform: scale(1.14);
+		filter: drop-shadow(0 0 10px color-mix(in srgb, var(--galaxy-accent) 60%, transparent));
+	}
+	.priv-social-icon {
+		display: inline-grid;
+		place-items: center;
+		width: 34px;
+		height: 34px;
+		border-radius: 9999px;
+		border: 1px solid color-mix(in srgb, var(--galaxy-accent) 55%, transparent);
+		background: color-mix(in srgb, var(--galaxy-accent) 16%, var(--galaxy-card-bg));
+		color: var(--galaxy-accent);
+	}
 	.priv-contacts {
-		width: 100%; margin: 0.35rem 0 0.75rem; padding: 0.55rem 0.7rem; border-radius: 0.85rem;
-		border: 1px dashed color-mix(in srgb, var(--galaxy-accent) 45%, transparent);
-		background: color-mix(in srgb, var(--galaxy-card-bg) 85%, transparent);
-		display: flex; flex-direction: column; gap: 0.45rem;
+		position: fixed;
+		z-index: 60;
+		overflow-y: auto;
+		padding: 0.6rem 0.75rem;
+		border-radius: 0.85rem;
+		border: 1px solid color-mix(in srgb, var(--galaxy-accent) 50%, transparent);
+		background: var(--galaxy-card-bg);
+		box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+	}
+	.priv-contacts--above {
+		transform: translateY(-100%);
 	}
 	.priv-contacts__head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 	.priv-contacts__badge {

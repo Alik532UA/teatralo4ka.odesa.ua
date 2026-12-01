@@ -88,6 +88,11 @@ function masterId(link: string | { id?: string }): string {
 	return typeof link === 'string' ? link : (link.id ?? '');
 }
 
+/** Повертає непорожні ідентифікатори майстрів курсу з анкети випускника. */
+export function graduateMasterIds(graduate: Pick<GraduateIndexEntry, 'masters'>): string[] {
+	return (graduate.masters ?? []).map(masterId).filter(Boolean);
+}
+
 /**
  * Фільтр переліку за роком (або декількома роками), анкетою, відділеннями і фрагментом імені.
  */
@@ -215,9 +220,7 @@ export function courseMasterCounts(
 ): { id: string; count: number }[] {
 	const скільки = new Map<string, number>();
 	for (const graduate of graduates) {
-		for (const link of graduate.masters ?? []) {
-			const id = masterId(link);
-			if (!id) continue;
+		for (const id of graduateMasterIds(graduate)) {
 			скільки.set(id, (скільки.get(id) ?? 0) + 1);
 		}
 	}

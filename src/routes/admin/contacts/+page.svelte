@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import {
 		ArrowLeft,
+		Download,
 		ExternalLink,
 		Eye,
 		FileSpreadsheet,
@@ -11,7 +12,6 @@
 		Pencil,
 		Plus,
 		RefreshCw,
-		Search,
 		Trash2
 	} from 'lucide-svelte';
 	import { t } from 'svelte-i18n';
@@ -25,8 +25,16 @@
 	import { graduateContactsService } from '$lib/services/graduateContacts.svelte';
 	import { privateContactsVisibility } from '$lib/services/privateContactsVisibility.svelte';
 	import { canViewGraduateContacts } from '$lib/services/userProfile';
+	import { downloadGraduateContactsCsv } from '$lib/utils/graduateContactsCsv';
+	import {
+		filterAndSortContacts,
+		masterFilterOptions,
+		type ContactFilterMode,
+		type ContactSortMode
+	} from '$lib/utils/graduateContactsView';
 	import ContactActionChips from '$lib/components/ContactActionChips.svelte';
 	import ContactEditForm from '$lib/components/admin/ContactEditForm.svelte';
+	import ContactsControls from '$lib/components/admin/ContactsControls.svelte';
 	import ContactsCsvImport from '$lib/components/admin/ContactsCsvImport.svelte';
 
 	const PROJECT_ID = import.meta.env.VITE_PROJECT_ID || 'teatralo4ka';
@@ -40,8 +48,11 @@
 	let nextCursor = $state<unknown | null>(null);
 	let errorMsg = $state('');
 	let queryText = $state('');
-	let filterMode = $state<'all' | 'phone' | 'telegram' | 'unlinked'>('all');
+	let filterMode = $state<ContactFilterMode>('all');
+	let masterFilter = $state('');
+	let sortMode = $state<ContactSortMode>('name-asc');
 	let showCsvImport = $state(false);
+	let exportingCsv = $state(false);
 	let editingItem = $state<GraduateContact | null | undefined>(undefined);
 
 	$effect(() => {
@@ -120,27 +131,30 @@
 		unlinked: items.filter((i) => !i.graduateId).length
 	});
 
-	const filtered = $derived.by(() => {
-		const q = queryText.trim().toLowerCase();
-		return items.filter((item) => {
-			if (filterMode === 'phone' && item.phones.length === 0) return false;
-			if (filterMode === 'telegram' && item.telegrams.length === 0) return false;
-			if (filterMode === 'unlinked' && item.graduateId) return false;
-			if (!q) return true;
-			return (
-				item.name.toLowerCase().includes(q) ||
-				(item.graduateId ?? '').toLowerCase().includes(q) ||
-				item.phones.some((p) => p.toLowerCase().includes(q)) ||
-				item.telegrams.some((t) => t.toLowerCase().includes(q)) ||
-				(item.note ?? '').toLowerCase().includes(q)
-			);
-		});
-	});
+	const masters = $derived(masterFilterOptions(items));
+
+	const filtered = $derived(
+		filterAndSortContacts(items, { filterMode, masterId: masterFilter, queryText, sortMode })
+	);
 
 	function profileHref(graduateId: string | undefined): string | null {
 		const grad = getGraduateById(graduateId);
 		if (!grad) return null;
 		return localizedPath(graduateProfilePath(graduateAddress(grad)), localeFromPath(page.url.pathname));
+	}
+
+	async function handleExportCsv() {
+		if (exportingCsv || loading) return;
+		exportingCsv = true;
+		try {
+			if (hasMore) await loadAllRemaining();
+			if (errorMsg) return toast.error(errorMsg);
+			if (filtered.length === 0) return toast.info($t('admin.contacts.exportCsvEmpty'));
+			downloadGraduateContactsCsv(filtered);
+			toast.success($t('admin.contacts.exportCsvDone', { values: { count: filtered.length } }));
+		} finally {
+			exportingCsv = false;
+		}
 	}
 
 	async function handleDelete(item: GraduateContact) {
@@ -174,6 +188,16 @@
 				</button>
 				<button type="button" class="btn btn-outline btn-sm" onclick={() => { showCsvImport = !showCsvImport; editingItem = undefined; }}>
 					<FileSpreadsheet size={16} aria-hidden="true" /><span>{$t('admin.contacts.importCsv')}</span>
+				</button>
+				<button
+					type="button"
+					class="btn btn-outline btn-sm"
+					onclick={handleExportCsv}
+					disabled={loading || exportingCsv}
+					data-testid="admin-contacts-export-csv-btn"
+				>
+					<Download size={16} aria-hidden="true" />
+					<span>{exportingCsv ? $t('admin.contacts.exportingCsv') : $t('admin.contacts.exportCsv')}</span>
 				</button>
 				<button type="button" class="btn btn-outline btn-sm" onclick={load} disabled={loading} aria-label={$t('admin.contacts.refresh')}>
 					<RefreshCw size={16} aria-hidden="true" />
@@ -214,25 +238,14 @@
 			/>
 		{/if}
 
-		<div class="ch-controls">
-			<label class="ch-search">
-				<Search size={16} aria-hidden="true" />
-				<input type="search" bind:value={queryText} placeholder={$t('admin.contacts.searchPlaceholder')} />
-			</label>
-			<div class="ch-filters">
-				{#each [
-					['all', $t('admin.contacts.filterAll')],
-					['phone', $t('admin.contacts.filterPhone')],
-					['telegram', $t('admin.contacts.filterTelegram')],
-					['unlinked', $t('admin.contacts.filterUnlinked')]
-				] as const as [key, lbl] (key)}
-					<button type="button" class="ch-pill" class:is-active={filterMode === key} onclick={() => (filterMode = key)}>
-						<span>{lbl}</span>
-						<span class="ch-pill__count">{filterCounts[key]}</span>
-					</button>
-				{/each}
-			</div>
-		</div>
+		<ContactsControls
+			bind:queryText
+			bind:filterMode
+			bind:masterFilter
+			bind:sortMode
+			{filterCounts}
+			{masters}
+		/>
 
 		{#if hasMore && !loading}
 			<div class="ch-partial-banner" data-testid="admin-contacts-partial-banner">
@@ -278,8 +291,7 @@
 									{#if href}
 										<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 										<a {href} target="_blank" rel="noopener noreferrer" class="ch-name-link">
-											<span>{item.name}</span>
-											<ExternalLink size={12} aria-hidden="true" />
+											{item.name}<ExternalLink size={12} class="ch-name-icon" aria-hidden="true" />
 										</a>
 									{:else}
 										<strong class="ch-name-plain">{item.name}</strong>
@@ -347,31 +359,6 @@
 		outline-offset: 2px;
 	}
 	.ch-visibility-card p { margin: 0.2rem 0 0; font-size: 0.85rem; opacity: 0.78; font-weight: 400; }
-	.ch-controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
-	.ch-search {
-		display: flex; align-items: center; gap: 0.5rem; flex: 1 1 260px; max-width: 440px;
-		padding: 0.45rem 0.8rem; border-radius: 9999px; border: var(--hairline-width) solid var(--border-main); background: var(--bg-card);
-	}
-	.ch-search:focus-within {
-		border-color: var(--accent-primary);
-		box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-primary) 22%, transparent);
-	}
-	.ch-search input { border: none; background: transparent; color: var(--text-main); width: 100%; font: inherit; }
-	.ch-search input:focus:not(:focus-visible) { outline: none; }
-	.ch-filters { display: flex; flex-wrap: wrap; gap: 0.45rem; }
-	.ch-pill {
-		display: inline-flex; align-items: center; gap: 0.4rem;
-		padding: 0.35rem 0.6rem 0.35rem 0.8rem; border-radius: 9999px;
-		border: var(--hairline-width) solid var(--border-main); background: var(--bg-card);
-		color: var(--text-main); cursor: pointer; font-weight: 500;
-	}
-	.ch-pill__count {
-		display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding: 0 0.35rem;
-		border-radius: 9999px; font-size: 0.74rem; font-weight: 700; font-variant-numeric: tabular-nums;
-		background: color-mix(in srgb, var(--accent-primary) 15%, var(--bg-page)); color: var(--accent-text);
-	}
-	.ch-pill.is-active { background: var(--accent-primary); color: var(--text-on-accent); border-color: var(--accent-primary); }
-	.ch-pill.is-active .ch-pill__count { background: color-mix(in srgb, var(--text-on-accent) 20%, transparent); color: var(--text-on-accent); }
 	.ch-partial-banner {
 		display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
 		padding: 0.7rem 1rem; border-radius: 0.85rem; margin-bottom: 1rem;
@@ -386,29 +373,41 @@
 		transition: border-color 0.15s ease;
 	}
 	.ch-card:hover { border-color: color-mix(in srgb, var(--accent-primary) 45%, var(--border-main)); }
-	.ch-card__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
-	.ch-person { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
+	.ch-card__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.65rem; }
+	.ch-person { display: flex; align-items: center; gap: 0.65rem; flex: 1; min-width: 0; }
 	.ch-avatar { width: 36px; height: 36px; border-radius: 9999px; object-fit: cover; flex-shrink: 0; border: var(--hairline-width) solid var(--border-main); }
 	.ch-avatar-fallback {
 		display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 9999px; flex-shrink: 0;
 		font-weight: 700; font-size: 0.9rem; background: color-mix(in srgb, var(--accent-primary) 16%, transparent); color: var(--accent-text);
 	}
-	.ch-person__meta { display: flex; flex-direction: column; gap: 0.12rem; min-width: 0; }
+	.ch-person__meta { display: flex; flex-direction: column; gap: 0.14rem; min-width: 0; }
 	.ch-name-link {
-		display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 700; font-size: 0.96rem;
-		color: var(--text-title); text-decoration: none;
+		display: inline; line-height: 1.3; font-weight: 700; font-size: 0.96rem;
+		color: var(--text-title); text-decoration: none; overflow-wrap: anywhere;
 	}
+	.ch-name-link :global(.ch-name-icon) { display: inline; vertical-align: -0.1em; margin-left: 0.28rem; opacity: 0.85; }
 	.ch-name-link:hover { color: var(--accent-text); text-decoration: underline; }
-	.ch-name-plain { font-size: 0.96rem; color: var(--text-title); }
+	.ch-name-plain { font-size: 0.96rem; line-height: 1.3; color: var(--text-title); overflow-wrap: anywhere; }
 	.ch-sub { display: flex; align-items: center; gap: 0.35rem; }
-	.ch-year { font-size: 0.75rem; color: var(--text-muted); }
+	.ch-year { font-size: 0.75rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 	.ch-tag { font-size: 0.72rem; padding: 0.08rem 0.45rem; border-radius: 9999px; background: color-mix(in srgb, var(--warning-color) 18%, transparent); color: var(--warning-color); }
-	.ch-card__btns { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+	.ch-card__btns { display: flex; flex-wrap: nowrap; flex-shrink: 0; gap: 0.45rem; align-items: center; }
 	.ch-icon-btn {
-		display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 9999px;
+		display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 9999px;
 		border: var(--hairline-width) solid var(--border-main); background: transparent; color: var(--text-main); cursor: pointer;
+		transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+	}
+	.ch-icon-btn:hover {
+		border-color: var(--accent-primary);
+		background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+		color: var(--accent-text);
 	}
 	.ch-icon-btn--danger { color: var(--status-danger); }
+	.ch-icon-btn--danger:hover {
+		border-color: var(--status-danger);
+		background: color-mix(in srgb, var(--status-danger) 12%, transparent);
+		color: var(--status-danger);
+	}
 	.ch-note { margin: 0; font-size: 0.82rem; opacity: 0.8; }
 	.ch-error { color: var(--status-danger); }
 	.ch-loading { display: flex; align-items: center; gap: 0.6rem; padding: 1.5rem 0; }

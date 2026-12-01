@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Lock, Save, X } from 'lucide-svelte';
 	import { t } from 'svelte-i18n';
+	import { fade, fly } from 'svelte/transition';
 	import { getGraduateById } from '$lib/data/graduateLookup';
 	import {
 		MAX_CONTACT_NOTE_LENGTH,
@@ -11,6 +12,8 @@
 	import { graduateContactsService } from '$lib/services/graduateContacts.svelte';
 	import { toast } from '$lib/controllers/toast.svelte';
 	import { normalizePhoneNumber, normalizeTelegramHandle } from '$lib/utils/contactLinks';
+	import { focusTrap } from '$lib/utils/focusTrap';
+	import { portalToBody } from '$lib/utils/portalToBody';
 	import ContactFormChannels, { type PhoneRow, type TelegramRow } from './ContactFormChannels.svelte';
 	import GraduatePicker from './GraduatePicker.svelte';
 
@@ -21,6 +24,7 @@
 	}
 
 	let { initial, onSaved, onCancel }: Props = $props();
+	const titleId = $props.id();
 
 	let rowSeq = 1;
 	const newPhoneRow = (value = '', hideTg = false): PhoneRow => ({ id: rowSeq++, value, hideTg });
@@ -134,90 +138,134 @@
 			saving = false;
 		}
 	}
+	function handleWindowKeydown(e: KeyboardEvent) {
+		if (e.key !== 'Escape') return;
+		if (e.target instanceof HTMLElement && e.target.getAttribute('aria-expanded') === 'true') return;
+		onCancel();
+	}
 </script>
 
-<form class="cform" onsubmit={handleSubmit} data-testid="admin-contact-edit-form">
-	<div class="cform__head">
-		<div>
-			<h2>{initial ? $t('admin.contacts.formEditTitle') : $t('admin.contacts.formNewTitle')}</h2>
-			<p class="cform__sub">{$t('admin.contacts.formSubtitle')}</p>
-		</div>
-		<button
-			type="button"
-			class="close-btn cform__close"
-			onclick={onCancel}
-			aria-label={$t('common.close')}
-			title={$t('common.close')}
-			data-testid="admin-contact-form-close-btn"
-		>
-			<X size={18} aria-hidden="true" />
-		</button>
+<svelte:window onkeydown={handleWindowKeydown} />
+
+<div
+	class="cform-overlay"
+	{@attach portalToBody()}
+	transition:fade={{ duration: 160 }}
+	role="presentation"
+	onclick={(e) => {
+		if (e.target === e.currentTarget) onCancel();
+	}}
+>
+	<div
+		class="cform-dialog"
+		role="dialog"
+		aria-modal="true"
+		aria-labelledby={titleId}
+		{@attach focusTrap()}
+		transition:fly={{ y: 20, duration: 200 }}
+	>
+		<form class="cform" onsubmit={handleSubmit} data-testid="admin-contact-edit-form">
+			<div class="cform__head">
+				<div>
+					<h2 id={titleId}>{initial ? $t('admin.contacts.formEditTitle') : $t('admin.contacts.formNewTitle')}</h2>
+					<p class="cform__sub">{$t('admin.contacts.formSubtitle')}</p>
+				</div>
+				<button
+					type="button"
+					class="close-btn cform__close"
+					onclick={onCancel}
+					aria-label={$t('common.close')}
+					title={$t('common.close')}
+					data-testid="admin-contact-form-close-btn"
+				>
+					<X size={18} aria-hidden="true" />
+				</button>
+			</div>
+
+			<div class="cform__grid">
+				<div class="cform__field">
+					<span class="cform__label">{$t('admin.contacts.formRegistryLabel')}</span>
+					<GraduatePicker value={graduateId} onchange={handleGraduateChange} />
+					<span class="cform__hint">{$t('admin.contacts.formRegistryHint')}</span>
+				</div>
+
+				<label class="cform__field">
+					<span class="cform__label">{$t('admin.contacts.formNameLabel')}</span>
+					<input
+						type="text"
+						class="cform__input"
+						bind:value={name}
+						maxlength="160"
+						required
+						placeholder={$t('admin.contacts.formNamePlaceholder')}
+					/>
+					<span class="cform__hint">{$t('admin.contacts.formNameHint')}</span>
+				</label>
+
+				<ContactFormChannels
+					{phoneRows}
+					{telegramRows}
+					onAddPhone={() => (phoneRows = [...phoneRows, newPhoneRow()])}
+					onAddTelegram={() => (telegramRows = [...telegramRows, newTelegramRow()])}
+					onPhoneInput={handlePhoneInput}
+					onRemovePhone={removePhoneRow}
+					onTogglePhoneTg={(idx) => (phoneRows[idx].hideTg = !phoneRows[idx].hideTg)}
+					onTelegramInput={handleTelegramInput}
+					onRemoveTelegram={removeTelegramRow}
+				/>
+
+				<label class="cform__field cform__field--full">
+					<span class="cform__label-row">
+						<span class="cform__label">
+							<Lock size={13} aria-hidden="true" />
+							<span>{$t('admin.contacts.formNoteLabel')}</span>
+						</span>
+						<span class="cform__counter">{note.length} / {MAX_CONTACT_NOTE_LENGTH}</span>
+					</span>
+					<textarea
+						rows="2"
+						class="cform__input cform__textarea"
+						bind:value={note}
+						maxlength={MAX_CONTACT_NOTE_LENGTH}
+						placeholder={$t('admin.contacts.formNotePlaceholder')}
+					></textarea>
+				</label>
+			</div>
+
+			<div class="cform__actions">
+				<button type="button" class="btn btn-outline" onclick={onCancel}>{$t('common.cancel')}</button>
+				<button type="submit" class="btn btn-primary" disabled={saving} data-testid="admin-contact-form-submit-btn">
+					<Save size={16} aria-hidden="true" />
+					<span>{saving ? $t('admin.contacts.saving') : $t('admin.contacts.formSaveBtn')}</span>
+				</button>
+			</div>
+		</form>
 	</div>
-
-	<div class="cform__grid">
-		<div class="cform__field">
-			<span class="cform__label">{$t('admin.contacts.formRegistryLabel')}</span>
-			<GraduatePicker value={graduateId} onchange={handleGraduateChange} />
-			<span class="cform__hint">{$t('admin.contacts.formRegistryHint')}</span>
-		</div>
-
-		<label class="cform__field">
-			<span class="cform__label">{$t('admin.contacts.formNameLabel')}</span>
-			<input
-				type="text"
-				class="cform__input"
-				bind:value={name}
-				maxlength="160"
-				required
-				placeholder={$t('admin.contacts.formNamePlaceholder')}
-			/>
-			<span class="cform__hint">{$t('admin.contacts.formNameHint')}</span>
-		</label>
-
-		<ContactFormChannels
-			{phoneRows}
-			{telegramRows}
-			onAddPhone={() => (phoneRows = [...phoneRows, newPhoneRow()])}
-			onAddTelegram={() => (telegramRows = [...telegramRows, newTelegramRow()])}
-			onPhoneInput={handlePhoneInput}
-			onRemovePhone={removePhoneRow}
-			onTogglePhoneTg={(idx) => (phoneRows[idx].hideTg = !phoneRows[idx].hideTg)}
-			onTelegramInput={handleTelegramInput}
-			onRemoveTelegram={removeTelegramRow}
-		/>
-
-		<label class="cform__field cform__field--full">
-			<span class="cform__label-row">
-				<span class="cform__label">
-					<Lock size={13} aria-hidden="true" />
-					<span>{$t('admin.contacts.formNoteLabel')}</span>
-				</span>
-				<span class="cform__counter">{note.length} / {MAX_CONTACT_NOTE_LENGTH}</span>
-			</span>
-			<textarea
-				rows="2"
-				class="cform__input cform__textarea"
-				bind:value={note}
-				maxlength={MAX_CONTACT_NOTE_LENGTH}
-				placeholder={$t('admin.contacts.formNotePlaceholder')}
-			></textarea>
-		</label>
-	</div>
-
-	<div class="cform__actions">
-		<button type="button" class="btn btn-outline" onclick={onCancel}>{$t('common.cancel')}</button>
-		<button type="submit" class="btn btn-primary" disabled={saving} data-testid="admin-contact-form-submit-btn">
-			<Save size={16} aria-hidden="true" />
-			<span>{saving ? $t('admin.contacts.saving') : $t('admin.contacts.formSaveBtn')}</span>
-		</button>
-	</div>
-</form>
+</div>
 
 <style>
+	.cform-overlay {
+		position: fixed;
+		inset: 0;
+		z-index: 9000;
+		overflow-y: auto;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 1.5rem 1rem;
+		background: rgb(0 0 0 / 0.55);
+		backdrop-filter: blur(4px);
+		-webkit-backdrop-filter: blur(4px);
+	}
+	.cform-dialog {
+		width: 100%;
+		max-width: 720px;
+		margin: auto;
+	}
 	.cform {
 		container-type: inline-size; background: var(--bg-card); border: var(--hairline-width) solid var(--border-main);
-		border-radius: 1.25rem; padding: 1.35rem 1.5rem; margin-bottom: 1.5rem;
-		display: flex; flex-direction: column; gap: 1.15rem; box-shadow: 0 12px 30px rgb(0 0 0 / 0.14);
+		border-radius: 1.25rem; padding: 1.35rem 1.5rem; margin: 0;
+		display: flex; flex-direction: column; gap: 1.15rem; box-shadow: 0 20px 50px rgb(0 0 0 / 0.32);
 	}
 	.cform__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding-bottom: 0.85rem; border-bottom: var(--hairline-width) solid var(--border-main); }
 	.cform__head h2 { margin: 0; font-size: 1.2rem; color: var(--text-title); }

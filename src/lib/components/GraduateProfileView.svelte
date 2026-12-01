@@ -1019,10 +1019,13 @@
 							</a>
 						</li>
 					{/each}
+					{#if privateContactsHint}
+						{#await import('$lib/components/GraduatePrivateContacts.svelte') then { default: GraduatePrivateContacts }}
+							<GraduatePrivateContacts graduateId={graduate.id} asListItem />
+						{/await}
+					{/if}
 				</ul>
-			{/if}
-
-			{#if privateContactsHint}
+			{:else if privateContactsHint}
 				{#await import('$lib/components/GraduatePrivateContacts.svelte') then { default: GraduatePrivateContacts }}
 					<GraduatePrivateContacts graduateId={graduate.id} />
 				{/await}
