@@ -470,6 +470,9 @@ test.describe('вікно з анкетою', () => {
 					};
 				});
 			const beforeClear = await readScaleAndInput();
+			if (vp.width >= 1200) {
+				expect(beforeClear.scale, 'після переходу з кроку 1 на 1280×900 масштаб має порахуватися одразу (>1)').toBeGreaterThan(1.02);
+			}
 			await gradInput.click();
 			await gradInput.fill('');
 			await page.waitForTimeout(150);
@@ -482,5 +485,30 @@ test.describe('вікно з анкетою', () => {
 			expect(Math.abs(afterClear.height - beforeClear.height)).toBeLessThanOrEqual(1);
 			expect(Math.abs(afterRefill.height - beforeClear.height)).toBeLessThanOrEqual(1);
 		}
+
+		// Прямий сценарій: на «1. Випуск» обрати рік і випускника -> перейти в «2. Контакти» -> видалити рік випуску
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await page.getByTestId('gq-step-nav-1-btn').click();
+		await expect(page.getByTestId('gq-step-1-section')).toBeVisible();
+		await page.locator('[data-testid="gq-people-list"] .gq__person-dot').first().click();
+		await expect(page.getByTestId('gq-step-2-section')).toBeVisible();
+		const readContactsMetrics = () =>
+			page.evaluate(() => {
+				const gq = document.querySelector('.gq')!;
+				const inp = document.querySelector('[data-testid="gq-grad-year-input"]')!;
+				return {
+					scale: parseFloat(getComputedStyle(gq).getPropertyValue('--gq-s') || '1'),
+					height: inp.getBoundingClientRect().height
+				};
+			});
+		const pickedBeforeClear = await readContactsMetrics();
+		expect(pickedBeforeClear.scale, 'після вибору випускника крок 2 одразу має бути масштабований').toBeGreaterThan(1.02);
+		const gradInputPicked = page.getByTestId('gq-grad-year-input');
+		await gradInputPicked.click();
+		await gradInputPicked.fill('');
+		await page.waitForTimeout(450);
+		const pickedAfterClear = await readContactsMetrics();
+		expect(Math.abs(pickedAfterClear.scale - pickedBeforeClear.scale), 'видалення року після вибору випускника не має змінювати --gq-s').toBeLessThanOrEqual(0.005);
+		expect(Math.abs(pickedAfterClear.height - pickedBeforeClear.height)).toBeLessThanOrEqual(1);
 	});
 });

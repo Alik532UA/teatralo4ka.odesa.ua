@@ -9,14 +9,44 @@ export function syncQuestionnaireFit(node: HTMLElement | null): void {
 	if (node) fitHandlers.get(node)?.();
 }
 
+function getActiveStepScope(node: HTMLElement): HTMLElement {
+	const activeStep = node.dataset.gqStep;
+	if (activeStep) {
+		const pane = node.querySelector<HTMLElement>(
+			`.gq__step-pane[data-gq-pane-step="${activeStep}"]:not([inert])`
+		) ?? node.querySelector<HTMLElement>(`.gq__step-pane[data-gq-pane-step="${activeStep}"]`);
+		if (pane) return pane;
+	}
+	return node.querySelector<HTMLElement>('.gq__step-pane:not([inert])') ?? node;
+}
+
+function hideOutgoingPanes(node: HTMLElement): () => void {
+	const activeStep = node.dataset.gqStep;
+	const saved: Array<[HTMLElement, string]> = [];
+	for (const pane of node.querySelectorAll<HTMLElement>('.gq__step-pane')) {
+		const isOutgoing =
+			pane.hasAttribute('inert') || (Boolean(activeStep) && pane.dataset.gqPaneStep !== activeStep);
+		if (isOutgoing) {
+			saved.push([pane, pane.style.display]);
+			pane.style.display = 'none';
+		}
+	}
+	return () => {
+		for (const [pane, prevDisplay] of saved) {
+			pane.style.display = prevDisplay;
+		}
+	};
+}
+
 /**
  * Додає тимчасовий пробний елемент «Вокальне», якщо поле року випуску зараз
  * приховує його (рік > 2006), щоб на кроці «Контакти» наперед зарезервувати
  * масштаб `--gq-s` без різкого стрибка при очищенні чи зміні року.
  */
 function insertContactsVocalProbe(node: HTMLElement): (() => void) | null {
-	if (!node.querySelector('#gq-grad-year')) return null;
-	const depts = node.querySelector('.gq__depts');
+	const scope = getActiveStepScope(node);
+	if (!scope.querySelector('#gq-grad-year')) return null;
+	const depts = scope.querySelector('.gq__depts');
 	if (!depts || depts.querySelector('[data-testid="gq-dept-vocal-btn"]')) return null;
 	const sample = depts.querySelector('.gq__dept-btn');
 	if (!sample) return null;
@@ -106,6 +136,7 @@ export function attachAdaptiveQuestionnaireFit(
 	};
 
 	const computeTargetScale = (modalBody: HTMLElement | null, availH: number): { scale: string; dense: boolean } => {
+		const restoreOutgoing = hideOutgoingPanes(node);
 		const removeProbe = insertContactsVocalProbe(node);
 		try {
 			node.style.setProperty('--gq-s', '1');
@@ -149,11 +180,16 @@ export function attachAdaptiveQuestionnaireFit(
 		} finally {
 			delete node.dataset.gqMeasure;
 			removeProbe?.();
+			restoreOutgoing();
 		}
 	};
 
 	const fit = (allowGrow = true, animate = false) => {
-		if (!isEnabled() || node.querySelector('.gq__card--basics')) {
+		const activeStep = node.dataset.gqStep;
+		const isBasicsActive =
+			activeStep === '1' ||
+			(!activeStep && Boolean(getActiveStepScope(node).querySelector('.gq__card--basics')));
+		if (!isEnabled() || isBasicsActive) {
 			reset();
 			return;
 		}

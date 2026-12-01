@@ -185,6 +185,7 @@
 	class:gq--step={qf.mode === 'step' && !qf.submitted}
 	class:gq--full={qf.mode === 'full' && !qf.submitted}
 	data-gq-stage={ambientStage !== 'off' ? ambientStage : undefined}
+	data-gq-step={qf.mode === 'step' && !qf.submitted ? effectiveStep : undefined}
 	{@attach (node) => attachAdaptiveQuestionnaireFit(node, () => qf.mode !== 'full' || qf.submitted)}
 	{@attach attachMarqueePlaceholders}
 	data-testid="graduate-questionnaire-panel"
@@ -216,6 +217,7 @@
 				{#key effectiveStep}
 					<div
 						class="gq__step-pane"
+						data-gq-pane-step={effectiveStep}
 						in:stepSlideIn={{ dir: qf.navDir }}
 						out:stepSlideOut={{ dir: qf.navDir }}
 						onoutrostart={(e) => {
