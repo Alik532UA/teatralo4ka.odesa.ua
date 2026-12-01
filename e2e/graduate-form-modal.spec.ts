@@ -2,30 +2,18 @@ import { expect, test } from './fixtures';
 import { gotoReady } from './ready';
 
 /**
- * ВІКНО З АНКЕТОЮ GOOGLE — те, що в ньому належить НАМ.
+ * ВІКНО ВЛАСНОЇ АНКЕТИ ВИПУСКНИКА / УЧНЯ — розміри, фокус, режим учня та поля.
  *
- * ## Звідки перевірка
+ * ## Звідки базові перевірки
  *
- * 2026-09-08 автор написав: «анкета google форми не скролиться у планшетному
- * режимі та не натискаються елементи в формі, хоча в звичайному desktop і в
- * телефонному режимі все працює». Відтворити це не вдалося: на п'яти ширинах,
- * у Chromium і в WebKit, з дотиком і без, у профілях iPad та Android-планшета
- * рамка лишалася зверху, прокручувалася й приймала натискання. Найімовірніше
- * винна емуляція пристрою в DevTools: синтетичний дотик і чужа (міжсайтова)
- * рамка там давно не дружать, і на живому планшеті цього немає.
- *
- * Але сама скарга показала, що це вікно НІЧИМ не було вкрите, хоч і має рівно
- * ті властивості, які роблять таку поразку можливою. Тому тут стережеться не
- * форма Google — її розмітка чужа й міняється без нас, — а три наші рішення,
- * кожне з яких поодинці дає той самий симптом «не скролиться й не натискається».
- *
- * ## Чому не чекаємо завантаження форми
- *
- * Перевірка не має залежати від того, чи відповів Google: усе, що тут
- * стережеться, — наше, і воно однакове з формою і без неї. Це навмисно: тест,
- * який червоніє від чужої мережі, перестають читати.
+ * 2026-09-08 автор помітив симптом «анкета не скролиться й не натискається» на
+ * планшетній ширині. Тут стережуться три рішення, кожне з яких поодинці дає
+ * той самий ефект (висота вікна через `dvh`, відсутність перекриття згори,
+ * прохід клавішею `Tab`), а також сценарій учня без кроку вибору року вступу та
+ * однакова висота полів на вкладці «Про себе».
  */
 const ПЛАНЕТА = '/projects/creativity-planet/';
+const ФОРМА_УЧНЯ = '/projects/creativity-planet/form/';
 
 /** Ширини, на яких автор бачив різницю. Планшетна — та сама, що в скарзі. */
 const ШИРИНИ = [
@@ -84,5 +72,24 @@ test.describe('вікно з анкетою', () => {
 			});
 		}
 		expect(дійшли, 'Tab не заходить в анкету — заповнити її з клавіатури неможливо').toBe(true);
+	});
+
+	test('анкета учня одразу відкриває Контакти (5 кроків, без року вступу) й має три рівні поля на вкладці «Про себе»', async ({ page }) => {
+		await gotoReady(page, ФОРМА_УЧНЯ);
+
+		await expect(page.getByTestId('gq-step-1-section')).toHaveCount(0);
+		await expect(page.getByTestId('gq-step-2-section')).toBeVisible();
+		await expect(page.getByTestId('gq-student-lookup-btn')).toBeVisible();
+		await expect(page.getByTestId('gq-prev-step-btn')).toBeDisabled();
+
+		await page.getByTestId('gq-mode-full-tab').click();
+		await expect(page.getByTestId('gq-step-1-section')).toHaveCount(0);
+
+		const bioBox = await page.getByTestId('gq-bio-input').boundingBox();
+		const extraBox = await page.getByTestId('gq-extra-input').boundingBox();
+		const noteBox = await page.getByTestId('gq-applicant-note-input').boundingBox();
+		expect(bioBox?.height).toBeGreaterThan(80);
+		expect(Math.abs((bioBox?.height ?? 0) - (extraBox?.height ?? 0))).toBeLessThanOrEqual(2);
+		expect(Math.abs((bioBox?.height ?? 0) - (noteBox?.height ?? 0))).toBeLessThanOrEqual(2);
 	});
 });

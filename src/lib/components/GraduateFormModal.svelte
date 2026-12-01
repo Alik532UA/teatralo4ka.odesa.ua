@@ -34,7 +34,7 @@
 			lang
 		)
 	);
-	const заголовок = $derived(
+	const modalTitle = $derived(
 		$t(TITLE_KEYS[variant], { default: variant === 'student' ? 'Анкета учня' : 'Анкета випускника' })
 	);
 
@@ -93,7 +93,7 @@
 		<div class="form-modal__header" data-testid="graduate-form-header">
 			<div class="form-modal__title-wrap">
 				<h3 class="form-modal__title" id="graduate-form-title" data-testid="graduate-form-title">
-					{заголовок}
+					{modalTitle}
 				</h3>
 			</div>
 
@@ -217,7 +217,7 @@
 		flex-direction: column;
 		overflow-y: auto;
 		overflow-x: hidden;
-		padding: 1.15rem 1.25rem 0;
+		padding: 1rem 1.25rem 0;
 		background: var(--bg-page);
 	}
 </style>

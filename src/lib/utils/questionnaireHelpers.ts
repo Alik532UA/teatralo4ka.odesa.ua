@@ -119,6 +119,7 @@ export interface QuestionnaireFormInput {
 	masters: SubmissionMasterEntry[];
 	teachers: SubmissionTeacherEntry[];
 	extra: string;
+	applicantNote: string;
 }
 
 export function buildSubmissionPayload(
@@ -150,7 +151,8 @@ export function buildSubmissionPayload(
 		groups: f.groups.length ? f.groups : undefined,
 		masters: f.masters.length ? f.masters : undefined,
 		teachers: f.teachers.length ? f.teachers : undefined,
-		extra: f.extra.trim() || undefined
+		extra: f.extra.trim() || undefined,
+		applicantNote: f.applicantNote.trim() || undefined
 	};
 }
 

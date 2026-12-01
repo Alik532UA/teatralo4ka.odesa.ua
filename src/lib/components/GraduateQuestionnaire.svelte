@@ -17,6 +17,7 @@
 	import { storage } from '$lib/services/storage';
 	import { formatSubmissionAsText } from '$lib/services/submissions';
 	import { filterPeopleForStep, getAvailableYears } from '$lib/utils/questionnaireHelpers';
+	import { attachAdaptiveQuestionnaireFit } from '$lib/utils/adaptiveQuestionnaireFit';
 
 	interface Props {
 		variant?: SubmissionVariant;
@@ -38,22 +39,42 @@
 
 	const qf = new QuestionnaireForm();
 	const DRAFT_KEY = $derived(`questionnaire_draft_${variant}`);
+	const minStep: StepNum = $derived(variant === 'student' ? 2 : 1);
+	const effectiveStep: StepNum = $derived(variant === 'student' && qf.step === 1 ? 2 : qf.step);
 	const yearsList = $derived(getAvailableYears(variant));
 	const activeYear = $derived(variant === 'graduate' ? qf.graduationYear : qf.enrollmentYear);
-	const matchedPeople = $derived(filterPeopleForStep(variant, activeYear, qf.personQuery));
-	const STEP_LABELS: ReadonlyArray<readonly [StepNum, string]> = $derived([
-		[1, variant === 'student' ? '1. Вступ' : '1. Випуск'],
-		[2, '2. Контакти'],
-		[3, '3. Фото'],
-		[4, '4. Група'],
-		[5, '5. Вистави'],
-		[6, '6. Про себе']
-	]);
+	const matchedPeople = $derived(
+		filterPeopleForStep(variant, variant === 'student' ? null : activeYear, qf.personQuery)
+	);
+	const STEP_LABELS: ReadonlyArray<readonly [StepNum, string]> = $derived(
+		variant === 'student'
+			? [
+					[2, '1. Контакти'],
+					[3, '2. Фото'],
+					[4, '3. Група'],
+					[5, '4. Вистави'],
+					[6, '5. Про себе']
+				]
+			: [
+					[1, '1. Випуск'],
+					[2, '2. Контакти'],
+					[3, '3. Фото'],
+					[4, '4. Група'],
+					[5, '5. Вистави'],
+					[6, '6. Про себе']
+				]
+	);
 
 	let restoredDraft = $state(false);
 
 	$effect(() => {
 		qf.mode = mode;
+	});
+
+	$effect(() => {
+		if (variant === 'student' && qf.step < 2) {
+			qf.step = 2;
+		}
 	});
 
 	$effect(() => {
@@ -89,7 +110,13 @@
 	const clearDraft = () => browser && storage.remove(DRAFT_KEY);
 </script>
 
-<div class="gq" data-testid="graduate-questionnaire-panel">
+<div
+	class="gq"
+	class:gq--step={qf.mode === 'step' && !qf.submitted}
+	class:gq--full={qf.mode === 'full' && !qf.submitted}
+	{@attach (node) => attachAdaptiveQuestionnaireFit(node, () => qf.mode !== 'full' || qf.submitted)}
+	data-testid="graduate-questionnaire-panel"
+>
 	{#if showTopbar}
 		<div class="gq__topbar">
 			<QuestionnaireModeTabs mode={qf.mode} onSelectMode={selectMode} onOpenMessenger={openMessengerMode} />
@@ -102,7 +129,7 @@
 		<QuestionnaireSuccess
 			{variant}
 			onCopyText={() => qf.copyTemplate(formatSubmissionAsText(qf.buildPayload(variant), variant))}
-			onReset={() => { qf.submitted = false; qf.step = 1; }}
+			onReset={() => { qf.submitted = false; qf.step = minStep; }}
 			{onclose}
 		/>
 	{:else if qf.mode === 'text'}
@@ -114,10 +141,10 @@
 		/>
 	{:else}
 		{#if qf.mode === 'step'}
-			<QuestionnaireStepper labels={STEP_LABELS} step={qf.step} onSelect={(s) => qf.goToStep(s, variant)} />
+			<QuestionnaireStepper labels={STEP_LABELS} step={effectiveStep} onSelect={(s) => qf.goToStep(s, variant)} />
 		{/if}
 
-		{#if qf.mode === 'full' || qf.step === 1}
+		{#if variant === 'graduate' && (qf.mode === 'full' || effectiveStep === 1)}
 			<QuestionnaireStepBasics
 				{variant}
 				{yearsList}
@@ -126,13 +153,13 @@
 				loadingProfile={qf.loadingProfile}
 				existingGraduateId={qf.existingGraduateId}
 				bind:personQuery={qf.personQuery}
-				onSelectYear={(y) => (variant === 'graduate' ? (qf.graduationYear = y) : (qf.enrollmentYear = y))}
+				onSelectYear={(y) => (qf.graduationYear = y)}
 				onPickPerson={(p) => qf.pickExistingPerson(p, variant)}
 				onClearPerson={() => qf.startNewPerson()}
 			/>
 		{/if}
 
-		{#if qf.mode === 'full' || qf.step === 2}
+		{#if qf.mode === 'full' || effectiveStep === 2}
 			<QuestionnaireStepContacts
 				{variant}
 				bind:name={qf.name}
@@ -146,10 +173,16 @@
 				bind:youtube={qf.youtube}
 				bind:extraSocials={qf.extraSocials}
 				onToggleDept={(d) => qf.toggleDepartment(d)}
+				{matchedPeople}
+				existingGraduateId={qf.existingGraduateId}
+				loadingProfile={qf.loadingProfile}
+				bind:personQuery={qf.personQuery}
+				onPickPerson={(p) => qf.pickExistingPerson(p, variant)}
+				onClearPerson={() => qf.startNewPerson()}
 			/>
 		{/if}
 
-		{#if qf.mode === 'full' || qf.step === 3}
+		{#if qf.mode === 'full' || effectiveStep === 3}
 			<QuestionnaireStepPhotos
 				{variant}
 				existingHasPhoto={qf.existingHasPhoto}
@@ -161,7 +194,7 @@
 			/>
 		{/if}
 
-		{#if qf.mode === 'full' || qf.step === 4}
+		{#if qf.mode === 'full' || effectiveStep === 4}
 			<QuestionnaireStepCreative
 				{variant}
 				{activeYear}
@@ -176,7 +209,7 @@
 			/>
 		{/if}
 
-		{#if qf.mode === 'full' || qf.step === 5}
+		{#if qf.mode === 'full' || effectiveStep === 5}
 			<QuestionnairePlaysPicker
 				{variant}
 				{activeYear}
@@ -189,18 +222,20 @@
 			/>
 		{/if}
 
-		{#if qf.mode === 'full' || qf.step === 6}
+		{#if qf.mode === 'full' || effectiveStep === 6}
 			<QuestionnaireStepAbout
 				{variant}
 				graduationYear={qf.graduationYear}
 				bind:bio={qf.bio}
 				bind:extra={qf.extra}
+				bind:applicantNote={qf.applicantNote}
 			/>
 		{/if}
 
 		<QuestionnaireBottomNav
 			mode={qf.mode}
-			step={qf.step}
+			step={effectiveStep}
+			{minStep}
 			{activeYear}
 			{showFooterNote}
 			{fallbackFormUrl}

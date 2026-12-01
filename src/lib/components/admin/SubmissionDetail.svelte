@@ -198,7 +198,7 @@
 				{/if}
 			</dd>
 		{/if}
-		{#each [['Про себе', selected.bio], ['Додатково', selected.extra], ['Текстова анкета', selected.rawText]] as const as [lbl, txt] (lbl)}
+		{#each [['Про себе', selected.bio], ['Додатково', selected.extra], ['Примітка для модератора', selected.applicantNote], ['Текстова анкета', selected.rawText]] as const as [lbl, txt] (lbl)}
 			{#if txt}
 				<dt>{lbl}</dt>
 				<dd><pre class="subs-pre">{txt}</pre></dd>

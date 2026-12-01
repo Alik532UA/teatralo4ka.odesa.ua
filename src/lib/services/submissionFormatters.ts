@@ -154,6 +154,12 @@ export function formatSubmissionAsText(
 		lines.push(data.extra.trim());
 	}
 
+	if (data.applicantNote?.trim()) {
+		lines.push('');
+		lines.push('Примітка для модератора:');
+		lines.push(data.applicantNote.trim());
+	}
+
 	return lines.join('\n');
 }
 

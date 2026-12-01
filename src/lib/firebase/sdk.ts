@@ -29,6 +29,7 @@ export {
 	query,
 	serverTimestamp,
 	setDoc,
+	startAfter,
 	updateDoc,
 	where
 } from 'firebase/firestore';

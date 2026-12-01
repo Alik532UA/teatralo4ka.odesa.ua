@@ -11,6 +11,19 @@ export type SubmissionDepartment = (typeof SUBMISSION_DEPARTMENTS)[number];
 
 export const MAX_EXTRA_AVATARS = 8;
 export const MAX_GALLERY_PHOTOS = 64;
+export const MAX_EXTRA_SOCIALS = 10;
+export const MAX_EXISTING_AVATAR_ACTIONS = 12;
+export const MAX_PLAYS = 40;
+export const MAX_GROUPS = 20;
+export const MAX_MASTERS = 15;
+export const MAX_TEACHERS = 30;
+export const MAX_URL_LENGTH = 500;
+export const MAX_APPLICANT_NOTE_LENGTH = 2000;
+export const GRADUATION_YEAR_MIN = 1996;
+export const ENROLLMENT_YEAR_MIN = 1981;
+export const PLAY_YEAR_MIN = 1992;
+export const SCHEMA_YEAR_MAX = 2035;
+export const MAX_ENROLLMENT_SPAN = 15;
 
 export const EXISTING_AVATAR_ACTIONS = ['keep', 'replace', 'remove'] as const;
 export type ExistingAvatarAction = (typeof EXISTING_AVATAR_ACTIONS)[number];
@@ -26,7 +39,7 @@ export const SubmissionExistingAvatarDecisionSchema = z.object({
 export type SubmissionExistingAvatarDecision = z.infer<typeof SubmissionExistingAvatarDecisionSchema>;
 
 export const SubmissionPlayEntrySchema = z.object({
-	year: z.number().int().min(1992).max(2035).nullable().optional(),
+	year: z.number().int().min(PLAY_YEAR_MIN).max(SCHEMA_YEAR_MAX).nullable().optional(),
 	playId: z.string().max(120).optional(),
 	title: z.string().trim().min(1).max(240),
 	role: z.string().trim().max(240).optional()
@@ -66,27 +79,28 @@ export const GraduateSubmissionSchema = z
 		existingGraduateId: z.string().max(100).optional(),
 		name: z.string().trim().min(2, "Вкажіть ім'я та прізвище").max(160),
 		departments: z.array(z.enum(SUBMISSION_DEPARTMENTS)).min(1, 'Оберіть хоча б одне відділення').max(4),
-		graduationYear: z.number().int().min(1996).max(2035).nullable().optional(),
-		enrollmentYear: z.number().int().min(1980).max(2035).nullable().optional(),
-		facebook: z.string().trim().max(500).optional(),
-		instagram: z.string().trim().max(500).optional(),
-		youtube: z.string().trim().max(500).optional(),
-		extraSocials: z.array(SubmissionSocialEntrySchema).max(10).optional(),
-		photoUrl: z.string().trim().max(500).optional(),
+		graduationYear: z.number().int().min(GRADUATION_YEAR_MIN).max(SCHEMA_YEAR_MAX).nullable().optional(),
+		enrollmentYear: z.number().int().min(ENROLLMENT_YEAR_MIN).max(SCHEMA_YEAR_MAX).nullable().optional(),
+		facebook: z.string().trim().max(MAX_URL_LENGTH).optional(),
+		instagram: z.string().trim().max(MAX_URL_LENGTH).optional(),
+		youtube: z.string().trim().max(MAX_URL_LENGTH).optional(),
+		extraSocials: z.array(SubmissionSocialEntrySchema).max(MAX_EXTRA_SOCIALS).optional(),
+		photoUrl: z.string().trim().max(MAX_URL_LENGTH).optional(),
 		avatarViaMessenger: z.boolean().optional(),
-		existingAvatarActions: z.array(SubmissionExistingAvatarDecisionSchema).max(12).optional(),
-		extraAvatars: z.array(z.string().trim().min(1).max(500)).max(MAX_EXTRA_AVATARS).optional(),
-		galleryPhotos: z.array(z.string().trim().min(1).max(500)).max(MAX_GALLERY_PHOTOS).optional(),
-		extraPhotoUrl: z.string().trim().max(500).optional(),
+		existingAvatarActions: z.array(SubmissionExistingAvatarDecisionSchema).max(MAX_EXISTING_AVATAR_ACTIONS).optional(),
+		extraAvatars: z.array(z.string().trim().min(1).max(MAX_URL_LENGTH)).max(MAX_EXTRA_AVATARS).optional(),
+		galleryPhotos: z.array(z.string().trim().min(1).max(MAX_URL_LENGTH)).max(MAX_GALLERY_PHOTOS).optional(),
+		extraPhotoUrl: z.string().trim().max(MAX_URL_LENGTH).optional(),
 		contact: z.string().trim().max(120).optional(),
 		nickname: z.string().trim().max(80).optional(),
-		plays: z.array(SubmissionPlayEntrySchema).max(40).optional(),
+		plays: z.array(SubmissionPlayEntrySchema).max(MAX_PLAYS).optional(),
 		playsRaw: z.string().trim().max(4000).optional(),
 		bio: z.string().trim().max(4000).optional(),
-		groups: z.array(z.string().trim().min(1).max(160)).max(20).optional(),
-		masters: z.array(SubmissionMasterEntrySchema).max(15).optional(),
-		teachers: z.array(SubmissionTeacherEntrySchema).max(30).optional(),
+		groups: z.array(z.string().trim().min(1).max(160)).max(MAX_GROUPS).optional(),
+		masters: z.array(SubmissionMasterEntrySchema).max(MAX_MASTERS).optional(),
+		teachers: z.array(SubmissionTeacherEntrySchema).max(MAX_TEACHERS).optional(),
 		extra: z.string().trim().max(3000).optional(),
+		applicantNote: z.string().trim().max(MAX_APPLICANT_NOTE_LENGTH).optional(),
 		moderatorNote: z.string().trim().max(1000).optional(),
 		createdAt: z.unknown().optional(),
 		updatedAt: z.unknown().optional()
@@ -103,11 +117,11 @@ export const GraduateSubmissionSchema = z
 					path: ['enrollmentYear'],
 					message: 'Рік вступу має бути меншим за рік випуску'
 				});
-			} else if (data.graduationYear - data.enrollmentYear > 15) {
+			} else if (data.graduationYear - data.enrollmentYear > MAX_ENROLLMENT_SPAN) {
 				ctx.addIssue({
 					code: z.ZodIssueCode.custom,
 					path: ['enrollmentYear'],
-					message: 'Різниця між роком вступу і випуску не може перевищувати 15 років'
+					message: `Різниця між роком вступу і випуску не може перевищувати ${MAX_ENROLLMENT_SPAN} років`
 				});
 			}
 		}

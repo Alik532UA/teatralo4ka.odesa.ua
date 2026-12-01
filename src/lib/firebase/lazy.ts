@@ -84,6 +84,7 @@ const LIGHTHOUSE_SDK = {
 	where: (() => ({})) as unknown as SDK['where'],
 	orderBy: (() => ({})) as unknown as SDK['orderBy'],
 	limit: (() => ({})) as unknown as SDK['limit'],
+	startAfter: (() => ({})) as unknown as SDK['startAfter'],
 	addDoc: (() => Promise.resolve({ id: 'lighthouse-mock' })) as unknown as SDK['addDoc'],
 	setDoc: (() => Promise.resolve()) as unknown as SDK['setDoc'],
 	updateDoc: (() => Promise.resolve()) as unknown as SDK['updateDoc'],

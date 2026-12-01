@@ -138,3 +138,21 @@ export function normalizeProfile(raw: unknown): UserProfile | null {
 export function projectIdsFor(profile: UserProfile): string[] {
 	return Object.keys(profile.projects ?? {});
 }
+
+/**
+ * Чи має користувач право переглядати й модерувати подані анкети.
+ * Повторює логіку `canManageSubmissions` у `firebase/firestore.rules`,
+ * включно з legacy-правом `canEdit`.
+ */
+export function canManageSubmissions(
+	profile: UserProfile | null | undefined,
+	projectId: string
+): boolean {
+	if (!profile) return false;
+	if (profile.isSuperAdmin === true) return true;
+	const access = profile.projects?.[projectId];
+	if (!access) return false;
+	if (access.role === 'admin') return true;
+	const perms = access.permissions as ProjectAccess['permissions'] & { canEdit?: boolean };
+	return Boolean(perms?.canEditArticles || perms?.canEditPages || perms?.canEdit);
+}

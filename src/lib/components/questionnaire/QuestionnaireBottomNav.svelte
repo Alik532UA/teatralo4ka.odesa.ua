@@ -6,6 +6,7 @@
 	interface Props {
 		mode: 'step' | 'full';
 		step: StepNum;
+		minStep?: StepNum;
 		activeYear: number | null;
 		showFooterNote: boolean;
 		fallbackFormUrl: string;
@@ -18,6 +19,7 @@
 	let {
 		mode,
 		step,
+		minStep = 1,
 		activeYear,
 		showFooterNote,
 		fallbackFormUrl,
@@ -34,8 +36,8 @@
 			<button
 				type="button"
 				class="gq__btn gq__btn--outline"
-				disabled={step === 1}
-				onclick={() => onStepChange(Math.max(1, step - 1) as StepNum)}
+				disabled={step <= minStep}
+				onclick={() => onStepChange(Math.max(minStep, step - 1) as StepNum)}
 				data-testid="gq-prev-step-btn"
 			>
 				<ArrowLeft size={16} aria-hidden="true" /><span>Назад</span>

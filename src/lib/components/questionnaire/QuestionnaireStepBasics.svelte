@@ -45,7 +45,7 @@
 		onSelectYear(y);
 	}
 
-	let gridLayout = $state({ cols: 7, fontPx: 20, padY: 10 });
+	let gridLayout = $state({ cols: 7, fontPx: 20, padY: 10, gapPx: 8 });
 	const visibleYears = $derived(yearsList.filter((y) => y !== activeYear));
 	const visibleYearsCount = $derived(visibleYears.length);
 	const heroYearRows = $derived(splitYearsIntoRows(visibleYears, gridLayout.cols));
@@ -55,10 +55,13 @@
 			const w = node.clientWidth;
 			const rect = node.getBoundingClientRect();
 			const modalBody = node.closest('.form-modal__body');
-			const root = node.closest('.gq');
+			const card = node.closest('.gq__card') as HTMLElement | null;
+			const root = node.closest('.gq') as HTMLElement | null;
 			const bottomEl = root?.querySelector('.gq__bottom');
-			const bottomH = bottomEl?.getBoundingClientRect().height ?? 92;
-			const belowReserve = bottomH + 44;
+			const bottomH = bottomEl?.getBoundingClientRect().height ?? 72;
+			const cardPadBottom = card ? parseFloat(getComputedStyle(card).paddingBottom) || 16 : 16;
+			const rootGap = root ? parseFloat(getComputedStyle(root).rowGap) || 12 : 12;
+			const belowReserve = bottomH + cardPadBottom + rootGap + 6;
 			let availH: number;
 			if (modalBody) {
 				const bodyRect = modalBody.getBoundingClientRect();
@@ -91,7 +94,7 @@
 	{/if}
 </p>
 
-<section class="gq__card" data-testid="gq-step-1-section">
+<section class="gq__card gq__card--basics" class:gq__card--year-picked={activeYear !== null} data-testid="gq-step-1-section">
 	{#if activeYear !== null}
 		<QuestionnaireYearPicker {yearsList} {activeYear} onSelectYear={selectYear} />
 
@@ -139,7 +142,7 @@
 		<div class="gq__field">
 			<div
 				class="gq__years-rows"
-				style="--yg-cols:{gridLayout.cols};--yg-font:{gridLayout.fontPx}px;--yg-pady:{gridLayout.padY}px;"
+				style="--yg-cols:{gridLayout.cols};--yg-font:{gridLayout.fontPx}px;--yg-pady:{gridLayout.padY}px;--yg-gap:{gridLayout.gapPx}px;"
 				{@attach attachAdaptiveYearGrid}
 				role="radiogroup"
 				aria-label="Роки на вибір"

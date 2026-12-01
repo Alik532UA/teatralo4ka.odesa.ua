@@ -5,31 +5,31 @@ export function computeYearGridLayout(
 	count: number,
 	containerWidth: number,
 	availableHeight: number
-): { cols: number; fontPx: number; padY: number } {
+): { cols: number; fontPx: number; padY: number; gapPx: number } {
 	if (count <= 0 || containerWidth <= 0 || availableHeight <= 0) {
-		return { cols: 6, fontPx: 20, padY: 12 };
+		return { cols: 6, fontPx: 20, padY: 12, gapPx: 8 };
 	}
-	const gap = 8;
+	const gapPx = Math.max(8, Math.min(18, Math.floor(availableHeight / 38)));
 	const minCellW = 68;
-	const maxCols = Math.max(3, Math.floor((containerWidth + gap) / (minCellW + gap)));
+	const maxCols = Math.max(3, Math.floor((containerWidth + gapPx) / (minCellW + gapPx)));
 
 	let best = { cols: maxCols, fontPx: 14, padY: 6, score: 0 };
 	for (let cols = 4; cols <= maxCols; cols++) {
 		const rowSizes = computeStaggeredRowSizes(count, cols);
 		const rows = rowSizes.length;
-		const cellW = (containerWidth - gap * (cols - 1)) / cols;
-		const cellH = (availableHeight - gap * (rows - 1)) / rows;
+		const cellW = (containerWidth - gapPx * (cols - 1)) / cols;
+		const cellH = (availableHeight - gapPx * (rows - 1)) / rows;
 		if (cellH < 28) continue;
-		const usableH = Math.min(cellH, 86);
-		const fontPx = Math.floor(Math.max(13, Math.min(30, usableH * 0.42, cellW * 0.27)));
-		const padY = Math.floor(Math.max(4, Math.min(16, (usableH - fontPx * 1.25 - 2) / 2)));
+		const usableH = Math.min(cellH, 136);
+		const fontPx = Math.floor(Math.max(13, Math.min(40, usableH * 0.42, cellW * 0.27)));
+		const padY = Math.floor(Math.max(4, Math.min(36, (usableH - fontPx * 1.2 - 2) / 2)));
 		const fillRatio = count / (rows * cols);
 		const score = fontPx * 14 + usableH * 2 + fillRatio * 20;
 		if (score > best.score) {
 			best = { cols, fontPx, padY, score };
 		}
 	}
-	return { cols: best.cols, fontPx: best.fontPx, padY: best.padY };
+	return { cols: best.cols, fontPx: best.fontPx, padY: best.padY, gapPx };
 }
 
 function computeStaggeredRowSizes(count: number, cols: number): number[] {

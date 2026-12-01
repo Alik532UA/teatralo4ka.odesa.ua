@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GraduateSubmissionSchema } from './submissions';
+import { canManageSubmissions } from '$lib/services/userProfile';
 import {
 	extractNameFromRawText,
 	formatSubmissionAsProfileJson,
@@ -96,6 +97,12 @@ describe('GraduateSubmissionSchema та помічники анкети', () => 
 			const estRowH = layout.fontPx * 1.2 + layout.padY * 2;
 			expect(rows.length * estRowH).toBeLessThanOrEqual(360);
 		}
+		const tall = computeYearGridLayout(31, 980, 520);
+		const tallRows = splitYearsIntoRows(Array.from({ length: 31 }, (_, i) => i), tall.cols);
+		const tallRowH = tall.fontPx * 1.2 + tall.padY * 2;
+		const tallTotalH = tallRows.length * tallRowH + Math.max(0, tallRows.length - 1) * tall.gapPx;
+		expect(tallTotalH).toBeLessThanOrEqual(520);
+		expect(tallTotalH).toBeGreaterThan(430);
 		const staggered = splitYearsIntoRows(Array.from({ length: 31 }, (_, i) => i), 7).map((r) => r.length);
 		expect(staggered).toEqual([7, 6, 7, 6, 5]);
 	});
@@ -359,7 +366,8 @@ describe('GraduateSubmissionSchema та помічники анкети', () => 
 			groups: [],
 			masters: [],
 			teachers: [],
-			extra: ''
+			extra: '',
+			applicantNote: ''
 		};
 
 		expect(buildSubmissionPayload(baseInput).rawText).toBeUndefined();
@@ -475,5 +483,97 @@ describe('GraduateSubmissionSchema та помічники анкети', () => 
 		qf.pendingStep5 = 'У полі вистави залишився недоданий текст';
 		await qf.submitStructured('graduate', () => {});
 		expect(qf.errorMsg).toContain('вистави');
+	});
+
+	it('підтримує applicantNote у схемі, валідації та текстовому форматуванні', () => {
+		const valid = GraduateSubmissionSchema.parse({
+			variant: 'student',
+			name: 'Олена Шевченко',
+			departments: ['theatre'],
+			applicantNote: 'Будь ласка, візьміть фото з вистави 2025'
+		});
+		expect(valid.applicantNote).toBe('Будь ласка, візьміть фото з вистави 2025');
+		expect(formatSubmissionAsText(valid)).toContain('Примітка для модератора:\nБудь ласка, візьміть фото з вистави 2025');
+
+		const tooLongNote = validateStructuredForm(
+			{
+				variant: 'student',
+				name: 'Олена Шевченко',
+				departments: ['theatre'],
+				photoUrl: 'https://example.com/a.jpg',
+				avatarViaMessenger: false
+			},
+			{ applicantNote: 'а'.repeat(2001) }
+		);
+		expect(tooLongNote?.step).toBe(6);
+	});
+
+	it('оновлює згенерований шаблон месенджера при поверненні з форми, але береже ручні правки', async () => {
+		const qf = new QuestionnaireForm();
+		qf.name = 'Перше Імʼя';
+		await qf.openMessengerMode('student');
+		expect(qf.rawText).toContain('Перше Імʼя');
+
+		qf.mode = 'step';
+		qf.name = 'Оновлене Імʼя';
+		await qf.openMessengerMode('student');
+		expect(qf.rawText).toContain('Оновлене Імʼя');
+
+		qf.rawText += '\nМоя ручна примітка';
+		qf.mode = 'step';
+		qf.name = 'Третє Імʼя';
+		await qf.openMessengerMode('student');
+		expect(qf.rawText).toContain('Моя ручна примітка');
+		expect(qf.rawText).not.toContain('Третє Імʼя');
+	});
+
+	it('узгоджує доступ до заявок у UI із правилами Firestore (включно з legacy canEdit)', () => {
+		expect(canManageSubmissions(null, 'teatralo4ka')).toBe(false);
+		expect(canManageSubmissions({ isSuperAdmin: true, projects: {} }, 'teatralo4ka')).toBe(true);
+		expect(
+			canManageSubmissions(
+				{
+					projects: {
+						teatralo4ka: {
+							role: 'moderator',
+							permissions: {
+								canCreateArticles: false,
+								canEditArticles: false,
+								canDeleteArticles: false,
+								canCreatePages: false,
+								canEditPages: false,
+								canDeletePages: false,
+								canManageUsers: false,
+								canManageSettings: false,
+								canEdit: true
+							} as never
+						}
+					}
+				},
+				'teatralo4ka'
+			)
+		).toBe(true);
+		expect(
+			canManageSubmissions(
+				{
+					projects: {
+						inshaskola: {
+							role: 'admin',
+							permissions: {
+								canCreateArticles: true,
+								canEditArticles: true,
+								canDeleteArticles: true,
+								canCreatePages: true,
+								canEditPages: true,
+								canDeletePages: true,
+								canManageUsers: true,
+								canManageSettings: true
+							}
+						}
+					}
+				},
+				'teatralo4ka'
+			)
+		).toBe(false);
 	});
 });

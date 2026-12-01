@@ -8,27 +8,25 @@
 	import {
 		deleteSubmission,
 		formatSubmissionDate,
-		listSubmissions,
+		listSubmissionsPage,
 		updateSubmissionStatus
 	} from '$lib/services/submissions';
+	import { canManageSubmissions } from '$lib/services/userProfile';
 	import type { GraduateSubmission, SubmissionStatus } from '$lib/schemas/submissions';
 
 	const PROJECT_ID = import.meta.env.VITE_PROJECT_ID || 'teatralo4ka';
 
-	const permissions = $derived(authService.profile?.projects?.[PROJECT_ID]?.permissions);
-	const isSuperAdmin = $derived(authService.profile?.isSuperAdmin === true);
-	const canManage = $derived(
-		isSuperAdmin ||
-			authService.profile?.projects?.[PROJECT_ID]?.role === 'admin' ||
-			permissions?.canEditArticles ||
-			permissions?.canEditPages
-	);
+	const canManage = $derived(canManageSubmissions(authService.profile, PROJECT_ID));
 
 	let items = $state<GraduateSubmission[]>([]);
 	let loading = $state(true);
+	let loadingMore = $state(false);
+	let hasMore = $state(false);
+	let nextCursor = $state<unknown | null>(null);
 	let errorMsg = $state('');
 	let filter = $state<'all' | 'graduate' | 'student' | 'new' | 'approved' | 'rejected'>('all');
 	let selectedId = $state<string | null>(null);
+	let syncedNoteId = $state<string | null>(null);
 	let noteDraft = $state('');
 	let copiedMsg = $state('');
 	let busyId = $state<string | null>(null);
@@ -43,14 +41,36 @@
 		loading = true;
 		errorMsg = '';
 		try {
-			items = await listSubmissions();
-			const current = items.find((i) => i.id === selectedId) ?? items[0] ?? null;
+			const page = await listSubmissionsPage({ pageSize: 100 });
+			items = page.items;
+			nextCursor = page.nextCursor;
+			hasMore = page.hasMore;
+			const nextList = items.filter((item) => matchesFilter(item, filter));
+			const current = nextList.find((i) => i.id === selectedId) ?? nextList[0] ?? null;
 			selectedId = current?.id ?? null;
+			syncedNoteId = current?.id ?? null;
 			noteDraft = current?.moderatorNote ?? '';
 		} catch (e) {
 			errorMsg = e instanceof Error ? e.message : 'Не вдалося завантажити заявки.';
 		} finally {
 			loading = false;
+		}
+	}
+
+	async function loadMore() {
+		if (!hasMore || !nextCursor || loadingMore) return;
+		loadingMore = true;
+		errorMsg = '';
+		try {
+			const page = await listSubmissionsPage({ pageSize: 100, cursor: nextCursor });
+			const seen = new Set(items.map((i) => i.id));
+			items = [...items, ...page.items.filter((i) => !seen.has(i.id))];
+			nextCursor = page.nextCursor;
+			hasMore = page.hasMore;
+		} catch (e) {
+			errorMsg = e instanceof Error ? e.message : 'Не вдалося довантажити заявки.';
+		} finally {
+			loadingMore = false;
 		}
 	}
 
@@ -69,16 +89,23 @@
 	const filtered = $derived(items.filter((item) => matchesFilter(item, filter)));
 	const selected = $derived(filtered.find((i) => i.id === selectedId) ?? filtered[0] ?? null);
 
+	$effect(() => {
+		const cur = selected;
+		const curId = cur?.id ?? null;
+		if (curId !== syncedNoteId) {
+			syncedNoteId = curId;
+			selectedId = curId;
+			noteDraft = cur?.moderatorNote ?? '';
+		}
+	});
+
 	function setFilter(next: typeof filter) {
 		filter = next;
-		const nextList = items.filter((item) => matchesFilter(item, next));
-		const nextSelected = nextList.find((i) => i.id === selectedId) ?? nextList[0] ?? null;
-		selectedId = nextSelected?.id ?? null;
-		noteDraft = nextSelected?.moderatorNote ?? '';
 	}
 
 	function selectItem(item: GraduateSubmission) {
 		selectedId = item.id ?? null;
+		syncedNoteId = item.id ?? null;
 		noteDraft = item.moderatorNote ?? '';
 	}
 
@@ -159,20 +186,24 @@
 	{:else}
 		<div class="subs-filters" role="tablist" aria-label="Фільтр заявок">
 			{#each [
-				['all', `Усі (${items.length})`],
-				['new', `Нові (${items.filter((i) => i.status === 'new').length})`],
+				['all', 'Усі'],
+				['new', 'Нові'],
 				['graduate', 'Випускники'],
 				['student', 'Учні (Планета)'],
 				['approved', 'Оброблені'],
 				['rejected', 'Відхилені']
-			] as [key, label] (key)}
+			] as const as [key, label] (key)}
+				{@const count = items.filter((item) => matchesFilter(item, key)).length}
 				<button
 					type="button"
+					role="tab"
+					aria-selected={filter === key}
 					class="filter-pill"
 					class:is-active={filter === key}
-					onclick={() => setFilter(key as typeof filter)}
+					onclick={() => setFilter(key)}
 				>
-					{label}
+					<span>{label}</span>
+					<span class="filter-pill__count">{count}</span>
 				</button>
 			{/each}
 		</div>
@@ -213,6 +244,16 @@
 							</div>
 						</button>
 					{/each}
+					{#if hasMore}
+						<button
+							type="button"
+							class="btn btn-outline btn-sm"
+							disabled={loadingMore}
+							onclick={loadMore}
+						>
+							{loadingMore ? 'Завантаження…' : 'Завантажити ще'}
+						</button>
+					{/if}
 				</aside>
 
 				{#if selected}
@@ -261,18 +302,44 @@
 		margin-bottom: 1.5rem;
 	}
 	.filter-pill {
-		padding: 0.45rem 0.9rem;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0.38rem 0.55rem 0.38rem 0.9rem;
 		border-radius: 9999px;
 		border: var(--hairline-width) solid var(--border-main);
 		background: var(--bg-card);
 		color: var(--text-main);
 		cursor: pointer;
 		font-weight: 500;
+		transition: border-color 0.15s ease, background-color 0.15s ease;
+	}
+	.filter-pill:hover {
+		border-color: var(--accent-primary);
+	}
+	.filter-pill__count {
+		display: inline-grid;
+		place-items: center;
+		min-width: 1.45rem;
+		height: 1.45rem;
+		padding: 0 0.42rem;
+		border-radius: 9999px;
+		font-size: 0.78rem;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		background: color-mix(in srgb, var(--accent-primary) 16%, var(--bg-page));
+		color: var(--accent-text);
+		border: var(--hairline-width) solid color-mix(in srgb, var(--accent-primary) 32%, var(--border-main));
 	}
 	.filter-pill.is-active {
 		background: var(--accent-primary);
 		color: var(--text-on-accent);
 		border-color: var(--accent-primary);
+	}
+	.filter-pill.is-active .filter-pill__count {
+		background: color-mix(in srgb, var(--text-on-accent) 18%, transparent);
+		color: var(--text-on-accent);
+		border-color: color-mix(in srgb, var(--text-on-accent) 28%, transparent);
 	}
 	.subs-layout {
 		display: grid;

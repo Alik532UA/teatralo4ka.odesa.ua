@@ -223,9 +223,10 @@
 			<input
 				id="gq-extra-avatar"
 				type="text"
+				maxlength="500"
 				bind:value={extraAvatarInput}
 				disabled={extraAvatars.length >= MAX_EXTRA_AVATARS}
-				placeholder="Посилання на ще одне фото для перемикання аватарок..."
+				placeholder="Посилання на додаткову аватарку..."
 				class="gq__input"
 				onblur={() => commitLinksOnBlur(extraAvatarInput, addExtraAvatars)}
 				onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), addExtraAvatars())}

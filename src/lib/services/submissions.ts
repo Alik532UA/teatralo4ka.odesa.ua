@@ -81,21 +81,34 @@ export async function submitQuestionnaire(
 	}
 }
 
+export interface SubmissionsPageResult {
+	items: GraduateSubmission[];
+	nextCursor: unknown | null;
+	hasMore: boolean;
+}
+
 /**
- * Отримати список усіх поданих анкет для адмін-панелі.
+ * Отримати сторінку поданих анкет для адмін-панелі з курсорною пагінацією.
  */
-export async function listSubmissions(): Promise<GraduateSubmission[]> {
-	const { db, collection, getDocs, limit, orderBy, query } = await firestore();
+export async function listSubmissionsPage(options: {
+	pageSize?: number;
+	cursor?: unknown;
+} = {}): Promise<SubmissionsPageResult> {
+	const pageSize = Math.max(1, Math.min(200, options.pageSize ?? 100));
+	const { db, collection, getDocs, limit, orderBy, query, startAfter } = await firestore();
 	try {
+		const constraints = [
+			orderBy('createdAt', 'desc'),
+			...(options.cursor ? [startAfter(options.cursor)] : []),
+			limit(pageSize + 1)
+		];
 		const snap = await getDocs(
-			query(
-				collection(db, 'projects', PROJECT_ID, 'submissions'),
-				orderBy('createdAt', 'desc'),
-				limit(200)
-			)
+			query(collection(db, 'projects', PROJECT_ID, 'submissions'), ...constraints)
 		);
+		const hasMore = snap.docs.length > pageSize;
+		const pageDocs = hasMore ? snap.docs.slice(0, pageSize) : snap.docs;
 		const items: GraduateSubmission[] = [];
-		for (const docSnap of snap.docs) {
+		for (const docSnap of pageDocs) {
 			const res = GraduateSubmissionSchema.safeParse({
 				id: docSnap.id,
 				...docSnap.data()
@@ -110,13 +123,25 @@ export async function listSubmissions(): Promise<GraduateSubmission[]> {
 				);
 			}
 		}
-		return items;
+		return {
+			items,
+			nextCursor: hasMore ? pageDocs[pageDocs.length - 1] ?? null : null,
+			hasMore
+		};
 	} catch (error) {
 		errorLogger.logError(error instanceof Error ? error : new Error(String(error)), {
 			component: 'submissions'
 		});
 		rethrowFriendly(error);
 	}
+}
+
+/**
+ * Отримати першу сторінку поданих анкет (обгортка сумісності).
+ */
+export async function listSubmissions(): Promise<GraduateSubmission[]> {
+	const { items } = await listSubmissionsPage({ pageSize: 200 });
+	return items;
 }
 
 /**

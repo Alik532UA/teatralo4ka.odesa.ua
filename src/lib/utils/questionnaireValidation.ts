@@ -1,4 +1,21 @@
-import type { GraduateSubmission, SubmissionVariant } from '$lib/schemas/submissions';
+import {
+	ENROLLMENT_YEAR_MIN,
+	GRADUATION_YEAR_MIN,
+	MAX_APPLICANT_NOTE_LENGTH,
+	MAX_ENROLLMENT_SPAN,
+	MAX_EXTRA_AVATARS,
+	MAX_EXTRA_SOCIALS,
+	MAX_GALLERY_PHOTOS,
+	MAX_GROUPS,
+	MAX_MASTERS,
+	MAX_PLAYS,
+	MAX_TEACHERS,
+	MAX_URL_LENGTH,
+	PLAY_YEAR_MIN,
+	SCHEMA_YEAR_MAX,
+	type GraduateSubmission,
+	type SubmissionVariant
+} from '$lib/schemas/submissions';
 
 export interface QuestionnaireFormValidationInput {
 	variant: SubmissionVariant;
@@ -18,6 +35,7 @@ export interface QuestionnaireFormValidationInput {
 	playsRaw?: string;
 	bio?: string;
 	extra?: string;
+	applicantNote?: string;
 }
 
 export type ValidationPayload = Pick<
@@ -57,16 +75,16 @@ export function getEnrollmentYearError(
 		if (enrollmentYear >= graduationYear) {
 			return `Рік вступу має бути меншим за рік випуску (${graduationYear}).`;
 		}
-		if (graduationYear - enrollmentYear > 15) {
-			return `Рік вступу має бути не раніше ніж за 15 років до випуску (з ${graduationYear - 15}).`;
+		if (graduationYear - enrollmentYear > MAX_ENROLLMENT_SPAN) {
+			return `Рік вступу має бути не раніше ніж за ${MAX_ENROLLMENT_SPAN} років до випуску (з ${graduationYear - MAX_ENROLLMENT_SPAN}).`;
 		}
 		return null;
 	}
-	const minYear = maxYear - 15;
-	if (enrollmentYear < (variant === 'student' ? minYear : 1981)) {
+	const minYear = maxYear - MAX_ENROLLMENT_SPAN;
+	if (enrollmentYear < (variant === 'student' ? minYear : ENROLLMENT_YEAR_MIN)) {
 		return variant === 'student'
 			? `Рік вступу має бути не раніше ніж ${minYear}.`
-			: 'Рік вступу має бути не раніше 1981 року.';
+			: `Рік вступу має бути не раніше ${ENROLLMENT_YEAR_MIN} року.`;
 	}
 	return null;
 }
@@ -113,10 +131,10 @@ export function validateStep(
 			data.variant === 'graduate' &&
 			(data.graduationYear == null ||
 				!Number.isInteger(data.graduationYear) ||
-				data.graduationYear < 1996 ||
+				data.graduationYear < GRADUATION_YEAR_MIN ||
 				data.graduationYear > maxGradYear)
 		) {
-			return { message: `Вкажіть коректний рік випуску (1996–${maxGradYear}).`, step: 2 };
+			return { message: `Вкажіть коректний рік випуску (${GRADUATION_YEAR_MIN}–${maxGradYear}).`, step: 2 };
 		}
 		const nickErr = getNicknameError(data.nickname);
 		if (nickErr) return { message: nickErr, step: 2 };
@@ -130,18 +148,18 @@ export function validateStep(
 			['Facebook', data.facebook],
 			['YouTube', data.youtube]
 		] as const) {
-			if ((val?.trim().length ?? 0) > 500) {
-				return { message: `Посилання ${label} не може перевищувати 500 символів.`, step: 2 };
+			if ((val?.trim().length ?? 0) > MAX_URL_LENGTH) {
+				return { message: `Посилання ${label} не може перевищувати ${MAX_URL_LENGTH} символів.`, step: 2 };
 			}
 		}
-		if ((data.extraSocials?.length ?? 0) > 10) {
-			return { message: 'Можна додати щонайбільше 10 додаткових соцмереж.', step: 2 };
+		if ((data.extraSocials?.length ?? 0) > MAX_EXTRA_SOCIALS) {
+			return { message: `Можна додати щонайбільше ${MAX_EXTRA_SOCIALS} додаткових соцмереж.`, step: 2 };
 		}
 		const badExtraSocial = data.extraSocials?.find(
-			(s) => s.network.trim().length > 60 || s.url.trim().length > 500
+			(s) => s.network.trim().length > 60 || s.url.trim().length > MAX_URL_LENGTH
 		);
 		if (badExtraSocial) {
-			return { message: 'Назва додаткової соцмережі до 60 символів, посилання — до 500.', step: 2 };
+			return { message: `Назва додаткової соцмережі до 60 символів, посилання — до ${MAX_URL_LENGTH}.`, step: 2 };
 		}
 	}
 	if (step === 3) {
@@ -151,8 +169,8 @@ export function validateStep(
 				step: 3
 			};
 		}
-		if ((data.photoUrl?.trim().length ?? 0) > 500) {
-			return { message: 'Посилання на основну аватарку не може перевищувати 500 символів.', step: 3 };
+		if ((data.photoUrl?.trim().length ?? 0) > MAX_URL_LENGTH) {
+			return { message: `Посилання на основну аватарку не може перевищувати ${MAX_URL_LENGTH} символів.`, step: 3 };
 		}
 		const missingExtraReplacement = data.existingAvatarActions?.some(
 			(a) => !a.isPrimary && a.action === 'replace' && !a.replacementUrl?.trim() && !data.avatarViaMessenger
@@ -163,14 +181,14 @@ export function validateStep(
 				step: 3
 			};
 		}
-		if (data.existingAvatarActions?.some((a) => (a.replacementUrl?.trim().length ?? 0) > 500)) {
-			return { message: 'Посилання для заміни аватарки не може перевищувати 500 символів.', step: 3 };
+		if (data.existingAvatarActions?.some((a) => (a.replacementUrl?.trim().length ?? 0) > MAX_URL_LENGTH)) {
+			return { message: `Посилання для заміни аватарки не може перевищувати ${MAX_URL_LENGTH} символів.`, step: 3 };
 		}
-		if ((data.extraAvatars?.length ?? 0) > 8 || data.extraAvatars?.some((u) => u.trim().length > 500)) {
-			return { message: 'Додаткові аватарки: щонайбільше 8 посилань по 500 символів кожне.', step: 3 };
+		if ((data.extraAvatars?.length ?? 0) > MAX_EXTRA_AVATARS || data.extraAvatars?.some((u) => u.trim().length > MAX_URL_LENGTH)) {
+			return { message: `Додаткові аватарки: щонайбільше ${MAX_EXTRA_AVATARS} посилань по ${MAX_URL_LENGTH} символів кожне.`, step: 3 };
 		}
-		if ((data.galleryPhotos?.length ?? 0) > 64 || data.galleryPhotos?.some((u) => u.trim().length > 500)) {
-			return { message: 'Галерея фото: щонайбільше 64 посилання по 500 символів кожне.', step: 3 };
+		if ((data.galleryPhotos?.length ?? 0) > MAX_GALLERY_PHOTOS || data.galleryPhotos?.some((u) => u.trim().length > MAX_URL_LENGTH)) {
+			return { message: `Галерея фото: щонайбільше ${MAX_GALLERY_PHOTOS} посилання по ${MAX_URL_LENGTH} символів кожне.`, step: 3 };
 		}
 	}
 	return null;
@@ -180,36 +198,36 @@ export function validateStructuredForm(
 	data: ValidationPayload,
 	fullInput?: Pick<
 		QuestionnaireFormValidationInput,
-		'groups' | 'masters' | 'teachers' | 'plays' | 'playsRaw' | 'bio' | 'extra'
+		'groups' | 'masters' | 'teachers' | 'plays' | 'playsRaw' | 'bio' | 'extra' | 'applicantNote'
 	>
 ): { message: string; step: 2 | 3 | 4 | 5 | 6 } | null {
 	const baseErr = validateStep(2, data) ?? validateStep(3, data);
 	if (baseErr) return baseErr;
 	if (!fullInput) return null;
 
-	if ((fullInput.groups?.length ?? 0) > 20 || fullInput.groups?.some((g) => g.trim().length > 160)) {
-		return { message: 'Можна додати щонайбільше 20 груп (назва до 160 символів).', step: 4 };
+	if ((fullInput.groups?.length ?? 0) > MAX_GROUPS || fullInput.groups?.some((g) => g.trim().length > 160)) {
+		return { message: `Можна додати щонайбільше ${MAX_GROUPS} груп (назва до 160 символів).`, step: 4 };
 	}
-	if ((fullInput.masters?.length ?? 0) > 15 || fullInput.masters?.some((m) => m.name.trim().length > 160)) {
-		return { message: 'Можна додати щонайбільше 15 майстрів курсу (до 160 символів).', step: 4 };
+	if ((fullInput.masters?.length ?? 0) > MAX_MASTERS || fullInput.masters?.some((m) => m.name.trim().length > 160)) {
+		return { message: `Можна додати щонайбільше ${MAX_MASTERS} майстрів курсу (до 160 символів).`, step: 4 };
 	}
 	if (
-		(fullInput.teachers?.length ?? 0) > 30 ||
+		(fullInput.teachers?.length ?? 0) > MAX_TEACHERS ||
 		fullInput.teachers?.some((t) => t.name.trim().length > 160 || (t.subject?.trim().length ?? 0) > 160)
 	) {
-		return { message: 'Можна додати щонайбільше 30 викладачів (імʼя та предмет до 160 символів).', step: 4 };
+		return { message: `Можна додати щонайбільше ${MAX_TEACHERS} викладачів (імʼя та предмет до 160 символів).`, step: 4 };
 	}
 	if (
-		(fullInput.plays?.length ?? 0) > 40 ||
+		(fullInput.plays?.length ?? 0) > MAX_PLAYS ||
 		fullInput.plays?.some((p) => p.title.trim().length > 240 || (p.role?.trim().length ?? 0) > 240)
 	) {
-		return { message: 'Можна додати щонайбільше 40 вистав (назва та роль до 240 символів).', step: 5 };
+		return { message: `Можна додати щонайбільше ${MAX_PLAYS} вистав (назва та роль до 240 символів).`, step: 5 };
 	}
 	const badPlayYear = fullInput.plays?.find(
-		(p) => p.year != null && (!Number.isInteger(p.year) || p.year < 1992 || p.year > 2035)
+		(p) => p.year != null && (!Number.isInteger(p.year) || p.year < PLAY_YEAR_MIN || p.year > SCHEMA_YEAR_MAX)
 	);
 	if (badPlayYear) {
-		return { message: `Рік вистави «${badPlayYear.title}» має бути в межах 1992–2035.`, step: 5 };
+		return { message: `Рік вистави «${badPlayYear.title}» має бути в межах ${PLAY_YEAR_MIN}–${SCHEMA_YEAR_MAX}.`, step: 5 };
 	}
 	if ((fullInput.playsRaw?.trim().length ?? 0) > 4000) {
 		return { message: 'Текстовий список вистав не може перевищувати 4000 символів.', step: 5 };
@@ -219,6 +237,9 @@ export function validateStructuredForm(
 	}
 	if ((fullInput.extra?.trim().length ?? 0) > 3000) {
 		return { message: 'Поле «Додатково» не може перевищувати 3000 символів.', step: 6 };
+	}
+	if ((fullInput.applicantNote?.trim().length ?? 0) > MAX_APPLICANT_NOTE_LENGTH) {
+		return { message: `Поле «Примітка для модератора» не може перевищувати ${MAX_APPLICANT_NOTE_LENGTH} символів.`, step: 6 };
 	}
 	return null;
 }

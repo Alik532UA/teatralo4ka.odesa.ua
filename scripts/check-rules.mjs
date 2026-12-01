@@ -351,7 +351,14 @@ const CASES = [
 	{
 		name: 'гість надсилає валідну анкету (status=new, час — від сервера)',
 		allowed: true,
-		run: () => write(`projects/${SCHOOL}/submissions/sub-guest`, submission(), ['createdAt'], null, true)
+		run: () =>
+			write(
+				`projects/${SCHOOL}/submissions/sub-guest`,
+				submission({ applicantNote: 'Перевірте, будь ласка, посилання' }),
+				['createdAt'],
+				null,
+				true
+			)
 	},
 	{
 		name: 'адмін школи читає подану анкету',
@@ -581,6 +588,30 @@ const CASES = [
 			write(
 				`projects/${SCHOOL}/submissions/sub-extra-field`,
 				submission({ pwned: 'так' }),
+				['createdAt'],
+				null,
+				true
+			)
+	},
+	{
+		name: 'гість надсилає анкету з невалідним відділенням',
+		allowed: false,
+		run: () =>
+			write(
+				`projects/${SCHOOL}/submissions/sub-bad-dept`,
+				submission({ departments: ['dance'] }),
+				['createdAt'],
+				null,
+				true
+			)
+	},
+	{
+		name: 'гість надсилає надто довгу примітку для модератора',
+		allowed: false,
+		run: () =>
+			write(
+				`projects/${SCHOOL}/submissions/sub-long-note`,
+				submission({ applicantNote: 'а'.repeat(2001) }),
 				['createdAt'],
 				null,
 				true

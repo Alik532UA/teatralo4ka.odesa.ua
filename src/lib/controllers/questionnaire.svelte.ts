@@ -61,6 +61,7 @@ export class QuestionnaireForm {
 	playsRaw = $state('');
 	bio = $state('');
 	extra = $state('');
+	applicantNote = $state('');
 	rawText = $state('');
 	personQuery = $state('');
 	pendingStep4 = $state<string | null>(null);
@@ -70,6 +71,7 @@ export class QuestionnaireForm {
 	submitted = $state(false);
 	errorMsg = $state('');
 	private profileLoadSeq = 0;
+	private lastGeneratedRawText = '';
 
 	resetPersonFields() {
 		this.existingHasPhoto = false;
@@ -77,7 +79,8 @@ export class QuestionnaireForm {
 		this.name = ''; this.nickname = ''; this.contact = '';
 		this.instagram = ''; this.facebook = ''; this.youtube = '';
 		this.photoUrl = ''; this.playsRaw = '';
-		this.bio = ''; this.extra = ''; this.rawText = '';
+		this.bio = ''; this.extra = ''; this.applicantNote = '';
+		this.rawText = ''; this.lastGeneratedRawText = '';
 		this.avatarViaMessenger = false;
 		this.departments = ['theatre'];
 		this.extraSocials = []; this.extraAvatars = []; this.galleryPhotos = [];
@@ -98,7 +101,8 @@ export class QuestionnaireForm {
 			avatarViaMessenger: this.avatarViaMessenger, existingAvatarActions: this.existingAvatarActions,
 			extraAvatars: this.extraAvatars, galleryPhotos: this.galleryPhotos,
 			contact: this.contact, nickname: this.nickname, plays: this.plays, playsRaw: this.playsRaw,
-			bio: this.bio, groups: this.groups, masters: this.masters, teachers: this.teachers, extra: this.extra
+			bio: this.bio, groups: this.groups, masters: this.masters, teachers: this.teachers,
+			extra: this.extra, applicantNote: this.applicantNote
 		};
 	}
 
@@ -130,7 +134,8 @@ export class QuestionnaireForm {
 		if (d.groups) this.groups = d.groups; if (d.masters) this.masters = d.masters;
 		if (d.teachers) this.teachers = d.teachers; if (d.plays) this.plays = d.plays;
 		if (d.playsRaw) this.playsRaw = d.playsRaw; if (d.bio) this.bio = d.bio;
-		if (d.extra) this.extra = d.extra; if (d.rawText) this.rawText = d.rawText;
+		if (d.extra) this.extra = d.extra; if (d.applicantNote) this.applicantNote = d.applicantNote;
+		if (d.rawText) this.rawText = d.rawText;
 	}
 
 	toggleDepartment(dept: SubmissionDepartment) {
@@ -204,7 +209,11 @@ export class QuestionnaireForm {
 	async openMessengerMode(variant: SubmissionVariant) {
 		this.errorMsg = '';
 		const generated = formatSubmissionAsText({ ...this.buildPayload(variant), mode: 'step' }, variant);
-		if (!this.rawText.trim() || this.rawText.trim().length < 20) this.rawText = generated;
+		const trimmed = this.rawText.trim();
+		if (!trimmed || trimmed.length < 20 || this.rawText === this.lastGeneratedRawText) {
+			this.rawText = generated;
+			this.lastGeneratedRawText = generated;
+		}
 		this.mode = 'text';
 		await this.copyTemplate(this.rawText);
 	}
@@ -241,24 +250,18 @@ export class QuestionnaireForm {
 			this.errorMsg = 'Текст анкети не може перевищувати 12000 символів.';
 			return;
 		}
-		await this.sendPayload(
-			{
-				variant,
-				mode: 'text',
-				rawText: cleanText,
-				...(this.existingGraduateId ? { existingGraduateId: this.existingGraduateId } : {}),
-				name: extractNameFromRawText(cleanText),
-				departments: this.departments.length ? this.departments : ['theatre']
-			},
-			onSuccess
-		);
+		await this.sendPayload({
+			variant,
+			mode: 'text',
+			rawText: cleanText,
+			...(this.existingGraduateId ? { existingGraduateId: this.existingGraduateId } : {}),
+			name: extractNameFromRawText(cleanText),
+			departments: this.departments.length ? this.departments : ['theatre']
+		}, onSuccess);
 	}
 
 	private validationInput(variant: SubmissionVariant) {
-		return {
-			...this.formInput(variant),
-			existingHasPhoto: this.existingHasPhoto
-		};
+		return { ...this.formInput(variant), existingHasPhoto: this.existingHasPhoto };
 	}
 
 	private pendingErrorFor(stepNum: number): string | null {
@@ -298,15 +301,13 @@ export class QuestionnaireForm {
 			if (this.mode === 'step') this.step = err.step;
 			return;
 		}
-		if (this.pendingStep4) {
-			this.errorMsg = this.pendingStep4;
-			if (this.mode === 'step') this.step = 4;
-			return;
-		}
-		if (this.pendingStep5) {
-			this.errorMsg = this.pendingStep5;
-			if (this.mode === 'step') this.step = 5;
-			return;
+		for (const s of [4, 5] as const) {
+			const pending = this.pendingErrorFor(s);
+			if (pending) {
+				this.errorMsg = pending;
+				if (this.mode === 'step') this.step = s;
+				return;
+			}
 		}
 		await this.sendPayload({ ...this.buildPayload(variant), rawText: undefined }, onSuccess);
 	}

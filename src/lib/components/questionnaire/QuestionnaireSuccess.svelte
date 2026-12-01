@@ -14,7 +14,7 @@
 </script>
 
 <div class="gq__success" data-testid="gq-success-panel">
-	<div class="gq__success-icon"><Check size={32} aria-hidden="true" /></div>
+	<div class="gq__success-icon"><Check size={38} aria-hidden="true" /></div>
 	<h3>Дякуємо! Анкету надіслано</h3>
 	<p>
 		Протягом місяця ваша заявка буде перевірена модератором та опублікована на сайті

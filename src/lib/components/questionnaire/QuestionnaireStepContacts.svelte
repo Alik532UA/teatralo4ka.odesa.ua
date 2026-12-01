@@ -4,15 +4,19 @@
 		Calendar,
 		Globe,
 		GraduationCap,
+		Loader2,
 		Mic,
 		Music,
 		Palette,
 		Phone,
+		Search,
 		Theater,
 		User,
 		Video
 	} from 'lucide-svelte';
+	import { asset } from '$app/paths';
 	import QuestionnaireExtraSocials from './QuestionnaireExtraSocials.svelte';
+	import type { GraduateIndexEntry } from '$lib/data/graduates';
 	import {
 		getEnrollmentYearError,
 		getNicknameError,
@@ -37,6 +41,12 @@
 		youtube: string;
 		extraSocials: SubmissionSocialEntry[];
 		onToggleDept: (d: SubmissionDepartment) => void;
+		matchedPeople?: GraduateIndexEntry[];
+		existingGraduateId?: string;
+		loadingProfile?: boolean;
+		personQuery?: string;
+		onPickPerson?: (p: GraduateIndexEntry) => void;
+		onClearPerson?: () => void;
 	}
 
 	let {
@@ -51,8 +61,18 @@
 		facebook = $bindable(),
 		youtube = $bindable(),
 		extraSocials = $bindable(),
-		onToggleDept
+		onToggleDept,
+		matchedPeople = [],
+		existingGraduateId = undefined,
+		loadingProfile = false,
+		personQuery = $bindable(''),
+		onPickPerson,
+		onClearPerson
 	}: Props = $props();
+
+	let studentLookupOpen = $state(false);
+	const initials = (fullName: string) =>
+		fullName.split(/\s+/).slice(0, 2).map((w) => w[0] ?? '').join('').toUpperCase();
 
 	const DEPARTMENT_OPTIONS: Array<{
 		id: SubmissionDepartment;
@@ -102,7 +122,55 @@
 	}
 </script>
 
-<section class="gq__card" data-testid="gq-step-2-section">
+<section class="gq__card gq__card--contacts" data-testid="gq-step-2-section">
+	{#if variant === 'student' && onPickPerson}
+		<div class="gq__student-lookup" data-testid="gq-student-lookup-panel">
+			{#if existingGraduateId}
+				<div class="gq__student-lookup-bar">
+					<span class="gq__muted">Підтягнуто дані картки: <strong>{name || existingGraduateId}</strong></span>
+					{#if onClearPerson}
+						<button type="button" class="gq__link-btn" onclick={() => { onClearPerson(); studentLookupOpen = false; }} data-testid="gq-clear-person-btn">
+							Скинути вибір і заповнити як нового
+						</button>
+					{/if}
+				</div>
+			{:else if !studentLookupOpen}
+				<button type="button" class="gq__link-btn gq__lookup-toggle" onclick={() => (studentLookupOpen = true)} data-testid="gq-student-lookup-btn">
+					<Search size={14} aria-hidden="true" />
+					<span>Вже є картка на «Планеті Творчості»? Знайти себе за іменем</span>
+				</button>
+			{:else}
+				<div class="gq__field">
+					<div class="gq__split-head">
+						<label for="gq-student-search"><Search size={14} aria-hidden="true" /><span>Пошук існуючої картки учня (необовʼязково)</span></label>
+						<button type="button" class="gq__link-btn" onclick={() => { studentLookupOpen = false; personQuery = ''; }} data-testid="gq-student-lookup-hide-btn">Сховати</button>
+					</div>
+					<input id="gq-student-search" type="search" bind:value={personQuery} placeholder="Введіть прізвище або імʼя..." class="gq__input" data-testid="gq-student-search-input" />
+					{#if loadingProfile}
+						<p class="gq__muted"><Loader2 size={14} class="spinner" aria-hidden="true" /> Підвантажуємо вашу анкету…</p>
+					{/if}
+					{#if personQuery.trim()}
+						{#if matchedPeople.length > 0}
+							<div class="gq__people-grid" data-testid="gq-people-list">
+								{#each matchedPeople as person (person.id)}
+									<button type="button" class="gq__person-dot" aria-label={person.name} data-tooltip={person.name} onclick={() => { onPickPerson(person); studentLookupOpen = false; }} data-testid="gq-person-{person.id}-btn">
+										{#if person.hasPhoto}
+											<img src={asset(`/graduates/${person.slug}-96.webp`)} alt="" width="52" height="52" loading="lazy" class="gq__person-avatar" />
+										{:else}
+											<span class="gq__person-initials" aria-hidden="true">{initials(person.name)}</span>
+										{/if}
+									</button>
+								{/each}
+							</div>
+						{:else}
+							<p class="gq__muted">Збігів не знайдено — просто заповніть анкету нижче.</p>
+						{/if}
+					{/if}
+				</div>
+			{/if}
+		</div>
+	{/if}
+
 	<div class="gq__grid-2">
 		<div class="gq__field">
 			<label for="gq-name"><User size={15} aria-hidden="true" /><span>Імʼя Прізвище</span></label>

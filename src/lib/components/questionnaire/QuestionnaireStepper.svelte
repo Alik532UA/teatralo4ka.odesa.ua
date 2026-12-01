@@ -10,7 +10,7 @@
 	let { labels, step, onSelect }: Props = $props();
 </script>
 
-<div class="gq__stepper" aria-label="Прогрес заповнення">
+<div class="gq__stepper" style="--gq-steps:{labels.length}" aria-label="Прогрес заповнення">
 	{#each labels as [num, label] (num)}
 		<button
 			type="button"

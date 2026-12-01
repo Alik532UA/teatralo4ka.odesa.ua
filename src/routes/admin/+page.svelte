@@ -4,6 +4,7 @@
 	import { resolve } from '$app/paths';
 	import { signOut } from 'firebase/auth';
 	import { auth } from '$lib/firebase/config';
+	import { canManageSubmissions as hasSubmissionsAccess } from '$lib/services/userProfile';
 	import { t } from 'svelte-i18n';
 
 	$effect(() => {
@@ -27,12 +28,7 @@
 	const canManageContent = $derived(canManageArticles || canManagePages);
 	const canManageSettings = $derived(isSuperAdmin || permissions?.canManageSettings);
 	const canManageUsers = $derived(isSuperAdmin || permissions?.canManageUsers);
-	const canManageSubmissions = $derived(
-		isSuperAdmin ||
-			authService.profile?.projects?.[PROJECT_ID]?.role === 'admin' ||
-			permissions?.canEditArticles ||
-			permissions?.canEditPages
-	);
+	const canManageSubmissions = $derived(hasSubmissionsAccess(authService.profile, PROJECT_ID));
 </script>
 
 <section class="admin-dashboard container" data-testid="admin-dashboard-section-container">
