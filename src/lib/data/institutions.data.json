@@ -37,8 +37,10 @@
       },
       {
         "id": "nataliia-voroniuk",
-        "year": 2005,
-        "programme": "акторський"
+        "year": 2006,
+        "programme": "акторський",
+        "master": "Б. Ступки",
+        "masterSlug": "bohdan-stupka"
       },
       {
         "id": "maksym-nakonechnyi",
@@ -873,6 +875,10 @@
         "id": "serhii-cherkasov",
         "year": 2014,
         "programme": "музика і хореографія"
+      },
+      {
+        "id": "mykhailo-chyianov",
+        "programme": "художньо-графічний факультет"
       }
     ],
     "verificationStatus": "possible_errors"
@@ -1384,6 +1390,8 @@
   {
     "slug": "server",
     "name": "Комп’ютерний коледж «Сервер»",
+    "fullName": "Одеський коледж комп'ютерних технологій та дизайну «Сервер»",
+    "city": "Одеса",
     "countries": [
       "UA"
     ],
@@ -1392,6 +1400,10 @@
         "id": "mariia-pospelova",
         "year": 2005,
         "programme": "дизайн та інтер’єр"
+      },
+      {
+        "id": "yelyzaveta-lopatkyna",
+        "year": 2015
       }
     ],
     "verificationStatus": "possible_errors"
@@ -1490,5 +1502,19 @@
       }
     ],
     "verificationStatus": "verified"
+  },
+  {
+    "slug": "zanussi-film-school",
+    "name": "Кіношкола Кшиштофа Зануссі",
+    "countries": [
+      "PL"
+    ],
+    "students": [
+      {
+        "id": "nataliia-voroniuk",
+        "year": 2010
+      }
+    ],
+    "verificationStatus": "possible_errors"
   }
 ]

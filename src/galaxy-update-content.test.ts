@@ -145,7 +145,8 @@ const БЕЗ_ДЕМОНСТРАЦІЇ = new Set<string>([
 	'milaadam',
 	'obezuanka',
 	'pocherkdushi',
-	'zlatochka'
+	'zlatochka',
+	'mykhailo-chyianov'
 ]);
 
 /** Анкети з непорожньою галереєю: адреса теки → список кадрів (щонайменше ПО_СКІЛЬКИ для двох кіл демонстрації). */

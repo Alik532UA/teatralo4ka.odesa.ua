@@ -311,6 +311,12 @@
 			"role": "Хамелеон, Гієна"
 		}
 	],
+	"chutky-2026": [
+		{
+			"graduateId": "diana-domanska",
+			"role": "Кріс"
+		}
+	],
 	"chypollyno-2004": [
 		{
 			"graduateId": "maryna-sukhanova"
@@ -432,6 +438,10 @@
 		}
 	],
 	"dim-bernardy-alby-2026": [
+		{
+			"graduateId": "diana-domanska",
+			"role": "Бернарда Альба"
+		},
 		{
 			"graduateId": "marharyta-reznik",
 			"role": "Мартіріо",
@@ -667,6 +677,9 @@
 		},
 		{
 			"graduateId": "vitalina-larionova"
+		},
+		{
+			"graduateId": "yeva-kosoy"
 		},
 		{
 			"graduateId": "yuliana-tymonova",
@@ -1069,6 +1082,10 @@
 	],
 	"kazky-kriz-kaminnia-2024": [
 		{
+			"graduateId": "diana-domanska",
+			"role": "Аліса"
+		},
+		{
 			"graduateId": "marharyta-reznik",
 			"role": "Марія",
 			"fromRegistry": true
@@ -1182,6 +1199,9 @@
 	"komakhy-2017": [
 		{
 			"graduateId": "vitalina-larionova"
+		},
+		{
+			"graduateId": "yeva-kosoy"
 		},
 		{
 			"graduateId": "yuliana-tymonova",
@@ -1578,6 +1598,9 @@
 			"graduateId": "vitalina-larionova"
 		},
 		{
+			"graduateId": "yeva-kosoy"
+		},
+		{
 			"graduateId": "yuliana-tymonova",
 			"role": "Королева Мурлика",
 			"fromRegistry": true
@@ -1898,6 +1921,9 @@
 		},
 		{
 			"graduateId": "vitalina-larionova"
+		},
+		{
+			"graduateId": "yeva-kosoy"
 		},
 		{
 			"graduateId": "yuliana-tymonova",
@@ -2542,6 +2568,9 @@
 			"graduateId": "vitalina-larionova"
 		},
 		{
+			"graduateId": "yeva-kosoy"
+		},
+		{
 			"graduateId": "yuliana-tymonova",
 			"role": "Софія",
 			"fromRegistry": true
@@ -2658,6 +2687,10 @@
 		}
 	],
 	"sobachyi-yar-2023": [
+		{
+			"graduateId": "diana-domanska",
+			"role": "Ямомото"
+		},
 		{
 			"graduateId": "marharyta-reznik",
 			"role": "Такса",
@@ -2941,6 +2974,9 @@
 			"graduateId": "vitalina-larionova"
 		},
 		{
+			"graduateId": "yeva-kosoy"
+		},
+		{
 			"graduateId": "yuliana-tymonova",
 			"role": "Юлія Джулія",
 			"fromRegistry": true
@@ -3069,6 +3105,12 @@
 		},
 		{
 			"graduateId": "tetiana-kamelevska"
+		}
+	],
+	"tvaryny-ta-ptakhy-2022": [
+		{
+			"graduateId": "diana-domanska",
+			"role": "панда"
 		}
 	],
 	"u-poshukakh-natkhnennia-2021": [
@@ -3830,6 +3872,9 @@
 			"graduateId": "liora-kazatsker"
 		},
 		{
+			"graduateId": "yeva-kosoy"
+		},
+		{
 			"graduateId": "yuliana-tymonova",
 			"fromRegistry": true
 		}
@@ -3870,6 +3915,10 @@
 		}
 	],
 	"uryvky-z-klasyky-2025-feieriia": [
+		{
+			"graduateId": "diana-domanska",
+			"role": "циганка («Відьма»), місіс Пірс («Пігмаліон»)"
+		},
 		{
 			"graduateId": "marharyta-reznik",
 			"role": "Еліза Дуліттл («Пігмаліон»), Ніна («Гріх»)",
@@ -3924,6 +3973,9 @@
 	"usi-khloptsi-durni-2021": [
 		{
 			"graduateId": "vitalina-larionova"
+		},
+		{
+			"graduateId": "yeva-kosoy"
 		},
 		{
 			"graduateId": "yuliana-tymonova",

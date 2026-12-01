@@ -4,18 +4,41 @@
 	"code": "nataliia-voroniuk",
 	"name": "Наталія Воронюк",
 	"graduationYear": 2005,
+	"enrollmentYears": [
+		1994
+	],
 	"departments": [
 		"theatre"
 	],
+	"hasPhoto": true,
 	"plays": [],
 	"bio": [
-		"Акторка Тбіліського російського драматичного [театру імені Олександра Грибоєдова](/projects/galaxy-graduates/theatres/tbilisi-hryboiedova)."
+		"Актриса театру і кіно.",
+		"У 2005 році закінчила Театрало4ку. У 2006 році вступила до [КНУТКіТ](/projects/galaxy-graduates/institutions/knutkit) ім. І. К. Карпенка-Карого на курс Богдана Ступки, у 2010 році навчалася у Польщі в [кіношколі Кшиштофа Зануссі](/projects/galaxy-graduates/institutions/zanussi-film-school).",
+		"У 2008–2011 роках працювала в [Театрі ім. Івана Франка](/projects/galaxy-graduates/theatres/kyiv-franka) (м. Київ), у 2012–2015 роках — актриса [Молодого театру](/projects/galaxy-graduates/theatres/kyiv-molodyi) (м. Київ). З 2015 року — актриса [драматичного театру ім. Грибоєдова](/projects/galaxy-graduates/theatres/tbilisi-hryboiedova) (м. Тбілісі)."
 	],
-	"socials": [],
+	"socials": [
+		{
+			"network": "facebook",
+			"url": "https://www.facebook.com/share/1CYEpLYsfU/?mibextid=wwXIfr"
+		},
+		{
+			"network": "instagram",
+			"url": "https://www.instagram.com/natalika___voroniuk"
+		}
+	],
 	"festivals": [],
 	"masters": [
 		{
 			"id": "svitlana-ryskina"
+		}
+	],
+	"teachers": [
+		{
+			"id": "iryna-kaplia",
+			"subjects": [
+				"Вокал"
+			]
 		}
 	]
 }

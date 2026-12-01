@@ -91,6 +91,33 @@
 		text-decoration: none;
 	}
 
+	@container (max-width: 720px) {
+		.form-modal__actions {
+			gap: 0.3rem;
+		}
+
+		.form-modal__action-btn {
+			width: 30px;
+			height: 30px;
+		}
+
+		.form-modal__action-btn :global(svg) {
+			width: 15px;
+			height: 15px;
+		}
+
+		.form-modal__help-wrap {
+			position: static;
+		}
+
+		.form-modal__help-popover {
+			left: 0.75rem;
+			right: 0.75rem;
+			top: calc(100% + 4px);
+			width: auto;
+		}
+	}
+
 	.form-modal__action-btn:hover {
 		border-color: var(--accent-primary);
 	}

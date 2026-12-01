@@ -11,6 +11,7 @@ export const GRADUATE_ALIASES_DATA: Record<string, string> = {
 	'daria-dovhan': 'dovhan-daria',
 	'daria-sonhorova': 'behideki',
 	'daria-yanovska': 'daria-kristiian',
+	'diana-domanska': 'qirwu',
 	'erika-chichasova': 'ri2be',
 	'halaida-oleksandra': 'sjsjduxuh',
 	'ivan-pitel': 'vnpitel',

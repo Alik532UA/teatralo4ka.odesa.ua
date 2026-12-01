@@ -1,0 +1,116 @@
+{
+	"id": "diana-domanska",
+	"slug": "qirwu",
+	"name": "Діана Доманська",
+	"graduationYear": 2026,
+	"enrollmentYears": [
+		2021
+	],
+	"departments": [
+		"theatre"
+	],
+	"hasPhoto": true,
+	"plays": [
+		{
+			"year": 2026,
+			"text": "«Чутки», Кріс",
+			"playId": "chutky-2026",
+			"role": "Кріс"
+		},
+		{
+			"year": 2026,
+			"text": "«Дім Бернарди Альби», Бернарда Альба",
+			"playId": "dim-bernardy-alby-2026",
+			"role": "Бернарда Альба"
+		},
+		{
+			"year": 2025,
+			"text": "«Уривки з класики» («Відьма» — циганка, «Пігмаліон» — місіс Пірс)",
+			"playId": "uryvky-z-klasyky-2025-feieriia",
+			"role": "циганка («Відьма»), місіс Пірс («Пігмаліон»)"
+		},
+		{
+			"year": 2024,
+			"text": "«Казки крізь каміння», Аліса",
+			"playId": "kazky-kriz-kaminnia-2024",
+			"role": "Аліса"
+		},
+		{
+			"year": 2023,
+			"text": "«Собачий яр», Ямомото",
+			"playId": "sobachyi-yar-2023",
+			"role": "Ямомото"
+		},
+		{
+			"year": 2022,
+			"text": "«Тварини та птахи» (етюди), панда",
+			"playId": "tvaryny-ta-ptakhy-2022",
+			"role": "панда"
+		}
+	],
+	"bio": [
+		"Після випуску вступила до університету на спеціальність «журналістика та реклама»."
+	],
+	"socials": [
+		{
+			"network": "instagram",
+			"url": "https://www.instagram.com/qirwu_"
+		}
+	],
+	"festivals": [],
+	"masters": [
+		{
+			"id": "svitlana-ryskina"
+		}
+	],
+	"teachers": [
+		{
+			"id": "svitlana-ryskina",
+			"subjects": [
+				"Акторська майстерність"
+			]
+		},
+		{
+			"id": "pavlo-prymak",
+			"subjects": [
+				"Сценічний рух"
+			]
+		},
+		{
+			"id": "yevheniia-osadcha",
+			"subjects": [
+				"Грим"
+			]
+		},
+		{
+			"id": "olena-tkach",
+			"subjects": [
+				"Аудіотеатр"
+			]
+		},
+		{
+			"id": "tetiana-stohul",
+			"subjects": [
+				"Танець"
+			]
+		},
+		{
+			"id": "hanna-nikolaieva",
+			"subjects": [
+				"Вокал"
+			]
+		},
+		{
+			"id": "olena-konnikova",
+			"subjects": [
+				"Історія театру"
+			]
+		},
+		{
+			"id": "vladyslav-mykhailiuk",
+			"subjects": [
+				"Сценічна мова"
+			]
+		}
+	]
+}

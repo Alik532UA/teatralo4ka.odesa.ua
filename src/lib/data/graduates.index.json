@@ -3445,7 +3445,7 @@
 	},
 	{
 		"id": "diana-domanska",
-		"slug": "diana-domanska",
+		"slug": "qirwu",
 		"name": "Діана Доманська",
 		"graduationYear": 2026,
 		"departments": [
@@ -3455,7 +3455,66 @@
 			{
 				"id": "svitlana-ryskina"
 			}
-		]
+		],
+		"aliases": [
+			"diana-domanska"
+		],
+		"profileSize": 2341,
+		"playCount": 6,
+		"teachers": [
+			{
+				"id": "svitlana-ryskina",
+				"subjects": [
+					"Акторська майстерність"
+				]
+			},
+			{
+				"id": "pavlo-prymak",
+				"subjects": [
+					"Сценічний рух"
+				]
+			},
+			{
+				"id": "yevheniia-osadcha",
+				"subjects": [
+					"Грим"
+				]
+			},
+			{
+				"id": "olena-tkach",
+				"subjects": [
+					"Аудіотеатр"
+				]
+			},
+			{
+				"id": "tetiana-stohul",
+				"subjects": [
+					"Танець"
+				]
+			},
+			{
+				"id": "hanna-nikolaieva",
+				"subjects": [
+					"Вокал"
+				]
+			},
+			{
+				"id": "olena-konnikova",
+				"subjects": [
+					"Історія театру"
+				]
+			},
+			{
+				"id": "vladyslav-mykhailiuk",
+				"subjects": [
+					"Сценічна мова"
+				]
+			}
+		],
+		"enrollmentYears": [
+			2021
+		],
+		"hasPhoto": true
 	},
 	{
 		"id": "diana-dorosheva",
@@ -7174,7 +7233,10 @@
 			{
 				"id": "olha-maiorova"
 			}
-		]
+		],
+		"profileSize": 1004,
+		"playCount": 0,
+		"hasPhoto": true
 	},
 	{
 		"id": "mykhailo-fedorov",
@@ -7597,8 +7659,12 @@
 				"id": "svitlana-ryskina"
 			}
 		],
-		"profileSize": 524,
-		"playCount": 0
+		"profileSize": 1611,
+		"playCount": 0,
+		"enrollmentYears": [
+			1994
+		],
+		"hasPhoto": true
 	},
 	{
 		"id": "neonila-bilous",
@@ -11355,7 +11421,7 @@
 	{
 		"id": "yelyzaveta-lopatkyna",
 		"slug": "yelyzaveta-lopatkyna",
-		"name": "Єлизавета Лопаткина",
+		"name": "Єлизавета Лопаткіна",
 		"graduationYear": 2015,
 		"departments": [
 			"art"
@@ -11364,7 +11430,10 @@
 			{
 				"id": "olha-maiorova"
 			}
-		]
+		],
+		"profileSize": 335,
+		"playCount": 0,
+		"hasPhoto": true
 	},
 	{
 		"id": "yelyzaveta-maliuzhenko",
@@ -11556,6 +11625,68 @@
 				"subjects": [
 					"Вокал"
 				]
+			},
+			{
+				"id": "svitlana-ryskina",
+				"subjects": [
+					"Режисер"
+				]
+			},
+			{
+				"id": "elmir-hanbarov",
+				"subjects": [
+					"Акторська майстерність"
+				]
+			},
+			{
+				"id": "yevheniia-osadcha",
+				"subjects": [
+					"Акторська майстерність",
+					"Індивідуальна сценічна мова",
+					"Грим"
+				]
+			},
+			{
+				"id": "olena-konnikova",
+				"subjects": [
+					"Історія театру"
+				]
+			},
+			{
+				"id": "hanna-nikolaieva",
+				"subjects": [
+					"Вокал"
+				]
+			},
+			{
+				"id": "tetiana-stohul",
+				"subjects": [
+					"Танець"
+				]
+			},
+			{
+				"id": "olena-tkach",
+				"subjects": [
+					"Аудіотеатр"
+				]
+			},
+			{
+				"id": "vira-yemtsova-datsiuk",
+				"subjects": [
+					"Індивідуальна сценічна мова"
+				]
+			},
+			{
+				"id": "pavlo-prymak",
+				"subjects": [
+					"Сценічний рух"
+				]
+			},
+			{
+				"id": "natalia-dombrovska",
+				"subjects": [
+					"Хореографія"
+				]
 			}
 		],
 		"masters": [
@@ -11570,7 +11701,21 @@
 			},
 			{
 				"id": "svitlana-ryskina"
+			},
+			{
+				"id": "a-r-poliakova"
+			},
+			{
+				"id": "iryna-kulbaba"
+			},
+			{
+				"id": "tereza-zaurbekova"
 			}
+		],
+		"profileSize": 2502,
+		"playCount": 8,
+		"enrollmentYears": [
+			2016
 		]
 	},
 	{

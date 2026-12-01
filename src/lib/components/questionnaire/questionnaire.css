@@ -28,6 +28,9 @@
 }
 
 .gq__tab {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
 	padding: 0.4rem 0.9rem;
 	border: none;
 	border-radius: 9999px;
@@ -36,11 +39,10 @@
 	cursor: pointer;
 	font-weight: 600;
 	font-size: 0.9rem;
+	white-space: nowrap;
 }
 
 .gq__tab--icon {
-	display: inline-flex;
-	align-items: center;
 	gap: 0.4rem;
 }
 
@@ -48,6 +50,7 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 0.2rem;
+	flex-shrink: 0;
 }
 
 .gq__tab-icons img {
@@ -60,6 +63,33 @@
 .gq__tab.is-active {
 	background: var(--accent-primary);
 	color: var(--text-on-accent);
+}
+
+@container (max-width: 560px) {
+	.gq__modes {
+		width: 100%;
+		display: flex;
+		padding: 0.2rem;
+	}
+
+	.gq__tab {
+		flex: 1 1 auto;
+		padding: 0.36rem 0.45rem;
+		font-size: clamp(0.74rem, 3.2cqi, 0.85rem);
+	}
+
+	.gq__tab--icon {
+		gap: 0.25rem;
+	}
+
+	.gq__tab-icons {
+		gap: 0.1rem;
+	}
+
+	.gq__tab-icons img {
+		width: 12px;
+		height: 12px;
+	}
 }
 
 .gq__export-btns {
@@ -87,18 +117,7 @@
 	display: grid;
 	grid-template-columns: repeat(var(--gq-steps, 6), minmax(0, 1fr));
 	gap: 0.4rem;
-}
-
-@container (max-width: 820px) {
-	.gq__stepper {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-	}
-}
-
-@container (max-width: 480px) {
-	.gq__stepper {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
+	flex-shrink: 0;
 }
 
 .gq__step-dot {
@@ -111,6 +130,34 @@
 	font-weight: 600;
 	cursor: pointer;
 	opacity: 0.75;
+}
+
+@container (max-width: 820px) {
+	.gq__stepper {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+@container (max-width: 560px) {
+	.gq__stepper {
+		display: flex;
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		gap: 0.35rem;
+		padding-bottom: 0.15rem;
+		scrollbar-width: none;
+	}
+
+	.gq__stepper::-webkit-scrollbar {
+		display: none;
+	}
+
+	.gq__step-dot {
+		flex: 0 0 auto;
+		white-space: nowrap;
+		padding: 0.34rem 0.72rem;
+		font-size: 0.78rem;
+	}
 }
 
 .gq__step-dot.is-active {
@@ -185,8 +232,15 @@
 	font-size: clamp(0.82rem, calc(0.92rem * var(--gq-s, 1)), 1.04rem);
 }
 
+.gq__field label svg,
+.gq__label svg,
+.gq__subblock-head label svg {
+	flex-shrink: 0;
+}
+
 .gq__input {
 	width: 100%;
+	min-width: 0;
 	padding: clamp(0.42rem, calc(0.56rem * var(--gq-s, 1)), 0.8rem) clamp(0.65rem, calc(0.8rem * var(--gq-s, 1)), 1rem);
 	border-radius: 0.75rem;
 	border: var(--hairline-width) solid var(--border-main);
@@ -245,6 +299,11 @@
 	display: flex;
 	gap: 0.5rem;
 	align-items: center;
+}
+
+.gq__add-row > .gq__input {
+	flex: 1 1 0;
+	min-width: 0;
 }
 
 .gq__years-grid {
@@ -499,11 +558,17 @@
 	flex-wrap: wrap;
 }
 
-.gq__play-builder>.gq__input:not(.gq__input--yr) {
-	flex: 1 1 150px;
+.gq__play-builder > .gq__input:not(.gq__input--yr):not(.gq__play-role-input) {
+	flex: 1 1 120px;
+	min-width: 0;
 }
 
-.gq__play-builder>.gq__input.gq__play-title-input {
+.gq__play-builder > .gq__play-role-input {
+	flex: 1 1 90px;
+	min-width: 0;
+}
+
+.gq__play-builder > .gq__input.gq__play-title-input {
 	flex: 1 1 100%;
 }
 
@@ -1114,4 +1179,80 @@
 	background: rgb(239 68 68 / 0.18);
 	border-color: #ef4444;
 	color: #f87171;
+}
+
+@container (max-width: 720px) {
+	.gq__photo-notice {
+		order: 2;
+		padding: 0.7rem 0.85rem;
+	}
+}
+
+@container (max-width: 640px) {
+	.gq--step > .gq__card,
+	.gq--full > .gq__card {
+		border: none;
+		border-radius: 0;
+		background: transparent;
+		padding: 0.15rem 0;
+		gap: 0.75rem;
+	}
+
+	.gq--full > .gq__card + .gq__card {
+		padding-top: 0.9rem;
+		border-top: var(--hairline-width) solid var(--border-main);
+	}
+
+	.gq__subblock {
+		padding: 0.65rem 0.75rem;
+		border-radius: 0.85rem;
+	}
+
+	.gq__bottom {
+		border-top: var(--hairline-width) solid var(--border-main);
+		padding: 0.5rem 0 calc(0.6rem + env(safe-area-inset-bottom, 0px));
+	}
+}
+
+@container (max-width: 560px) {
+	.gq__nav {
+		gap: 0.45rem;
+	}
+
+	.gq__skip-year-btn {
+		order: -1;
+		flex: 1 1 100%;
+	}
+
+	.gq__chips--compact {
+		max-height: 220px;
+		overflow-y: auto;
+		align-content: flex-start;
+	}
+
+	.gq__items {
+		max-height: none;
+	}
+}
+
+@container (max-width: 520px) {
+	.gq__add-row--top {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.gq__add-row--top > .gq__btn {
+		align-self: flex-end;
+	}
+
+	.gq__add-row > .gq__btn,
+	.gq__play-builder > .gq__btn {
+		padding: 0.44rem 0.68rem;
+		font-size: 0.82rem;
+	}
+
+	.gq__play-builder > .gq__input--yr {
+		max-width: 74px;
+		flex: 0 0 74px;
+	}
 }

@@ -203,9 +203,23 @@
 	}
 
 	@container (max-width: 720px) {
+		.form-modal__header {
+			padding: 0.55rem 0.75rem;
+			gap: 0.45rem 0.5rem;
+		}
+
+		.form-modal__title-wrap {
+			flex: 1 1 0;
+		}
+
+		.form-modal__title {
+			font-size: clamp(0.95rem, 4cqi, 1.08rem);
+		}
+
 		.form-modal__modes {
 			order: 3;
 			flex-basis: 100%;
+			width: 100%;
 			margin: 0;
 		}
 	}
@@ -219,5 +233,30 @@
 		overflow-x: hidden;
 		padding: 1rem 1.25rem 0;
 		background: var(--bg-page);
+	}
+
+	@container (max-width: 640px) {
+		.form-modal__body {
+			padding: 0.5rem 0.75rem 0;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.form-modal {
+			inset: 0;
+			left: 0;
+			top: 0;
+			translate: none;
+			width: 100%;
+			height: 100vh;
+			height: 100dvh;
+			border: none;
+			border-radius: 0;
+			box-shadow: none;
+		}
+
+		:global(body:has(.form-modal) [data-testid='app-version-value']) {
+			z-index: 900;
+		}
 	}
 </style>

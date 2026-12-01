@@ -168,5 +168,8 @@ export const GRADUATE_GALLERY_SIZES = {
 	'/graduates/gallery/obezuanka/02.webp': { width: 1280, height: 853 },
 	'/graduates/gallery/obezuanka/03.webp': { width: 853, height: 1280 },
 	'/graduates/gallery/obezuanka/04.webp': { width: 1280, height: 853 },
-	'/graduates/gallery/ylcchk/01.webp': { width: 1280, height: 853 }
+	'/graduates/gallery/ylcchk/01.webp': { width: 1280, height: 853 },
+	'/graduates/gallery/mykhailo-chyianov/01.webp': { width: 1036, height: 1280 },
+	'/graduates/gallery/mykhailo-chyianov/02.webp': { width: 1280, height: 933 },
+	'/graduates/gallery/mykhailo-chyianov/03.webp': { width: 1280, height: 882 }
 } as const;

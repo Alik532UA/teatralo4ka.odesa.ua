@@ -262,6 +262,12 @@ const VERDICT: Record<string, { axis: Axis; why: string }> = {
 			'це про палець, а не про місце'
 	},
 	'GraduateCard.svelte': { axis: 'window', why: '`position: fixed` — накладка поверх сторінки' },
+	'GraduateFormModal.svelte': {
+		axis: 'window',
+		why:
+			'`position: fixed` — діалог поверх сторінки; на мобільних (`<= 640px`) ' +
+			'розгортається на весь екран (`100% × 100dvh`) без скруглень і зайвих рамок'
+	},
 	'GraduateCardToolbar.svelte': {
 		axis: 'window',
 		why: 'кнопки тієї самої накладки: на вузькому вона стає аркушем, що гортається, і набір із-над картки переїжджає всередину'

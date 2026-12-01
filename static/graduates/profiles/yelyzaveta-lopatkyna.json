@@ -1,0 +1,20 @@
+{
+	"id": "yelyzaveta-lopatkyna",
+	"slug": "yelyzaveta-lopatkyna",
+	"code": "yelyzaveta-lopatkyna",
+	"name": "Єлизавета Лопаткіна",
+	"graduationYear": 2015,
+	"departments": [
+		"art"
+	],
+	"hasPhoto": true,
+	"plays": [],
+	"bio": [],
+	"socials": [],
+	"festivals": [],
+	"masters": [
+		{
+			"id": "olha-maiorova"
+		}
+	]
+}

@@ -1,0 +1,156 @@
+{
+	"id": "yeva-kosoy",
+	"slug": "yeva-kosoy",
+	"code": "yeva-kosoy",
+	"name": "Єва Косой",
+	"graduationYear": 2026,
+	"enrollmentYears": [
+		2016
+	],
+	"departments": [
+		"theatre"
+	],
+	"plays": [
+		{
+			"year": 2026,
+			"text": "«Тінь»",
+			"playId": "tin-2026"
+		},
+		{
+			"year": 2025,
+			"text": "«Перевізник»",
+			"playId": "pereviznyk-2025"
+		},
+		{
+			"year": 2024,
+			"text": "«Уривки з класики»",
+			"playId": "uryvky-z-klasyky-2024"
+		},
+		{
+			"year": 2023,
+			"text": "«Сім'я–Грати»",
+			"playId": "simia-hraty-2023"
+		},
+		{
+			"year": 2021,
+			"text": "«Усі хлопці — дурні»",
+			"playId": "usi-khloptsi-durni-2021"
+		},
+		{
+			"year": 2020,
+			"text": "«Мишеня — суперсищик»",
+			"playId": "myshenia-supersyshchyk-2020"
+		},
+		{
+			"year": 2019,
+			"text": "«Етюди»",
+			"playId": "etiudy-2019"
+		},
+		{
+			"year": 2017,
+			"text": "«Комахи»",
+			"playId": "komakhy-2017"
+		}
+	],
+	"bio": [],
+	"socials": [
+		{
+			"network": "instagram",
+			"url": "https://www.instagram.com/evikkk.a"
+		}
+	],
+	"festivals": [],
+	"masters": [
+		{
+			"id": "svitlana-myronenko"
+		},
+		{
+			"id": "elmir-hanbarov"
+		},
+		{
+			"id": "yevheniia-osadcha"
+		},
+		{
+			"id": "svitlana-ryskina"
+		},
+		{
+			"id": "a-r-poliakova"
+		},
+		{
+			"id": "iryna-kulbaba"
+		},
+		{
+			"id": "tereza-zaurbekova"
+		}
+	],
+	"teachers": [
+		{
+			"id": "iryna-kaplia",
+			"subjects": [
+				"Вокал"
+			]
+		},
+		{
+			"id": "svitlana-ryskina",
+			"subjects": [
+				"Режисер"
+			]
+		},
+		{
+			"id": "elmir-hanbarov",
+			"subjects": [
+				"Акторська майстерність"
+			]
+		},
+		{
+			"id": "yevheniia-osadcha",
+			"subjects": [
+				"Акторська майстерність",
+				"Індивідуальна сценічна мова",
+				"Грим"
+			]
+		},
+		{
+			"id": "olena-konnikova",
+			"subjects": [
+				"Історія театру"
+			]
+		},
+		{
+			"id": "hanna-nikolaieva",
+			"subjects": [
+				"Вокал"
+			]
+		},
+		{
+			"id": "tetiana-stohul",
+			"subjects": [
+				"Танець"
+			]
+		},
+		{
+			"id": "olena-tkach",
+			"subjects": [
+				"Аудіотеатр"
+			]
+		},
+		{
+			"id": "vira-yemtsova-datsiuk",
+			"subjects": [
+				"Індивідуальна сценічна мова"
+			]
+		},
+		{
+			"id": "pavlo-prymak",
+			"subjects": [
+				"Сценічний рух"
+			]
+		},
+		{
+			"id": "natalia-dombrovska",
+			"subjects": [
+				"Хореографія"
+			]
+		}
+	]
+}

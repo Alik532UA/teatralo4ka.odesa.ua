@@ -108,12 +108,12 @@
 				id="gq-play-input"
 				type="search"
 				bind:value={playQuery}
-				placeholder="Пошук або власна назва вистави..."
+				placeholder="Пошук або назва вистави..."
 				class="gq__input gq__play-title-input"
 				onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), addPlay(playQuery, playYearDraft))}
 			/>
 			<input type="number" min="1992" max={currentYear} bind:value={playYearDraft} placeholder={yearPlaceholder} aria-label="Рік вистави" class="gq__input gq__input--yr" data-testid="gq-play-year-input" />
-			<input type="text" bind:value={playRoleDraft} placeholder="Роль (опц.)" class="gq__input" />
+			<input type="text" bind:value={playRoleDraft} placeholder="Роль (опц.)" class="gq__input gq__play-role-input" />
 			<button type="button" class="gq__btn gq__btn--outline" disabled={!playQuery.trim()} onclick={() => addPlay(playQuery, playYearDraft)} data-testid="gq-play-add-btn">
 				<Plus size={16} aria-hidden="true" />
 				<span>Додати</span>

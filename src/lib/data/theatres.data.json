@@ -317,8 +317,9 @@
 		"members": [
 			{
 				"id": "nataliia-voroniuk",
+				"since": 2015,
 				"role": "актриса",
-				"mention": "театру імені Олександра Грибоєдова"
+				"mention": "драматичного театру ім. Грибоєдова"
 			}
 		],
 		"verificationStatus": "possible_errors"
@@ -408,6 +409,13 @@
 				"id": "kateryna-moliboha",
 				"role": "акторка",
 				"mention": "Київському Національному Молодому театрі"
+			},
+			{
+				"id": "nataliia-voroniuk",
+				"since": 2012,
+				"until": 2015,
+				"role": "акторка",
+				"mention": "Молодого театру"
 			}
 		],
 		"verificationStatus": "possible_errors"
@@ -424,6 +432,26 @@
 				"id": "danylo-tomachynskyi",
 				"role": "актор",
 				"mention": "Сумського національного театру ім. М.С. Щепкіна"
+			}
+		],
+		"verificationStatus": "possible_errors"
+	},
+	{
+		"slug": "kyiv-franka",
+		"name": "Театр імені Івана Франка",
+		"fullName": "Національний академічний драматичний театр імені Івана Франка",
+		"city": "Київ",
+		"countries": [
+			"UA"
+		],
+		"website": "https://ft.org.ua/",
+		"members": [
+			{
+				"id": "nataliia-voroniuk",
+				"since": 2008,
+				"until": 2011,
+				"role": "акторка",
+				"mention": "Театрі ім. Івана Франка"
 			}
 		],
 		"verificationStatus": "possible_errors"

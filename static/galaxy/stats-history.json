@@ -8386,13 +8386,14 @@
   },
   {
     "date": "2026-11-13",
-    "overallPercent": 40,
+    "commitHash": "4e10c158",
+    "overallPercent": 24,
     "categoryPercents": {
-      "graduates": 39,
-      "groups": 39,
-      "plays": 40,
-      "masters": 51,
-      "festivals": 32
+      "graduates": 40,
+      "groups": 20,
+      "plays": 5,
+      "masters": 54,
+      "festivals": 0
     },
     "metrics": {
       "graduates_profiles": {
@@ -8411,9 +8412,9 @@
         "percent": 53
       },
       "graduates_bio": {
-        "completed": 95,
+        "completed": 110,
         "total": 519,
-        "percent": 18
+        "percent": 21
       },
       "graduates_masters": {
         "completed": 479,
@@ -8430,78 +8431,1754 @@
         "total": 519,
         "percent": 19
       },
-      "groups_verified": {
-        "completed": 1,
+      "groups_description": {
+        "completed": 0,
         "total": 86,
-        "percent": 1
+        "percent": 0
       },
       "groups_photos": {
         "completed": 0,
         "total": 86,
         "percent": 0
       },
-      "groups_roster": {
-        "completed": 25,
+      "groups_verified": {
+        "completed": 86,
         "total": 86,
-        "percent": 29
+        "percent": 100
       },
-      "groups_teachers": {
-        "completed": 13,
+      "groups_curator": {
+        "completed": 0,
         "total": 86,
-        "percent": 15
+        "percent": 0
       },
-      "groups_masters": {
-        "completed": 85,
+      "groups_productions": {
+        "completed": 0,
         "total": 86,
-        "percent": 99
+        "percent": 0
       },
-      "groups_plays": {
-        "completed": 78,
-        "total": 86,
-        "percent": 91
+      "plays_poster": {
+        "completed": 0,
+        "total": 740,
+        "percent": 0
       },
-      "plays_verified": {
-        "completed": 5,
+      "plays_photos": {
+        "completed": 8,
         "total": 740,
         "percent": 1
-      },
-      "plays_author": {
-        "completed": 376,
-        "total": 740,
-        "percent": 51
-      },
-      "plays_group": {
-        "completed": 445,
-        "total": 740,
-        "percent": 60
-      },
-      "plays_masters": {
-        "completed": 493,
-        "total": 740,
-        "percent": 67
       },
       "plays_video": {
         "completed": 130,
         "total": 740,
         "percent": 18
       },
-      "plays_cast": {
-        "completed": 304,
+      "plays_description": {
+        "completed": 0,
         "total": 740,
-        "percent": 41
+        "percent": 0
       },
-      "masters_photo": {
+      "masters_photos": {
         "completed": 119,
         "total": 151,
         "percent": 79
       },
-      "masters_role": {
-        "completed": 106,
+      "masters_roles": {
+        "completed": 123,
         "total": 151,
-        "percent": 70
+        "percent": 81
+      },
+      "masters_bio": {
+        "completed": 0,
+        "total": 151,
+        "percent": 0
       },
       "masters_subjects": {
-        "completed": 80,
+        "completed": 84,
+        "total": 151,
+        "percent": 56
+      },
+      "festivals_posters": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      },
+      "festivals_photos": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      },
+      "festivals_plays": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      }
+    }
+  },
+  {
+    "date": "2026-11-17",
+    "commitHash": "50379465",
+    "overallPercent": 24,
+    "categoryPercents": {
+      "graduates": 40,
+      "groups": 20,
+      "plays": 5,
+      "masters": 54,
+      "festivals": 0
+    },
+    "metrics": {
+      "graduates_profiles": {
+        "completed": 233,
+        "total": 519,
+        "percent": 45
+      },
+      "graduates_photos": {
+        "completed": 138,
+        "total": 519,
+        "percent": 27
+      },
+      "graduates_plays": {
+        "completed": 211,
+        "total": 401,
+        "percent": 53
+      },
+      "graduates_bio": {
+        "completed": 110,
+        "total": 519,
+        "percent": 21
+      },
+      "graduates_masters": {
+        "completed": 479,
+        "total": 519,
+        "percent": 92
+      },
+      "graduates_teachers": {
+        "completed": 111,
+        "total": 519,
+        "percent": 21
+      },
+      "graduates_socials": {
+        "completed": 101,
+        "total": 519,
+        "percent": 19
+      },
+      "groups_description": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_photos": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_verified": {
+        "completed": 86,
+        "total": 86,
+        "percent": 100
+      },
+      "groups_curator": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_productions": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "plays_poster": {
+        "completed": 0,
+        "total": 740,
+        "percent": 0
+      },
+      "plays_photos": {
+        "completed": 8,
+        "total": 740,
+        "percent": 1
+      },
+      "plays_video": {
+        "completed": 130,
+        "total": 740,
+        "percent": 18
+      },
+      "plays_description": {
+        "completed": 0,
+        "total": 740,
+        "percent": 0
+      },
+      "masters_photos": {
+        "completed": 119,
+        "total": 151,
+        "percent": 79
+      },
+      "masters_roles": {
+        "completed": 123,
+        "total": 151,
+        "percent": 81
+      },
+      "masters_bio": {
+        "completed": 0,
+        "total": 151,
+        "percent": 0
+      },
+      "masters_subjects": {
+        "completed": 84,
+        "total": 151,
+        "percent": 56
+      },
+      "festivals_posters": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      },
+      "festivals_photos": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      },
+      "festivals_plays": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      }
+    }
+  },
+  {
+    "date": "2026-11-19",
+    "commitHash": "21ffcf6b",
+    "overallPercent": 24,
+    "categoryPercents": {
+      "graduates": 40,
+      "groups": 20,
+      "plays": 5,
+      "masters": 54,
+      "festivals": 0
+    },
+    "metrics": {
+      "graduates_profiles": {
+        "completed": 233,
+        "total": 519,
+        "percent": 45
+      },
+      "graduates_photos": {
+        "completed": 138,
+        "total": 519,
+        "percent": 27
+      },
+      "graduates_plays": {
+        "completed": 211,
+        "total": 401,
+        "percent": 53
+      },
+      "graduates_bio": {
+        "completed": 110,
+        "total": 519,
+        "percent": 21
+      },
+      "graduates_masters": {
+        "completed": 479,
+        "total": 519,
+        "percent": 92
+      },
+      "graduates_teachers": {
+        "completed": 111,
+        "total": 519,
+        "percent": 21
+      },
+      "graduates_socials": {
+        "completed": 101,
+        "total": 519,
+        "percent": 19
+      },
+      "groups_description": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_photos": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_verified": {
+        "completed": 86,
+        "total": 86,
+        "percent": 100
+      },
+      "groups_curator": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_productions": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "plays_poster": {
+        "completed": 0,
+        "total": 740,
+        "percent": 0
+      },
+      "plays_photos": {
+        "completed": 8,
+        "total": 740,
+        "percent": 1
+      },
+      "plays_video": {
+        "completed": 130,
+        "total": 740,
+        "percent": 18
+      },
+      "plays_description": {
+        "completed": 0,
+        "total": 740,
+        "percent": 0
+      },
+      "masters_photos": {
+        "completed": 119,
+        "total": 151,
+        "percent": 79
+      },
+      "masters_roles": {
+        "completed": 123,
+        "total": 151,
+        "percent": 81
+      },
+      "masters_bio": {
+        "completed": 0,
+        "total": 151,
+        "percent": 0
+      },
+      "masters_subjects": {
+        "completed": 84,
+        "total": 151,
+        "percent": 56
+      },
+      "festivals_posters": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      },
+      "festivals_photos": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      },
+      "festivals_plays": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      }
+    }
+  },
+  {
+    "date": "2026-11-20",
+    "commitHash": "1729f193",
+    "overallPercent": 24,
+    "categoryPercents": {
+      "graduates": 40,
+      "groups": 20,
+      "plays": 5,
+      "masters": 54,
+      "festivals": 0
+    },
+    "metrics": {
+      "graduates_profiles": {
+        "completed": 233,
+        "total": 519,
+        "percent": 45
+      },
+      "graduates_photos": {
+        "completed": 138,
+        "total": 519,
+        "percent": 27
+      },
+      "graduates_plays": {
+        "completed": 211,
+        "total": 401,
+        "percent": 53
+      },
+      "graduates_bio": {
+        "completed": 110,
+        "total": 519,
+        "percent": 21
+      },
+      "graduates_masters": {
+        "completed": 479,
+        "total": 519,
+        "percent": 92
+      },
+      "graduates_teachers": {
+        "completed": 111,
+        "total": 519,
+        "percent": 21
+      },
+      "graduates_socials": {
+        "completed": 101,
+        "total": 519,
+        "percent": 19
+      },
+      "groups_description": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_photos": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_verified": {
+        "completed": 86,
+        "total": 86,
+        "percent": 100
+      },
+      "groups_curator": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_productions": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "plays_poster": {
+        "completed": 0,
+        "total": 740,
+        "percent": 0
+      },
+      "plays_photos": {
+        "completed": 8,
+        "total": 740,
+        "percent": 1
+      },
+      "plays_video": {
+        "completed": 130,
+        "total": 740,
+        "percent": 18
+      },
+      "plays_description": {
+        "completed": 0,
+        "total": 740,
+        "percent": 0
+      },
+      "masters_photos": {
+        "completed": 119,
+        "total": 151,
+        "percent": 79
+      },
+      "masters_roles": {
+        "completed": 123,
+        "total": 151,
+        "percent": 81
+      },
+      "masters_bio": {
+        "completed": 0,
+        "total": 151,
+        "percent": 0
+      },
+      "masters_subjects": {
+        "completed": 84,
+        "total": 151,
+        "percent": 56
+      },
+      "festivals_posters": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      },
+      "festivals_photos": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      },
+      "festivals_plays": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      }
+    }
+  },
+  {
+    "date": "2026-11-21",
+    "commitHash": "4c22f6af",
+    "overallPercent": 24,
+    "categoryPercents": {
+      "graduates": 40,
+      "groups": 20,
+      "plays": 5,
+      "masters": 54,
+      "festivals": 0
+    },
+    "metrics": {
+      "graduates_profiles": {
+        "completed": 234,
+        "total": 519,
+        "percent": 45
+      },
+      "graduates_photos": {
+        "completed": 139,
+        "total": 519,
+        "percent": 27
+      },
+      "graduates_plays": {
+        "completed": 211,
+        "total": 401,
+        "percent": 53
+      },
+      "graduates_bio": {
+        "completed": 110,
+        "total": 519,
+        "percent": 21
+      },
+      "graduates_masters": {
+        "completed": 480,
+        "total": 519,
+        "percent": 92
+      },
+      "graduates_teachers": {
+        "completed": 112,
+        "total": 519,
+        "percent": 22
+      },
+      "graduates_socials": {
+        "completed": 101,
+        "total": 519,
+        "percent": 19
+      },
+      "groups_description": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_photos": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_verified": {
+        "completed": 86,
+        "total": 86,
+        "percent": 100
+      },
+      "groups_curator": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_productions": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "plays_poster": {
+        "completed": 0,
+        "total": 740,
+        "percent": 0
+      },
+      "plays_photos": {
+        "completed": 9,
+        "total": 740,
+        "percent": 1
+      },
+      "plays_video": {
+        "completed": 130,
+        "total": 740,
+        "percent": 18
+      },
+      "plays_description": {
+        "completed": 0,
+        "total": 740,
+        "percent": 0
+      },
+      "masters_photos": {
+        "completed": 119,
+        "total": 151,
+        "percent": 79
+      },
+      "masters_roles": {
+        "completed": 123,
+        "total": 151,
+        "percent": 81
+      },
+      "masters_bio": {
+        "completed": 0,
+        "total": 151,
+        "percent": 0
+      },
+      "masters_subjects": {
+        "completed": 85,
+        "total": 151,
+        "percent": 56
+      },
+      "festivals_posters": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      },
+      "festivals_photos": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      },
+      "festivals_plays": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      }
+    }
+  },
+  {
+    "date": "2026-11-22",
+    "commitHash": "de9510e0",
+    "overallPercent": 24,
+    "categoryPercents": {
+      "graduates": 40,
+      "groups": 20,
+      "plays": 5,
+      "masters": 54,
+      "festivals": 0
+    },
+    "metrics": {
+      "graduates_profiles": {
+        "completed": 234,
+        "total": 519,
+        "percent": 45
+      },
+      "graduates_photos": {
+        "completed": 139,
+        "total": 519,
+        "percent": 27
+      },
+      "graduates_plays": {
+        "completed": 211,
+        "total": 401,
+        "percent": 53
+      },
+      "graduates_bio": {
+        "completed": 110,
+        "total": 519,
+        "percent": 21
+      },
+      "graduates_masters": {
+        "completed": 480,
+        "total": 519,
+        "percent": 92
+      },
+      "graduates_teachers": {
+        "completed": 112,
+        "total": 519,
+        "percent": 22
+      },
+      "graduates_socials": {
+        "completed": 101,
+        "total": 519,
+        "percent": 19
+      },
+      "groups_description": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_photos": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_verified": {
+        "completed": 86,
+        "total": 86,
+        "percent": 100
+      },
+      "groups_curator": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_productions": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "plays_poster": {
+        "completed": 0,
+        "total": 740,
+        "percent": 0
+      },
+      "plays_photos": {
+        "completed": 9,
+        "total": 740,
+        "percent": 1
+      },
+      "plays_video": {
+        "completed": 130,
+        "total": 740,
+        "percent": 18
+      },
+      "plays_description": {
+        "completed": 0,
+        "total": 740,
+        "percent": 0
+      },
+      "masters_photos": {
+        "completed": 119,
+        "total": 151,
+        "percent": 79
+      },
+      "masters_roles": {
+        "completed": 123,
+        "total": 151,
+        "percent": 81
+      },
+      "masters_bio": {
+        "completed": 0,
+        "total": 151,
+        "percent": 0
+      },
+      "masters_subjects": {
+        "completed": 85,
+        "total": 151,
+        "percent": 56
+      },
+      "festivals_posters": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      },
+      "festivals_photos": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      },
+      "festivals_plays": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      }
+    }
+  },
+  {
+    "date": "2026-11-23",
+    "commitHash": "aa21d99e",
+    "overallPercent": 24,
+    "categoryPercents": {
+      "graduates": 40,
+      "groups": 20,
+      "plays": 5,
+      "masters": 55,
+      "festivals": 0
+    },
+    "metrics": {
+      "graduates_profiles": {
+        "completed": 234,
+        "total": 519,
+        "percent": 45
+      },
+      "graduates_photos": {
+        "completed": 139,
+        "total": 519,
+        "percent": 27
+      },
+      "graduates_plays": {
+        "completed": 211,
+        "total": 401,
+        "percent": 53
+      },
+      "graduates_bio": {
+        "completed": 110,
+        "total": 519,
+        "percent": 21
+      },
+      "graduates_masters": {
+        "completed": 480,
+        "total": 519,
+        "percent": 92
+      },
+      "graduates_teachers": {
+        "completed": 112,
+        "total": 519,
+        "percent": 22
+      },
+      "graduates_socials": {
+        "completed": 101,
+        "total": 519,
+        "percent": 19
+      },
+      "groups_description": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_photos": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_verified": {
+        "completed": 86,
+        "total": 86,
+        "percent": 100
+      },
+      "groups_curator": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_productions": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "plays_poster": {
+        "completed": 0,
+        "total": 740,
+        "percent": 0
+      },
+      "plays_photos": {
+        "completed": 9,
+        "total": 740,
+        "percent": 1
+      },
+      "plays_video": {
+        "completed": 130,
+        "total": 740,
+        "percent": 18
+      },
+      "plays_description": {
+        "completed": 0,
+        "total": 740,
+        "percent": 0
+      },
+      "masters_photos": {
+        "completed": 123,
+        "total": 151,
+        "percent": 81
+      },
+      "masters_roles": {
+        "completed": 123,
+        "total": 151,
+        "percent": 81
+      },
+      "masters_bio": {
+        "completed": 0,
+        "total": 151,
+        "percent": 0
+      },
+      "masters_subjects": {
+        "completed": 85,
+        "total": 151,
+        "percent": 56
+      },
+      "festivals_posters": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      },
+      "festivals_photos": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      },
+      "festivals_plays": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      }
+    }
+  },
+  {
+    "date": "2026-11-24",
+    "commitHash": "0d2c2e8a",
+    "overallPercent": 24,
+    "categoryPercents": {
+      "graduates": 40,
+      "groups": 20,
+      "plays": 5,
+      "masters": 55,
+      "festivals": 0
+    },
+    "metrics": {
+      "graduates_profiles": {
+        "completed": 234,
+        "total": 519,
+        "percent": 45
+      },
+      "graduates_photos": {
+        "completed": 139,
+        "total": 519,
+        "percent": 27
+      },
+      "graduates_plays": {
+        "completed": 211,
+        "total": 401,
+        "percent": 53
+      },
+      "graduates_bio": {
+        "completed": 110,
+        "total": 519,
+        "percent": 21
+      },
+      "graduates_masters": {
+        "completed": 480,
+        "total": 519,
+        "percent": 92
+      },
+      "graduates_teachers": {
+        "completed": 112,
+        "total": 519,
+        "percent": 22
+      },
+      "graduates_socials": {
+        "completed": 101,
+        "total": 519,
+        "percent": 19
+      },
+      "groups_description": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_photos": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_verified": {
+        "completed": 86,
+        "total": 86,
+        "percent": 100
+      },
+      "groups_curator": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_productions": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "plays_poster": {
+        "completed": 0,
+        "total": 740,
+        "percent": 0
+      },
+      "plays_photos": {
+        "completed": 9,
+        "total": 740,
+        "percent": 1
+      },
+      "plays_video": {
+        "completed": 130,
+        "total": 740,
+        "percent": 18
+      },
+      "plays_description": {
+        "completed": 0,
+        "total": 740,
+        "percent": 0
+      },
+      "masters_photos": {
+        "completed": 124,
+        "total": 151,
+        "percent": 82
+      },
+      "masters_roles": {
+        "completed": 123,
+        "total": 151,
+        "percent": 81
+      },
+      "masters_bio": {
+        "completed": 0,
+        "total": 151,
+        "percent": 0
+      },
+      "masters_subjects": {
+        "completed": 85,
+        "total": 151,
+        "percent": 56
+      },
+      "festivals_posters": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      },
+      "festivals_photos": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      },
+      "festivals_plays": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      }
+    }
+  },
+  {
+    "date": "2026-11-25",
+    "commitHash": "3d152493",
+    "overallPercent": 24,
+    "categoryPercents": {
+      "graduates": 40,
+      "groups": 20,
+      "plays": 5,
+      "masters": 55,
+      "festivals": 0
+    },
+    "metrics": {
+      "graduates_profiles": {
+        "completed": 234,
+        "total": 519,
+        "percent": 45
+      },
+      "graduates_photos": {
+        "completed": 139,
+        "total": 519,
+        "percent": 27
+      },
+      "graduates_plays": {
+        "completed": 211,
+        "total": 401,
+        "percent": 53
+      },
+      "graduates_bio": {
+        "completed": 110,
+        "total": 519,
+        "percent": 21
+      },
+      "graduates_masters": {
+        "completed": 480,
+        "total": 519,
+        "percent": 92
+      },
+      "graduates_teachers": {
+        "completed": 112,
+        "total": 519,
+        "percent": 22
+      },
+      "graduates_socials": {
+        "completed": 101,
+        "total": 519,
+        "percent": 19
+      },
+      "groups_description": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_photos": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_verified": {
+        "completed": 86,
+        "total": 86,
+        "percent": 100
+      },
+      "groups_curator": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_productions": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "plays_poster": {
+        "completed": 0,
+        "total": 740,
+        "percent": 0
+      },
+      "plays_photos": {
+        "completed": 9,
+        "total": 740,
+        "percent": 1
+      },
+      "plays_video": {
+        "completed": 130,
+        "total": 740,
+        "percent": 18
+      },
+      "plays_description": {
+        "completed": 0,
+        "total": 740,
+        "percent": 0
+      },
+      "masters_photos": {
+        "completed": 124,
+        "total": 151,
+        "percent": 82
+      },
+      "masters_roles": {
+        "completed": 123,
+        "total": 151,
+        "percent": 81
+      },
+      "masters_bio": {
+        "completed": 0,
+        "total": 151,
+        "percent": 0
+      },
+      "masters_subjects": {
+        "completed": 85,
+        "total": 151,
+        "percent": 56
+      },
+      "festivals_posters": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      },
+      "festivals_photos": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      },
+      "festivals_plays": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      }
+    }
+  },
+  {
+    "date": "2026-11-26",
+    "commitHash": "958bb506",
+    "overallPercent": 24,
+    "categoryPercents": {
+      "graduates": 40,
+      "groups": 20,
+      "plays": 5,
+      "masters": 55,
+      "festivals": 0
+    },
+    "metrics": {
+      "graduates_profiles": {
+        "completed": 234,
+        "total": 519,
+        "percent": 45
+      },
+      "graduates_photos": {
+        "completed": 139,
+        "total": 519,
+        "percent": 27
+      },
+      "graduates_plays": {
+        "completed": 211,
+        "total": 401,
+        "percent": 53
+      },
+      "graduates_bio": {
+        "completed": 110,
+        "total": 519,
+        "percent": 21
+      },
+      "graduates_masters": {
+        "completed": 480,
+        "total": 519,
+        "percent": 92
+      },
+      "graduates_teachers": {
+        "completed": 112,
+        "total": 519,
+        "percent": 22
+      },
+      "graduates_socials": {
+        "completed": 101,
+        "total": 519,
+        "percent": 19
+      },
+      "groups_description": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_photos": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_verified": {
+        "completed": 86,
+        "total": 86,
+        "percent": 100
+      },
+      "groups_curator": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_productions": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "plays_poster": {
+        "completed": 0,
+        "total": 740,
+        "percent": 0
+      },
+      "plays_photos": {
+        "completed": 9,
+        "total": 740,
+        "percent": 1
+      },
+      "plays_video": {
+        "completed": 130,
+        "total": 740,
+        "percent": 18
+      },
+      "plays_description": {
+        "completed": 0,
+        "total": 740,
+        "percent": 0
+      },
+      "masters_photos": {
+        "completed": 124,
+        "total": 151,
+        "percent": 82
+      },
+      "masters_roles": {
+        "completed": 123,
+        "total": 151,
+        "percent": 81
+      },
+      "masters_bio": {
+        "completed": 0,
+        "total": 151,
+        "percent": 0
+      },
+      "masters_subjects": {
+        "completed": 85,
+        "total": 151,
+        "percent": 56
+      },
+      "festivals_posters": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      },
+      "festivals_photos": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      },
+      "festivals_plays": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      }
+    }
+  },
+  {
+    "date": "2026-11-28",
+    "commitHash": "561476da",
+    "overallPercent": 24,
+    "categoryPercents": {
+      "graduates": 40,
+      "groups": 20,
+      "plays": 5,
+      "masters": 55,
+      "festivals": 0
+    },
+    "metrics": {
+      "graduates_profiles": {
+        "completed": 234,
+        "total": 519,
+        "percent": 45
+      },
+      "graduates_photos": {
+        "completed": 139,
+        "total": 519,
+        "percent": 27
+      },
+      "graduates_plays": {
+        "completed": 211,
+        "total": 401,
+        "percent": 53
+      },
+      "graduates_bio": {
+        "completed": 110,
+        "total": 519,
+        "percent": 21
+      },
+      "graduates_masters": {
+        "completed": 480,
+        "total": 519,
+        "percent": 92
+      },
+      "graduates_teachers": {
+        "completed": 112,
+        "total": 519,
+        "percent": 22
+      },
+      "graduates_socials": {
+        "completed": 101,
+        "total": 519,
+        "percent": 19
+      },
+      "groups_description": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_photos": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_verified": {
+        "completed": 86,
+        "total": 86,
+        "percent": 100
+      },
+      "groups_curator": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_productions": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "plays_poster": {
+        "completed": 0,
+        "total": 740,
+        "percent": 0
+      },
+      "plays_photos": {
+        "completed": 9,
+        "total": 740,
+        "percent": 1
+      },
+      "plays_video": {
+        "completed": 130,
+        "total": 740,
+        "percent": 18
+      },
+      "plays_description": {
+        "completed": 0,
+        "total": 740,
+        "percent": 0
+      },
+      "masters_photos": {
+        "completed": 124,
+        "total": 151,
+        "percent": 82
+      },
+      "masters_roles": {
+        "completed": 123,
+        "total": 151,
+        "percent": 81
+      },
+      "masters_bio": {
+        "completed": 0,
+        "total": 151,
+        "percent": 0
+      },
+      "masters_subjects": {
+        "completed": 85,
+        "total": 151,
+        "percent": 56
+      },
+      "festivals_posters": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      },
+      "festivals_photos": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      },
+      "festivals_plays": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      }
+    }
+  },
+  {
+    "date": "2026-11-29",
+    "commitHash": "6c0a7707",
+    "overallPercent": 24,
+    "categoryPercents": {
+      "graduates": 40,
+      "groups": 20,
+      "plays": 5,
+      "masters": 55,
+      "festivals": 0
+    },
+    "metrics": {
+      "graduates_profiles": {
+        "completed": 234,
+        "total": 519,
+        "percent": 45
+      },
+      "graduates_photos": {
+        "completed": 139,
+        "total": 519,
+        "percent": 27
+      },
+      "graduates_plays": {
+        "completed": 211,
+        "total": 401,
+        "percent": 53
+      },
+      "graduates_bio": {
+        "completed": 110,
+        "total": 519,
+        "percent": 21
+      },
+      "graduates_masters": {
+        "completed": 480,
+        "total": 519,
+        "percent": 92
+      },
+      "graduates_teachers": {
+        "completed": 112,
+        "total": 519,
+        "percent": 22
+      },
+      "graduates_socials": {
+        "completed": 101,
+        "total": 519,
+        "percent": 19
+      },
+      "groups_description": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_photos": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_verified": {
+        "completed": 86,
+        "total": 86,
+        "percent": 100
+      },
+      "groups_curator": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "groups_productions": {
+        "completed": 0,
+        "total": 86,
+        "percent": 0
+      },
+      "plays_poster": {
+        "completed": 0,
+        "total": 740,
+        "percent": 0
+      },
+      "plays_photos": {
+        "completed": 9,
+        "total": 740,
+        "percent": 1
+      },
+      "plays_video": {
+        "completed": 130,
+        "total": 740,
+        "percent": 18
+      },
+      "plays_description": {
+        "completed": 0,
+        "total": 740,
+        "percent": 0
+      },
+      "masters_photos": {
+        "completed": 124,
+        "total": 151,
+        "percent": 82
+      },
+      "masters_roles": {
+        "completed": 123,
+        "total": 151,
+        "percent": 81
+      },
+      "masters_bio": {
+        "completed": 0,
+        "total": 151,
+        "percent": 0
+      },
+      "masters_subjects": {
+        "completed": 85,
+        "total": 151,
+        "percent": 56
+      },
+      "festivals_posters": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      },
+      "festivals_photos": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      },
+      "festivals_plays": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      }
+    }
+  },
+  {
+    "date": "2026-11-30",
+    "commitHash": "023aab9e",
+    "overallPercent": 24,
+    "categoryPercents": {
+      "graduates": 41,
+      "groups": 20,
+      "plays": 5,
+      "masters": 55,
+      "festivals": 0
+    },
+    "metrics": {
+      "graduates_profiles": {
+        "completed": 239,
+        "total": 519,
+        "percent": 46
+      },
+      "graduates_photos": {
+        "completed": 147,
+        "total": 519,
+        "percent": 28
+      },
+      "graduates_plays": {
+        "completed": 217,
+        "total": 402,
+        "percent": 54
+      },
+      "graduates_bio": {
+        "completed": 114,
+        "total": 519,
+        "percent": 22
+      },
+      "graduates_masters": {
+        "completed": 480,
+        "total": 519,
+        "percent": 92
+      },
+      "graduates_teachers": {
+        "completed": 117,
+        "total": 519,
+        "percent": 23
+      },
+      "graduates_socials": {
+        "completed": 110,
+        "total": 519,
+        "percent": 21
+      },
+      "groups_description": {
+        "completed": 0,
+        "total": 93,
+        "percent": 0
+      },
+      "groups_photos": {
+        "completed": 0,
+        "total": 93,
+        "percent": 0
+      },
+      "groups_verified": {
+        "completed": 93,
+        "total": 93,
+        "percent": 100
+      },
+      "groups_curator": {
+        "completed": 0,
+        "total": 93,
+        "percent": 0
+      },
+      "groups_productions": {
+        "completed": 0,
+        "total": 93,
+        "percent": 0
+      },
+      "plays_poster": {
+        "completed": 0,
+        "total": 748,
+        "percent": 0
+      },
+      "plays_photos": {
+        "completed": 9,
+        "total": 748,
+        "percent": 1
+      },
+      "plays_video": {
+        "completed": 130,
+        "total": 748,
+        "percent": 17
+      },
+      "plays_description": {
+        "completed": 0,
+        "total": 748,
+        "percent": 0
+      },
+      "masters_photos": {
+        "completed": 124,
+        "total": 151,
+        "percent": 82
+      },
+      "masters_roles": {
+        "completed": 123,
+        "total": 151,
+        "percent": 81
+      },
+      "masters_bio": {
+        "completed": 0,
+        "total": 151,
+        "percent": 0
+      },
+      "masters_subjects": {
+        "completed": 85,
+        "total": 151,
+        "percent": 56
+      },
+      "festivals_posters": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      },
+      "festivals_photos": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      },
+      "festivals_plays": {
+        "completed": 0,
+        "total": 38,
+        "percent": 0
+      }
+    }
+  },
+  {
+    "date": "2026-12-01",
+    "overallPercent": 41,
+    "categoryPercents": {
+      "graduates": 41,
+      "groups": 39,
+      "plays": 40,
+      "masters": 52,
+      "festivals": 32
+    },
+    "metrics": {
+      "graduates_profiles": {
+        "completed": 243,
+        "total": 519,
+        "percent": 47
+      },
+      "graduates_photos": {
+        "completed": 151,
+        "total": 519,
+        "percent": 29
+      },
+      "graduates_plays": {
+        "completed": 219,
+        "total": 402,
+        "percent": 54
+      },
+      "graduates_bio": {
+        "completed": 104,
+        "total": 519,
+        "percent": 20
+      },
+      "graduates_masters": {
+        "completed": 480,
+        "total": 519,
+        "percent": 92
+      },
+      "graduates_teachers": {
+        "completed": 118,
+        "total": 519,
+        "percent": 23
+      },
+      "graduates_socials": {
+        "completed": 113,
+        "total": 519,
+        "percent": 22
+      },
+      "groups_verified": {
+        "completed": 1,
+        "total": 93,
+        "percent": 1
+      },
+      "groups_photos": {
+        "completed": 0,
+        "total": 93,
+        "percent": 0
+      },
+      "groups_roster": {
+        "completed": 29,
+        "total": 93,
+        "percent": 31
+      },
+      "groups_teachers": {
+        "completed": 13,
+        "total": 93,
+        "percent": 14
+      },
+      "groups_masters": {
+        "completed": 91,
+        "total": 93,
+        "percent": 98
+      },
+      "groups_plays": {
+        "completed": 85,
+        "total": 93,
+        "percent": 91
+      },
+      "plays_verified": {
+        "completed": 5,
+        "total": 749,
+        "percent": 1
+      },
+      "plays_author": {
+        "completed": 376,
+        "total": 749,
+        "percent": 50
+      },
+      "plays_group": {
+        "completed": 454,
+        "total": 749,
+        "percent": 61
+      },
+      "plays_masters": {
+        "completed": 502,
+        "total": 749,
+        "percent": 67
+      },
+      "plays_video": {
+        "completed": 130,
+        "total": 749,
+        "percent": 17
+      },
+      "plays_cast": {
+        "completed": 324,
+        "total": 749,
+        "percent": 43
+      },
+      "masters_photo": {
+        "completed": 124,
+        "total": 151,
+        "percent": 82
+      },
+      "masters_role": {
+        "completed": 107,
+        "total": 151,
+        "percent": 71
+      },
+      "masters_subjects": {
+        "completed": 81,
         "total": 132,
         "percent": 61
       },

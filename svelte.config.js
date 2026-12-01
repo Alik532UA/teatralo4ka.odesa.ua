@@ -176,6 +176,7 @@ const PUBLIC_ENTRIES = [
 	'/projects/galaxy-graduates/bohdana-dymchenko',
 	'/projects/galaxy-graduates/daria-dovhan',
 	'/projects/galaxy-graduates/daria-sonhorova',
+	'/projects/galaxy-graduates/diana-domanska',
 	'/projects/galaxy-graduates/daria-yanovska',
 	'/projects/galaxy-graduates/erika-chichasova',
 	'/projects/galaxy-graduates/halaida-oleksandra',

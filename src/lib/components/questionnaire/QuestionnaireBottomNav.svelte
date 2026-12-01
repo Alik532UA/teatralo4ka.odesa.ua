@@ -45,7 +45,7 @@
 			{#if step === 1}
 				<button
 					type="button"
-					class="gq__btn gq__btn--outline"
+					class="gq__btn gq__btn--outline gq__skip-year-btn"
 					onclick={onStartNewPerson}
 					data-testid="gq-skip-year-btn"
 				>

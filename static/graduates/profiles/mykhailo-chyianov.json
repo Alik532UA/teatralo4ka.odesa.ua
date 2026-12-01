@@ -1,0 +1,28 @@
+{
+	"id": "mykhailo-chyianov",
+	"slug": "mykhailo-chyianov",
+	"code": "mykhailo-chyianov",
+	"name": "Михайло Чиянов",
+	"graduationYear": 2016,
+	"departments": [
+		"art"
+	],
+	"hasPhoto": true,
+	"plays": [],
+	"bio": [
+		"Закінчив Одеський художній фаховий коледж ім. М. Б. Грекова ([ОХУ ім. М. Грекова](/projects/galaxy-graduates/institutions/okhu-hrekova)). Вступив до [ПНПУ ім. К. Ушинського](/projects/galaxy-graduates/institutions/pnpu) на художньо-графічний факультет (навчається онлайн за індивідуальною програмою).",
+		"Зараз живе та працює в Данії."
+	],
+	"socials": [],
+	"festivals": [],
+	"masters": [
+		{
+			"id": "olha-maiorova"
+		}
+	],
+	"gallery": [
+		"/graduates/gallery/mykhailo-chyianov/01.webp",
+		"/graduates/gallery/mykhailo-chyianov/02.webp",
+		"/graduates/gallery/mykhailo-chyianov/03.webp"
+	]
+}

@@ -59,7 +59,8 @@
 		"verificationStatus": "possible_errors",
 		"participants": [
 			"Маргарита Резнік",
-			"Міла Адамян"
+			"Міла Адамян",
+			"Діана Доманська"
 		]
 	},
 	{
@@ -174,7 +175,8 @@
 		"verificationStatus": "possible_errors",
 		"participants": [
 			"Юліана Тимонова",
-			"Павло Максимов"
+			"Павло Максимов",
+			"Єва Косой"
 		]
 	},
 	{
@@ -269,7 +271,8 @@
 		],
 		"verificationStatus": "possible_errors",
 		"participants": [
-			"Юліана Тимонова"
+			"Юліана Тимонова",
+			"Єва Косой"
 		]
 	},
 	{
@@ -534,7 +537,8 @@
 		],
 		"verificationStatus": "possible_errors",
 		"participants": [
-			"Юліана Тимонова"
+			"Юліана Тимонова",
+			"Єва Косой"
 		]
 	},
 	{
@@ -783,7 +787,8 @@
 		"verificationStatus": "possible_errors",
 		"videoUrl": "https://www.youtube.com/watch?v=Yv56G_y4fsw",
 		"participants": [
-			"Юліана Тимонова"
+			"Юліана Тимонова",
+			"Єва Косой"
 		]
 	},
 	{
@@ -1110,7 +1115,8 @@
 		"year": 2021,
 		"verificationStatus": "possible_errors",
 		"participants": [
-			"Юліана Тимонова"
+			"Юліана Тимонова",
+			"Єва Косой"
 		]
 	},
 	{
@@ -1313,7 +1319,8 @@
 		"year": 2020,
 		"verificationStatus": "possible_errors",
 		"participants": [
-			"Юліана Тимонова"
+			"Юліана Тимонова",
+			"Єва Косой"
 		]
 	},
 	{
@@ -1435,7 +1442,8 @@
 		],
 		"verificationStatus": "possible_errors",
 		"participants": [
-			"Юліана Тимонова"
+			"Юліана Тимонова",
+			"Єва Косой"
 		]
 	},
 	{
@@ -1877,7 +1885,8 @@
 		"year": 2017,
 		"verificationStatus": "possible_errors",
 		"participants": [
-			"Юліана Тимонова"
+			"Юліана Тимонова",
+			"Єва Косой"
 		]
 	},
 	{
@@ -6899,7 +6908,10 @@
 		"masters": [
 			"svitlana-ryskina"
 		],
-		"verificationStatus": "possible_errors"
+		"verificationStatus": "possible_errors",
+		"participants": [
+			"Діана Доманська"
+		]
 	},
 	{
 		"id": "nedytiacha-istoriia-2022",
@@ -7425,7 +7437,8 @@
 		"participants": [
 			"Маргарита Резнік",
 			"Міла Адамян",
-			"Злата Стоянова"
+			"Злата Стоянова",
+			"Діана Доманська"
 		]
 	},
 	{
@@ -9459,7 +9472,8 @@
 		"participants": [
 			"Маргарита Резнік",
 			"Міла Адамян",
-			"Злата Стоянова"
+			"Злата Стоянова",
+			"Діана Доманська"
 		],
 		"verificationStatus": "possible_errors"
 	},
@@ -9491,7 +9505,8 @@
 		"participants": [
 			"Маргарита Резнік",
 			"Міла Адамян",
-			"Злата Стоянова"
+			"Злата Стоянова",
+			"Діана Доманська"
 		],
 		"verificationStatus": "possible_errors"
 	},
@@ -9568,6 +9583,21 @@
 		"isDtsh": true,
 		"participants": [
 			"Юліана Тимонова"
+		],
+		"verificationStatus": "possible_errors"
+	},
+	{
+		"id": "chutky-2026",
+		"title": "«Чутки»",
+		"year": 2026,
+		"masters": [
+			"svitlana-ryskina"
+		],
+		"institution": "Одеська театральна школа",
+		"theatreGroup": "гр. «Феєрія»",
+		"isDtsh": true,
+		"participants": [
+			"Діана Доманська"
 		],
 		"verificationStatus": "possible_errors"
 	}

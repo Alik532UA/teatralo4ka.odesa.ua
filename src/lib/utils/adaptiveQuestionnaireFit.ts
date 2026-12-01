@@ -30,7 +30,7 @@ export function attachAdaptiveQuestionnaireFit(
 		}
 		const modalBody = node.closest('.form-modal__body') as HTMLElement | null;
 		const host = modalBody ?? node.parentElement;
-		if (!host || host.clientHeight <= 0) {
+		if (!host || host.clientHeight <= 0 || host.clientWidth < 640) {
 			reset();
 			return;
 		}
