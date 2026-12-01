@@ -511,13 +511,9 @@
 		transform: translateY(-1px);
 	}
 	.dept-tab.is-active {
-		background: color-mix(
-			in srgb,
-			var(--accent-primary) 18%,
-			var(--bg-card)
-		);
+		background: var(--accent-primary);
 		border-color: var(--accent-primary);
-		color: var(--text-title);
+		color: var(--text-on-accent);
 		font-weight: 700;
 	}
 	.dept-tab__icon {
@@ -532,8 +528,8 @@
 		font-size: 0.7rem;
 	}
 	.dept-tab.is-active .dept-tab__count {
-		background: color-mix(in srgb, var(--accent-primary) 30%, transparent);
-		color: var(--text-title);
+		background: color-mix(in srgb, var(--text-on-accent) 16%, transparent);
+		color: var(--text-on-accent);
 	}
 
 	.names-scroll-wrap {

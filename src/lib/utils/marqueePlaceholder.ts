@@ -54,7 +54,7 @@ export function attachMarqueePlaceholders(root: HTMLElement) {
 
 		const availW = Math.max(0, el.clientWidth - padLeft - padRight);
 		const textW = measureTextWidth(placeholder, cs);
-		const isTextarea = el.tagName === 'TEXTAREA';
+		const isTextarea = el instanceof HTMLTextAreaElement;
 
 		let overflows = textW > availW + 2;
 		if (isTextarea && overflows) {

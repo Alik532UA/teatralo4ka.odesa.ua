@@ -625,7 +625,7 @@
 		gap: 4px;
 		font-size: clamp(9.5px, 1.25cqi, 11.5px);
 		font-weight: 700;
-		color: #0284c7;
+		color: #0369a1;
 		text-decoration: underline;
 		text-underline-offset: 2px;
 	}

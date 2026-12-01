@@ -4,7 +4,11 @@ import { gotoReady, waitForAnimations } from './ready';
 test.describe('QR-система та режим стенда', () => {
 	test('на планшеті/стенді клік по Telegram у Hero перехоплюється в QR-модалку і закривається Escape', async ({
 		page
-	}) => {
+	}, testInfo) => {
+		test.skip(
+			testInfo.project.name === 'mobile',
+			'на сенсорному пристрої з pointer: coarse режим adaptive відкриває месенджер напряму, не QR'
+		);
 		await page.setViewportSize({ width: 1024, height: 800 });
 		await gotoReady(page, '/');
 		await waitForAnimations(page);
