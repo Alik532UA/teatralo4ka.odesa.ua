@@ -133,6 +133,24 @@ describe('правила Firestore не розходяться зі схемою
 			`зайві поля в isValidSubmissionCreate: ${staleInRules.join(', ')}`
 		).toEqual([]);
 	});
+
+	it('кожне поле приватного контакту узгоджене між схемою і правилами', () => {
+		const contactFile = readFileSync('src/lib/schemas/graduateContacts.ts', 'utf8');
+		const contactBlock =
+			contactFile.split('export const GraduateContactSchema = z.object({')[1]?.split('\n});')[0] ?? '';
+		const schemaFields = [...contactBlock.matchAll(/^\t([A-Za-z_][\w]*)\s*:/gm)]
+			.map((m) => m[1])
+			.filter((k) => k !== 'id');
+
+		const fn = RULES.split('function isValidGraduateContact')[1] ?? '';
+		const list = /hasOnly\(\[([^\]]+)\]\)/.exec(fn)?.[1] ?? '';
+		const allowedFields = [...list.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+
+		expect(schemaFields.length).toBeGreaterThan(5);
+		expect(allowedFields.length).toBeGreaterThan(5);
+		expect(schemaFields.filter((k) => !allowedFields.includes(k))).toEqual([]);
+		expect(allowedFields.filter((k) => !schemaFields.includes(k))).toEqual([]);
+	});
 });
 
 /**

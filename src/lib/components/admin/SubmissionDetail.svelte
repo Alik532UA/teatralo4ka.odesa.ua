@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { CheckCircle2, Copy, ExternalLink, Trash2, XCircle } from 'lucide-svelte';
+	import SubmissionContactChips from '$lib/components/admin/SubmissionContactChips.svelte';
 	import {
 		SUBMISSION_DEPARTMENT_LABELS,
 		formatSubmissionAsProfileJson,
@@ -21,14 +22,8 @@
 	}
 
 	let {
-		selected,
-		noteDraft,
-		busyId,
-		copiedMsg,
-		onNoteChange,
-		onSetStatus,
-		onRemove,
-		onCopy
+		selected, noteDraft, busyId, copiedMsg,
+		onNoteChange, onSetStatus, onRemove, onCopy
 	}: Props = $props();
 
 	const STATUS_LABELS: Record<SubmissionStatus, string> = {
@@ -104,7 +99,14 @@
 		{/each}
 		{#if selected.contact}
 			<dt>Телефон / Telegram</dt>
-			<dd>{selected.contact}</dd>
+			<dd>
+				<SubmissionContactChips
+					contact={selected.contact}
+					name={selected.name}
+					graduateId={selected.existingGraduateId}
+					{onCopy}
+				/>
+			</dd>
 		{/if}
 		{#if selected.extraSocials?.length}
 			<dt>Інші соцмережі</dt>

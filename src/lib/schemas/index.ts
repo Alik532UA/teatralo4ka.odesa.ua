@@ -15,6 +15,15 @@ export {
 	type SubmissionMasterEntry,
 	type SubmissionTeacherEntry
 } from './submissions';
+export {
+	GraduateContactSchema,
+	CONTACT_SOURCES,
+	MAX_CONTACT_PHONES,
+	MAX_CONTACT_TELEGRAMS,
+	MAX_CONTACT_NOTE_LENGTH,
+	type GraduateContact,
+	type ContactSource
+} from './graduateContacts';
 
 /**
  * Схема для відділення

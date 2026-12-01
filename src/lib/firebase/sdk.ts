@@ -39,4 +39,5 @@ export {
  * шаблоном із хвостом `/firebase/config` у `vitest.config.ts`, і відносний
  * запис під нього не підпадає — тести піднімали б справжній Firebase.
  */
+export { onAuthStateChanged } from 'firebase/auth';
 export { auth, db } from '$lib/firebase/config';

@@ -90,6 +90,13 @@ service cloud.firestore {
       );
     }
 
+    function canAccessGraduateContacts(projectId) {
+      return isSuperAdmin() || (
+        belongsToProject(projectId) &&
+        getProjectPerms(projectId).get('canViewGraduateContacts', false) == true
+      );
+    }
+
     function isProjectAdmin(projectId) {
       return isSuperAdmin() || (
         belongsToProject(projectId) &&
@@ -110,20 +117,21 @@ service cloud.firestore {
       return p.keys().hasOnly([
                'canCreateArticles','canEditArticles','canDeleteArticles',
                'canCreatePages','canEditPages','canDeletePages',
-               'canManageUsers','canManageSettings',
+               'canManageUsers','canManageSettings','canViewGraduateContacts',
                'canCreate','canEdit','canDelete'
              ]) &&
-             (!('canCreateArticles' in p) || p.canCreateArticles is bool) &&
-             (!('canEditArticles'   in p) || p.canEditArticles   is bool) &&
-             (!('canDeleteArticles' in p) || p.canDeleteArticles is bool) &&
-             (!('canCreatePages'    in p) || p.canCreatePages    is bool) &&
-             (!('canEditPages'      in p) || p.canEditPages      is bool) &&
-             (!('canDeletePages'    in p) || p.canDeletePages    is bool) &&
-             (!('canManageUsers'    in p) || p.canManageUsers    is bool) &&
-             (!('canManageSettings' in p) || p.canManageSettings is bool) &&
-             (!('canCreate'         in p) || p.canCreate         is bool) &&
-             (!('canEdit'           in p) || p.canEdit           is bool) &&
-             (!('canDelete'         in p) || p.canDelete         is bool);
+             (!('canCreateArticles'       in p) || p.canCreateArticles       is bool) &&
+             (!('canEditArticles'         in p) || p.canEditArticles         is bool) &&
+             (!('canDeleteArticles'       in p) || p.canDeleteArticles       is bool) &&
+             (!('canCreatePages'          in p) || p.canCreatePages          is bool) &&
+             (!('canEditPages'            in p) || p.canEditPages            is bool) &&
+             (!('canDeletePages'          in p) || p.canDeletePages          is bool) &&
+             (!('canManageUsers'          in p) || p.canManageUsers          is bool) &&
+             (!('canManageSettings'       in p) || p.canManageSettings       is bool) &&
+             (!('canViewGraduateContacts' in p) || p.canViewGraduateContacts is bool) &&
+             (!('canCreate'               in p) || p.canCreate               is bool) &&
+             (!('canEdit'                 in p) || p.canEdit                 is bool) &&
+             (!('canDelete'               in p) || p.canDelete               is bool);
     }
 
     // ---- Валідація статей (як в оригіналі) ----------------------------------
@@ -423,6 +431,31 @@ service cloud.firestore {
                     && (!('moderatorNote' in request.resource.data) || (request.resource.data.moderatorNote is string && request.resource.data.moderatorNote.size() <= 1000))
                     && request.resource.data.updatedAt == request.time;
       allow delete: if canManageSubmissions(projectId);
+    }
+
+    function isValidGraduateContact(data) {
+      return data.keys().hasOnly([
+               'graduateId', 'name', 'phones', 'hiddenTelegramPhones', 'telegrams',
+               'note', 'source', 'updatedAt', 'updatedByUid', 'updatedByEmail'
+             ])
+             && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+             && isValidSubmissionStringList(data.phones, 10, 30)
+             && (!('hiddenTelegramPhones' in data) || isValidSubmissionStringList(data.hiddenTelegramPhones, 10, 30))
+             && isValidSubmissionStringList(data.telegrams, 10, 80)
+             && (!('graduateId' in data) || (data.graduateId is string && data.graduateId.size() <= 120))
+             && (!('note' in data) || (data.note is string && data.note.size() <= 1000))
+             && (!('source' in data) || data.source in ['csv', 'submission', 'manual'])
+             && (!('updatedByUid' in data) || (data.updatedByUid is string && data.updatedByUid.size() <= 128))
+             && (!('updatedByEmail' in data) || (data.updatedByEmail is string && data.updatedByEmail.size() <= 254))
+             && data.updatedAt == request.time;
+    }
+
+    // ---- Приватні контакти випускників (лише для дозволених адмінів) -----
+    match /projects/{projectId}/graduateContacts/{contactId} {
+      allow read: if canAccessGraduateContacts(projectId);
+      allow create, update: if canAccessGraduateContacts(projectId)
+                            && isValidGraduateContact(request.resource.data);
+      allow delete: if canAccessGraduateContacts(projectId);
     }
 
     // [H10] Явний catch-all (документує намір; не впливає на працюючі правила вище).

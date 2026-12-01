@@ -27,6 +27,7 @@
 	import { masterLabelKey, dualRoleMasterLabelKey } from '$lib/utils/masterLabel';
 	import GraduateFestivals from "$lib/components/GraduateFestivals.svelte";
 	import GraduateTheatres from "$lib/components/GraduateTheatres.svelte";
+	import GraduatePrivateContacts from "$lib/components/GraduatePrivateContacts.svelte";
 	import GroupMatesRow from "$lib/components/GroupMatesRow.svelte";
 	import GraduateBlockEmpty from "$lib/components/GraduateBlockEmpty.svelte";
 	import GroupPhotoBanner from "$lib/components/GroupPhotoBanner.svelte";
@@ -1018,6 +1019,8 @@
 					{/each}
 				</ul>
 			{/if}
+
+			<GraduatePrivateContacts graduateId={graduate.id} />
 
 			<GraduateVideoButton videoUrl={profile?.videoUrl} title={graduate.name} />
 

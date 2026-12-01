@@ -76,6 +76,7 @@ const LIGHTHOUSE_EMPTY_QUERY_SNAPSHOT = {
 const LIGHTHOUSE_SDK = {
 	db: {} as SDK['db'],
 	auth: {} as SDK['auth'],
+	onAuthStateChanged: (() => () => {}) as unknown as SDK['onAuthStateChanged'],
 	doc: (() => ({})) as unknown as SDK['doc'],
 	getDoc: (() => Promise.resolve(LIGHTHOUSE_EMPTY_DOC)) as unknown as SDK['getDoc'],
 	collection: (() => ({})) as unknown as SDK['collection'],

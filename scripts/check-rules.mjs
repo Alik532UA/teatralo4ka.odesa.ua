@@ -171,6 +171,8 @@ async function remove(path, token) {
 // --------------------------------------------------------------------- засів
 
 const admin = await signIn('admin');
+const adminNoContacts = await signIn('admin-nocontacts');
+const assistantContacts = await signIn('assistant-contacts');
 const outsider = await signIn('outsider');
 const superadmin = await signIn('superadmin');
 
@@ -182,13 +184,52 @@ const FULL_PERMS = {
 	canEditPages: true,
 	canDeletePages: true,
 	canManageUsers: true,
-	canManageSettings: true
+	canManageSettings: true,
+	canViewGraduateContacts: true
 };
 
 await seed(`users/${admin.uid}`, {
 	email: admin.email,
 	isSuperAdmin: false,
 	projects: { [SCHOOL]: { role: 'admin', permissions: FULL_PERMS } },
+	projectIds: [SCHOOL],
+	lastModifiedProject: SCHOOL,
+	createdAt: new Date('2026-01-01T00:00:00Z')
+});
+
+await seed(`users/${adminNoContacts.uid}`, {
+	email: adminNoContacts.email,
+	isSuperAdmin: false,
+	projects: {
+		[SCHOOL]: {
+			role: 'admin',
+			permissions: { ...FULL_PERMS, canViewGraduateContacts: false }
+		}
+	},
+	projectIds: [SCHOOL],
+	lastModifiedProject: SCHOOL,
+	createdAt: new Date('2026-01-01T00:00:00Z')
+});
+
+await seed(`users/${assistantContacts.uid}`, {
+	email: assistantContacts.email,
+	isSuperAdmin: false,
+	projects: {
+		[SCHOOL]: {
+			role: 'assistant',
+			permissions: {
+				canCreateArticles: false,
+				canEditArticles: false,
+				canDeleteArticles: false,
+				canCreatePages: false,
+				canEditPages: false,
+				canDeletePages: false,
+				canManageUsers: false,
+				canManageSettings: false,
+				canViewGraduateContacts: true
+			}
+		}
+	},
 	projectIds: [SCHOOL],
 	lastModifiedProject: SCHOOL,
 	createdAt: new Date('2026-01-01T00:00:00Z')
@@ -249,6 +290,20 @@ const submission = (over = {}) => ({
 await seed(`projects/${SCHOOL}/submissions/sub-existing`, {
 	...submission(),
 	createdAt: new Date('2026-01-01T00:00:00Z')
+});
+
+const gradContact = (over = {}) => ({
+	graduateId: 'alik-zapolnov',
+	name: 'Алік Запольнов',
+	phones: ['+380930000000'],
+	telegrams: ['alik532'],
+	source: 'manual',
+	...over
+});
+
+await seed(`projects/${SCHOOL}/graduateContacts/alik-zapolnov`, {
+	...gradContact(),
+	updatedAt: new Date('2026-01-01T00:00:00Z')
 });
 
 // ------------------------------------------------------------------- випадки
@@ -641,6 +696,71 @@ const CASES = [
 				},
 				['updatedAt'],
 				admin.token
+			)
+	},
+	{
+		name: 'суперадмін читає приватний контакт випускника',
+		allowed: true,
+		run: () => read(`projects/${SCHOOL}/graduateContacts/alik-zapolnov`, superadmin.token)
+	},
+	{
+		name: 'адмін із правом canViewGraduateContacts читає контакт',
+		allowed: true,
+		run: () => read(`projects/${SCHOOL}/graduateContacts/alik-zapolnov`, admin.token)
+	},
+	{
+		name: 'помічник із правом canViewGraduateContacts читає й зберігає контакт із hiddenTelegramPhones',
+		allowed: true,
+		run: () =>
+			write(
+				`projects/${SCHOOL}/graduateContacts/new-contact`,
+				gradContact({
+					graduateId: 'new-contact',
+					name: 'Новий Випускник',
+					hiddenTelegramPhones: ['+380930000000']
+				}),
+				['updatedAt'],
+				assistantContacts.token,
+				true
+			)
+	},
+	{
+		name: 'гість НЕ може читати приватний контакт випускника',
+		allowed: false,
+		run: () => read(`projects/${SCHOOL}/graduateContacts/alik-zapolnov`, null)
+	},
+	{
+		name: 'адмін школи БЕЗ права canViewGraduateContacts НЕ читає контакт',
+		allowed: false,
+		run: () => read(`projects/${SCHOOL}/graduateContacts/alik-zapolnov`, adminNoContacts.token)
+	},
+	{
+		name: 'адмін ЧУЖОЇ школи НЕ читає контакт',
+		allowed: false,
+		run: () => read(`projects/${SCHOOL}/graduateContacts/alik-zapolnov`, outsider.token)
+	},
+	{
+		name: 'неприпустиме поле в приватному контакті відхиляється',
+		allowed: false,
+		run: () =>
+			write(
+				`projects/${SCHOOL}/graduateContacts/bad-field`,
+				gradContact({ unknownKey: 'oops' }),
+				['updatedAt'],
+				admin.token,
+				true
+			)
+	},
+	{
+		name: 'занадто довгий hiddenTelegramPhones у контакті відхиляється',
+		allowed: false,
+		run: () =>
+			write(
+				`projects/${SCHOOL}/graduateContacts/too-many-hidden-tg`,
+				gradContact({ hiddenTelegramPhones: Array.from({ length: 11 }, (_, i) => `+3809300000${i}`) }),
+				['updatedAt'],
+				admin.token,
+				true
 			)
 	}
 ];

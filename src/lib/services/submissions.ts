@@ -99,11 +99,10 @@ export async function listSubmissionsPage(options: {
 	try {
 		const constraints = [
 			orderBy('createdAt', 'desc'),
-			...(options.cursor ? [startAfter(options.cursor)] : []),
-			limit(pageSize + 1)
+			...(options.cursor ? [startAfter(options.cursor)] : [])
 		];
 		const snap = await getDocs(
-			query(collection(db, 'projects', PROJECT_ID, 'submissions'), ...constraints)
+			query(collection(db, 'projects', PROJECT_ID, 'submissions'), ...constraints, limit(pageSize + 1))
 		);
 		const hasMore = snap.docs.length > pageSize;
 		const pageDocs = hasMore ? snap.docs.slice(0, pageSize) : snap.docs;

@@ -79,6 +79,7 @@
 		<label class="cl-pick">
 			<input
 				type="checkbox"
+				class="custom-checkbox"
 				checked={selected}
 				onchange={(e) => onSelect?.(e.currentTarget.checked)}
 				aria-label={selectLabel}
@@ -137,12 +138,6 @@
 	min-width: 44px;
 	min-height: 44px;
 	margin: -0.5rem 0 -0.5rem -0.5rem;
-	cursor: pointer;
-}
-.cl-pick input {
-	width: 20px;
-	height: 20px;
-	accent-color: var(--accent-primary);
 	cursor: pointer;
 }
 

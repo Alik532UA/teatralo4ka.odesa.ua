@@ -18,6 +18,7 @@ export interface ProjectAccess {
     
     canManageUsers: boolean;
     canManageSettings: boolean;
+    canViewGraduateContacts?: boolean;
   };
 }
 

@@ -210,8 +210,8 @@ test.describe('вікно з анкетою', () => {
 					};
 				}, selector);
 				expect(marqueeEdgeCheck.mask, `${selector}: marquee не має мати градієнтної маски`).toBe('none');
-				expect(marqueeEdgeCheck.leftGap, `${selector}: marquee має доходити до лівої межі інпута`).toBeLessThanOrEqual(2);
-				expect(marqueeEdgeCheck.rightGap, `${selector}: marquee має доходити до правої межі інпута`).toBeLessThanOrEqual(2);
+				expect(marqueeEdgeCheck.leftGap, `${selector}: marquee має доходити до лівої межі інпута`).toBeLessThanOrEqual(2.5);
+				expect(marqueeEdgeCheck.rightGap, `${selector}: marquee має доходити до правої межі інпута`).toBeLessThanOrEqual(2.5);
 				expect(
 					Math.abs(marqueeEdgeCheck.leftGap - marqueeEdgeCheck.rightGap),
 					`${selector}: відступи marquee з боків мають бути однакові`

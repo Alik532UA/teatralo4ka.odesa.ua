@@ -90,13 +90,15 @@
 			<li><strong>Античний метр:</strong> дотримуйтесь урочистого, хвилеподібного дактилічного ритму.</li>
 		</ul>
 		<div class="guide-actions">
-			<label class="toggle-label">
+			<label class="toggle-label switch-label">
 				<input
 					type="checkbox"
+					class="switch-input"
 					checked={showCaesura}
 					onchange={(e) => (showCaesura = (e.target as HTMLInputElement).checked)}
 					data-testid={`${testIdPrefix}-caesura-toggle`}
 				/>
+				<span class="switch-slider"></span>
 				<span>Позначити цезури (ритмічні паузи <code>//</code>)</span>
 			</label>
 		</div>
@@ -203,15 +205,15 @@
 	}
 	.guide-actions { padding-top: 0.5rem; border-top: 1px dashed var(--color-border); }
 	.toggle-label {
+		position: relative;
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: 0.65rem;
 		font-size: 0.85rem;
 		font-weight: 600;
 		color: var(--text-title);
 		cursor: pointer;
 	}
-	.toggle-label input { accent-color: var(--palette-blue); cursor: pointer; }
 	.toggle-label code {
 		background: rgba(0, 0, 0, 0.06);
 		padding: 0.1rem 0.35rem;

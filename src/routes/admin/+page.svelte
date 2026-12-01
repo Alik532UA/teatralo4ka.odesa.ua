@@ -4,7 +4,7 @@
 	import { resolve } from '$app/paths';
 	import { signOut } from 'firebase/auth';
 	import { auth } from '$lib/firebase/config';
-	import { canManageSubmissions as hasSubmissionsAccess } from '$lib/services/userProfile';
+	import { canManageSubmissions as hasSubmissionsAccess, canViewGraduateContacts } from '$lib/services/userProfile';
 	import { t } from 'svelte-i18n';
 
 	$effect(() => {
@@ -29,6 +29,7 @@
 	const canManageSettings = $derived(isSuperAdmin || permissions?.canManageSettings);
 	const canManageUsers = $derived(isSuperAdmin || permissions?.canManageUsers);
 	const canManageSubmissions = $derived(hasSubmissionsAccess(authService.profile, PROJECT_ID));
+	const canViewContacts = $derived(canViewGraduateContacts(authService.profile, PROJECT_ID));
 </script>
 
 <section class="admin-dashboard container" data-testid="admin-dashboard-section-container">
@@ -75,6 +76,14 @@
 					<h2 style="margin-bottom: 1rem;">Анкети випускників та учнів</h2>
 					<p style="margin-bottom: 1.5rem; opacity: 0.7;">Перегляд заявок із сайту, зміна статусу та експорт JSON для профілів.</p>
 					<a href={resolve('/admin/submissions')} class="btn btn-primary" data-testid="admin-submissions-btn">Відкрити заявки</a>
+				</div>
+			{/if}
+
+			{#if canViewContacts}
+				<div style="background: var(--bg-card); padding: 2rem; border-radius: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);" data-testid="admin-contacts-card-container">
+					<h2 style="margin-bottom: 1rem;">Приватні контакти випускників</h2>
+					<p style="margin-bottom: 1.5rem; opacity: 0.7;">Телефони, посилання на Telegram, імпорт CSV та перемикач показу на картках для адмінів.</p>
+					<a href={resolve('/admin/contacts')} class="btn btn-primary" data-testid="admin-contacts-btn">Відкрити контакти</a>
 				</div>
 			{/if}
 		</div>

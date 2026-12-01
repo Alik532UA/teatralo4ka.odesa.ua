@@ -8,10 +8,17 @@
 	import { ADMIN_USERS_LIMIT } from '$lib/firebase/queryLimits';
 	import { db } from '$lib/firebase/config';
 	import { toFriendlyMessage, logError } from '$lib/services/firebaseErrors';
+	import { noPermissions } from '$lib/services/userProfile';
 	import { onMount } from 'svelte';
 	import { t } from 'svelte-i18n';
 	import { ArrowLeft, GraduationCap, Save, School, Shield, Trash2, User as UserIcon, UserCheck, UserCog, UserPlus, X } from 'lucide-svelte';
 	import { focusTrap } from '$lib/utils/focusTrap';
+
+	const ADMIN_PERM_FIELDS = [
+		['canManageUsers', 'admin.users.manageUsers'],
+		['canManageSettings', 'admin.users.manageSettings'],
+		['canViewGraduateContacts', 'admin.users.viewGraduateContacts']
+	] as const;
 
 	const DEFAULT_PROJECT_ID = import.meta.env.VITE_PROJECT_ID || 'teatralo4ka';
 
@@ -50,7 +57,8 @@
 			canEditPages: false,
 			canDeletePages: false,
 			canManageUsers: false,
-			canManageSettings: false
+			canManageSettings: false,
+			canViewGraduateContacts: false
 		}
 	});
 
@@ -125,16 +133,7 @@
 				const safeProjects = { ...data.projects };
 				for (const pid in safeProjects) {
 					if (!safeProjects[pid].permissions) {
-						safeProjects[pid].permissions = {
-							canCreateArticles: false,
-							canEditArticles: false,
-							canDeleteArticles: false,
-							canCreatePages: false,
-							canEditPages: false,
-							canDeletePages: false,
-							canManageUsers: false,
-							canManageSettings: false
-						};
+						safeProjects[pid].permissions = noPermissions();
 					} else {
 						// Migration/Fallback for old schema
 						const p = safeProjects[pid].permissions;
@@ -146,15 +145,19 @@
 							delete p.canEdit;
 							delete p.canDelete;
 						}
-						// Ensure new keys exist
-						if (p.canCreateArticles === undefined) p.canCreateArticles = false;
-						if (p.canEditArticles === undefined) p.canEditArticles = false;
-						if (p.canDeleteArticles === undefined) p.canDeleteArticles = false;
-						if (p.canCreatePages === undefined) p.canCreatePages = false;
-						if (p.canEditPages === undefined) p.canEditPages = false;
-						if (p.canDeletePages === undefined) p.canDeletePages = false;
-						if (p.canManageUsers === undefined) p.canManageUsers = false;
-						if (p.canManageSettings === undefined) p.canManageSettings = false;
+						for (const key of [
+							'canCreateArticles',
+							'canEditArticles',
+							'canDeleteArticles',
+							'canCreatePages',
+							'canEditPages',
+							'canDeletePages',
+							'canManageUsers',
+							'canManageSettings',
+							'canViewGraduateContacts'
+						] as const) {
+							if (p[key] === undefined) p[key] = false;
+						}
 					}
 				}
 
@@ -535,16 +538,13 @@
 
 					<span class="add-label">{$t('admin.users.permsAdmin')}</span>
 					<div class="add-perms">
-						<label class="switch-label">
-							<input type="checkbox" class="switch-input" bind:checked={newUser.permissions.canManageUsers} />
-							<span class="switch-slider"></span>
-							<span class="switch-text">{$t('admin.users.manageUsers')}</span>
-						</label>
-						<label class="switch-label">
-							<input type="checkbox" class="switch-input" bind:checked={newUser.permissions.canManageSettings} />
-							<span class="switch-slider"></span>
-							<span class="switch-text">{$t('admin.users.manageSettings')}</span>
-						</label>
+						{#each ADMIN_PERM_FIELDS as [permKey, labelKey] (permKey)}
+							<label class="switch-label">
+								<input type="checkbox" class="switch-input" bind:checked={newUser.permissions[permKey]} />
+								<span class="switch-slider"></span>
+								<span class="switch-text">{$t(labelKey)}</span>
+							</label>
+						{/each}
 					</div>
 				</div>
 
@@ -712,16 +712,13 @@
 						</div>
 						<div class="v3-switch-group">
 							<span class="v3-group-label">{$t('admin.users.permsAdmin')}</span>
-							<label class="switch-label">
-								<input type="checkbox" class="switch-input" bind:checked={pData.permissions.canManageUsers} disabled={isSelf(user.id) || !canManageProject(projectId, pData.role)} />
-								<span class="switch-slider"></span>
-								<span class="switch-text">{$t('admin.users.manageUsers')}</span>
-							</label>
-							<label class="switch-label">
-								<input type="checkbox" class="switch-input" bind:checked={pData.permissions.canManageSettings} disabled={isSelf(user.id) || !canManageProject(projectId, pData.role)} />
-								<span class="switch-slider"></span>
-								<span class="switch-text">{$t('admin.users.manageSettings')}</span>
-							</label>
+							{#each ADMIN_PERM_FIELDS as [permKey, labelKey] (permKey)}
+								<label class="switch-label">
+									<input type="checkbox" class="switch-input" bind:checked={pData.permissions[permKey]} disabled={isSelf(user.id) || !canManageProject(projectId, pData.role)} />
+									<span class="switch-slider"></span>
+									<span class="switch-text">{$t(labelKey)}</span>
+								</label>
+							{/each}
 						</div>
 					</div>
 				</div>

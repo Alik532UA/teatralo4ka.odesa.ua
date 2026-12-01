@@ -109,10 +109,10 @@ export function attachMarqueePlaceholders(root: HTMLElement) {
 			const scaleY = op.offsetHeight > 0 ? opr.height / op.offsetHeight : 1;
 			const opBorderLeft = parseFloat(opCs.borderLeftWidth) || 0;
 			const opBorderTop = parseFloat(opCs.borderTopWidth) || 0;
-			overlay.style.left = `${((er.left - opr.left) / scaleX - opBorderLeft + borderLeft).toFixed(2)}px`;
-			overlay.style.top = `${((er.top - opr.top) / scaleY - opBorderTop + borderTop).toFixed(2)}px`;
-			overlay.style.width = `${Math.max(0, er.width / scaleX - borderLeft - borderRight).toFixed(2)}px`;
-			overlay.style.height = `${Math.max(0, er.height / scaleY - borderTop - borderBottom).toFixed(2)}px`;
+			overlay.style.left = `${(er.left - opr.left) / scaleX - opBorderLeft + borderLeft}px`;
+			overlay.style.top = `${(er.top - opr.top) / scaleY - opBorderTop + borderTop}px`;
+			overlay.style.width = `${Math.max(0, er.width / scaleX - borderLeft - borderRight)}px`;
+			overlay.style.height = `${Math.max(0, er.height / scaleY - borderTop - borderBottom)}px`;
 		} else {
 			overlay.style.left = `${el.offsetLeft + borderLeft}px`;
 			overlay.style.top = `${el.offsetTop + borderTop}px`;

@@ -681,6 +681,7 @@ export const BETA_TABS: readonly BetaTab[] = [
 			'/admin/pages/new',
 			'/admin/settings',
 			'/admin/submissions',
+			'/admin/contacts',
 			'/admin/users'
 		],
 		checks: [

@@ -68,13 +68,15 @@
 	</div>
 
 	<div class="toolbar">
-		<label class="stress-toggle">
+		<label class="stress-toggle switch-label">
 			<input
 				type="checkbox"
+				class="switch-input"
 				checked={highlightStress}
 				onchange={(e) => (highlightStress = (e.target as HTMLInputElement).checked)}
 				data-testid={`${testIdPrefix}-stress-toggle`}
 			/>
+			<span class="switch-slider"></span>
 			<span class="toggle-text">
 				Підсвічувати правильні наголоси
 				<span class="sample-stress">червоним</span>
@@ -171,20 +173,15 @@
 		border-bottom: 1px solid var(--color-border);
 	}
 	.stress-toggle {
+		position: relative;
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: 0.65rem;
 		font-size: 0.9rem;
 		font-weight: 600;
 		color: var(--text-title);
 		cursor: pointer;
 		user-select: none;
-	}
-	.stress-toggle input {
-		accent-color: var(--palette-red);
-		cursor: pointer;
-		width: 17px;
-		height: 17px;
 	}
 	.sample-stress {
 		color: light-dark(#b91c1c, #fca5a5);

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { normalizeProfile, projectIdsFor } from './userProfile';
+import { canViewGraduateContacts, normalizeProfile, projectIdsFor } from './userProfile';
 
 /**
  * Тести на приведення профілю з Firestore.
@@ -123,5 +123,61 @@ describe('projectIdsFor', () => {
 		// ПРАВИЛА, тобто повідомлення, з якого причини не видно.
 		expect(projectIdsFor({ projects: {} } as never)).toEqual([]);
 		expect(projectIdsFor({} as never)).toEqual([]);
+	});
+});
+
+describe('canViewGraduateContacts', () => {
+	it('віддає true для superadmin і користувача з canViewGraduateContacts', () => {
+		expect(canViewGraduateContacts({ isSuperAdmin: true, projects: {} }, 'teatralo4ka')).toBe(true);
+		expect(
+			canViewGraduateContacts(
+				{
+					projects: {
+						teatralo4ka: {
+							role: 'assistant',
+							permissions: {
+								canCreateArticles: false,
+								canEditArticles: false,
+								canDeleteArticles: false,
+								canCreatePages: false,
+								canEditPages: false,
+								canDeletePages: false,
+								canManageUsers: false,
+								canManageSettings: false,
+								canViewGraduateContacts: true
+							}
+						}
+					}
+				},
+				'teatralo4ka'
+			)
+		).toBe(true);
+	});
+
+	it('віддає false для адміна без перемикача, стороннього проєкту або null', () => {
+		expect(canViewGraduateContacts(null, 'teatralo4ka')).toBe(false);
+		expect(
+			canViewGraduateContacts(
+				{
+					projects: {
+						teatralo4ka: {
+							role: 'admin',
+							permissions: {
+								canCreateArticles: true,
+								canEditArticles: true,
+								canDeleteArticles: true,
+								canCreatePages: true,
+								canEditPages: true,
+								canDeletePages: true,
+								canManageUsers: true,
+								canManageSettings: true,
+								canViewGraduateContacts: false
+							}
+						}
+					}
+				},
+				'teatralo4ka'
+			)
+		).toBe(false);
 	});
 });

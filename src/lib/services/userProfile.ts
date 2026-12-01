@@ -21,7 +21,7 @@ import type { ProjectAccess, UserProfile } from '../controllers/auth.svelte';
  */
 
 /** Дозволи «нічого не можна» — база, до якої додаються знайдені права. */
-function noPermissions(): ProjectAccess['permissions'] {
+export function noPermissions(): ProjectAccess['permissions'] {
 	return {
 		canCreateArticles: false,
 		canEditArticles: false,
@@ -30,7 +30,8 @@ function noPermissions(): ProjectAccess['permissions'] {
 		canEditPages: false,
 		canDeletePages: false,
 		canManageUsers: false,
-		canManageSettings: false
+		canManageSettings: false,
+		canViewGraduateContacts: false
 	};
 }
 
@@ -155,4 +156,20 @@ export function canManageSubmissions(
 	if (access.role === 'admin') return true;
 	const perms = access.permissions as ProjectAccess['permissions'] & { canEdit?: boolean };
 	return Boolean(perms?.canEditArticles || perms?.canEditPages || perms?.canEdit);
+}
+
+/**
+ * Чи має користувач доступ до приватних контактів випускників.
+ * Повторює логіку `canAccessGraduateContacts` у `firebase/firestore.rules`:
+ * суперадмін — завжди; будь-який інший учасник проєкту — лише за явним
+ * прапорцем `canViewGraduateContacts: true`.
+ */
+export function canViewGraduateContacts(
+	profile: UserProfile | null | undefined,
+	projectId: string
+): boolean {
+	if (!profile) return false;
+	if (profile.isSuperAdmin === true) return true;
+	const access = profile.projects?.[projectId];
+	return Boolean(access?.permissions?.canViewGraduateContacts === true);
 }
