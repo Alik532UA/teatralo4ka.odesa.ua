@@ -11,6 +11,63 @@
 	"photoCount": 2,
 	"plays": [
 		{
+			"year": 1997,
+			"text": "«Тарганище», горобець",
+			"role": "горобець"
+		},
+		{
+			"year": 1998,
+			"text": "«Буратіно», Мальвіна",
+			"role": "Мальвіна"
+		},
+		{
+			"year": 1999,
+			"text": "«Гном Вася», Вася",
+			"role": "Вася"
+		},
+		{
+			"year": 2000,
+			"text": "«Бабки Йожки», молодша Яга",
+			"role": "молодша Яга"
+		},
+		{
+			"year": 2001,
+			"text": "«Горе-злощастя», Лихо",
+			"role": "Лихо"
+		},
+		{
+			"year": 2002,
+			"text": "«Сміх і сльози»"
+		},
+		{
+			"year": 2003,
+			"text": "«Новорічні пригоди Маші та Віті», Маша",
+			"playId": "novorichni-pryhody-mashi-ta-viti-2003",
+			"role": "Маша"
+		},
+		{
+			"year": 2004,
+			"text": "«Летючий корабель», Забава",
+			"role": "Забава"
+		},
+		{
+			"year": 2008,
+			"text": "«Політ Коника», Маша",
+			"playId": "polet-kuznechyka-2008",
+			"role": "Маша"
+		},
+		{
+			"year": 2009,
+			"text": "«Ілюзіон», Моллі",
+			"role": "Моллі"
+		},
+		{
+			"year": 2010,
+			"text": "«Собаки Якудза», Кішка",
+			"playId": "sobaky-yakudza-2010",
+			"role": "Кішка"
+		},
+		{
 			"year": 2023,
 			"text": "Посвята в Мистецтво, «Ken & Barbi team», Декорація Barbie",
 			"playId": "posviata-2023",
@@ -35,6 +92,9 @@
 	"masters": [
 		{
 			"id": "svitlana-ryskina"
+		},
+		{
+			"id": "iryna-ulianenko"
 		}
 	],
 	"teachers": [
@@ -54,6 +114,30 @@
 			"id": "iryna-kaplia",
 			"subjects": [
 				"Вокал"
+			]
+		},
+		{
+			"id": "tetiana-isachkina",
+			"subjects": [
+				"Сценічна мова"
+			]
+		},
+		{
+			"id": "iryna-ovcharenko",
+			"subjects": [
+				"Вокал"
+			]
+		},
+		{
+			"id": "svitlana-kyselova",
+			"subjects": [
+				"Теорія музики"
+			]
+		},
+		{
+			"id": "vira-koval",
+			"subjects": [
+				"Рисунок"
 			]
 		}
 	],

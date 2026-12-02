@@ -12,5 +12,9 @@
 	"photo": "/masters/svitlana-kyselova.webp",
 	"category": "accompanists",
 	"roleTitle": "викладачка фортепіано та теорії музики першої категорії, концертмейстер",
+	"subjects": [
+		"Фортепіано",
+		"Теорія музики"
+	],
 	"portrait": "/masters/portraits/svitlana-kyselova.webp"
 }

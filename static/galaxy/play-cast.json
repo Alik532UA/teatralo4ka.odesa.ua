@@ -1810,6 +1810,10 @@
 	"novorichni-pryhody-mashi-ta-viti-2003": [
 		{
 			"graduateId": "alik-zapolnov"
+		},
+		{
+			"graduateId": "daria-dias-valdes-isachkina",
+			"role": "Маша"
 		}
 	],
 	"o-liubvy-y-vechnosty-2016": [
@@ -2161,6 +2165,12 @@
 		{
 			"graduateId": "yelyzaveta-maliuzhenko",
 			"fromRegistry": true
+		}
+	],
+	"polet-kuznechyka-2008": [
+		{
+			"graduateId": "daria-dias-valdes-isachkina",
+			"role": "Маша"
 		}
 	],
 	"posviata-2013": [
@@ -2715,6 +2725,10 @@
 		}
 	],
 	"sobaky-yakudza-2010": [
+		{
+			"graduateId": "daria-dias-valdes-isachkina",
+			"role": "Кішка"
+		},
 		{
 			"graduateId": "marharyta-zhovnenko"
 		}

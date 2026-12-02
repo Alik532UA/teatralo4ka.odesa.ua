@@ -2843,11 +2843,14 @@
 		"masters": [
 			{
 				"id": "svitlana-ryskina"
+			},
+			{
+				"id": "iryna-ulianenko"
 			}
 		],
 		"code": "daria-dias-valdes-isachkina",
-		"playCount": 1,
-		"profileSize": 1287,
+		"playCount": 12,
+		"profileSize": 2947,
 		"teachers": [
 			{
 				"id": "samuil-imas",
@@ -2865,6 +2868,30 @@
 				"id": "iryna-kaplia",
 				"subjects": [
 					"Вокал"
+				]
+			},
+			{
+				"id": "tetiana-isachkina",
+				"subjects": [
+					"Сценічна мова"
+				]
+			},
+			{
+				"id": "iryna-ovcharenko",
+				"subjects": [
+					"Вокал"
+				]
+			},
+			{
+				"id": "svitlana-kyselova",
+				"subjects": [
+					"Теорія музики"
+				]
+			},
+			{
+				"id": "vira-koval",
+				"subjects": [
+					"Рисунок"
 				]
 			}
 		]
