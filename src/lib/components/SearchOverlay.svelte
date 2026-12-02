@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { locale, t } from 'svelte-i18n';
-	import { Search, X, FileText, Newspaper, Sparkles, Users, Compass } from 'lucide-svelte';
+	import { Search, X, Compass } from 'lucide-svelte';
 	import { ui } from '$lib/controllers/ui.svelte';
 	import InputTools from '$lib/components/ui/InputTools.svelte';
-	import { MIN_QUERY_LENGTH, searchEntries, searchKindKey, type SearchEntry, type SearchHit } from '$lib/utils/siteSearch';
+	import SearchHitContent from '$lib/components/SearchHitContent.svelte';
+	import { MIN_QUERY_LENGTH, searchEntries, type SearchEntry, type SearchHit } from '$lib/utils/siteSearch';
 	import { focusTrap } from '$lib/utils/focusTrap';
 
 	/**
@@ -265,18 +266,7 @@
 						onpointerenter={() => (activeIndex = i)}
 						data-testid="search-hit-{hit.kind}-link"
 					>
-						<span class="search__hit-icon" aria-hidden="true">
-							{#if hit.kind === 'news'}<Newspaper size={15} />{:else if hit.kind === 'master' || hit.kind === 'expert' || hit.kind === 'friend'}<Users
-									size={15}
-								/>{:else if hit.kind === 'page'}<FileText size={15} />{:else}<Sparkles size={15} />{/if}
-						</span>
-						<span class="search__hit-body">
-							<span class="search__hit-title">{hit.title}</span>
-							{#if hit.snippet}<span class="search__hit-snippet">{hit.snippet}</span>{/if}
-						</span>
-						<span class="search__hit-kind">
-							{$t(searchKindKey(hit.kind))}
-						</span>
+						<SearchHitContent {hit} {query} />
 					</a>
 				{/each}
 			{/if}
@@ -292,6 +282,17 @@
 				</p>
 			{/if}
 		</div>
+
+		{#if hits.length > 0}
+			<div class="search__footer" aria-hidden="true">
+				<span class="search__hints">
+					<span><kbd class="search__kbd">↑↓</kbd></span>
+					<span><kbd class="search__kbd">↵</kbd></span>
+					<span><kbd class="search__kbd">Esc</kbd></span>
+				</span>
+				<span class="search__count">{hits.length}</span>
+			</div>
+		{/if}
 	</div>
 {/if}
 
@@ -311,24 +312,24 @@
 		top: calc(var(--header-height, 72px) + 12px);
 		left: 50%;
 		transform: translateX(-50%);
-		width: min(640px, calc(100vw - 2rem));
+		width: min(680px, calc(100vw - 2rem));
 		max-height: calc(100dvh - var(--header-height, 72px) - 3rem);
 		display: flex;
 		flex-direction: column;
 		border-radius: 18px;
 		background: var(--bg-card);
 		border: var(--hairline-width) solid var(--border-main);
-		box-shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
+		box-shadow: 0 22px 64px rgba(0, 0, 0, 0.38);
 		overflow: hidden;
 	}
 
 	.search__field {
 		display: flex;
 		align-items: center;
-		gap: 0.6rem;
-		padding: 0.85rem 1rem;
+		gap: 0.65rem;
+		padding: 0.9rem 1.05rem;
 		border-bottom: 1px solid var(--border-main);
-		color: var(--accent-primary);
+		color: var(--accent-text);
 		flex-shrink: 0;
 		transition: border-color var(--transition-base);
 	}
@@ -398,16 +399,16 @@
 
 	.search__results {
 		overflow-y: auto;
-		padding: 0.4rem;
+		padding: 0.5rem;
 		display: flex;
 		flex-direction: column;
-		gap: 0.15rem;
+		gap: 0.25rem;
 	}
 
 	.search__note {
 		margin: 0;
-		padding: 1.1rem 1rem;
-		font-size: 0.88rem;
+		padding: 1.25rem 1rem;
+		font-size: 0.9rem;
 		color: var(--color-muted-text);
 		text-align: center;
 	}
@@ -415,74 +416,54 @@
 	.search__note--quiet {
 		padding: 0.5rem 1rem;
 		font-size: 0.8rem;
-		opacity: 0.7;
+		opacity: 0.75;
 	}
 
 	.search__hit {
 		display: flex;
-		align-items: flex-start;
-		gap: 0.7rem;
+		align-items: center;
+		gap: 0.85rem;
 		width: 100%;
-		padding: 0.65rem 0.85rem;
-		border: none;
+		padding: 0.55rem 0.75rem;
+		border: var(--hairline-width) solid transparent;
 		border-radius: 12px;
 		background: none;
 		color: var(--text-main);
 		font-family: inherit;
 		text-align: left;
+		text-decoration: none;
 		cursor: pointer;
 		flex-shrink: 0;
+		transition: background-color 0.14s ease, border-color 0.14s ease;
 	}
 
+	.search__hit:hover,
 	.search__hit.active {
 		background: color-mix(in srgb, var(--accent-primary), transparent 90%);
+		border-color: color-mix(in srgb, var(--accent-primary), transparent 68%);
 	}
 
-	.search__hit-icon {
-		display: inline-flex;
-		margin-top: 0.15rem;
-		color: var(--accent-primary);
-		opacity: 0.7;
-		flex-shrink: 0;
-	}
-
-	.search__hit-body {
+	.search__footer {
 		display: flex;
-		flex-direction: column;
-		gap: 0.15rem;
-		flex: 1;
-		min-width: 0;
-	}
-
-	.search__hit-title {
-		font-size: 0.92rem;
-		font-weight: 700;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.search__hit-snippet {
-		font-size: 0.8rem;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0.45rem 1rem;
+		border-top: var(--hairline-width) solid var(--border-main);
+		background: color-mix(in srgb, var(--bg-page), transparent 45%);
 		color: var(--color-muted-text);
-		/* Два рядки — далі трикрапка: фрагмент допомагає зорієнтуватися, а не
-		   заміняє саму сторінку. */
-		display: -webkit-box;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
-		-webkit-box-orient: vertical;
-		overflow: hidden;
-	}
-
-	.search__hit-kind {
-		font-size: 0.7rem;
-		font-weight: 700;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		color: var(--color-muted-text);
-		opacity: 0.6;
+		font-size: 0.74rem;
 		flex-shrink: 0;
-		margin-top: 0.2rem;
+	}
+
+	.search__hints {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.search__count {
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
 	}
 
 	@media (max-width: 768px) {
@@ -490,6 +471,10 @@
 			top: 0.75rem;
 			width: calc(100vw - 1.5rem);
 			max-height: calc(100dvh - 1.5rem);
+		}
+
+		.search__footer {
+			display: none;
 		}
 	}
 </style>

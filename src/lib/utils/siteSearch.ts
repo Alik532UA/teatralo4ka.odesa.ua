@@ -45,7 +45,19 @@
  * додав би ваги в бандл шапки, яку платить КОЖНА сторінка сайту.
  */
 
-import { foldLetters } from './searchQuery';
+import { foldLetters, stripHyphens } from './searchQuery';
+import {
+	MIN_QUERY_LENGTH,
+	buildSnippet,
+	findFlexibleMatch,
+	highlightMatchParts,
+	normalize,
+	plainTextFromMarkdown,
+	words,
+	type HighlightPart
+} from './searchHighlight';
+
+export { MIN_QUERY_LENGTH, highlightMatchParts, normalize, plainTextFromMarkdown, type HighlightPart };
 
 /**
  * `galaxy` — усе, що живе в реєстрах розділу випускників: люди, вистави, курси,
@@ -110,6 +122,10 @@ export interface SearchEntry {
 	/** Готова адреса — компонент нічого не доклеює. */
 	href: string;
 	kind: SearchKind;
+	/** Короткий підпис (роль, випуск, роки), коли збіг у назві і фрагмент порожній. */
+	subtitle?: string;
+	/** Готова адреса портрета або мініатюри (якщо є зображення). */
+	avatar?: string;
 	/** Текст для зіставлення: без розмітки, одним рядком. */
 	text: string;
 }
@@ -119,11 +135,6 @@ export interface SearchHit extends SearchEntry {
 	snippet: string;
 	score: number;
 }
-
-/** Скільком символам навколо збігу показуватися у фрагменті. */
-const SNIPPET_RADIUS = 60;
-/** Коротший запит дає надто багато шуму, щоб бути корисним. */
-export const MIN_QUERY_LENGTH = 2;
 
 /**
  * Скільки точних збігів робить пошук одруків непотрібним.
@@ -143,102 +154,43 @@ const ENOUGH_EXACT = 5;
 const MIN_TYPO_WORD = 4;
 
 /**
- * Ваги шарів.
+ * Ваги шарів і пріоритет видів.
  *
- * Розведені на порядок навмисно: перекриття між ними НЕ має бути, бо інакше
- * запис, у якому слова просто розсипані по тексту, міг би обійти запис із
- * точним збігом у назві. Позиція збігу лишається другорядним чинником — вона
- * додає щонайбільше одиницю (`proximity`), тобто впорядковує рівних, а не
- * змагається з шаром.
+ * Розведені так, щоб збіг у назві ЗАВЖДИ важив більше за збіг лише в тексті,
+ * а всередині одного шару пріоритет мав порядок видів (`KIND_PRIORITY`):
+ * спершу викладачі, потім випускники, учні, фахівці, друзі, курси, вистави…
+ * Позиція збігу (`proximity` ≤ 1) та мова інтерфейсу (`langBonus` ≤ 0.1)
+ * впорядковують записи одного й того самого виду.
  */
-const SCORE_PHRASE_TITLE = 300;
-const SCORE_PHRASE_TEXT = 100;
-const SCORE_WORDS_TITLE = 30;
-const SCORE_WORDS_TEXT = 10;
-const SCORE_TYPO_TITLE = 3;
+const SCORE_PHRASE_TITLE = 10_000;
+const SCORE_WORDS_TITLE = 5_000;
+const SCORE_PHRASE_TEXT = 1_000;
+const SCORE_WORDS_TEXT = 500;
+const SCORE_TYPO_TITLE = 200;
 /** Одрук у ТЕКСТІ — найслабший шар: він працює, лише коли решта мовчить. */
-const SCORE_TYPO_TEXT = 1;
+const SCORE_TYPO_TEXT = 10;
 
-/**
- * Зведення до вигляду, у якому порівнюємо.
- *
- * `toLowerCase` для української працює як слід, тож окремої таблиці не треба.
- * А от пробіли згортати обов'язково: у markdown переноси рядків стоять посеред
- * речень, і без цього запит «театральна школа» не знайшов би тексту, де між
- * словами перенос.
- */
-export function normalize(value: string): string {
-	return value.toLowerCase().replace(/\s+/g, ' ').trim();
-}
+const KIND_WEIGHT = 10;
 
-/** Розділові знаки словом не є; апостроф — є, він живе всередині слів. */
-const WORD_SPLIT = /[^\p{L}\p{N}']+/u;
+const KIND_PRIORITY: Record<SearchKind, number> = {
+	master: 13, graduate: 12, student: 11, expert: 10, friend: 9,
+	group: 8, play: 7, festival: 6, institution: 5, theatre: 4,
+	news: 3, page: 2, galaxy: 1
+};
 
-function words(value: string): string[] {
-	return value.split(WORD_SPLIT).filter(Boolean);
-}
-
-/**
- * Markdown у звичайний текст.
- *
- * Тут не потрібен ані `marked`, ані санітизація: результат ніколи не потрапляє
- * в розмітку як HTML, він лише зіставляється і показується як текст. Це і
- * дешевше, і безпечніше — повний рендер сімнадцяти сторінок двома мовами
- * коштував би відчутно, а віддача нульова.
- */
-export function plainTextFromMarkdown(markdown: string): string {
-	return markdown
-		// Блоки коду цілком: у пошуку вони лише шум.
-		.replace(/```[\s\S]*?```/g, ' ')
-		.replace(/`([^`]*)`/g, '$1')
-		// Зображення геть, посилання лишають текст.
-		.replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
-		.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-		// Заголовки, цитати, маркери списків.
-		.replace(/^\s{0,3}#{1,6}\s+/gm, '')
-		.replace(/^\s{0,3}>\s?/gm, '')
-		.replace(/^\s{0,3}[-*+]\s+/gm, '')
-		.replace(/^\s{0,3}\d+\.\s+/gm, '')
-		// Виділення й лінії.
-		.replace(/(\*\*|__|\*|_|~~)/g, '')
-		.replace(/^\s{0,3}([-*_])\s*(\1\s*){2,}$/gm, ' ')
-		// Залишки HTML, які трапляються в markdown.
-		.replace(/<[^>]+>/g, ' ')
-		.replace(/\s+/g, ' ')
-		.trim();
-}
-
-/**
- * Фрагмент навколо збігу, обрізаний по межах слів.
- *
- * Обрізати рівно по `radius` означало б різати слова навпіл — виглядає як
- * помилка, хоч і не є нею.
- */
-function buildSnippet(text: string, at: number, queryLength: number): string {
-	const from = Math.max(0, at - SNIPPET_RADIUS);
-	const to = Math.min(text.length, at + queryLength + SNIPPET_RADIUS);
-
-	let start = from;
-	if (from > 0) {
-		const space = text.indexOf(' ', from);
-		// Зсув до пробілу лише якщо він не перескочив сам збіг.
-		if (space >= 0 && space < at) start = space + 1;
-	}
-
-	let end = to;
-	if (to < text.length) {
-		const space = text.lastIndexOf(' ', to);
-		if (space > at + queryLength) end = space;
-	}
-
-	return `${start > 0 ? '…' : ''}${text.slice(start, end)}${end < text.length ? '…' : ''}`;
+function kindBonus(kind: SearchKind): number {
+	return (KIND_PRIORITY[kind] ?? 0) * KIND_WEIGHT;
 }
 
 interface Prepared {
 	/** Назва у порівнюваному вигляді. */
 	title: string;
+	/** Назва без внутрішніх дефісів. */
+	titleCompact: string;
 	/** Текст у порівнюваному вигляді; ЗАВЖДИ тієї ж довжини, що `display`. */
 	text: string;
+	/** Текст без внутрішніх дефісів. */
+	textCompact: string;
 	/** Текст для показу: пробіли згорнуті, регістр збережений. */
 	display: string;
 	/** Слова назви, у яких є сенс шукати одруку. */
@@ -269,9 +221,12 @@ function prepare(entry: SearchEntry): Prepared {
 
 	const display = entry.text.replace(/\s+/gu, ' ').trim();
 	const title = foldLetters(normalize(entry.title));
+	const text = foldLetters(display);
 	const value: Prepared = {
 		title,
-		text: foldLetters(display),
+		titleCompact: stripHyphens(title),
+		text,
+		textCompact: stripHyphens(text),
 		display,
 		titleWords: words(title).filter((w) => w.length >= MIN_TYPO_WORD),
 		textWords: null
@@ -330,38 +285,57 @@ function oneLetterApart(a: string, b: string): boolean {
  * порядку.
  */
 function exactHit(entry: SearchEntry, q: string, qWords: string[], currentLang?: string): SearchHit | null {
-	const { title, text, display } = prepare(entry);
+	const { title, titleCompact, text, textCompact, display } = prepare(entry);
 
-	const inTitle = title.indexOf(q);
-	const inText = text.indexOf(q);
+	const inTitleMatch = findFlexibleMatch(title, q, titleCompact);
+	const inTextMatch = findFlexibleMatch(text, q, textCompact);
 
-	let score = 0;
+	let score: number;
 	// Позиція для фрагмента: -1 означає «збіг лише в назві».
 	let at = -1;
 	let length = q.length;
+	const kBonus = kindBonus(entry.kind);
 
 	// Назва важить більше: людина шукає сторінку, а не згадку слова в ній.
-	if (inTitle >= 0) score += SCORE_PHRASE_TITLE + proximity(inTitle);
-	if (inText >= 0) {
-		score += SCORE_PHRASE_TEXT + proximity(inText);
-		at = inText;
-	}
-
-	/*
-	 * Слова в будь-якому порядку — коли фрази як цілого немає. «Тункевич Аліса»
-	 * саме такий випадок: обидва слова в назві, просто порядок інший, і точний
-	 * підрядок не знаходив нічого. Порядку слів людина не пам'ятає, і вимагати
-	 * його — вимагати вгадати, як записано в базі.
-	 */
-	if (score === 0) {
+	if (inTitleMatch) {
+		score = SCORE_PHRASE_TITLE + kBonus + proximity(inTitleMatch.index) * 0.9;
+		if (inTextMatch) {
+			score += proximity(inTextMatch.index) * 0.05;
+			at = inTextMatch.index;
+			length = inTextMatch.length;
+		}
+	} else if (inTextMatch) {
+		score = SCORE_PHRASE_TEXT + kBonus + proximity(inTextMatch.index) * 0.9;
+		at = inTextMatch.index;
+		length = inTextMatch.length;
+	} else {
+		/*
+		 * Слова в будь-якому порядку — коли фрази як цілого немає. «Тункевич Аліса»
+		 * саме такий випадок: обидва слова в назві, просто порядок інший, і точний
+		 * підрядок не знаходив нічого. Порядку слів людина не пам'ятає, і вимагати
+		 * його — вимагати вгадати, як записано в базі.
+		 */
 		if (!qWords.length) return null;
-		if (!qWords.every((w) => title.includes(w) || text.includes(w))) return null;
-		score = qWords.every((w) => title.includes(w)) ? SCORE_WORDS_TITLE : SCORE_WORDS_TEXT;
+		const inTitleWord = (w: string) => {
+			const plain = stripHyphens(w);
+			return title.includes(w) || (plain.length >= MIN_QUERY_LENGTH && titleCompact.includes(plain));
+		};
+		const inAnyWord = (w: string) => {
+			const plain = stripHyphens(w);
+			return (
+				title.includes(w) ||
+				text.includes(w) ||
+				(plain.length >= MIN_QUERY_LENGTH && (titleCompact.includes(plain) || textCompact.includes(plain)))
+			);
+		};
+		if (!qWords.every(inAnyWord)) return null;
+		const allInTitle = qWords.every(inTitleWord);
+		score = (allInTitle ? SCORE_WORDS_TITLE : SCORE_WORDS_TEXT) + kBonus;
 		for (const w of qWords) {
-			const found = text.indexOf(w);
-			if (found >= 0) {
-				at = found;
-				length = w.length;
+			const found = findFlexibleMatch(text, w, textCompact);
+			if (found) {
+				at = found.index;
+				length = found.length;
 				break;
 			}
 		}
@@ -411,7 +385,7 @@ function typoHit(
 
 	return {
 		...entry,
-		score: (уТексті ? SCORE_TYPO_TEXT : SCORE_TYPO_TITLE) + langBonus(entry, currentLang),
+		score: (уТексті ? SCORE_TYPO_TEXT : SCORE_TYPO_TITLE) + kindBonus(entry.kind) + langBonus(entry, currentLang),
 		snippet: ''
 	};
 }

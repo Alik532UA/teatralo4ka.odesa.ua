@@ -85,6 +85,13 @@ export function foldLetters(value: string): string {
 	return out;
 }
 
+const INTRA_HYPHEN_RE = /(?<=\S)[-‐‑‒–—]+(?=\S)/gu;
+
+/** Прибирає дефіси всередині слів («Те-Кі-Ла» -> «ТеКіЛа»), не зливаючи сусідні слова через пробіл. */
+export function stripHyphens(value: string): string {
+	return value.replace(INTRA_HYPHEN_RE, '');
+}
+
 /**
  * Чи підходить набір полів запису під запит.
  *
@@ -106,5 +113,10 @@ export function matchesQuery(fields: readonly (string | number | undefined | nul
 	const haystack = foldLetters(
 		normalizeQuery(fields.filter((f) => f !== undefined && f !== null && f !== '').join(' '))
 	);
-	return q.split(' ').every((word) => haystack.includes(word));
+	const compactHaystack = stripHyphens(haystack);
+	return q.split(' ').every((word) => {
+		if (haystack.includes(word)) return true;
+		const plain = stripHyphens(word);
+		return plain.length > 0 && compactHaystack.includes(plain);
+	});
 }

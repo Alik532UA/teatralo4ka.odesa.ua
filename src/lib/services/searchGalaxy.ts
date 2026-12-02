@@ -1,4 +1,11 @@
-import { LINKED_GRADUATES, getGraduationYears, graduateAddress, graduateProfilePath } from '$lib/data/graduates';
+import { asset } from '$app/paths';
+import {
+	LINKED_GRADUATES,
+	getGraduationYears,
+	graduateAddress,
+	graduatePhoto,
+	graduateProfilePath
+} from '$lib/data/graduates';
 import { PLAYS, playPath } from '$lib/data/plays';
 import { GROUPS, groupProfilePath } from '$lib/data/groups';
 import { FESTIVALS, festivalPath } from '$lib/data/festivals';
@@ -6,7 +13,7 @@ import { INSTITUTIONS, institutionPath } from '$lib/data/institutions';
 import { THEATRES, theatrePath } from '$lib/data/theatres';
 import { MASTERS, masterProfilePath } from '$lib/data/masters';
 import { EXPERTS, expertPath } from '$lib/data/experts';
-import { FRIENDS } from '$lib/data/friends';
+import { FRIENDS, FRIENDS_DIR } from '$lib/data/friends';
 import { isMasterListed } from '$lib/config/mastersVisibility';
 import type { SearchEntry } from '$lib/utils/siteSearch';
 
@@ -74,7 +81,7 @@ const ПІДПИС: Record<string, string> = {
 	festivalGuest: 'участь у фестивалі'
 };
 
-/** Рік, майстри й відділення в одному рядку — те, за чим людину шукають. */
+/** Рік, портрет і короткий підпис людини для пошуку. */
 function людина(
 	запис: {
 		name: string;
@@ -83,6 +90,7 @@ function людина(
 		kind?: string;
 		code?: string;
 		slug: string;
+		hasPhoto?: boolean;
 	},
 	підпис: string
 ): SearchEntry {
@@ -93,7 +101,9 @@ function людина(
 		title: запис.name,
 		href: `${graduateProfilePath(graduateAddress(запис))}/`,
 		kind: запис.kind === 'student' ? 'student' : 'graduate',
-		text: `${запис.name} ${рік}`
+		subtitle: рік,
+		avatar: запис.hasPhoto ? graduatePhoto(запис.slug, 96) : undefined,
+		text: рік
 	};
 }
 
@@ -129,19 +139,24 @@ export function galaxyEntries(
 			title: p.title,
 			href: `${playPath(p.id)}/`,
 			kind: 'play',
+			subtitle: [p.year, p.theatreGroup || p.theatreGroupAlt].filter(Boolean).join(' · ') || undefined,
+			avatar: p.photos?.[0] ? asset(p.photos[0]) : undefined,
 			/* Автор і курс тут не прикраса: виставу шукають і за п'єсою, і за
 			   курсом, який її грав. */
-			text: [p.title, p.year, p.author, p.theatreGroup, p.theatreGroupAlt].filter(Boolean).join(' ')
+			text: [p.year, p.author, p.theatreGroup, p.theatreGroupAlt].filter(Boolean).join(' ')
 		});
 	}
 
 	for (const g of GROUPS) {
+		const роки = g.graduationYears?.length ? g.graduationYears.join(', ') : '';
 		out.push({
 			id: `group:${g.slug}`,
 			title: g.name,
 			href: `${groupProfilePath(g.slug)}/`,
 			kind: 'group',
-			text: [g.name, g.abbr, ...(g.graduationYears ?? [])].filter(Boolean).join(' ')
+			subtitle: [g.abbr, роки].filter(Boolean).join(' · ') || undefined,
+			avatar: g.photos?.[0] ? asset(g.photos[0]) : undefined,
+			text: [g.nameEn, g.abbr, ...(g.graduationYears ?? [])].filter(Boolean).join(' ')
 		});
 	}
 
@@ -152,29 +167,34 @@ export function galaxyEntries(
 			title: роки ? `${f.name} (${роки})` : f.name,
 			href: `${festivalPath(f.slug)}/`,
 			kind: 'festival',
-			text: [f.name, f.nameEn, роки, f.city, ...країни(f.countries)].filter(Boolean).join(' ')
+			subtitle: [роки, f.city].filter(Boolean).join(' · ') || undefined,
+			text: [f.nameEn, роки, f.city, ...країни(f.countries)].filter(Boolean).join(' ')
 		});
 	}
 
 	for (const i of INSTITUTIONS) {
+		const full = i.fullName && i.fullName !== i.name ? i.fullName : undefined;
 		out.push({
 			id: `institution:${i.slug}`,
 			title: i.name,
 			href: `${institutionPath(i.slug)}/`,
 			kind: 'institution',
-			text: [i.name, i.fullName, i.city, ...країни(i.countries)].filter(Boolean).join(' ')
+			subtitle: i.city || full,
+			text: [i.fullName, i.city, ...країни(i.countries)].filter(Boolean).join(' ')
 		});
 	}
 
 	for (const t of THEATRES) {
+		const full = t.fullName && t.fullName !== t.name ? t.fullName : undefined;
 		out.push({
 			id: `theatre:${t.slug}`,
 			title: t.name,
 			href: `${theatrePath(t.slug)}/`,
 			kind: 'theatre',
+			subtitle: t.city || full,
 			/* Колишня назва теж у тексті: у шкільних архівах театр згаданий саме
 			   нею, і шукати його будуть так само. */
-			text: [t.name, t.fullName, ...(t.formerNames ?? []), t.city, ...країни(t.countries)]
+			text: [t.fullName, ...(t.formerNames ?? []), t.city, ...країни(t.countries)]
 				.filter(Boolean)
 				.join(' ')
 		});
@@ -193,12 +213,15 @@ export function galaxyEntries(
 	 */
 	for (const m of MASTERS) {
 		if (!isMasterListed(m)) continue;
+		const предмети = m.subjects?.slice(0, 3).join(', ');
 		out.push({
 			id: `master:${m.slug}`,
 			title: m.displayName || m.fullName || m.slug,
 			href: `${masterProfilePath(m.slug)}/`,
 			kind: 'master',
-			text: [m.displayName, m.fullName, m.roleTitle, ...(m.subjects ?? [])]
+			subtitle: [m.roleTitle, предмети].filter(Boolean).join(' · ') || undefined,
+			avatar: m.photo ? asset(m.photo) : undefined,
+			text: [m.fullName, m.displayNameEn, m.fullNameEn, m.roleTitle, ...(m.subjects ?? [])]
 				.filter(Boolean)
 				.join(' ')
 		});
@@ -223,7 +246,9 @@ export function galaxyEntries(
 			title: e.name,
 			href: `${expertPath(e.slug)}/`,
 			kind: 'expert',
-			text: [e.name, e.nameEn, e.city, ...titles, ...fests, ...friendText].filter(Boolean).join(' ')
+			subtitle: [e.city, titles[0] || friend?.role.uk].filter(Boolean).join(' · ') || undefined,
+			avatar: e.photo ? asset(e.photo) : undefined,
+			text: [e.nameEn, e.city, ...titles, ...fests, ...friendText].filter(Boolean).join(' ')
 		});
 	}
 
@@ -239,7 +264,9 @@ export function galaxyEntries(
 			title: f.name,
 			href: '/projects/galaxy-graduates/friends/',
 			kind: 'friend',
-			text: [f.name, f.nameEn, f.role.uk, f.role.en, 'зіркові друзі', 'друг школи'].filter(Boolean).join(' ')
+			subtitle: f.role.uk,
+			avatar: asset(`${FRIENDS_DIR}/${f.slug}-480.webp`),
+			text: [f.nameEn, f.role.uk, f.role.en, 'зіркові друзі', 'друг школи'].filter(Boolean).join(' ')
 		});
 	}
 
@@ -256,7 +283,7 @@ export function galaxyEntries(
 	if (текстАнкет?.size) {
 		for (const запис of out) {
 			const додаток = текстАнкет.get(запис.id);
-			if (додаток) запис.text = `${запис.text} ${додаток}`;
+			if (додаток) запис.text = запис.text ? `${запис.text} · ${додаток}` : додаток;
 		}
 	}
 

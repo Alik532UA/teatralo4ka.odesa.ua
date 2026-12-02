@@ -2,6 +2,7 @@ import { resolve } from '$app/paths';
 import { listPageSlugs, loadPageForSearch } from '$lib/i18n/loader';
 import { SEARCHABLE_PAGES } from '$lib/config/searchablePages';
 import { getArticles } from '$lib/services/articles';
+import { isSafeUrl } from '$lib/utils/safeUrl';
 import { plainTextFromMarkdown, type SearchEntry } from '$lib/utils/siteSearch';
 
 /**
@@ -67,12 +68,15 @@ export async function newsEntries(lang?: 'uk' | 'en'): Promise<SearchEntry[]> {
 
 				// Стаття може бути і markdown, і HTML — знімаємо і те, і те.
 				const body = tr.contentFormat === 'html' ? tr.content : plainTextFromMarkdown(tr.content ?? '');
+				const excerpt = tr.excerpt ? plainTextFromMarkdown(tr.excerpt) : '';
 
 				entries.push({
 					id: `news:${l}:${article.id ?? article.slug ?? tr.title}`,
 					title: tr.title,
 					href: `${resolve('/news/[id]', { id: article.slug || article.id || '' })}/`,
 					kind: 'news',
+					subtitle: excerpt || undefined,
+					avatar: tr.coverUrl && isSafeUrl(tr.coverUrl) ? tr.coverUrl : undefined,
 					text: plainTextFromMarkdown(`${tr.excerpt ?? ''} ${body}`)
 				});
 			}

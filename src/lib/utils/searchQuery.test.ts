@@ -78,4 +78,12 @@ describe('згортання схожих літер', () => {
 		expect(matchesQuery(['Марина Суханова'], 'маріна')).toBe(true);
 		expect(matchesQuery(['Дар’я Гуревич'], "дар'я")).toBe(true);
 	});
+
+	it('знаходить слова з дефісами, навіть якщо шукають без дефіса або через пробіл', () => {
+		expect(matchesQuery(['Те-Кі-Ла'], 'текіла')).toBe(true);
+		expect(matchesQuery(['Те-Кі-Ла'], 'те-кі-ла')).toBe(true);
+		expect(matchesQuery(['Те-Кі-Ла'], 'те кі ла')).toBe(true);
+		expect(matchesQuery(['Мрій-Дім 2012'], 'мрійдім 2012')).toBe(true);
+		expect(matchesQuery(['ТУ-154'], 'ту154')).toBe(true);
+	});
 });

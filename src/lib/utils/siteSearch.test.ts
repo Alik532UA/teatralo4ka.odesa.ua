@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	MIN_QUERY_LENGTH,
+	highlightMatchParts,
 	normalize,
 	plainTextFromMarkdown,
 	searchEntries,
@@ -419,6 +420,84 @@ describe('galaxyEntries: митці та друзі', () => {
 		expect(mriiDim2013).toBeDefined();
 		expect(mriiDim2013?.title).toBe('Мрій-Дім (2013)');
 		expect(mriiDim2013?.kind).toBe('festival');
+	});
+
+	it('повертає аватарки для викладачів, випускників з фото, фахівців, друзів і без дубля імені в тексті', async () => {
+		const { galaxyEntries } = await import('$lib/services/searchGalaxy');
+		const entries = galaxyEntries();
+
+		const isachkina = entries.find((e) => e.id === 'master:tetiana-isachkina');
+		expect(isachkina?.avatar).toBe('/masters/tetiana-isachkina.webp');
+		expect(isachkina?.subtitle).toContain('Акторська майстерність');
+
+		const zapolnov = entries.find((e) => e.id === 'person:alik-zapolnov');
+		expect(zapolnov?.avatar).toBe('/graduates/alik-zapolnov-96.webp');
+		expect(zapolnov?.subtitle).toContain('випуск');
+
+		const barskyi = entries.find((e) => e.id === 'friend:borys-barskyi');
+		expect(barskyi?.avatar).toBe('/friends/borys-barskyi-480.webp');
+	});
+
+	it('при однаковому збігу викладачі вищі за випускників, учнів та інші розділи', () => {
+		const entries: SearchEntry[] = [
+			{ id: 'page:1', title: 'Ісач студія', href: '/p/', kind: 'page', text: 'опис' },
+			{ id: 'play:1', title: 'Ісач вистава', href: '/pl/', kind: 'play', text: '2020' },
+			{ id: 'student:1', title: 'Аліна Ісач', href: '/s/', kind: 'student', text: 'учень школи' },
+			{ id: 'graduate:1', title: 'Аліса Ісач', href: '/g/', kind: 'graduate', text: 'випуск 2022' },
+			{ id: 'master:1', title: 'Тетяна Ісач', href: '/m/', kind: 'master', text: 'викладачка' }
+		];
+
+		const hits = searchEntries(entries, 'Ісач');
+		expect(hits.map((h) => h.kind)).toEqual(['master', 'graduate', 'student', 'play', 'page']);
+	});
+
+	it('за запитом «ісач» у реальних даних першою йде викладачка, далі випускники, потім вистави', async () => {
+		const { galaxyEntries } = await import('$lib/services/searchGalaxy');
+		const hits = searchEntries(galaxyEntries(), 'ісач');
+		expect(hits[0].id).toBe('master:tetiana-isachkina');
+		const firstGrad = hits.findIndex((h) => h.kind === 'graduate');
+		const firstPlay = hits.findIndex((h) => h.kind === 'play');
+		expect(firstGrad).toBeGreaterThan(0);
+		if (firstPlay >= 0) expect(firstPlay).toBeGreaterThan(firstGrad);
+	});
+
+	it('збіг у назві іншого виду все одно вищий за згадку в тексті викладача', () => {
+		const entries: SearchEntry[] = [
+			{ id: 'master:m', title: 'Іван Петренко', href: '/m/', kind: 'master', text: 'режисура казка' },
+			{ id: 'play:p', title: 'Зимова казка', href: '/p/', kind: 'play', text: '2020' }
+		];
+		expect(searchEntries(entries, 'казка').map((h) => h.id)).toEqual(['play:p', 'master:m']);
+	});
+
+	it('не лишає висячого крапкового роздільника перед трикрапкою у фрагменті', () => {
+		const text = `початок ${'слово '.repeat(10)}потрібне ${'слово '.repeat(6)} · кінець`;
+		const [hit] = searchEntries([{ id: 'x', title: 'Тест', href: '/x/', kind: 'page', text }], 'потрібне');
+		expect(hit.snippet).not.toMatch(/·…$/);
+	});
+});
+
+describe('highlightMatchParts', () => {
+	it('підсвічує збіги з урахуванням апострофа та згорнутих літер', () => {
+		expect(highlightMatchParts('Дар’я Гуревич', "дар'я")).toEqual([
+			{ text: 'Дар’я', match: true },
+			{ text: ' Гуревич', match: false }
+		]);
+		expect(highlightMatchParts('Аліса Тункевич', 'Тункевіч')).toEqual([
+			{ text: 'Аліса ', match: false },
+			{ text: 'Тункевич', match: true }
+		]);
+		expect(highlightMatchParts('гр. «Те-Кі-Ла»', 'текіла')).toEqual([
+			{ text: 'гр. «', match: false },
+			{ text: 'Те-Кі-Ла', match: true },
+			{ text: '»', match: false }
+		]);
+	});
+
+	it('знаходить групи та назви з дефісами, навіть якщо шукають без дефіса («текіла» -> «Те-Кі-Ла»)', async () => {
+		const { galaxyEntries } = await import('$lib/services/searchGalaxy');
+		const hits = searchEntries(galaxyEntries(), 'текіла');
+		expect(hits.some((h) => h.id === 'group:te-ki-la')).toBe(true);
+		expect(hits[0].title).toContain('Те-Кі-Ла');
 	});
 });
 
