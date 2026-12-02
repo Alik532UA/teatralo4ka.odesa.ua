@@ -8,8 +8,8 @@ export const SUBMISSION_DEPARTMENT_LABELS: Record<SubmissionDepartment, string> 
 	vocal: 'Вокальне'
 };
 
-export function formatSubmissionDate(raw: unknown): string {
-	if (!raw) return '';
+function parseSubmissionDate(raw: unknown): Date | null {
+	if (!raw) return null;
 	let date: Date | null = null;
 	if (raw instanceof Date) {
 		date = raw;
@@ -18,7 +18,19 @@ export function formatSubmissionDate(raw: unknown): string {
 	} else if (typeof raw === 'object' && raw !== null && 'seconds' in raw && typeof (raw as { seconds: unknown }).seconds === 'number') {
 		date = new Date((raw as { seconds: number }).seconds * 1000);
 	}
-	if (!date || Number.isNaN(date.getTime())) return '';
+	return date && !Number.isNaN(date.getTime()) ? date : null;
+}
+
+export function formatSubmissionIsoDate(raw: unknown): string | undefined {
+	const d = parseSubmissionDate(raw);
+	if (!d) return undefined;
+	const p = (n: number) => String(n).padStart(2, '0');
+	return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+export function formatSubmissionDate(raw: unknown): string {
+	const date = parseSubmissionDate(raw);
+	if (!date) return '';
 	return date.toLocaleString('uk-UA', {
 		day: '2-digit',
 		month: '2-digit',
@@ -208,6 +220,7 @@ export function formatSubmissionAsProfileJson(data: GraduateSubmission): string 
 		return true;
 	});
 
+	const submittedAt = formatSubmissionIsoDate(data.createdAt);
 	const profile = {
 		id,
 		slug,
@@ -235,7 +248,8 @@ export function formatSubmissionAsProfileJson(data: GraduateSubmission): string 
 					})
 				}
 			: {}),
-		...(unlinkedGroups.length > 0 ? { unlinkedGroups } : {})
+		...(unlinkedGroups.length > 0 ? { unlinkedGroups } : {}),
+		...(submittedAt ? { submittedAt } : {})
 	};
 
 	return JSON.stringify(profile, null, '\t');

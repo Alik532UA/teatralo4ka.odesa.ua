@@ -1,0 +1,1282 @@
+[
+	{
+		"graduateId": "nataliia-voroniuk",
+		"slug": "nataliia-voroniuk",
+		"name": "Наталія Воронюк",
+		"variant": "graduate",
+		"graduationYear": 2005,
+		"submittedAt": "2026-11-30T18:18:07",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "diana-domanska",
+		"slug": "qirwu",
+		"name": "Діана Доманська",
+		"variant": "graduate",
+		"graduationYear": 2026,
+		"submittedAt": "2026-11-30T15:08:10",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "yeva-kosoy",
+		"slug": "yeva-kosoy",
+		"name": "Єва Косой",
+		"variant": "graduate",
+		"graduationYear": 2026,
+		"submittedAt": "2026-11-30T12:39:41",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "pavlo-maksymov",
+		"slug": "obezuanka",
+		"name": "Павло Максимов",
+		"variant": "graduate",
+		"graduationYear": 2026,
+		"submittedAt": "2026-11-30T00:49:34",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "yuliana-tymonova",
+		"slug": "ylcchk",
+		"name": "Юліана Тимонова",
+		"variant": "graduate",
+		"graduationYear": 2026,
+		"submittedAt": "2026-11-30T00:39:42",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "kateryna-moliboha",
+		"slug": "kateryna-moliboha",
+		"name": "Катрена Молібога",
+		"variant": "graduate",
+		"graduationYear": 2022,
+		"submittedAt": "2026-11-29T15:15:15",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "danylo-tomachynskyi",
+		"slug": "danio",
+		"name": "Даніїл Томачинський",
+		"variant": "graduate",
+		"graduationYear": 2018,
+		"submittedAt": "2026-11-28T17:04:44",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "mariia-beluhina",
+		"slug": "pocherkdushi",
+		"name": "Марія Белугіна",
+		"variant": "graduate",
+		"graduationYear": 2022,
+		"submittedAt": "2026-11-28T16:02:30",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "viktor-furdui",
+		"slug": "viktor-furdui",
+		"name": "Віктор Фурдуй",
+		"variant": "graduate",
+		"graduationYear": 2006,
+		"submittedAt": "2026-11-28T12:44:09",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "yevheniia-burian",
+		"slug": "ivanovna",
+		"name": "Євгенія Бур'ян",
+		"variant": "graduate",
+		"graduationYear": 2018,
+		"submittedAt": "2026-11-27T11:08:34",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "zlata-stoyanova",
+		"slug": "zlatochka",
+		"name": "Злата Стоянова",
+		"variant": "graduate",
+		"graduationYear": 2026,
+		"submittedAt": "2026-11-26T22:02:07",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "mila-adamyan",
+		"slug": "milaadam",
+		"name": "Міла Адамян",
+		"variant": "graduate",
+		"graduationYear": 2026,
+		"submittedAt": "2026-11-26T17:37:18",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "marharyta-reznik",
+		"slug": "margarita",
+		"name": "Маргарита Резнік",
+		"variant": "graduate",
+		"graduationYear": 2026,
+		"submittedAt": "2026-11-26T16:40:29",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "yevachkey",
+		"slug": "yevachkey",
+		"name": "Єва Шестака",
+		"variant": "student",
+		"graduationYear": null,
+		"submittedAt": "2026-11-13T11:06:23",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "alina-halach",
+		"slug": "alina-halach",
+		"name": "Аліна Галач",
+		"variant": "graduate",
+		"graduationYear": 2026,
+		"submittedAt": "2026-10-21T11:10:08",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "kyrylo-stoianov",
+		"slug": "kyrylo-stoianov",
+		"name": "Кирило Стоянов",
+		"variant": "graduate",
+		"graduationYear": 2004,
+		"submittedAt": "2026-10-18T12:57:20",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "sofiia-podiakova",
+		"slug": "sofiia-podiakova",
+		"name": "Софія Подьякова",
+		"variant": "student",
+		"graduationYear": null,
+		"submittedAt": "2026-10-15T11:49:40",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "marharet-tsypynska",
+		"slug": "blackwhite_maggie",
+		"name": "Маргарет Ципинська",
+		"variant": "graduate",
+		"graduationYear": 2017,
+		"submittedAt": "2026-10-13T11:11:53",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "daria-sonhorova",
+		"slug": "behideki",
+		"name": "Дар’я Сонгорова",
+		"variant": "graduate",
+		"graduationYear": 2024,
+		"submittedAt": "2026-10-09T16:48:46",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "yeva-reznik",
+		"slug": "yeva-reznik",
+		"name": "Єва Резнік",
+		"variant": "graduate",
+		"graduationYear": 2024,
+		"submittedAt": "2026-10-08T15:53:06",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "alina-demediuk",
+		"slug": "alina-demediuk",
+		"name": "Аліна Демедюк",
+		"variant": "graduate",
+		"graduationYear": 2025,
+		"submittedAt": "2026-10-06T23:42:14",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "kateryna-kolomiets",
+		"slug": "kolomiiets",
+		"name": "Катерина Коломієць",
+		"variant": "graduate",
+		"graduationYear": 2013,
+		"submittedAt": "2026-10-04T23:53:50",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "marta-smerechynska",
+		"slug": "marta-smerechynska",
+		"name": "Марта Смеречинська",
+		"variant": "graduate",
+		"graduationYear": 2014,
+		"submittedAt": "2026-09-19T12:42:56",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "yelyzaveta-maliuzhenko",
+		"slug": "lizkashyrokova",
+		"name": "Єлизавета Широкова (Малюженко)",
+		"variant": "graduate",
+		"graduationYear": 2023,
+		"submittedAt": "2026-09-18T20:33:51",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "anastasiia-ivanova",
+		"slug": "anastasiia-ivanova",
+		"name": "Анастасія Іванова",
+		"variant": "graduate",
+		"graduationYear": 2026,
+		"submittedAt": "2026-09-18T10:38:43",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "liora-kazatsker",
+		"slug": "liorka",
+		"name": "Ліора Казацкер",
+		"variant": "graduate",
+		"graduationYear": 2026,
+		"submittedAt": "2026-09-15T14:42:03",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "nikol-onyshchenko",
+		"slug": "nikolmett",
+		"name": "Ніколь Онищенко",
+		"variant": "graduate",
+		"graduationYear": 2026,
+		"submittedAt": "2026-09-10T12:11:59",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "anastasiia-moldovanu",
+		"slug": "anastasiia-moldovanu",
+		"name": "Анастасія Молдовану",
+		"variant": "graduate",
+		"graduationYear": 2021,
+		"submittedAt": "2026-09-08T12:49:30",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "anna-hrave",
+		"slug": "anna-hrave",
+		"name": "Анна Граве",
+		"variant": "graduate",
+		"graduationYear": 2021,
+		"submittedAt": "2026-09-07T20:51:21",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "marharyta-zhovnenko",
+		"slug": "margotcine",
+		"name": "Маргарита Жовненко",
+		"variant": "graduate",
+		"graduationYear": 2010,
+		"submittedAt": "2026-09-07T12:55:17",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "yeva-horokhova",
+		"slug": "gorohova",
+		"name": "Єва Горохова",
+		"variant": "graduate",
+		"graduationYear": 2026,
+		"submittedAt": "2026-09-06T23:17:58",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "alla-brynza",
+		"slug": "al_bryn",
+		"name": "Алла Бринза",
+		"variant": "graduate",
+		"graduationYear": 2015,
+		"submittedAt": "2026-08-31T17:48:33",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "roman-arabadzhi",
+		"slug": "reverenciel",
+		"name": "Роман Арабаджі",
+		"variant": "graduate",
+		"graduationYear": 2019,
+		"submittedAt": "2026-08-31T14:46:45",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "violetta-nezvinska",
+		"slug": "violetta-nezvinska",
+		"name": "Віолетта Незвінська",
+		"variant": "graduate",
+		"graduationYear": 2025,
+		"submittedAt": "2026-08-31T12:58:22",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "sofia-chernova",
+		"slug": "Sofia-Chernova",
+		"name": "Соф’я Чернова",
+		"variant": "graduate",
+		"graduationYear": 2025,
+		"submittedAt": "2026-08-29T17:38:50",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "sofiya-rudenko",
+		"slug": "somnicka",
+		"name": "Софія Руденко",
+		"variant": "graduate",
+		"graduationYear": 2026,
+		"submittedAt": "2026-08-29T06:08:23",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "vitalina-larionova",
+		"slug": "Vitalina",
+		"name": "Віталіна Ларіонова",
+		"variant": "graduate",
+		"graduationYear": 2026,
+		"submittedAt": "2026-08-28T20:26:13",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "oleksandra-karachevska",
+		"slug": "karachevskasasha",
+		"name": "Олександра Карачевська",
+		"variant": "graduate",
+		"graduationYear": 2026,
+		"submittedAt": "2026-08-28T20:09:36",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "ivan-pitel",
+		"slug": "vnpitel",
+		"name": "Іван Пітель",
+		"variant": "graduate",
+		"graduationYear": 2026,
+		"submittedAt": "2026-08-28T19:16:14",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "kateryna-nesterenko",
+		"slug": "deva144p",
+		"name": "Катерина Нестеренко",
+		"variant": "graduate",
+		"graduationYear": 2026,
+		"submittedAt": "2026-08-28T19:15:27",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "daria-kristiian",
+		"slug": "daria-kristiian",
+		"name": "Дар’я Яновська (Крістіян)",
+		"variant": "graduate",
+		"graduationYear": 2025,
+		"submittedAt": "2026-08-28T18:48:03",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "albina-abuladze",
+		"slug": "albinaabuladze",
+		"name": "Альбіна Абуладзе",
+		"variant": "graduate",
+		"graduationYear": 2026,
+		"submittedAt": "2026-08-19T10:18:38",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "olena-machtakova",
+		"slug": "odessitkavmonreale",
+		"name": "Олена Мачтакова",
+		"variant": "graduate",
+		"graduationYear": 2000,
+		"submittedAt": "2026-02-24T03:06:32",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "mariia-mandriesk",
+		"slug": "mandresssk",
+		"name": "Марія Мандрєск",
+		"variant": "graduate",
+		"graduationYear": 2025,
+		"submittedAt": "2025-06-10T16:35:12",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "sofiia-skuratovych",
+		"slug": "Sofiya-Skuratovych",
+		"name": "Софія Скуратович",
+		"variant": "graduate",
+		"graduationYear": 2025,
+		"submittedAt": "2025-06-10T16:04:46",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "yan-slobodeniuk",
+		"slug": "Yanslobodenyuk",
+		"name": "Ян Слободенюк",
+		"variant": "graduate",
+		"graduationYear": 2024,
+		"submittedAt": "2025-06-10T13:09:11",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "liubov-prepodobna",
+		"slug": "basha",
+		"name": "Любов Преподобна",
+		"variant": "graduate",
+		"graduationYear": 2025,
+		"submittedAt": "2025-06-07T23:44:24",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "valeriia-burian",
+		"slug": "leraburian",
+		"name": "Валерія Бурʼян",
+		"variant": "graduate",
+		"graduationYear": 2025,
+		"submittedAt": "2025-06-07T22:47:11",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "kateryna-muntian",
+		"slug": "Kateryna-Muntian",
+		"name": "Катерина Мунтян",
+		"variant": "graduate",
+		"graduationYear": 2025,
+		"submittedAt": "2025-06-07T22:15:00",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "liubov-prepodobna",
+		"slug": "basha",
+		"name": "Любов Преподобна",
+		"variant": "graduate",
+		"graduationYear": 2025,
+		"submittedAt": "2025-06-07T21:53:46",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "erika-chichasova",
+		"slug": "ri2be",
+		"name": "Еріка Чічасова",
+		"variant": "graduate",
+		"graduationYear": 2025,
+		"submittedAt": "2025-06-07T21:46:51",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "khrystia-oslavska",
+		"slug": "karakulya",
+		"name": "Христина Ославська",
+		"variant": "graduate",
+		"graduationYear": 2025,
+		"submittedAt": "2025-06-07T21:30:21",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "sofia-chernova",
+		"slug": "Sofia-Chernova",
+		"name": "Соф’я Чернова",
+		"variant": "graduate",
+		"graduationYear": 2025,
+		"submittedAt": "2025-06-07T20:27:19",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "valeriia-babenko",
+		"slug": "Valeriia",
+		"name": "Валерія Бабенко",
+		"variant": "graduate",
+		"graduationYear": 2025,
+		"submittedAt": "2025-06-07T20:16:01",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "bohdana-dymchenko",
+		"slug": "Dana",
+		"name": "Богдана Димченко",
+		"variant": "graduate",
+		"graduationYear": 2024,
+		"submittedAt": "2025-05-22T23:41:36",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "nadiia-hasynets",
+		"slug": "Nadiia-Hasynets",
+		"name": "Надія Гасинець",
+		"variant": "graduate",
+		"graduationYear": 2024,
+		"submittedAt": "2024-10-29T12:30:14",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "halaida-oleksandra",
+		"slug": "sjsjduxuh",
+		"name": "Олександра Галайда",
+		"variant": "graduate",
+		"graduationYear": 2024,
+		"submittedAt": "2024-06-17T20:39:02",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "taisiia-ruseskul",
+		"slug": "taisiia-ruseskul",
+		"name": "Таїсія Русескул",
+		"variant": "graduate",
+		"graduationYear": 2024,
+		"submittedAt": "2024-06-11T12:43:45",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "sonia-makhnovska",
+		"slug": "sonia-makhnovska",
+		"name": "Соня Махновська",
+		"variant": "graduate",
+		"graduationYear": 2024,
+		"submittedAt": "2024-06-11T11:42:09",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "karyna-kaminieva",
+		"slug": "kamywek_",
+		"name": "Карина Камінєва",
+		"variant": "graduate",
+		"graduationYear": 2024,
+		"submittedAt": "2024-06-10T21:09:59",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "karyna-sharkova",
+		"slug": "karyna-sharkova",
+		"name": "Карина Шаркова",
+		"variant": "graduate",
+		"graduationYear": 2024,
+		"submittedAt": "2024-06-10T19:58:19",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "mariia-mahdalina-matvieieva",
+		"slug": "mariia-mahdalina-matvieieva",
+		"name": "Марія Магдаліна Матвєєва",
+		"variant": "graduate",
+		"graduationYear": 2024,
+		"submittedAt": "2024-06-10T13:02:34",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "maryna-kravchuk",
+		"slug": "maryna-kravchuk",
+		"name": "Марина Кравчук",
+		"variant": "graduate",
+		"graduationYear": 2023,
+		"submittedAt": "2023-08-14T21:43:55",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "kateryna-poltavtseva",
+		"slug": "kateryna-poltavtseva",
+		"name": "Катерина Полтавцева",
+		"variant": "graduate",
+		"graduationYear": 2023,
+		"submittedAt": "2023-06-26T23:27:32",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "milena-binkovska",
+		"slug": "milena-binkovska",
+		"name": "Мілена Біньковська",
+		"variant": "graduate",
+		"graduationYear": 2023,
+		"submittedAt": "2023-06-25T13:58:11",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "dovhan-daria",
+		"slug": "dovhan-daria",
+		"name": "Дар'я Довган",
+		"variant": "graduate",
+		"graduationYear": 2023,
+		"submittedAt": "2023-06-25T13:54:08",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "daria-rybalchenko",
+		"slug": "daria-rybalchenko",
+		"name": "Дар'я Рибальченко",
+		"variant": "graduate",
+		"graduationYear": 2021,
+		"submittedAt": "2023-06-24T21:39:54",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "daria-terzi",
+		"slug": "daria-terzi",
+		"name": "Дар'я Терзі",
+		"variant": "graduate",
+		"graduationYear": 2023,
+		"submittedAt": "2023-06-22T14:22:10",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "oleh-vizitiei",
+		"slug": "oleh-vizitiei",
+		"name": "Олег Візітєй",
+		"variant": "graduate",
+		"graduationYear": 2023,
+		"submittedAt": "2023-06-22T14:18:53",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "alona-kozlova",
+		"slug": "alona-kozlova",
+		"name": "Альона Козлова",
+		"variant": "graduate",
+		"graduationYear": 2018,
+		"submittedAt": "2022-10-23T19:06:58",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "kristina-slivka-spivak",
+		"slug": "kristina-slivka-spivak",
+		"name": "Крістіна Слівка (Співак)",
+		"variant": "graduate",
+		"graduationYear": 2012,
+		"submittedAt": "2022-08-19T13:30:48",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "anna-rodonaia",
+		"slug": "anna-rodonaia",
+		"name": "Анна Родоная",
+		"variant": "graduate",
+		"graduationYear": 2015,
+		"submittedAt": "2021-12-14T23:07:27",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "kyrylo-karacheban",
+		"slug": "kyrylo-karacheban",
+		"name": "Кирило Карачебан",
+		"variant": "graduate",
+		"graduationYear": 2017,
+		"submittedAt": "2021-12-13T15:16:17",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "kulish-mariia",
+		"slug": "kulish-mariia",
+		"name": "Марія Куліш",
+		"variant": "graduate",
+		"graduationYear": 2020,
+		"submittedAt": "2021-12-10T23:43:00",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "anastasiia-lutaienko",
+		"slug": "anastasiia-lutaienko",
+		"name": "Анастасія Лутаєнко",
+		"variant": "graduate",
+		"graduationYear": 2004,
+		"submittedAt": "2021-12-09T13:41:02",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "olena-mrost",
+		"slug": "olena-mrost",
+		"name": "Олена Мрост",
+		"variant": "graduate",
+		"graduationYear": 2011,
+		"submittedAt": "2021-12-05T05:21:51",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "olha-poliakova",
+		"slug": "olha-poliakova",
+		"name": "Ольга Полякова",
+		"variant": "graduate",
+		"graduationYear": 1998,
+		"submittedAt": "2021-12-03T11:38:27",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "yelyzaveta-kolesnichenko",
+		"slug": "yelyzaveta-kolesnichenko",
+		"name": "Єлизавета Колесніченко",
+		"variant": "graduate",
+		"graduationYear": 1998,
+		"submittedAt": "2021-12-03T09:52:53",
+		"source": "forms",
+		"hasProfile": false
+	},
+	{
+		"graduateId": "anna-rusieva",
+		"slug": "anna-rusieva",
+		"name": "Анна Русєва",
+		"variant": "graduate",
+		"graduationYear": 2009,
+		"submittedAt": "2021-12-03T00:22:57",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "olena-dzneladze",
+		"slug": "olena-dzneladze",
+		"name": "Олена Дзнеладзе",
+		"variant": "graduate",
+		"graduationYear": 2002,
+		"submittedAt": "2021-12-02T23:10:52",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "olena-dzneladze",
+		"slug": "olena-dzneladze",
+		"name": "Олена Дзнеладзе",
+		"variant": "graduate",
+		"graduationYear": 2002,
+		"submittedAt": "2021-12-02T22:01:16",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "anastasiia-chalchynska",
+		"slug": "anastasiia-chalchynska",
+		"name": "Анастасія Чалчинська",
+		"variant": "graduate",
+		"graduationYear": 2014,
+		"submittedAt": "2021-12-02T15:03:41",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "taras-opryshko",
+		"slug": "taras-opryshko",
+		"name": "Тарас Опришко",
+		"variant": "graduate",
+		"graduationYear": 2010,
+		"submittedAt": "2021-12-02T14:43:49",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "anastasiia-ihnatovych",
+		"slug": "anastasiia-ihnatovych",
+		"name": "Анастасія Ігнатович",
+		"variant": "graduate",
+		"graduationYear": 2018,
+		"submittedAt": "2021-12-02T13:36:21",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "alla-kolesnyk",
+		"slug": "alla-kolesnyk",
+		"name": "Алла Колесник (Вішневська)",
+		"variant": "graduate",
+		"graduationYear": 2008,
+		"submittedAt": "2021-12-02T13:01:09",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "dar-ia-hurevych",
+		"slug": "dar-ia-hurevych",
+		"name": "Дар’я Гуревич",
+		"variant": "graduate",
+		"graduationYear": 2020,
+		"submittedAt": "2021-12-02T12:36:01",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "yevhen-lysenko",
+		"slug": "yevhen-lysenko",
+		"name": "Євген Лисенко",
+		"variant": "graduate",
+		"graduationYear": 2018,
+		"submittedAt": "2021-12-02T10:20:48",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "daria-rybalchenko",
+		"slug": "daria-rybalchenko",
+		"name": "Дар'я Рибальченко",
+		"variant": "graduate",
+		"graduationYear": 2021,
+		"submittedAt": "2021-12-01T17:30:37",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "heorhii-topor",
+		"slug": "heorhii-topor",
+		"name": "Георгій Топор",
+		"variant": "graduate",
+		"graduationYear": 2020,
+		"submittedAt": "2021-12-01T00:59:36",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "mariia-mykhailova-didenko",
+		"slug": "mariia-mykhailova-didenko",
+		"name": "Марія Михайлова (Діденко)",
+		"variant": "graduate",
+		"graduationYear": 2012,
+		"submittedAt": "2021-11-30T21:19:03",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "oleksandra-chuprina",
+		"slug": "oleksandra-chuprina",
+		"name": "Олександра Чупріна",
+		"variant": "graduate",
+		"graduationYear": 2011,
+		"submittedAt": "2021-11-30T18:06:16",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "dariia-kulish",
+		"slug": "dariia-kulish",
+		"name": "Дарія Куліш",
+		"variant": "graduate",
+		"graduationYear": 2014,
+		"submittedAt": "2021-11-30T14:04:40",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "alona-kozlova",
+		"slug": "alona-kozlova",
+		"name": "Альона Козлова",
+		"variant": "graduate",
+		"graduationYear": 2018,
+		"submittedAt": "2021-11-30T13:58:34",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "yuliana-klymenko",
+		"slug": "yuliana-klymenko",
+		"name": "Юліана Клименко",
+		"variant": "graduate",
+		"graduationYear": 2017,
+		"submittedAt": "2021-11-30T11:47:43",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "mykhailo-haniev",
+		"slug": "mykhailo-haniev",
+		"name": "Михайло Ганєв",
+		"variant": "graduate",
+		"graduationYear": 2017,
+		"submittedAt": "2021-11-29T17:15:42",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "sofiia-holub",
+		"slug": "sofiia-holub",
+		"name": "Софія Голуб",
+		"variant": "graduate",
+		"graduationYear": 2021,
+		"submittedAt": "2021-11-29T00:22:20",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "daniela-rybalchenko",
+		"slug": "daniela-rybalchenko",
+		"name": "Даніела Рибальченко",
+		"variant": "graduate",
+		"graduationYear": 2020,
+		"submittedAt": "2021-11-25T23:02:37",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "anisiia-stasevych",
+		"slug": "anisiia-stasevych",
+		"name": "Анісія Стасевич",
+		"variant": "graduate",
+		"graduationYear": 2011,
+		"submittedAt": "2021-11-25T16:26:05",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "artem-starshov",
+		"slug": "artem-starshov",
+		"name": "Артем Старшов",
+		"variant": "graduate",
+		"graduationYear": 2014,
+		"submittedAt": "2021-11-24T16:27:57",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "ihor-rozvodiuk",
+		"slug": "ihor-rozvodiuk",
+		"name": "Ігор Розводюк",
+		"variant": "graduate",
+		"graduationYear": 2009,
+		"submittedAt": "2021-11-23T21:43:23",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "tetiana-dudush-polishchuk",
+		"slug": "tetiana-dudush-polishchuk",
+		"name": "Тетяна Дудуш (Поліщук)",
+		"variant": "graduate",
+		"graduationYear": 2005,
+		"submittedAt": "2021-11-23T11:37:14",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "zlata-skalska",
+		"slug": "zlata-skalska",
+		"name": "Злата Скальська",
+		"variant": "graduate",
+		"graduationYear": 2002,
+		"submittedAt": "2021-11-23T11:18:39",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "tetiana-kamelevska",
+		"slug": "tetiana-kamelevska",
+		"name": "Тетяна Камелевська",
+		"variant": "graduate",
+		"graduationYear": 2011,
+		"submittedAt": "2021-11-22T20:51:46",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "liliia-halosa",
+		"slug": "liliia-halosa",
+		"name": "Лілія Гальоса",
+		"variant": "graduate",
+		"graduationYear": 2011,
+		"submittedAt": "2021-11-22T18:09:32",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "kyryll-chekanov",
+		"slug": "kyryll-chekanov",
+		"name": "Кирило Чеканов",
+		"variant": "graduate",
+		"graduationYear": 2002,
+		"submittedAt": "2021-11-22T15:36:10",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "kateryna-kudlach",
+		"slug": "kateryna-kudlach",
+		"name": "Катерина Кудлач",
+		"variant": "graduate",
+		"graduationYear": 2015,
+		"submittedAt": "2021-11-22T14:04:31",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "daiana-ponomarenko",
+		"slug": "daiana-ponomarenko",
+		"name": "Даяна Пономаренко",
+		"variant": "graduate",
+		"graduationYear": 2018,
+		"submittedAt": "2021-11-21T09:08:16",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "daria-dias-valdes-isachkina",
+		"slug": "daria-dias-valdes-isachkina",
+		"name": "Дар’я Діас Валдес (Ісачкіна)",
+		"variant": "graduate",
+		"graduationYear": 2010,
+		"submittedAt": "2021-11-20T21:55:13",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "anton-babich",
+		"slug": "anton-babich",
+		"name": "Антон Бабич",
+		"variant": "graduate",
+		"graduationYear": 2017,
+		"submittedAt": "2021-11-20T20:33:04",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "anfisa-lazebna",
+		"slug": "anfisa-lazebna",
+		"name": "Анфіса Лазебна",
+		"variant": "graduate",
+		"graduationYear": 2018,
+		"submittedAt": "2021-11-20T19:08:09",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "mariia-tkach-lysa",
+		"slug": "mariia-tkach-lysa",
+		"name": "Марія Ткач (Лиса)",
+		"variant": "graduate",
+		"graduationYear": 2009,
+		"submittedAt": "2021-11-20T15:54:26",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "nadiia-rybakova",
+		"slug": "nadiia-rybakova",
+		"name": "Надія Рибакова",
+		"variant": "graduate",
+		"graduationYear": 1998,
+		"submittedAt": "2021-11-20T15:45:57",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "maryna-perehud",
+		"slug": "maryna-perehud",
+		"name": "Марія Перегуд",
+		"variant": "graduate",
+		"graduationYear": 2008,
+		"submittedAt": "2021-11-20T09:13:56",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "alla-khaiut",
+		"slug": "alla-khaiut",
+		"name": "Алла Хают",
+		"variant": "graduate",
+		"graduationYear": 2013,
+		"submittedAt": "2021-11-20T01:48:03",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "mariia-tkach-lysa",
+		"slug": "mariia-tkach-lysa",
+		"name": "Марія Ткач (Лиса)",
+		"variant": "graduate",
+		"graduationYear": 2009,
+		"submittedAt": "2021-11-19T23:26:24",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "nadiia-rybakova",
+		"slug": "nadiia-rybakova",
+		"name": "Надія Рибакова",
+		"variant": "graduate",
+		"graduationYear": 1998,
+		"submittedAt": "2021-11-19T15:24:16",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "anastasiia-fishchenko",
+		"slug": "anastasiia-fishchenko",
+		"name": "Анастасія Фіщенко",
+		"variant": "graduate",
+		"graduationYear": 2018,
+		"submittedAt": "2021-11-19T08:08:55",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "viktoriia-dolhozhyv",
+		"slug": "viktoriia-dolhozhyv",
+		"name": "Вікторія Долгожив",
+		"variant": "graduate",
+		"graduationYear": 2007,
+		"submittedAt": "2021-11-19T00:17:14",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "dmytro-rozumenko",
+		"slug": "dmytro-rozumenko",
+		"name": "Дмитро Разуменко",
+		"variant": "graduate",
+		"graduationYear": 2012,
+		"submittedAt": "2021-11-18T19:47:12",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "vadym-krusser",
+		"slug": "vadym-krusser",
+		"name": "Вадим Круссер",
+		"variant": "graduate",
+		"graduationYear": 2005,
+		"submittedAt": "2021-11-18T18:57:35",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "myroslava-tkach",
+		"slug": "myroslava-tkach",
+		"name": "Мирослава Ткач",
+		"variant": "graduate",
+		"graduationYear": 2020,
+		"submittedAt": "2021-11-18T18:23:56",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "artem-suvorov",
+		"slug": "artem-suvorov",
+		"name": "Артем Суворов",
+		"variant": "graduate",
+		"graduationYear": 2018,
+		"submittedAt": "2021-11-18T17:26:21",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "dariia-didenko",
+		"slug": "dariia-didenko",
+		"name": "Дарія Діденко",
+		"variant": "graduate",
+		"graduationYear": 2012,
+		"submittedAt": "2021-11-18T15:10:12",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "oleksandra-indichanska-morozova",
+		"slug": "oleksandra-indichanska-morozova",
+		"name": "Олександра Індічанська (Морозова)",
+		"variant": "graduate",
+		"graduationYear": 2012,
+		"submittedAt": "2021-11-18T14:49:30",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "maryna-sukhanova",
+		"slug": "maryna-sukhanova",
+		"name": "Марина Суханова",
+		"variant": "graduate",
+		"graduationYear": 2013,
+		"submittedAt": "2021-11-18T14:19:33",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "alina-burdeina",
+		"slug": "alina-burdeina",
+		"name": "Аліна Бурдейна",
+		"variant": "graduate",
+		"graduationYear": 2019,
+		"submittedAt": "2021-11-17T18:09:33",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "volodymyr-chalchynskyi",
+		"slug": "volodymyr-chalchynskyi",
+		"name": "Володимир Чалчинський",
+		"variant": "graduate",
+		"graduationYear": 2012,
+		"submittedAt": "2021-11-17T12:09:26",
+		"source": "forms",
+		"hasProfile": true
+	},
+	{
+		"graduateId": "polina-hedzenko",
+		"slug": "polina-hedzenko",
+		"name": "Поліна Гедзенко",
+		"variant": "graduate",
+		"graduationYear": 2015,
+		"submittedAt": "2021-11-17T12:07:16",
+		"source": "forms",
+		"hasProfile": true
+	}
+]

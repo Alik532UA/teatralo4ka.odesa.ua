@@ -448,6 +448,10 @@ export interface GraduateProfile {
 	festivals: string[];
 	duringStudies: string | null;
 	afterGraduation: string | null;
+	/** Дата й час останнього заповнення анкети (`YYYY-MM-DDTHH:mm:ss`). */
+	submittedAt?: string;
+	/** Повна хронологія заповнень, якщо анкету надсилали кілька разів. */
+	submissionDates?: string[];
 	/** Сторінка-джерело на старому сайті — походження даних видиме. */
 	sourceUrl: string;
 }

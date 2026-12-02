@@ -5,6 +5,7 @@
 	import { resolve } from '$app/paths';
 	import { ArrowLeft, Loader2, RefreshCw } from 'lucide-svelte';
 	import SubmissionDetail from '$lib/components/admin/SubmissionDetail.svelte';
+	import SubmissionsHistoryTab from '$lib/components/admin/SubmissionsHistoryTab.svelte';
 	import {
 		deleteSubmission,
 		formatSubmissionDate,
@@ -24,6 +25,7 @@
 	let hasMore = $state(false);
 	let nextCursor = $state<unknown | null>(null);
 	let errorMsg = $state('');
+	let viewTab = $state<'queue' | 'history'>('queue');
 	let filter = $state<'all' | 'graduate' | 'student' | 'new' | 'approved' | 'rejected'>('all');
 	let selectedId = $state<string | null>(null);
 	let syncedNoteId = $state<string | null>(null);
@@ -149,6 +151,7 @@
 		try {
 			await navigator.clipboard.writeText(text);
 			copiedMsg = label;
+			toast.success(label);
 			setTimeout(() => {
 				if (copiedMsg === label) copiedMsg = '';
 			}, 2500);
@@ -184,7 +187,25 @@
 	{:else if !canManage}
 		<p class="subs-error">У вас немає прав для перегляду заявок.</p>
 	{:else}
-		<div class="subs-filters" role="tablist" aria-label="Фільтр заявок">
+		<div class="subs-tabs" role="tablist" aria-label="Режим перегляду">
+			<button type="button" role="tab" aria-selected={viewTab === 'queue'} class="filter-pill" class:is-active={viewTab === 'queue'} onclick={() => (viewTab = 'queue')} data-testid="admin-subs-queue-tab-btn">
+				Черга заявок
+			</button>
+			<button type="button" role="tab" aria-selected={viewTab === 'history'} class="filter-pill" class:is-active={viewTab === 'history'} onclick={() => (viewTab = 'history')} data-testid="admin-subs-history-tab-btn">
+				Хронологія та звіт
+			</button>
+		</div>
+
+		{#if viewTab === 'history'}
+			<SubmissionsHistoryTab
+				liveSubmissions={items}
+				hasMoreLive={hasMore}
+				loadingMoreLive={loadingMore}
+				onLoadMoreLive={loadMore}
+				onCopy={copyText}
+			/>
+		{:else}
+			<div class="subs-filters" role="tablist" aria-label="Фільтр заявок">
 			{#each [
 				['all', 'Усі'],
 				['new', 'Нові'],
@@ -270,37 +291,17 @@
 				{/if}
 			</div>
 		{/if}
+		{/if}
 	{/if}
 </section>
 
 <style>
-	.subs-page {
-		padding: 2rem 1rem 4rem;
-	}
-	.subs-header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-		flex-wrap: wrap;
-		margin-bottom: 1.5rem;
-	}
-	.subs-header__left {
-		display: flex;
-		align-items: center;
-		gap: 1rem;
-		flex-wrap: wrap;
-	}
-	.subs-header h1 {
-		margin: 0;
-		font-size: 1.6rem;
-	}
-	.subs-filters {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-bottom: 1.5rem;
-	}
+	.subs-page { padding: 2rem 1rem 4rem; }
+	.subs-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+	.subs-header__left { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+	.subs-header h1 { margin: 0; font-size: 1.6rem; }
+	.subs-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+	.subs-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
 	.filter-pill {
 		display: inline-flex;
 		align-items: center;
