@@ -1,16 +1,19 @@
 import { CONTACT_IMPORT_ALIASES } from '$lib/data/contactImportAliases';
-import { ALL_GRADUATES, getGraduateById } from '$lib/data/graduateLookup';
-import type { GraduateIndexEntry } from '$lib/data/graduates';
-import type { GraduateContact } from '$lib/schemas/graduateContacts';
 import {
-	normalizePhoneNumber,
-	normalizeTelegramHandle,
-	parseContactText
-} from './contactLinks';
+	ALL_PEOPLE,
+	getPersonByKey,
+	type ContactEntityType,
+	type PersonEntry
+} from '$lib/data/personLookup';
+import type { GraduateContact } from '$lib/schemas/graduateContacts';
+import { normalizePhoneNumber, normalizeTelegramHandle, parseContactText } from './contactLinks';
 
 export interface CsvContactDraft {
 	key: string;
 	rowNumber: number;
+	personKey: string;
+	entityType?: ContactEntityType;
+	entityId?: string;
 	graduateId: string;
 	name: string;
 	csvName: string;
@@ -44,30 +47,34 @@ function phoneticFold(raw: string): string {
 }
 
 interface SearchIndex {
-	byFoldedName: Map<string, GraduateIndexEntry[]>;
-	phoneticEntries: { entry: GraduateIndexEntry; phonetic: string }[];
+	byFoldedName: Map<string, PersonEntry[]>;
+	phoneticEntries: { entry: PersonEntry; phonetic: string }[];
 }
 
 let searchIndexCache: SearchIndex | null = null;
 
 function getSearchIndex(): SearchIndex {
 	if (searchIndexCache) return searchIndexCache;
-	const byFoldedName = new Map<string, GraduateIndexEntry[]>();
-	const addKey = (k: string, g: GraduateIndexEntry) => {
+	const byFoldedName = new Map<string, PersonEntry[]>();
+	const addKey = (k: string, p: PersonEntry) => {
 		const list = byFoldedName.get(k);
-		if (list) list.push(g);
-		else byFoldedName.set(k, [g]);
+		if (list) {
+			if (!list.includes(p)) list.push(p);
+		} else byFoldedName.set(k, [p]);
 	};
-	const phoneticEntries: { entry: GraduateIndexEntry; phonetic: string }[] = [];
+	const phoneticEntries: { entry: PersonEntry; phonetic: string }[] = [];
 
-	for (const g of ALL_GRADUATES) {
-		const folded = foldName(g.name);
-		addKey(folded, g);
-		const parts = folded.split(' ');
-		if (parts.length === 2) {
-			addKey(`${parts[1]} ${parts[0]}`, g);
+	for (const p of ALL_PEOPLE) {
+		for (const rawName of [p.name, p.nameEn].filter((v): v is string => Boolean(v))) {
+			const folded = foldName(rawName);
+			addKey(folded, p);
+			const parts = folded.split(' ');
+			if (parts.length === 2) addKey(`${parts[1]} ${parts[0]}`, p);
 		}
-		phoneticEntries.push({ entry: g, phonetic: phoneticFold(g.name) });
+		phoneticEntries.push({
+			entry: p,
+			phonetic: phoneticFold([p.name, p.nameEn].filter(Boolean).join(' '))
+		});
 	}
 	searchIndexCache = { byFoldedName, phoneticEntries };
 	return searchIndexCache;
@@ -87,32 +94,21 @@ export function parseCsvMatrix(text: string): string[][] {
 			if (ch === '"' && source[i + 1] === '"') {
 				cell += '"';
 				i++;
-			} else if (ch === '"') {
-				inQuotes = false;
-			} else {
-				cell += ch;
-			}
+			} else if (ch === '"') inQuotes = false;
+			else cell += ch;
 			continue;
 		}
-		if (ch === '"') {
-			inQuotes = true;
-		} else if (ch === ',') {
+		if (ch === '"') inQuotes = true;
+		else if (ch === ',') {
 			row.push(cell);
 			cell = '';
-		} else if (ch === '\r') {
-			if (source[i + 1] === '\n') i++;
-			row.push(cell);
-			rows.push(row);
-			row = [];
-			cell = '';
-		} else if (ch === '\n') {
+		} else if (ch === '\r' || ch === '\n') {
+			if (ch === '\r' && source[i + 1] === '\n') i++;
 			row.push(cell);
 			rows.push(row);
 			row = [];
 			cell = '';
-		} else {
-			cell += ch;
-		}
+		} else cell += ch;
 	}
 	if (cell.length > 0 || row.length > 0) {
 		row.push(cell);
@@ -121,27 +117,22 @@ export function parseCsvMatrix(text: string): string[][] {
 	return rows.filter((r) => r.some((v) => v.trim() !== ''));
 }
 
-function matchGraduate(name: string, explicitId: string): {
-	graduateId: string;
+function matchPerson(name: string, explicitId: string): {
+	person?: PersonEntry;
 	matchKind: CsvContactDraft['matchKind'];
 	candidates: CsvContactDraft['candidates'];
 } {
-	const id = explicitId.trim();
-	if (id && getGraduateById(id)) {
-		return { graduateId: id, matchKind: 'id', candidates: [] };
-	}
+	const byId = explicitId ? getPersonByKey(explicitId) : undefined;
+	if (byId) return { person: byId, matchKind: 'id', candidates: [] };
 
 	const folded = foldName(name);
 	const aliasId = CONTACT_IMPORT_ALIASES[folded];
-	if (aliasId && getGraduateById(aliasId)) {
-		return { graduateId: aliasId, matchKind: 'alias', candidates: [] };
-	}
+	const byAlias = aliasId ? getPersonByKey(aliasId) : undefined;
+	if (byAlias) return { person: byAlias, matchKind: 'alias', candidates: [] };
 
 	const index = getSearchIndex();
 	const exact = index.byFoldedName.get(folded) ?? [];
-	if (exact.length === 1) {
-		return { graduateId: exact[0].id, matchKind: 'exact', candidates: [] };
-	}
+	if (exact.length === 1) return { person: exact[0], matchKind: 'exact', candidates: [] };
 
 	const phon = phoneticFold(name);
 	const tokens = phon.split(' ').filter((t) => t.length > 2);
@@ -152,13 +143,13 @@ function matchGraduate(name: string, explicitId: string): {
 					.map((item) => item.entry)
 			: [];
 	if (tokenMatches.length === 1) {
-		return { graduateId: tokenMatches[0].id, matchKind: 'exact', candidates: [] };
+		return { person: tokenMatches[0], matchKind: 'exact', candidates: [] };
 	}
 
 	const candidates = [...exact, ...tokenMatches]
 		.slice(0, 6)
-		.map((g) => ({ id: g.id, name: g.name, graduationYear: g.graduationYear }));
-	return { graduateId: '', matchKind: 'unmatched', candidates };
+		.map((p) => ({ id: p.key, name: p.name, graduationYear: p.graduationYear }));
+	return { matchKind: 'unmatched', candidates };
 }
 
 function splitListField(raw: string, normalizer: (v: string) => string | null): string[] {
@@ -180,7 +171,7 @@ export function parseGraduateContactsCsv(text: string): CsvContactDraft[] {
 
 	const headers = matrix[0].map((h) => h.trim().toLowerCase());
 	const isCleanFormat =
-		headers[0] === 'graduateid' || headers.some((h) => h === 'телефони');
+		headers[0] === 'graduateid' || headers[0] === 'personid' || headers.some((h) => h === 'телефони');
 
 	const byKey = new Map<string, CsvContactDraft>();
 
@@ -194,18 +185,14 @@ export function parseGraduateContactsCsv(text: string): CsvContactDraft[] {
 					telegrams: splitListField(row[3] ?? '', normalizeTelegramHandle),
 					note: (row[4] ?? '').trim()
 				}
-			: {
-					rawId: '',
-					csvName: (row[0] ?? '').trim(),
-					...parseContactText(row[2] ?? '')
-				};
+			: { rawId: '', csvName: (row[0] ?? '').trim(), ...parseContactText(row[2] ?? '') };
 		const { rawId, csvName, phones, telegrams, note } = parsed;
 
 		if (!csvName || (phones.length === 0 && telegrams.length === 0)) continue;
 
-		const match = matchGraduate(csvName, rawId);
-		const grad = getGraduateById(match.graduateId);
-		const key = match.graduateId || `unmatched:${foldName(csvName)}`;
+		const match = matchPerson(csvName, rawId);
+		const person = match.person;
+		const key = person?.key || `unmatched:${foldName(csvName)}`;
 		const prev = byKey.get(key);
 		if (prev) {
 			for (const p of phones) if (!prev.phones.includes(p)) prev.phones.push(p);
@@ -217,8 +204,11 @@ export function parseGraduateContactsCsv(text: string): CsvContactDraft[] {
 		byKey.set(key, {
 			key,
 			rowNumber: rIdx + 1,
-			graduateId: match.graduateId,
-			name: grad?.name ?? csvName,
+			personKey: person?.key ?? '',
+			entityType: person?.entityType,
+			entityId: person?.entityId,
+			graduateId: person?.graduateId ?? '',
+			name: person?.name ?? csvName,
 			csvName,
 			phones,
 			telegrams,
@@ -241,15 +231,20 @@ function guardFormula(raw: string): string {
 	return /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
 }
 
+type CsvContactRow = Pick<GraduateContact, 'graduateId' | 'name' | 'phones' | 'telegrams' | 'note'> &
+	Partial<Pick<GraduateContact, 'entityType' | 'entityId'>>;
+
 /** Серіалізує контакти в UTF-8 CSV (із BOM для Excel), сумісний із `parseGraduateContactsCsv`. */
-export function serializeGraduateContactsCsv(
-	contacts: readonly Pick<GraduateContact, 'graduateId' | 'name' | 'phones' | 'telegrams' | 'note'>[]
-): string {
+export function serializeGraduateContactsCsv(contacts: readonly CsvContactRow[]): string {
 	const lines = [CONTACTS_CSV_HEADERS.join(',')];
 	for (const c of contacts) {
+		const idCell =
+			c.entityType && c.entityType !== 'graduate' && c.entityId
+				? `${c.entityType}:${c.entityId}`
+				: (c.graduateId ?? c.entityId ?? '');
 		lines.push(
 			[
-				csvCell(c.graduateId ?? ''),
+				csvCell(idCell),
 				csvCell(guardFormula(c.name)),
 				csvCell(c.phones.join('; ')),
 				csvCell(c.telegrams.map((tg) => `@${tg.replace(/^@+/, '')}`).join('; ')),
@@ -262,7 +257,7 @@ export function serializeGraduateContactsCsv(
 
 /** Генерує CSV-файл контактів та запускає його завантаження у браузері. */
 export function downloadGraduateContactsCsv(
-	contacts: readonly Pick<GraduateContact, 'graduateId' | 'name' | 'phones' | 'telegrams' | 'note'>[],
+	contacts: readonly CsvContactRow[],
 	filename = `teatralo4ka-contacts-${new Date().toISOString().slice(0, 10)}.csv`
 ): void {
 	const blob = new Blob([serializeGraduateContactsCsv(contacts)], { type: 'text/csv;charset=utf-8;' });

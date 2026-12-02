@@ -8,11 +8,15 @@
 	import { containingBlockOffset, placePanel } from '$lib/utils/dropdownPlace';
 
 	interface Props {
-		graduateId: string;
+		graduateId?: string;
+		docId?: string;
 		asListItem?: boolean;
+		tone?: 'galaxy' | 'admin';
+		align?: 'center' | 'start';
 	}
 
-	let { graduateId, asListItem = false }: Props = $props();
+	let { graduateId, docId, asListItem = false, tone = 'galaxy', align = 'center' }: Props = $props();
+	const targetId = $derived(docId ?? graduateId ?? '');
 
 	let wrapper = $state<HTMLElement | null>(null);
 	let trigger = $state<HTMLButtonElement | null>(null);
@@ -32,7 +36,7 @@
 	});
 
 	$effect(() => {
-		if (graduateId) {
+		if (targetId) {
 			pinned = false;
 			hovered = false;
 		}
@@ -43,13 +47,13 @@
 			graduateContactsService.authResolved &&
 			graduateContactsService.canView &&
 			privateContactsVisibility.visible &&
-			graduateId
+			targetId
 		) {
-			void graduateContactsService.ensureForGraduate(graduateId);
+			void graduateContactsService.ensureForDoc(targetId);
 		}
 	});
 
-	const contact = $derived(graduateContactsService.cachedForGraduate(graduateId));
+	const contact = $derived(graduateContactsService.cachedForDoc(targetId));
 	const hasAny = $derived(
 		Boolean(
 			contact &&
@@ -151,6 +155,7 @@
 		<button
 			type="button"
 			class="priv-social-trigger"
+			class:priv-social-trigger--admin={tone === 'admin'}
 			class:is-open={open}
 			bind:this={trigger}
 			onclick={handleToggle}
@@ -168,6 +173,7 @@
 		{#if open && contact}
 			<div
 				class="priv-contacts"
+				class:priv-contacts--admin={tone === 'admin'}
 				class:priv-contacts--above={pos.above}
 				role="dialog"
 				aria-label={$t('admin.contacts.privateSectionLabel')}
@@ -195,7 +201,7 @@
 					phones={contact.phones}
 					telegrams={contact.telegrams}
 					hiddenTelegramPhones={contact.hiddenTelegramPhones}
-					tone="galaxy"
+					{tone}
 					layout="column"
 					testIdPrefix="graduate-private-contact"
 				/>
@@ -214,7 +220,7 @@
 			{@render triggerAndTooltip()}
 		</li>
 	{:else}
-		<div class="priv-socials-solo">
+		<div class="priv-socials-solo" class:priv-socials-solo--start={align === 'start'}>
 			{@render triggerAndTooltip()}
 		</div>
 	{/if}
@@ -225,6 +231,10 @@
 		display: flex;
 		justify-content: center;
 		margin: 0.2rem 0 0.8rem;
+	}
+	.priv-socials-solo--start {
+		justify-content: flex-start;
+		margin: 0.35rem 0;
 	}
 	.priv-social-item {
 		display: inline-flex;
@@ -294,4 +304,21 @@
 	}
 	.priv-contacts__hide:hover { color: var(--galaxy-text); background: color-mix(in srgb, var(--galaxy-accent) 15%, transparent); }
 	.priv-contacts__note { margin: 0; font-size: 0.75rem; line-height: 1.35; color: var(--galaxy-muted); text-align: left; }
+	.priv-social-trigger--admin { color: var(--text-main); }
+	.priv-social-trigger--admin:hover,
+	.priv-social-trigger--admin.is-open { filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent-primary) 40%, transparent)); }
+	.priv-social-trigger--admin .priv-social-icon {
+		border-color: color-mix(in srgb, var(--accent-primary) 55%, var(--border-main));
+		background: color-mix(in srgb, var(--accent-primary) 14%, var(--bg-card));
+		color: var(--accent-text);
+	}
+	.priv-contacts--admin {
+		border: var(--hairline-width) solid var(--border-main);
+		background: var(--bg-card);
+		box-shadow: 0 12px 32px rgb(0 0 0 / 0.25);
+	}
+	.priv-contacts--admin .priv-contacts__badge { color: var(--accent-text); }
+	.priv-contacts--admin .priv-contacts__hide { color: var(--text-muted); }
+	.priv-contacts--admin .priv-contacts__hide:hover { color: var(--text-main); background: color-mix(in srgb, var(--accent-primary) 12%, transparent); }
+	.priv-contacts--admin .priv-contacts__note { color: var(--text-muted); }
 </style>

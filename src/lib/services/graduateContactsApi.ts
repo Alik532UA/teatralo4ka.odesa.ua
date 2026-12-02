@@ -28,6 +28,8 @@ function buildPayload(
 ) {
 	return {
 		graduateId: saved.graduateId ?? '',
+		...(saved.entityType ? { entityType: saved.entityType } : {}),
+		entityId: saved.entityId ?? '',
 		name: saved.name,
 		phones: saved.phones,
 		hiddenTelegramPhones: saved.hiddenTelegramPhones,
@@ -91,8 +93,9 @@ export async function saveGraduateContactDoc(
 	const { auth, db, deleteDoc, doc, getDoc, serverTimestamp, setDoc } = await firestore();
 
 	let effectiveInput = input;
-	// Якщо незіставлений запис прив'язується до випускника, який уже має картку — об'єднуємо дані.
-	if (input.existingId && input.existingId !== targetId && input.graduateId?.trim()) {
+	const hasEntityRef = Boolean((input.entityType && input.entityId?.trim()) || input.graduateId?.trim());
+	// Якщо створюється новий запис чи прив'язується незіставлений до людини, яка вже має картку — об'єднуємо дані.
+	if (input.existingId !== targetId && hasEntityRef) {
 		try {
 			const targetSnap = await getDoc(doc(db, 'projects', PROJECT_ID, 'graduateContacts', targetId));
 			if (targetSnap.exists()) {
@@ -141,7 +144,10 @@ export async function mergeAndSaveGraduateContactDoc(
 	input: SaveGraduateContactInput
 ): Promise<GraduateContact> {
 	let mergedInput = input;
-	const lookupId = input.graduateId?.trim() || input.existingId?.trim();
+	const lookupId =
+		(input.entityType && input.entityId?.trim()) || input.graduateId?.trim()
+			? buildContactDocId(input)
+			: input.existingId?.trim();
 	if (lookupId) {
 		try {
 			const existing = await fetchGraduateContactById(lookupId);

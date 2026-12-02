@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { t, locale } from "svelte-i18n";
 	import EditContactButton from "$lib/components/EditContactButton.svelte";
+	import PrivateContactsSlot from "$lib/components/PrivateContactsSlot.svelte";
 	import GraduatePhotoModal from "$lib/components/GraduatePhotoModal.svelte";
 	import VerificationNoticeBanner from "$lib/components/VerificationNoticeBanner.svelte";
 	import { localizedPath } from "$lib/i18n/routing";
@@ -276,6 +277,8 @@
 								)}
 							</p>
 						{/if}
+
+						<PrivateContactsSlot docId={data.master.alsoGraduateId ?? `master:${data.master.id}`} />
 
 						<!--
 							Тут, а не в хлібних крихтах: це факт про саму людину («я тут

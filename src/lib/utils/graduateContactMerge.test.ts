@@ -1,66 +1,78 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
 	buildContactDocId,
-	mergeContactInputs,
+	collectContactChannels,
+	mergeDraftWithExisting,
 	prepareValidatedContact
 } from './graduateContactMerge';
 
-describe('buildContactDocId', () => {
-	it('віддає graduateId для привʼязаного профілю й зберігає існуючий unlinked_ ID', () => {
-		expect(buildContactDocId({ graduateId: 'alik-zapolnov', name: 'Алік' })).toBe('alik-zapolnov');
+describe('graduateContactMerge', () => {
+	it('будує стабільні ID без колізій між випускниками й працівниками/фахівцями', () => {
+		expect(buildContactDocId({ entityType: 'graduate', entityId: 'alik-zapolnov', name: 'Алік' })).toBe(
+			'alik-zapolnov'
+		);
+		expect(buildContactDocId({ entityType: 'master', entityId: 'fedir-tkach', name: 'Федір' })).toBe(
+			'master:fedir-tkach'
+		);
 		expect(
-			buildContactDocId({ existingId: 'unlinked_ivan_1234', name: 'Іван Новий' })
-		).toBe('unlinked_ivan_1234');
+			buildContactDocId({ entityType: 'expert', entityId: 'bohdan-strutynskyi', name: 'Богдан' })
+		).toBe('expert:bohdan-strutynskyi');
+		expect(buildContactDocId({ name: 'Гість', existingId: 'unlinked_gist_123' })).toBe(
+			'unlinked_gist_123'
+		);
+		expect(buildContactDocId({ name: 'Новий Гість' }, () => 'abc123')).toMatch(
+			/^unlinked_.*_abc123$/
+		);
 	});
 
-	it('додає унікальний суфікс для нових незіставлених контактів із однаковим іменем', () => {
-		const a = buildContactDocId({ name: 'Іван Іванов' }, () => 'aaa111');
-		const b = buildContactDocId({ name: 'Іван Іванов' }, () => 'bbb222');
-		expect(a).toMatch(/^unlinked_/);
-		expect(b).toMatch(/^unlinked_/);
-		expect(a).not.toBe(b);
+	it('валідує не-випускника без підмішування graduateId', () => {
+		const prepared = prepareValidatedContact('master:fedir-tkach', {
+			entityType: 'master',
+			entityId: 'fedir-tkach',
+			name: 'Федір Ткач',
+			phones: ['+380931112233'],
+			telegrams: ['@ftkach'],
+			note: 'Керівник'
+		});
+		expect(prepared.entityType).toBe('master');
+		expect(prepared.entityId).toBe('fedir-tkach');
+		expect(prepared.graduateId).toBe('');
+		expect(prepared.telegrams).toEqual(['ftkach']);
 	});
-});
 
-describe('mergeContactInputs & prepareValidatedContact', () => {
-	it('обʼєднує телефони, hiddenTelegramPhones, Telegram (без урахування регістру) і примітки', () => {
-		const merged = mergeContactInputs(
+	it('обʼєднує чернетку з наявним контактом без втрати даних', () => {
+		const merged = mergeDraftWithExisting(
 			{
-				phones: ['+380930000001'],
-				hiddenTelegramPhones: ['+380930000001'],
-				telegrams: ['UserOne'],
-				note: 'Дзвонити ввечері'
+				phones: ['+380931112233'],
+				hiddenTelegramPhones: ['+380931112233'],
+				telegrams: ['old_tg'],
+				note: 'Стара нотатка'
 			},
 			{
-				graduateId: 'test-grad',
-				name: 'Тест',
-				phones: ['+380930000001', '+380670000002'],
-				telegrams: ['userone', 'UserTwo'],
-				note: 'Із заявки',
-				source: 'csv'
+				phones: ['+380671112233', '+380931112233'],
+				hiddenTelegramPhones: [],
+				telegrams: ['new_tg', 'OLD_TG'],
+				note: 'Нова нотатка'
 			}
 		);
-
-		expect(merged.phones).toEqual(['+380930000001', '+380670000002']);
-		expect(merged.hiddenTelegramPhones).toEqual(['+380930000001']);
-		expect(merged.telegrams).toEqual(['UserOne', 'UserTwo']);
-		expect(merged.note).toBe('Дзвонити ввечері; Із заявки');
+		expect(merged.phones).toEqual([
+			{ value: '+380671112233', hideTg: false },
+			{ value: '+380931112233', hideTg: true }
+		]);
+		expect(merged.telegrams).toEqual(['@old_tg', '@new_tg']);
+		expect(merged.note).toBe('Стара нотатка; Нова нотатка');
 	});
 
-	it('відкидає hiddenTelegramPhones для видаленого номера та чистить @ у хендлах', () => {
-		const prepared = prepareValidatedContact('test-grad', {
-			graduateId: 'test-grad',
-			name: ' Тест ',
-			phones: ['+380930000001', '+380930000001'],
-			hiddenTelegramPhones: ['+380930000001', '+380999999999'],
-			telegrams: ['@Alik532', 'alik532'],
-			note: ' Коментар ',
-			source: 'manual'
-		});
-
-		expect(prepared.phones).toEqual(['+380930000001']);
-		expect(prepared.hiddenTelegramPhones).toEqual(['+380930000001']);
-		expect(prepared.telegrams).toEqual(['Alik532']);
-		expect(prepared.note).toBe('Коментар');
+	it('збирає та нормалізує канали з рядків форми', () => {
+		const res = collectContactChannels(
+			[
+				{ value: '093 111 22 33', hideTg: true },
+				{ value: '+380931112233', hideTg: false }
+			],
+			[{ value: 'https://t.me/test_user' }, { value: '@TEST_USER' }]
+		);
+		expect(res.phones).toEqual(['+380931112233']);
+		expect(res.hiddenTelegramPhones).toEqual(['+380931112233']);
+		expect(res.telegrams).toEqual(['test_user']);
 	});
 });

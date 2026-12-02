@@ -196,6 +196,7 @@
 	@media (max-width: 480px) { .search-box { min-width: 100%; max-width: 100%; } }
 	:global(.search-box .search-icon) { position: absolute; left: 0.65rem; color: var(--text-muted); pointer-events: none; }
 	.search-input { width: 100%; padding: 0.4rem 1.8rem 0.4rem 2rem; border-radius: 8px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--text-main); font-size: 0.82rem; }
+	.search-input:focus { outline: none; border-color: var(--accent-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-primary) 20%, transparent); }
 	.search-clear { position: absolute; right: 0.5rem; background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 0.2rem; }
 	.ai-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(84px, 100%), 1fr)); gap: 0.55rem; min-width: 0; }
 	.ai-thumb-btn { position: relative; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; border: 1px solid var(--color-border); background: var(--color-surface); padding: 0; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; min-width: 0; }

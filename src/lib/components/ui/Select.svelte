@@ -324,6 +324,8 @@
 <style>
 	.sel-wrap {
 		display: inline-flex;
+		width: 100%;
+		max-width: 100%;
 		min-width: 0;
 	}
 
@@ -353,6 +355,8 @@
 		justify-content: space-between;
 		gap: 0.5rem;
 		width: 100%;
+		min-width: 0;
+		max-width: 100%;
 		padding: 0.6rem 0.85rem;
 		border: 2px solid var(--color-border);
 		border-radius: 12px;

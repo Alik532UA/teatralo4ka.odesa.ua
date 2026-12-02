@@ -224,6 +224,11 @@
 		margin-bottom: 1rem;
 		box-sizing: border-box;
 	}
+	.tester-input:focus {
+		outline: none;
+		border-color: var(--accent-primary);
+		box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-primary) 20%, transparent);
+	}
 	.tester-preview-box {
 		background: var(--bg-card);
 		border: 1px solid var(--color-border);

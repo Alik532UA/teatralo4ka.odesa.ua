@@ -109,6 +109,11 @@
 		 */
 		text-overflow: ellipsis;
 	}
+	.search input:focus {
+		outline: none;
+		border-color: var(--galaxy-accent, #8cc4ff);
+		box-shadow: 0 0 0 2px color-mix(in srgb, var(--galaxy-accent, #8cc4ff) 25%, transparent);
+	}
 	.found {
 		list-style: none;
 		margin: 0.6rem 0 0;

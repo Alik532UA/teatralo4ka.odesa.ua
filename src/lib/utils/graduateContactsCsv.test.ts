@@ -83,4 +83,28 @@ describe('serializeGraduateContactsCsv', () => {
 			telegrams: ['unknown_tg']
 		});
 	});
+
+	it('експортує й імпортує не-випускників із префіксом entityType:entityId', () => {
+		const csv = serializeGraduateContactsCsv([
+			{
+				graduateId: '',
+				entityType: 'master',
+				entityId: 'fedir-tkach',
+				name: 'Федір Ткач',
+				phones: ['+380931112233'],
+				telegrams: [],
+				note: ''
+			}
+		]);
+		expect(csv).toContain('master:fedir-tkach,Федір Ткач');
+		const rows = parseGraduateContactsCsv(csv);
+		expect(rows).toHaveLength(1);
+		expect(rows[0]).toMatchObject({
+			personKey: 'master:fedir-tkach',
+			entityType: 'master',
+			entityId: 'fedir-tkach',
+			graduateId: '',
+			matchKind: 'id'
+		});
+	});
 });

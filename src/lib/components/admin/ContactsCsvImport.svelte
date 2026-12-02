@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { Check, FileSpreadsheet, Upload, X } from 'lucide-svelte';
 	import { t } from 'svelte-i18n';
-	import { getGraduateById } from '$lib/data/graduateLookup';
+	import { getPersonByKey, type PersonEntry } from '$lib/data/personLookup';
 	import { parseGraduateContactsCsv, type CsvContactDraft } from '$lib/utils/graduateContactsCsv';
 	import { graduateContactsService } from '$lib/services/graduateContacts.svelte';
 	import { toast } from '$lib/controllers/toast.svelte';
-	import GraduatePicker from './GraduatePicker.svelte';
+	import PersonPicker from './PersonPicker.svelte';
 
 	interface Props {
 		onImported: () => Promise<void> | void;
@@ -23,12 +23,12 @@
 	let visibleLimit = $state(PREVIEW_PAGE_SIZE);
 
 	const filteredDrafts = $derived(
-		showOnlyUnmatched ? drafts.filter((d) => !d.graduateId) : drafts
+		showOnlyUnmatched ? drafts.filter((d) => !d.personKey) : drafts
 	);
 	const visibleDrafts = $derived(filteredDrafts.slice(0, visibleLimit));
 	const remainingDrafts = $derived(Math.max(0, filteredDrafts.length - visibleDrafts.length));
 	const selectedCount = $derived(drafts.filter((d) => d.selected).length);
-	const unmatchedCount = $derived(drafts.filter((d) => !d.graduateId).length);
+	const unmatchedCount = $derived(drafts.filter((d) => !d.personKey).length);
 
 	async function handleFileChange(e: Event) {
 		const input = e.currentTarget as HTMLInputElement;
@@ -47,15 +47,18 @@
 		}
 	}
 
-	function assignGraduate(key: string, graduateId: string) {
-		const grad = getGraduateById(graduateId);
+	function assignPerson(key: string, nextKey: string, picked?: PersonEntry) {
+		const person = picked ?? getPersonByKey(nextKey);
 		drafts = drafts.map((d) =>
 			d.key === key
 				? {
 						...d,
-						graduateId,
-						name: grad?.name ?? d.csvName,
-						matchKind: graduateId ? 'manual' : 'unmatched'
+						personKey: person?.key ?? '',
+						entityType: person?.entityType,
+						entityId: person?.entityId,
+						graduateId: person?.graduateId ?? '',
+						name: person?.name ?? d.csvName,
+						matchKind: person ? 'manual' : 'unmatched'
 					}
 				: d
 		);
@@ -69,6 +72,8 @@
 		try {
 			const { saved } = await graduateContactsService.importBatch(
 				chosen.map((item) => ({
+					entityType: item.entityType,
+					entityId: item.entityId,
 					graduateId: item.graduateId || undefined,
 					name: item.name,
 					phones: item.phones,
@@ -136,7 +141,7 @@
 
 		<div class="csv-list">
 			{#each visibleDrafts as item (item.key)}
-				<div class="csv-row" class:is-unmatched={!item.graduateId}>
+				<div class="csv-row" class:is-unmatched={!item.personKey}>
 					<input
 						type="checkbox"
 						class="custom-checkbox"
@@ -146,7 +151,7 @@
 					<div class="csv-row__info">
 						<div class="csv-row__names">
 							<strong>{item.csvName}</strong>
-							{#if item.graduateId}
+							{#if item.personKey}
 								<span class="csv-badge csv-badge--ok">
 									<Check size={12} aria-hidden="true" /> {item.name}
 								</span>
@@ -159,10 +164,10 @@
 							{#each item.telegrams as tg (tg)}<code>@{tg}</code>{/each}
 							{#if item.note}<span class="csv-row__note">{item.note}</span>{/if}
 						</div>
-						<GraduatePicker
+						<PersonPicker
 							compact
-							value={item.graduateId}
-							onchange={(nextId) => assignGraduate(item.key, nextId)}
+							value={item.personKey}
+							onchange={(nextKey, person) => assignPerson(item.key, nextKey, person)}
 						/>
 					</div>
 				</div>

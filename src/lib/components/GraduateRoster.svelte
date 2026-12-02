@@ -727,15 +727,11 @@
 	}
 
 	.sheet__field input {
-		width: 100%;
-		min-height: 44px;
-		padding: 0 0.9rem;
-		border: var(--hairline-width) solid rgb(255 255 255 / 0.18);
-		border-radius: 999px;
-		background: rgb(255 255 255 / 0.06);
-		color: inherit;
-		font: inherit;
+		width: 100%; min-height: 44px; padding: 0 0.9rem;
+		border: var(--hairline-width) solid rgb(255 255 255 / 0.18); border-radius: 999px;
+		background: rgb(255 255 255 / 0.06); color: inherit; font: inherit;
 	}
+	.sheet__field input:focus { outline: none; border-color: var(--galaxy-accent, #8cc4ff); box-shadow: 0 0 0 2px color-mix(in srgb, var(--galaxy-accent, #8cc4ff) 25%, transparent); }
 
 	.sheet__icon-btn,
 	.sheet__close {

@@ -278,14 +278,11 @@
 		font-size: 0.9rem;
 	}
 	.subs-note-label textarea {
-		width: 100%;
-		padding: 0.6rem 0.75rem;
-		border-radius: 0.75rem;
-		border: var(--hairline-width) solid var(--border-main);
-		background: var(--bg-page);
-		color: var(--text-main);
-		font: inherit;
+		width: 100%; padding: 0.6rem 0.75rem; border-radius: 0.75rem;
+		border: var(--hairline-width) solid var(--border-main); background: var(--bg-page);
+		color: var(--text-main); font: inherit;
 	}
+	.subs-note-label textarea:focus { outline: none; border-color: var(--accent-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-primary) 20%, transparent); }
 	.btn-danger { color: #ef4444; }
 	.badge {
 		display: inline-block;

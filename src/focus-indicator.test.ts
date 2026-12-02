@@ -226,6 +226,18 @@ const DRAWN_BY_ANCESTOR: Record<string, { drawnBy: string; why: string }> = {
 			'поле пошуку лежить усередині круглої плашки разом із лупою та кнопкою очищення; ' +
 			'кільце навколо самого input було б прямокутником усередині кола. Межу підсвічує обгортка'
 	},
+	'src/lib/components/admin/ContactsControls.svelte': {
+		drawnBy: '.ch-search:focus-within',
+		why:
+			'поле пошуку лежить усередині круглої плашки разом із лупою; ' +
+			'кільце навколо самого input малювало гостру рамку всередині круглої обгортки. Межу підсвічує .ch-search'
+	},
+	'src/lib/components/admin/PersonPicker.svelte': {
+		drawnBy: '.pp__search-wrap:focus-within',
+		why:
+			'поле пошуку лежить усередині обгортки-рамки разом із лупою та кнопкою очищення; ' +
+			'кільце навколо самого input створювало б подвійну рамку. Межу підсвічує .pp__search-wrap'
+	},
 	'src/lib/styles/global.css': {
 		drawnBy: '.has-input-tools--framed:focus-within',
 		why:

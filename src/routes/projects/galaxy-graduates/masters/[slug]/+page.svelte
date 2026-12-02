@@ -13,6 +13,7 @@
 		openGraduateModal
 	} from '$lib/services/graduateModal.svelte';
 	import ExpertFriendCard from '$lib/components/galaxy/ExpertFriendCard.svelte';
+	import PrivateContactsSlot from '$lib/components/PrivateContactsSlot.svelte';
 	import type { PageData } from './$types';
 
 	/**
@@ -106,6 +107,7 @@
 		{#if data.expert.city}
 			<p class="expert__city" data-testid="expert-city-text">{data.expert.city}</p>
 		{/if}
+		<PrivateContactsSlot docId={`expert:${data.expert.slug}`} />
 	</header>
 
 	{#if titles.length > 0}

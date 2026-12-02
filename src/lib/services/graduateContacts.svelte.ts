@@ -102,41 +102,54 @@ class GraduateContactsService {
 		}
 	}
 
-	cachedForGraduate(graduateId: string | null | undefined): GraduateContact | null | undefined {
-		if (!graduateId) return undefined;
-		return this.cache.get(graduateId);
+	cachedForDoc(docId: string | null | undefined): GraduateContact | null | undefined {
+		if (!docId) return undefined;
+		return this.cache.get(docId);
 	}
 
-	async ensureForGraduate(graduateId: string | null | undefined): Promise<void> {
-		if (!browser || !graduateId) return;
+	cachedForGraduate(graduateId: string | null | undefined): GraduateContact | null | undefined {
+		return this.cachedForDoc(graduateId);
+	}
+
+	async ensureForDoc(docId: string | null | undefined): Promise<void> {
+		if (!browser || !docId) return;
 		this.initViewerListener();
 		if (!this.authResolved || !this.canView) return;
-		if (this.cache.has(graduateId)) return;
-		if (this.inFlight.has(graduateId)) return this.inFlight.get(graduateId);
+		if (this.cache.has(docId)) return;
+		if (this.inFlight.has(docId)) return this.inFlight.get(docId);
 
 		const job = (async () => {
 			try {
-				const contact = await fetchGraduateContactById(graduateId);
-				this.cache.set(graduateId, contact);
+				const contact = await fetchGraduateContactById(docId);
+				this.cache.set(docId, contact);
 			} catch (error) {
 				errorLogger.logWarning(
-					`контакт ${graduateId} не прочитався`,
+					`контакт ${docId} не прочитався`,
 					{ component: 'graduate-contacts' },
 					error
 				);
 			} finally {
-				this.inFlight.delete(graduateId);
+				this.inFlight.delete(docId);
 			}
 		})();
 
-		this.inFlight.set(graduateId, job);
+		this.inFlight.set(docId, job);
 		return job;
+	}
+
+	async ensureForGraduate(graduateId: string | null | undefined): Promise<void> {
+		return this.ensureForDoc(graduateId);
+	}
+
+	private cacheContact(contact: GraduateContact) {
+		if (contact.id) this.cache.set(contact.id, contact);
+		if (contact.graduateId) this.cache.set(contact.graduateId, contact);
 	}
 
 	async listPage(options: { pageSize?: number; cursor?: unknown } = {}): Promise<GraduateContactsPageResult> {
 		const res = await listGraduateContactsPage(options);
 		for (const item of res.items) {
-			if (item.graduateId) this.cache.set(item.graduateId, item);
+			this.cacheContact(item);
 		}
 		return res;
 	}
@@ -146,7 +159,7 @@ class GraduateContactsService {
 		if (input.existingId && input.existingId !== saved.id) {
 			this.cache.delete(input.existingId);
 		}
-		if (saved.graduateId) this.cache.set(saved.graduateId, saved);
+		this.cacheContact(saved);
 		return saved;
 	}
 
@@ -158,7 +171,7 @@ class GraduateContactsService {
 
 	async mergeAndSave(input: SaveGraduateContactInput): Promise<GraduateContact> {
 		const saved = await mergeAndSaveGraduateContactDoc(input);
-		if (saved.graduateId) this.cache.set(saved.graduateId, saved);
+		this.cacheContact(saved);
 		return saved;
 	}
 
@@ -168,7 +181,7 @@ class GraduateContactsService {
 	): Promise<{ saved: number }> {
 		const { saved, contacts } = await importGraduateContactsBatch(inputs, onProgress);
 		for (const contact of contacts) {
-			if (contact.graduateId) this.cache.set(contact.graduateId, contact);
+			this.cacheContact(contact);
 		}
 		return { saved };
 	}

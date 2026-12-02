@@ -112,4 +112,89 @@ describe('graduateContactsView', () => {
 		);
 		expect(combined.map((c) => c.id)).toEqual(['3']);
 	});
+
+	it('filters by person category and treats non-graduate entities as linked', () => {
+		const mixed: GraduateContact[] = [
+			makeContact('master:fedir-tkach', 'Федір Ткач', {
+				entityType: 'master',
+				entityId: 'fedir-tkach',
+				phones: ['+380931110000']
+			}),
+			makeContact('expert:bohdan-strutynskyi', 'Богдан Струтинський', {
+				entityType: 'expert',
+				entityId: 'bohdan-strutynskyi',
+				telegrams: ['bohdan_s']
+			}),
+			makeContact('unlinked_guest_1', 'Невідомий Гість', {
+				phones: ['+380932220000']
+			})
+		];
+
+		const mixedDeps: ContactLookupDeps = {
+			getPerson: (item) => {
+				if (item.entityType === 'master') return { categories: ['master'], nameEn: 'Fedir Tkach' };
+				if (item.entityType === 'expert') return { categories: ['expert'], nameEn: 'Bohdan Strutynskyi' };
+				return undefined;
+			}
+		};
+
+		const unlinked = filterAndSortContacts(
+			mixed,
+			{ filterMode: 'unlinked', masterId: '', queryText: '', sortMode: 'name-asc' },
+			mixedDeps
+		);
+		expect(unlinked.map((c) => c.id)).toEqual(['unlinked_guest_1']);
+
+		const mastersOnly = filterAndSortContacts(
+			mixed,
+			{ filterMode: 'all', categoryFilter: 'master', masterId: '', queryText: 'fedir', sortMode: 'name-asc' },
+			mixedDeps
+		);
+		expect(mastersOnly.map((c) => c.id)).toEqual(['master:fedir-tkach']);
+
+		const byAtHandle = filterAndSortContacts(
+			mixed,
+			{ filterMode: 'all', masterId: '', queryText: '@BOHDAN_s', sortMode: 'name-asc' },
+			mixedDeps
+		);
+		expect(byAtHandle.map((c) => c.id)).toEqual(['expert:bohdan-strutynskyi']);
+
+		const byFormattedPhone = filterAndSortContacts(
+			mixed,
+			{ filterMode: 'all', masterId: '', queryText: '+380 93 111 00 00', sortMode: 'name-asc' },
+			mixedDeps
+		);
+		expect(byFormattedPhone.map((c) => c.id)).toEqual(['master:fedir-tkach']);
+	});
+
+	it('filters contacts missing questionnaire (no photo or no enrollment year)', () => {
+		const grads: Record<string, { graduationYear: number | null; hasPhoto?: boolean; enrollmentYears?: number[] }> = {
+			'g-full': { graduationYear: 2018, hasPhoto: true, enrollmentYears: [2013] },
+			'g-no-photo': { graduationYear: 2019, enrollmentYears: [2014] },
+			'g-no-enroll': { graduationYear: 2020, hasPhoto: true },
+			'g-neither': { graduationYear: null }
+		};
+		const list: GraduateContact[] = [
+			makeContact('g-full', 'Повна Анкета', { graduateId: 'g-full' }),
+			makeContact('g-no-photo', 'Без Фото', { graduateId: 'g-no-photo' }),
+			makeContact('g-no-enroll', 'Без Вступу', { graduateId: 'g-no-enroll' }),
+			makeContact('g-neither', 'Порожня', { graduateId: 'g-neither' }),
+			makeContact('master:fedir-tkach', 'Викладач', { entityType: 'master', entityId: 'fedir-tkach' }),
+			makeContact('unlinked_1', 'Невідомий', {})
+		];
+		const res = filterAndSortContacts(
+			list,
+			{ filterMode: 'no-form', masterId: '', queryText: '', sortMode: 'name-asc' },
+			{
+				getGraduate: (id) => (id ? grads[id] : undefined),
+				getPerson: (item) =>
+					item.graduateId
+						? { ...grads[item.graduateId], isGraduate: true }
+						: item.entityType === 'master'
+							? { isGraduate: false, graduationYear: null }
+							: undefined
+			}
+		);
+		expect(res.map((c) => c.id)).toEqual(['g-no-enroll', 'g-no-photo', 'g-neither']);
+	});
 });

@@ -435,7 +435,7 @@ service cloud.firestore {
 
     function isValidGraduateContact(data) {
       return data.keys().hasOnly([
-               'graduateId', 'name', 'phones', 'hiddenTelegramPhones', 'telegrams',
+               'graduateId', 'entityType', 'entityId', 'name', 'phones', 'hiddenTelegramPhones', 'telegrams',
                'note', 'source', 'updatedAt', 'updatedByUid', 'updatedByEmail'
              ])
              && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
@@ -443,6 +443,8 @@ service cloud.firestore {
              && (!('hiddenTelegramPhones' in data) || isValidSubmissionStringList(data.hiddenTelegramPhones, 10, 30))
              && isValidSubmissionStringList(data.telegrams, 10, 80)
              && (!('graduateId' in data) || (data.graduateId is string && data.graduateId.size() <= 120))
+             && (!('entityType' in data) || data.entityType in ['graduate', 'master', 'expert', 'friend'])
+             && (!('entityId' in data) || (data.entityId is string && data.entityId.size() <= 120))
              && (!('note' in data) || (data.note is string && data.note.size() <= 1000))
              && (!('source' in data) || data.source in ['csv', 'submission', 'manual'])
              && (!('updatedByUid' in data) || (data.updatedByUid is string && data.updatedByUid.size() <= 128))

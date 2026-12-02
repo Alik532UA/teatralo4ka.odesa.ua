@@ -17,8 +17,7 @@
 	import { t } from 'svelte-i18n';
 	import { authService } from '$lib/controllers/auth.svelte';
 	import { toast } from '$lib/controllers/toast.svelte';
-	import { getGraduateById } from '$lib/data/graduateLookup';
-	import { graduateAddress, graduatePhoto, graduateProfilePath } from '$lib/data/graduates';
+	import { resolvePersonByRef, type PersonCategory } from '$lib/data/personLookup';
 	import { ADMIN_CONTACTS_PAGE_SIZE } from '$lib/firebase/queryLimits';
 	import { localeFromPath, localizedPath } from '$lib/i18n/routing';
 	import type { GraduateContact } from '$lib/schemas/graduateContacts';
@@ -27,11 +26,13 @@
 	import { canViewGraduateContacts } from '$lib/services/userProfile';
 	import { downloadGraduateContactsCsv } from '$lib/utils/graduateContactsCsv';
 	import {
+		contactNeedsQuestionnaire,
 		filterAndSortContacts,
 		masterFilterOptions,
 		type ContactFilterMode,
 		type ContactSortMode
 	} from '$lib/utils/graduateContactsView';
+	import { personRoleBadge } from '$lib/utils/personLabels';
 	import ContactActionChips from '$lib/components/ContactActionChips.svelte';
 	import ContactEditForm from '$lib/components/admin/ContactEditForm.svelte';
 	import ContactsControls from '$lib/components/admin/ContactsControls.svelte';
@@ -49,6 +50,7 @@
 	let errorMsg = $state('');
 	let queryText = $state('');
 	let filterMode = $state<ContactFilterMode>('all');
+	let categoryFilter = $state<PersonCategory | ''>('');
 	let masterFilter = $state('');
 	let sortMode = $state<ContactSortMode>('name-asc');
 	let showCsvImport = $state(false);
@@ -128,19 +130,19 @@
 		all: items.length,
 		phone: items.filter((i) => i.phones.length > 0).length,
 		telegram: items.filter((i) => i.telegrams.length > 0).length,
-		unlinked: items.filter((i) => !i.graduateId).length
+		'no-form': items.filter((i) => contactNeedsQuestionnaire(i)).length,
+		unlinked: items.filter((i) => !resolvePersonByRef(i)).length
 	});
 
 	const masters = $derived(masterFilterOptions(items));
 
 	const filtered = $derived(
-		filterAndSortContacts(items, { filterMode, masterId: masterFilter, queryText, sortMode })
+		filterAndSortContacts(items, { filterMode, categoryFilter, masterId: masterFilter, queryText, sortMode })
 	);
 
-	function profileHref(graduateId: string | undefined): string | null {
-		const grad = getGraduateById(graduateId);
-		if (!grad) return null;
-		return localizedPath(graduateProfilePath(graduateAddress(grad)), localeFromPath(page.url.pathname));
+	function profileHref(item: GraduateContact): string | null {
+		const path = resolvePersonByRef(item)?.profilePath;
+		return path ? localizedPath(path, localeFromPath(page.url.pathname)) : null;
 	}
 
 	async function handleExportCsv() {
@@ -233,6 +235,7 @@
 		{#if editingItem !== undefined}
 			<ContactEditForm
 				initial={editingItem}
+				existingContacts={items}
 				onSaved={async () => { editingItem = undefined; await load(); }}
 				onCancel={() => (editingItem = undefined)}
 			/>
@@ -241,6 +244,7 @@
 		<ContactsControls
 			bind:queryText
 			bind:filterMode
+			bind:categoryFilter
 			bind:masterFilter
 			bind:sortMode
 			{filterCounts}
@@ -270,14 +274,14 @@
 		{:else}
 			<div class="ch-list">
 				{#each filtered as item (item.id)}
-					{@const grad = getGraduateById(item.graduateId)}
-					{@const href = profileHref(item.graduateId)}
+					{@const person = resolvePersonByRef(item)}
+					{@const href = profileHref(item)}
 					<article class="ch-card" data-testid="admin-contact-row">
 						<div class="ch-card__top">
 							<div class="ch-person">
-								{#if grad?.hasPhoto}
+								{#if person?.avatarUrl}
 									<img
-										src={graduatePhoto(grad.slug, 96)}
+										src={person.avatarUrl}
 										alt=""
 										width="36"
 										height="36"
@@ -297,9 +301,12 @@
 										<strong class="ch-name-plain">{item.name}</strong>
 									{/if}
 									<div class="ch-sub">
-										{#if grad?.graduationYear}
-											<span class="ch-year">{$t('admin.contacts.graduationYear', { values: { year: grad.graduationYear } })}</span>
-										{:else if !item.graduateId}
+										{#if person}
+											<span class="ch-year">{personRoleBadge(person, $t)}</span>
+											{#if person.visibility === 'direct'}
+												<span class="ch-tag ch-tag--direct">{$t('admin.contacts.badgeDirect')}</span>
+											{/if}
+										{:else}
 											<span class="ch-tag">{$t('admin.contacts.unlinkedTag')}</span>
 										{/if}
 									</div>
@@ -388,9 +395,10 @@
 	.ch-name-link :global(.ch-name-icon) { display: inline; vertical-align: -0.1em; margin-left: 0.28rem; opacity: 0.85; }
 	.ch-name-link:hover { color: var(--accent-text); text-decoration: underline; }
 	.ch-name-plain { font-size: 0.96rem; line-height: 1.3; color: var(--text-title); overflow-wrap: anywhere; }
-	.ch-sub { display: flex; align-items: center; gap: 0.35rem; }
+	.ch-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
 	.ch-year { font-size: 0.75rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 	.ch-tag { font-size: 0.72rem; padding: 0.08rem 0.45rem; border-radius: 9999px; background: color-mix(in srgb, var(--warning-color) 18%, transparent); color: var(--warning-color); }
+	.ch-tag--direct { background: color-mix(in srgb, var(--text-muted) 15%, transparent); color: var(--text-muted); }
 	.ch-card__btns { display: flex; flex-wrap: nowrap; flex-shrink: 0; gap: 0.45rem; align-items: center; }
 	.ch-icon-btn {
 		display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 9999px;
