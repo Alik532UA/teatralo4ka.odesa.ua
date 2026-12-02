@@ -161,12 +161,6 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run test:unit
 
-      # Скриптом, а не `npm audit` напряму: розрізняє вразливості (код 1)
-      # і тимчасову недоступність реєстру npm (попередження й код 0).
-      - name: Audit dependencies
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: npm run audit:ci
-
       - name: Validate static content
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run validate-content

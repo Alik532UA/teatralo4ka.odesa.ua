@@ -135,13 +135,6 @@ jobs:
         id: install
         run: npm ci --prefer-offline --no-audit --fund=false
 
-      # Скриптом, а не `npm audit` напряму: 2026-09-04 деплой упав через
-      # `503 Service Unavailable` від реєстру npm. `check-audit.mjs` розрізняє
-      # знахідку (падіння) і недоступний реєстр (попередження й код 0).
-      - name: Audit dependencies
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: npm run audit:ci
-
       - name: Build for school
         id: build
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}

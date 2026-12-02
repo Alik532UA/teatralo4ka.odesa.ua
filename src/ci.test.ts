@@ -760,7 +760,8 @@ describe('рантайм дій CI (CI-CD-AND-TOOLS-v9, CI-ACTION-RUNTIME)', () 
 		// Composite ховає рантайм у діях, які кличе сам: усередині
 		// `actions/upload-artifact` 7.0.0, тобто той самий node24.
 		'actions/upload-pages-artifact': { v5: 'composite → upload-artifact 7.0.0 (2026-09-10)' },
-		'actions/deploy-pages': { v5: 'runs.using: node24 (перевірено 2026-09-10)' }
+		'actions/deploy-pages': { v5: 'runs.using: node24 (перевірено 2026-09-10)' },
+		'actions/github-script': { v8: 'runs.using: node24 (перевірено 2026-12-02)' }
 	};
 
 	const вжиті = files.flatMap((file) =>
