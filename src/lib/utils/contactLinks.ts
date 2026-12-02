@@ -8,12 +8,18 @@ export interface ParsedContact {
 
 const NON_CONTACT_TEXTS = new Set(['так,хочу', 'так, хочу', 'так', 'ні', '-']);
 
+const stripInvisible = (s: string) => s.replace(/[\u200B-\u200D\uFEFF]/g, '');
+
+const TG_LINK_RE = /(?:https?\s*:\s*\/\/\s*)?(?:t|telegram)\.(?:me|dog)\s*\/\s*@*\s*([A-Za-z][A-Za-z0-9_]{2,63})/gi;
+const TG_AT_RE = /(?<![A-Za-z0-9_.])@+\s*([A-Za-z][A-Za-z0-9_]{2,63})(?!\.[A-Za-z]{2,})/g;
+const PHONE_RE = /(\+?\s*\d[\d\s\-().]{6,}\d)/g;
+
 /**
  * Нормалізує телефон до формату `+<код><номер>`.
  * Якщо міжнародного коду немає, підставляє `+380`.
  */
 export function normalizePhoneNumber(raw: string): string | null {
-	const trimmed = raw.trim();
+	const trimmed = stripInvisible(raw).trim();
 	if (!trimmed) return null;
 
 	const compact = trimmed.replace(/[\s\-().]/g, '');
@@ -59,11 +65,11 @@ export function formatPhoneDisplay(phone: string): string {
 }
 
 export function normalizeTelegramHandle(raw: string): string | null {
-	let s = raw.trim();
+	let s = stripInvisible(raw).trim();
 	if (!s) return null;
-	const urlMatch = /(?:https?:\/\/)?t\.me\/([A-Za-z0-9_]{3,64})/i.exec(s);
+	const urlMatch = /(?:https?\s*:\s*\/\/\s*)?(?:t|telegram)\.(?:me|dog)\s*\/\s*@*\s*([A-Za-z][A-Za-z0-9_]{2,63})/i.exec(s);
 	if (urlMatch) s = urlMatch[1];
-	s = s.replace(/^@+/, '').trim();
+	s = s.replace(/^@+\s*/, '').replace(/[.,;:!?)\]]+$/, '').trim();
 	return /^[A-Za-z][A-Za-z0-9_]{2,63}$/.test(s) ? s : null;
 }
 
@@ -90,7 +96,7 @@ export function telegramHandleHref(handle: string): string {
  * на структурований список телефонів, Telegram-хендлів і примітку.
  */
 export function parseContactText(raw: string): ParsedContact {
-	const trimmed = raw.trim();
+	const trimmed = stripInvisible(raw).trim();
 	if (!trimmed) return { phones: [], telegrams: [], note: '' };
 
 	if (NON_CONTACT_TEXTS.has(trimmed.toLowerCase())) {
@@ -108,25 +114,28 @@ export function parseContactText(raw: string): ParsedContact {
 
 	let work = trimmed;
 
-	for (const m of work.matchAll(/(?:https?:\/\/)?t\.me\/([A-Za-z0-9_]{3,64})/gi)) {
+	for (const m of work.matchAll(TG_LINK_RE)) {
 		addTg(normalizeTelegramHandle(m[1]));
 	}
-	work = work.replace(/(?:https?:\/\/)?t\.me\/[A-Za-z0-9_]{3,64}/gi, ' ');
+	work = work.replace(TG_LINK_RE, ' ');
 
-	for (const m of work.matchAll(/@([A-Za-z0-9_]{3,64})/g)) {
+	for (const m of work.matchAll(TG_AT_RE)) {
 		addTg(normalizeTelegramHandle(m[1]));
 	}
-	work = work.replace(/@[A-Za-z0-9_]{3,64}/g, ' ');
+	work = work.replace(TG_AT_RE, ' ');
 
-	for (const m of work.matchAll(/(\+?\d[\d\s\-().]{6,}\d)/g)) {
+	for (const m of work.matchAll(PHONE_RE)) {
 		addPhone(normalizePhoneNumber(m[1]));
 	}
-	work = work.replace(/\+?\d[\d\s\-().]{6,}\d/g, ' ');
+	work = work.replace(PHONE_RE, ' ');
 
 	const cleaned = work
-		.replace(/[,;/()]+/g, ' ')
-		.replace(/(?<![\p{L}\p{N}_])(?:телеграм|телеграмм|telegram|тг|tg|або|или)(?![\p{L}\p{N}_])/giu, ' ')
-		.replace(/[-:]+/g, ' ')
+		.replace(/[,;/()[\]]+/g, ' ')
+		.replace(
+			/(?<![\p{L}\p{N}_])(?:телеграм|телеграмм|telegram|тг|tg|вайбер|viber|ватсап|вотсап|whatsapp|телефон|тел|phone|моб|або|или)(?![\p{L}\p{N}_])/giu,
+			' '
+		)
+		.replace(/[-:.]+/g, ' ')
 		.replace(/\s+/g, ' ')
 		.trim();
 

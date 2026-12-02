@@ -42,6 +42,42 @@ describe('parseContactText', () => {
 		});
 	});
 
+	it('розпізнає контакти з зайвими пробілами та помарками (@ user, t.me/ user, + 380...)', () => {
+		expect(parseContactText('@ k_katteryna')).toEqual({
+			phones: [],
+			telegrams: ['k_katteryna'],
+			note: ''
+		});
+		expect(parseContactText('  @@  k_katteryna , ')).toEqual({
+			phones: [],
+			telegrams: ['k_katteryna'],
+			note: ''
+		});
+		expect(parseContactText('https://t.me/ @ k_katteryna')).toEqual({
+			phones: [],
+			telegrams: ['k_katteryna'],
+			note: ''
+		});
+		expect(parseContactText('t.me / k_katteryna')).toEqual({
+			phones: [],
+			telegrams: ['k_katteryna'],
+			note: ''
+		});
+		expect(parseContactText('тел: + 380 93 123 45 67, тг: @\u200Bk_katteryna')).toEqual({
+			phones: ['+380931234567'],
+			telegrams: ['k_katteryna'],
+			note: ''
+		});
+		expect(parseContactText('k_katteryna.')).toEqual({
+			phones: [],
+			telegrams: ['k_katteryna'],
+			note: ''
+		});
+		expect(parseContactText('anna@gmail.com').telegrams).toEqual([]);
+		expect(normalizeTelegramHandle('@ k_katteryna')).toBe('k_katteryna');
+		expect(normalizeTelegramHandle('https://t.me/ k_katteryna')).toBe('k_katteryna');
+	});
+
 	it('будує безпечні посилання tel і t.me', () => {
 		expect(phoneTelHref('0931234567')).toBe('tel:+380931234567');
 		expect(phoneTelegramHref('0931234567')).toBe('https://t.me/+380931234567');
