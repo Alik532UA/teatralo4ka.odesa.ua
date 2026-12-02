@@ -120,4 +120,23 @@ describe('submissionsHistory', () => {
 		expect(merged.some((x) => x.name === 'Спам Заявка')).toBe(false);
 		expect(merged.filter((x) => x.name === 'Наталія Воронюк')).toHaveLength(1);
 	});
+
+	it('не мутує вхідний масив staticItems при збагаченні статусом дубліката', () => {
+		const frozenStatic = SAMPLE.map((item) => Object.freeze({ ...item }));
+		const live: GraduateSubmission[] = [
+			{
+				id: 'sub-freeze',
+				variant: 'graduate',
+				status: 'approved',
+				name: 'Наталія Воронюк',
+				existingGraduateId: 'natalia-voroniuk',
+				departments: ['theatre'],
+				createdAt: new Date('2026-11-30T18:18:10')
+			} as GraduateSubmission
+		];
+
+		const merged = mergeSubmissionsHistory(frozenStatic, live);
+		expect(merged.find((x) => x.graduateId === 'natalia-voroniuk')?.status).toBe('approved');
+		expect(frozenStatic.find((x) => x.graduateId === 'natalia-voroniuk')?.status).toBeUndefined();
+	});
 });

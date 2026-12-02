@@ -66,7 +66,7 @@ export function mergeSubmissionsHistory(
 	liveSubmissions: readonly GraduateSubmission[],
 	includeRejected = false
 ): HistoryItem[] {
-	const merged: HistoryItem[] = [...staticItems];
+	const merged: HistoryItem[] = staticItems.map((st) => ({ ...st }));
 
 	for (const sub of liveSubmissions) {
 		if (!includeRejected && sub.status === 'rejected') continue;
@@ -77,7 +77,7 @@ export function mergeSubmissionsHistory(
 		const subName = normName(sub.name);
 		const targetSlug = (sub.existingGraduateId || sub.nickname || '').trim().toLowerCase();
 
-		const duplicate = staticItems.find((st) => {
+		const duplicate = merged.find((st) => {
 			const samePerson =
 				(targetSlug && (st.graduateId === targetSlug || st.slug === targetSlug)) ||
 				normName(st.name) === subName;

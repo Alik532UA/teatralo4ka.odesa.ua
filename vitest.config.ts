@@ -15,7 +15,7 @@ export default defineConfig({
 	// `firebase/config`, без якої тести падають з `auth/invalid-api-key` у CI,
 	// де секретів немає. Той плагін ще й вимагає повного середовища SvelteKit,
 	// якого юніт-тестам не потрібно.
-	plugins: [svelte()],
+	plugins: [svelte({ configFile: false })],
 	test: {
 		globals: true,
 		/*
