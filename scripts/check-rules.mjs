@@ -762,6 +762,71 @@ const CASES = [
 				admin.token,
 				true
 			)
+	},
+	{
+		name: 'гість надсилає анкету з невалідним другим фото в galleryPhotos (перевірка не лише [0])',
+		allowed: false,
+		run: () =>
+			write(
+				`projects/${SCHOOL}/submissions/sub-bad-gallery-tail`,
+				submission({ galleryPhotos: ['https://example.com/ok.jpg', 'x'.repeat(501)] }),
+				['createdAt'],
+				null,
+				true
+			)
+	},
+	{
+		name: 'гість надсилає анкету з невалідною другою виставою в plays',
+		allowed: false,
+		run: () =>
+			write(
+				`projects/${SCHOOL}/submissions/sub-bad-play-tail`,
+				submission({ plays: [{ title: '«Тінь»' }, { title: '«Підміна»', pwned: 'так' }] }),
+				['createdAt'],
+				null,
+				true
+			)
+	},
+	{
+		name: 'адмін НЕ може підмінити updatedByUid або updatedByEmail у приватному контакті',
+		allowed: false,
+		run: () =>
+			write(
+				`projects/${SCHOOL}/graduateContacts/spoof-audit`,
+				gradContact({ updatedByUid: outsider.uid, updatedByEmail: outsider.email }),
+				['updatedAt'],
+				admin.token,
+				true
+			)
+	},
+	{
+		name: 'адмін із правом зберігає контакт зі своїми updatedByUid та updatedByEmail',
+		allowed: true,
+		run: () =>
+			write(
+				`projects/${SCHOOL}/graduateContacts/valid-audit`,
+				gradContact({
+					graduateId: 'valid-audit',
+					updatedByUid: admin.uid,
+					updatedByEmail: admin.email,
+					phones: ['+380930000000', '+380670000001']
+				}),
+				['updatedAt'],
+				admin.token,
+				true
+			)
+	},
+	{
+		name: 'невалідний другий телефон у приватному контакті відхиляється',
+		allowed: false,
+		run: () =>
+			write(
+				`projects/${SCHOOL}/graduateContacts/bad-second-phone`,
+				gradContact({ phones: ['+380930000000', 'x'.repeat(31)] }),
+				['updatedAt'],
+				admin.token,
+				true
+			)
 	}
 ];
 
