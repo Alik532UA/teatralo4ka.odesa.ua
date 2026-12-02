@@ -66,6 +66,8 @@ describe('serializeGraduateContactsCsv', () => {
 		]);
 
 		expect(csv.startsWith('\uFEFFgraduateId,name,phones,telegrams,note\r\n')).toBe(true);
+		expect(csv).toContain("'+380931112233");
+		expect(csv).toContain("'@vova_tg");
 		expect(csv).toContain("'=HYPERLINK");
 
 		const reimported = parseGraduateContactsCsv(csv);
@@ -80,8 +82,22 @@ describe('serializeGraduateContactsCsv', () => {
 		expect(reimported[1]).toMatchObject({
 			graduateId: '',
 			phones: ['+380970001122'],
-			telegrams: ['unknown_tg']
+			telegrams: ['unknown_tg'],
+			note: '=HYPERLINK("https://evil.example")'
 		});
+	});
+
+	it('екранує формульні префікси в усіх колонках CSV, включно з id, phones та telegrams', () => {
+		const csv = serializeGraduateContactsCsv([
+			{
+				graduateId: '=evil-id',
+				name: '+InjectedName',
+				phones: ['=CMD|calc'],
+				telegrams: ['@bad_tg'],
+				note: '-formula'
+			}
+		]);
+		expect(csv).toContain("'=evil-id,'+InjectedName,'=CMD|calc,'@bad_tg,'-formula");
 	});
 
 	it('експортує й імпортує не-випускників із префіксом entityType:entityId', () => {

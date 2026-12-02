@@ -152,10 +152,14 @@ function matchPerson(name: string, explicitId: string): {
 	return { matchKind: 'unmatched', candidates };
 }
 
+function stripFormulaGuard(raw: string): string {
+	return raw.replace(/^'(?=[=+\-@\t\r])/, '');
+}
+
 function splitListField(raw: string, normalizer: (v: string) => string | null): string[] {
 	const out: string[] = [];
-	for (const part of raw.split(/[;\n,]+/)) {
-		const n = normalizer(part);
+	for (const part of stripFormulaGuard(raw.trim()).split(/[;\n,]+/)) {
+		const n = normalizer(stripFormulaGuard(part.trim()));
 		if (n && !out.includes(n)) out.push(n);
 	}
 	return out;
@@ -179,11 +183,11 @@ export function parseGraduateContactsCsv(text: string): CsvContactDraft[] {
 		const row = matrix[rIdx];
 		const parsed = isCleanFormat
 			? {
-					rawId: (row[0] ?? '').trim(),
-					csvName: (row[1] ?? '').trim(),
+					rawId: stripFormulaGuard((row[0] ?? '').trim()),
+					csvName: stripFormulaGuard((row[1] ?? '').trim()),
 					phones: splitListField(row[2] ?? '', normalizePhoneNumber),
 					telegrams: splitListField(row[3] ?? '', normalizeTelegramHandle),
-					note: (row[4] ?? '').trim()
+					note: stripFormulaGuard((row[4] ?? '').trim())
 				}
 			: { rawId: '', csvName: (row[0] ?? '').trim(), ...parseContactText(row[2] ?? '') };
 		const { rawId, csvName, phones, telegrams, note } = parsed;
@@ -244,10 +248,10 @@ export function serializeGraduateContactsCsv(contacts: readonly CsvContactRow[])
 				: (c.graduateId ?? c.entityId ?? '');
 		lines.push(
 			[
-				csvCell(idCell),
+				csvCell(guardFormula(idCell)),
 				csvCell(guardFormula(c.name)),
-				csvCell(c.phones.join('; ')),
-				csvCell(c.telegrams.map((tg) => `@${tg.replace(/^@+/, '')}`).join('; ')),
+				csvCell(guardFormula(c.phones.join('; '))),
+				csvCell(guardFormula(c.telegrams.map((tg) => `@${tg.replace(/^@+/, '')}`).join('; '))),
 				csvCell(guardFormula(c.note ?? ''))
 			].join(',')
 		);
