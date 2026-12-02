@@ -3097,14 +3097,23 @@
 		"name": "Музичний гурт «Балісет»",
 		"abbr": "Балісет",
 		"nameEn": "Baliset (Music Band)",
-		"masters": [],
+		"masters": [
+			{
+				"id": "andrii-klymenko",
+				"name": "Клименко Андрій Дмитрович",
+				"department": "music"
+			}
+		],
 		"graduationYears": [
 			2024,
 			2025,
 			2026
 		],
 		"memberIds": [
-			"yuliana-tymonova"
+			"yuliana-tymonova",
+			"hryhorii-bakhor",
+			"yuliia-tverdokhlib",
+			"tetiana-chuprovska"
 		],
 		"playIds": [],
 		"bio": [
@@ -3130,8 +3139,9 @@
 		],
 		"memberIds": [
 			"yuliana-tymonova",
-			"hryhorii-bakhor",
-			"yuliia-tverdokhlib"
+			"vira-vasylieva",
+			"liza-horetska",
+			"maiia-chernova"
 		],
 		"playIds": [
 			"den-narodzhennia-infanty-2026"
