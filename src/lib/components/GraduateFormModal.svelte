@@ -5,6 +5,7 @@
 	import { browser } from "$app/environment";
 	import { localizedPath } from '$lib/i18n/routing';
 	import { syncSplashHeaderTitle, type AmbientStage } from '$lib/utils/questionnaireAnimations';
+	import type { GraduateIndexEntry } from '$lib/data/graduates';
 	import GraduateQuestionnaire from './GraduateQuestionnaire.svelte';
 	import QuestionnaireModeTabs, { type QuestionnaireMode } from './questionnaire/QuestionnaireModeTabs.svelte';
 	import FormHeaderActions from './questionnaire/FormHeaderActions.svelte';
@@ -20,9 +21,10 @@
 		isOpen: boolean;
 		onclose: () => void;
 		variant?: keyof typeof FALLBACK_GOOGLE_FORMS;
+		initialPerson?: GraduateIndexEntry | null;
 	}
 
-	let { isOpen, onclose, variant = 'graduate' }: Props = $props();
+	let { isOpen, onclose, variant = 'graduate', initialPerson = null }: Props = $props();
 	let mode = $state<QuestionnaireMode>('step');
 	let ambientStage = $state<AmbientStage>('off');
 	let modalEl = $state<HTMLElement | null>(null);
@@ -37,12 +39,7 @@
 	const lang = $derived<"uk" | "en">($locale === "en" ? "en" : "uk");
 	const FALLBACK_URL = $derived(FALLBACK_GOOGLE_FORMS[variant]);
 	const standalonePath = $derived(
-		localizedPath(
-			variant === "student"
-				? "/projects/creativity-planet/form/"
-				: "/projects/galaxy-graduates/form/",
-			lang,
-		),
+		`${localizedPath(variant === "student" ? "/projects/creativity-planet/form/" : "/projects/galaxy-graduates/form/", lang)}${initialPerson ? `?person=${encodeURIComponent(initialPerson.id)}` : ""}`
 	);
 	const modalTitle = $derived(
 		$t(TITLE_KEYS[variant], {
@@ -154,6 +151,7 @@
 				bind:mode
 				bind:ambientStage
 				{variant}
+				{initialPerson}
 				fallbackFormUrl={FALLBACK_URL}
 				{onclose}
 				showFooterNote={false}

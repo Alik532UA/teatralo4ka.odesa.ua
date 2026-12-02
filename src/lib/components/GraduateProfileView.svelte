@@ -1396,6 +1396,7 @@
 	isOpen={formModalOpen}
 	onclose={closeForm}
 	variant={graduate.kind === 'student' ? 'student' : 'graduate'}
+	initialPerson={graduate}
 />
 
 

@@ -12,6 +12,7 @@
 	import QuestionnaireStepper, { type StepNum } from './questionnaire/QuestionnaireStepper.svelte';
 	import QuestionnaireModeTabs, { type QuestionnaireMode } from './questionnaire/QuestionnaireModeTabs.svelte';
 	import { QuestionnaireForm } from '$lib/controllers/questionnaire.svelte';
+	import type { GraduateIndexEntry } from '$lib/data/graduates';
 	import type { SubmissionVariant } from '$lib/schemas/submissions';
 	import { storage } from '$lib/services/storage';
 	import { formatSubmissionAsText } from '$lib/services/submissions';
@@ -20,6 +21,7 @@
 		getAvailableYears,
 		getPeopleByVariant
 	} from '$lib/utils/questionnaireHelpers';
+	import { isDraftForPerson } from '$lib/utils/questionnairePrefill';
 	import { attachAdaptiveQuestionnaireFit, syncQuestionnaireFit } from '$lib/utils/adaptiveQuestionnaireFit';
 	import { attachMarqueePlaceholders } from '$lib/utils/marqueePlaceholder';
 	import {
@@ -33,6 +35,7 @@
 	interface Props {
 		variant?: SubmissionVariant;
 		fallbackFormUrl: string;
+		initialPerson?: GraduateIndexEntry | null;
 		onclose?: () => void;
 		showFooterNote?: boolean;
 		showTopbar?: boolean;
@@ -43,6 +46,7 @@
 	let {
 		variant = 'graduate',
 		fallbackFormUrl,
+		initialPerson = null,
 		onclose,
 		showFooterNote = true,
 		showTopbar = true,
@@ -109,7 +113,17 @@
 	$effect.pre(() => {
 		if (!browser || restoredDraft) return;
 		restoredDraft = true;
-		qf.restoreDraft(storage.get(DRAFT_KEY), variant);
+		const rawDraft = storage.get(DRAFT_KEY);
+		if (initialPerson) {
+			if (isDraftForPerson(rawDraft, initialPerson.id)) {
+				qf.restoreDraft(rawDraft, variant);
+				if (qf.mode === 'step' && qf.step < 2) qf.step = 2;
+			} else {
+				void qf.pickExistingPerson(initialPerson, variant, { immediateStep2: true });
+			}
+			return;
+		}
+		qf.restoreDraft(rawDraft, variant);
 	});
 	$effect.pre(() => {
 		if (prevRenderedStep !== null && prevRenderedStep !== effectiveStep) hasNavigatedSteps = true;

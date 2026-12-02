@@ -1,6 +1,8 @@
 <script lang="ts">
+	import { browser } from '$app/environment';
 	import { t, locale } from 'svelte-i18n';
 	import { ArrowLeft } from 'lucide-svelte';
+	import { getGraduateById } from '$lib/data/graduateLookup';
 	import { localizedPath } from '$lib/i18n/routing';
 	import GraduateQuestionnaire from '$lib/components/GraduateQuestionnaire.svelte';
 
@@ -9,6 +11,11 @@
 
 	const lang = $derived<'uk' | 'en'>($locale === 'en' ? 'en' : 'uk');
 	const planetHref = $derived(localizedPath('/projects/creativity-planet/', lang));
+	const initialPerson = $derived.by(() => {
+		if (!browser) return null;
+		const id = new URLSearchParams(window.location.search).get('person');
+		return id ? (getGraduateById(id) ?? null) : null;
+	});
 </script>
 
 <svelte:head>
@@ -24,7 +31,7 @@
 		<h1>{$t('planet.formModalTitle', { default: 'Анкета учня «Планети Творчості»' })}</h1>
 	</div>
 
-	<GraduateQuestionnaire variant="student" fallbackFormUrl={FALLBACK_STUDENT_FORM} />
+	<GraduateQuestionnaire variant="student" {initialPerson} fallbackFormUrl={FALLBACK_STUDENT_FORM} />
 </section>
 
 <style>

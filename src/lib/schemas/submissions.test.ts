@@ -23,6 +23,7 @@ import {
 	buildExistingAvatarDecisions,
 	extractIndexPrefill,
 	extractProfilePrefill,
+	isDraftForPerson,
 	loadPersonProfilePrefill
 } from '$lib/utils/questionnairePrefill';
 import { QuestionnaireForm } from '$lib/controllers/questionnaire.svelte';
@@ -575,5 +576,50 @@ describe('GraduateSubmissionSchema та помічники анкети', () => 
 				'teatralo4ka'
 			)
 		).toBe(false);
+	});
+
+	it('предзаповнює переданого випускника поверх чужої чернетки й розпізнає власну чернетку', () => {
+		const target = {
+			id: 'danylo-olenin',
+			slug: 'DansComic87',
+			name: 'Данило Оленін',
+			graduationYear: 2021,
+			graduationYears: [2018, 2021],
+			departments: ['art' as const, 'theatre' as const],
+			masters: [{ id: 'vira-kurova' }, { id: 'svitlana-ryskina' }]
+		};
+
+		const pre = extractIndexPrefill(target, 'graduate');
+		expect(pre.nickname).toBe('danscomic87');
+		expect(pre.graduationYear).toBe(2021);
+		expect(pre.departments).toEqual(['art', 'theatre']);
+
+		const wrongDraft = JSON.stringify({
+			existingGraduateId: 'olha-poliakova',
+			name: 'Ольга Полякова',
+			graduationYear: 2014
+		});
+		expect(isDraftForPerson(wrongDraft, target.id)).toBe(false);
+
+		const qf1 = new QuestionnaireForm();
+		void qf1.pickExistingPerson(target, 'graduate', { immediateStep2: true });
+		expect(qf1.existingGraduateId).toBe('danylo-olenin');
+		expect(qf1.name).toBe('Данило Оленін');
+		expect(qf1.graduationYear).toBe(2021);
+		expect(qf1.nickname).toBe('danscomic87');
+		expect(qf1.departments).toEqual(['art', 'theatre']);
+		expect(qf1.step).toBe(2);
+
+		const sameDraft = JSON.stringify({
+			existingGraduateId: 'danylo-olenin',
+			name: 'Данило Оленін',
+			graduationYear: 2021,
+			contact: '+380991112233'
+		});
+		expect(isDraftForPerson(sameDraft, target.id)).toBe(true);
+		const qf2 = new QuestionnaireForm();
+		qf2.restoreDraft(sameDraft, 'graduate');
+		expect(qf2.existingGraduateId).toBe('danylo-olenin');
+		expect(qf2.contact).toBe('+380991112233');
 	});
 });

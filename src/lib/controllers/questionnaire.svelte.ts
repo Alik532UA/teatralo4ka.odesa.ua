@@ -133,7 +133,11 @@ export class QuestionnaireForm {
 		}
 	}
 
-	async pickExistingPerson(person: GraduateIndexEntry, variant: SubmissionVariant) {
+	async pickExistingPerson(
+		person: GraduateIndexEntry,
+		variant: SubmissionVariant,
+		options?: { immediateStep2?: boolean }
+	) {
 		const pre = extractIndexPrefill(person, variant);
 		this.resetPersonFields();
 		this.existingGraduateId = pre.existingGraduateId;
@@ -147,6 +151,7 @@ export class QuestionnaireForm {
 		this.groups = pre.groups;
 		this.masters = pre.masters;
 		this.teachers = pre.teachers;
+		if (options?.immediateStep2 && this.mode === 'step') this.step = 2;
 		const seq = ++this.profileLoadSeq;
 		this.loadingProfile = true;
 		try {
@@ -162,7 +167,7 @@ export class QuestionnaireForm {
 		} finally {
 			if (seq === this.profileLoadSeq) {
 				this.loadingProfile = false;
-				if (this.mode === 'step') this.moveToStep(2);
+				if (this.mode === 'step' && this.step === 1) this.moveToStep(2);
 			}
 		}
 	}

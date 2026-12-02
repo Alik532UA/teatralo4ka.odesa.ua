@@ -10,6 +10,14 @@ import type {
 	SubmissionVariant
 } from '$lib/schemas/submissions';
 import { cachedGraduateProfile, ensureGraduateProfile } from '$lib/services/graduateProfiles.svelte';
+import { parseDraftJson } from './questionnaireHelpers';
+
+/** Чи належить збережена чернетка саме переданій людині. */
+export function isDraftForPerson(rawDraft: string | null, personId: string): boolean {
+	if (!rawDraft) return false;
+	const parsed = parseDraftJson(rawDraft) as { existingGraduateId?: string } | null;
+	return parsed?.existingGraduateId === personId;
+}
 
 export function buildExistingAvatarDecisions(
 	person: Pick<GraduateIndexEntry, 'slug' | 'hasPhoto' | 'photoCount'>
@@ -68,6 +76,12 @@ export function extractIndexPrefill(person: GraduateIndexEntry, variant: Submiss
 		})
 		.filter((m): m is { id: string; name: string } => m !== null);
 
+	const lowerSlug = person.slug ? person.slug.toLowerCase() : '';
+	const nickname =
+		person.slug && person.slug !== person.id && /^[a-z0-9_-]{2,80}$/.test(lowerSlug)
+			? lowerSlug
+			: undefined;
+
 	return {
 		existingGraduateId: person.id,
 		hasPhoto: Boolean(person.hasPhoto),
@@ -76,7 +90,7 @@ export function extractIndexPrefill(person: GraduateIndexEntry, variant: Submiss
 		graduationYear: variant === 'graduate' && person.graduationYear ? person.graduationYear : undefined,
 		enrollmentYear: person.enrollmentYears?.[0],
 		departments: departments && departments.length > 0 ? departments : undefined,
-		nickname: person.slug && person.slug !== person.id ? person.slug : undefined,
+		nickname,
 		groups: getGroupsByMember(person.id).map((g) => g.name),
 		masters,
 		teachers: mapTeachersPrefill(person.teachers)
