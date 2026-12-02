@@ -1,4 +1,4 @@
-import type { GraduateIndexEntry } from '$lib/data/graduates';
+import { getGraduationYears, type GraduateIndexEntry } from '$lib/data/graduates';
 
 /**
  * Чиста логіка переліку випускників: порядок і розкладка сітки.
@@ -15,9 +15,23 @@ import type { GraduateIndexEntry } from '$lib/data/graduates';
  * Анкети наперед — не про красу, а про користь: із понад 500 випускників сторінку про
  * себе мають 80, і саме їх у переліку є куди відкрити.
  */
+/** Рік випускника для групування/сортування в переліку з урахуванням активного фільтра. */
+export function effectiveRosterYear(
+	graduate: Pick<GraduateIndexEntry, 'graduationYear' | 'graduationYears'>,
+	selectedYears: readonly number[] = []
+): number | null {
+	if (selectedYears.length > 0) {
+		const years = getGraduationYears(graduate);
+		const matched = [...years].reverse().find((y) => selectedYears.includes(y));
+		if (matched !== undefined) return matched;
+	}
+	return graduate.graduationYear;
+}
+
 export function sortRoster(
 	graduates: readonly GraduateIndexEntry[],
-	random: () => number = Math.random
+	random: () => number = Math.random,
+	selectedYears: readonly number[] = []
 ): GraduateIndexEntry[] {
 	const weighted = graduates.map((g) => ({
 		graduate: g,
@@ -25,8 +39,8 @@ export function sortRoster(
 	}));
 
 	weighted.sort((a, b) => {
-		const yearA = a.graduate.graduationYear ?? Number.NEGATIVE_INFINITY;
-		const yearB = b.graduate.graduationYear ?? Number.NEGATIVE_INFINITY;
+		const yearA = effectiveRosterYear(a.graduate, selectedYears) ?? Number.NEGATIVE_INFINITY;
+		const yearB = effectiveRosterYear(b.graduate, selectedYears) ?? Number.NEGATIVE_INFINITY;
 		if (yearA !== yearB) return yearB - yearA;
 
 		const filledA = a.graduate.hasPhoto === true;

@@ -1,3 +1,4 @@
+import { getGraduationYears } from '$lib/data/graduates';
 import type { PersonEntry } from '$lib/data/personLookup';
 
 type Translate = (key: string, options?: { values?: Record<string, string | number> }) => string;
@@ -9,12 +10,17 @@ export function personRoleBadge(person: PersonEntry, t: Translate): string {
 	if (person.graduate) {
 		const kind = person.graduateKind;
 		const year = person.graduationYear;
+		const years = getGraduationYears({
+			graduationYear: year,
+			graduationYears: person.graduate.graduationYears
+		});
+		const yearsLabel = years.length > 0 ? years.join(', ') : null;
 		if (kind === 'student') {
 			parts.push(t('admin.contacts.badgeStudent'));
 		} else if (kind === 'attended') {
 			parts.push(
-				year
-					? t('admin.contacts.badgeStudiedUntil', { values: { year } })
+				yearsLabel
+					? t('admin.contacts.badgeStudiedUntil', { values: { year: yearsLabel } })
 					: t('admin.contacts.badgeAttended')
 			);
 		} else if (kind === 'intensiveCourse') {
@@ -25,8 +31,8 @@ export function personRoleBadge(person: PersonEntry, t: Translate): string {
 			parts.push(t('admin.contacts.badgeFriend'));
 		} else {
 			parts.push(
-				year
-					? t('admin.contacts.graduationYear', { values: { year } })
+				yearsLabel
+					? t('admin.contacts.graduationYear', { values: { year: yearsLabel } })
 					: t('admin.contacts.badgeGraduate')
 			);
 		}

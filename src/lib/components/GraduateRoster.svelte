@@ -10,7 +10,7 @@
 	} from "$lib/data/graduates";
 	import { courseMasterCounts, filterGraduates } from "$lib/utils/graduateGalaxy";
 	import {
-		centeredScrollTop, fitZoom, formatGraduateNoun, layoutRoster, sortRoster, type Cell,
+		centeredScrollTop, effectiveRosterYear, fitZoom, formatGraduateNoun, layoutRoster, sortRoster, type Cell,
 	} from "$lib/utils/graduateRoster";
 	import GraduateRosterHead from "./GraduateRosterHead.svelte";
 	import GraduateRosterRow from "./GraduateRosterRow.svelte";
@@ -78,11 +78,21 @@
 	 */
 	const MIN_COLUMN = 255;
 
+	const selectedYears = $derived<readonly number[]>(
+		Array.isArray(year)
+			? year
+			: typeof year === 'number'
+				? [year]
+				: []
+	);
+
 	// Довільний порядок у межах року (з фотографіями на початку), оновлюється при кожному відкритті
 	const shown = $derived.by(() => {
 		const _ = rosterSeed;
 		return sortRoster(
 			filterGraduates(graduates, { year, query, departments, masters, photo }),
+			Math.random,
+			selectedYears,
 		);
 	});
 
@@ -130,10 +140,11 @@
 	const yearGroups = $derived.by<YearGroup[]>(() => {
 		const groupsMap: { year: number | null; graduates: GraduateIndexEntry[]; filled: number; plain: number }[] = [];
 		for (const graduate of shown) {
-			let group = groupsMap[groupsMap.length - 1];
-			if (!group || group.year !== graduate.graduationYear) {
+			const groupYear = effectiveRosterYear(graduate, selectedYears);
+			let group = groupsMap.find((g) => g.year === groupYear);
+			if (!group) {
 				group = {
-					year: graduate.graduationYear,
+					year: groupYear,
 					graduates: [],
 					filled: 0,
 					plain: 0
@@ -154,14 +165,6 @@
 			};
 		});
 	});
-
-	const selectedYears = $derived<readonly number[]>(
-		Array.isArray(year)
-			? year
-			: typeof year === 'number'
-				? [year]
-				: []
-	);
 
 	const hasActiveFilters = $derived(
 		selectedYears.length > 0 ||

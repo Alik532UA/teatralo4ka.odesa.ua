@@ -233,6 +233,11 @@ export interface GraduateIndexEntry {
 	/** `null` буває: у джерелі рік вказаний не завжди. */
 	graduationYear: number | null;
 	/**
+	 * Усі роки випуску в хронологічному порядку, якщо людина закінчила кілька
+	 * відділень у різні роки (наприклад `[2018, 2021]`). Поля немає — один `graduationYear`.
+	 */
+	graduationYears?: number[];
+	/**
 	 * Хто це для школи — див. `GRADUATE_KINDS`. Поля немає — випускник.
 	 *
 	 * Підпис під іменем виводиться звідси (`graduationCaption`): «випуск 2014»,
@@ -390,6 +395,7 @@ export interface GraduateProfile {
 	slug: string;
 	name: string;
 	graduationYear: number | null;
+	graduationYears?: number[];
 	enrollmentYears: number[];
 	departments: Department[];
 	hasPhoto: boolean;
@@ -534,8 +540,24 @@ export function graduateProfileJson(address: string): string {
  * поїздки поруч із випускниками, і без підпису читач вирішив би, що йому теж
  * просто не вписали рік.
  */
+/**
+ * Усі роки випуску запису від найдавнішого до найновішого, без повторів.
+ * Записи без `graduationYears` повертають `[graduationYear]` або `[]`.
+ */
+export function getGraduationYears(graduate: {
+	graduationYear: number | null;
+	graduationYears?: readonly number[];
+}): number[] {
+	if (graduate.graduationYears && graduate.graduationYears.length > 0) {
+		const unique = new Set<number>(graduate.graduationYears);
+		if (graduate.graduationYear != null) unique.add(graduate.graduationYear);
+		return [...unique].sort((a, b) => a - b);
+	}
+	return graduate.graduationYear != null ? [graduate.graduationYear] : [];
+}
+
 export function graduationCaption(
-	graduate: { graduationYear: number | null; kind?: GraduateKind },
+	graduate: { graduationYear: number | null; graduationYears?: readonly number[]; kind?: GraduateKind },
 	translate: (key: string, options?: { values?: Record<string, string | number> }) => string
 ): string | null {
 	if (graduate.kind === 'student') return translate('galaxy.studying');
@@ -543,11 +565,12 @@ export function graduationCaption(
 	// Той самий ключ, що й у відділення: поняття одне, написання теж має бути одне.
 	if (graduate.kind === 'intensiveCourse') return translate('galaxy.departments.intensive');
 	if (graduate.kind === 'festivalGuest') return translate('galaxy.festivalParticipant');
-	const year = graduate.graduationYear;
-	if (!year) return null;
+	const years = getGraduationYears(graduate);
+	if (years.length === 0) return null;
+	const yearsText = years.join(', ');
 	return graduate.kind === 'attended'
-		? translate('galaxy.studiedUntil', { values: { year } })
-		: `${translate('galaxy.graduated')} ${year}`;
+		? translate('galaxy.studiedUntil', { values: { year: yearsText } })
+		: `${translate('galaxy.graduated')} ${yearsText}`;
 }
 
 /**
@@ -751,7 +774,7 @@ export function allGraduatePhotos(
 
 /** Роки випуску, які є в даних — для фільтра. Новіші перші. */
 export const GRADUATION_YEARS: readonly number[] = [
-	...new Set(GRADUATES.map((g) => g.graduationYear).filter((y): y is number => y !== null))
+	...new Set(GRADUATES.flatMap((g) => getGraduationYears(g)))
 ].sort((a, b) => b - a);
 
 /**

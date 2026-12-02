@@ -134,7 +134,7 @@ function buildRegistry(): {
 				g.id,
 				g.slug,
 				g.code,
-				g.graduationYear,
+				...(g.graduationYears ?? [g.graduationYear]),
 				dualMaster?.displayName,
 				dualMaster?.fullName,
 				dualMaster?.displayNameEn,

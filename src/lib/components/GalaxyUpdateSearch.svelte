@@ -3,6 +3,7 @@
 	import type { ResolvedPathname } from '$app/types';
 	import {
 		GRADUATES,
+		getGraduationYears,
 		graduateAddress,
 		graduateProfilePath,
 		type GraduateIndexEntry
@@ -80,7 +81,7 @@
 					>
 						<span class="row__name">{person.name}</span>
 						<span class="row__note">
-							{href ? (person.graduationYear ?? '') : noProfileText}
+							{href ? getGraduationYears(person).join(', ') : noProfileText}
 						</span>
 					</a>
 				</li>

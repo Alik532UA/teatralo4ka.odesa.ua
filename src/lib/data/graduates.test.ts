@@ -358,4 +358,41 @@ describe('реєстр випускників', () => {
 
 		expect(bad, `знайдено дублікати в індексі:\n  ${bad.join('\n  ')}`).toEqual([]);
 	});
+
+	it('graduationYears в індексі та профілях узгоджені, відсортовані й без дублікатів', () => {
+		const bad: string[] = [];
+		const checkList = (where: string, year: number | null | undefined, years: unknown) => {
+			if (years === undefined) return;
+			if (!Array.isArray(years) || years.length < 2) {
+				bad.push(`${where}: graduationYears має містити щонайменше 2 роки`);
+				return;
+			}
+			const seen = new Set<number>();
+			for (let i = 0; i < years.length; i++) {
+				const y = years[i];
+				if (typeof y !== 'number' || !Number.isInteger(y)) {
+					bad.push(`${where}: некоректний рік у graduationYears`);
+					break;
+				}
+				if (seen.has(y)) bad.push(`${where}: дублікат ${y} у graduationYears`);
+				seen.add(y);
+				if (i > 0 && (years[i - 1] as number) >= y) {
+					bad.push(`${where}: graduationYears має бути впорядковано за зростанням`);
+				}
+			}
+			if (year != null && !seen.has(year)) {
+				bad.push(`${where}: основний graduationYear ${year} відсутній у graduationYears`);
+			}
+		};
+
+		for (const g of index) {
+			checkList(`індекс ${g.id}`, g.graduationYear, g.graduationYears);
+		}
+		for (const { file, data } of profiles) {
+			const raw = data as Record<string, unknown>;
+			checkList(`профіль ${file}`, raw.graduationYear as number | null | undefined, raw.graduationYears);
+		}
+
+		expect(bad, `помилки у graduationYears:\n  ${bad.join('\n  ')}`).toEqual([]);
+	});
 });

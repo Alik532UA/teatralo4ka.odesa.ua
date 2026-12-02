@@ -1,4 +1,4 @@
-import type { Department, GraduateIndexEntry } from '$lib/data/graduates';
+import { getGraduationYears, type Department, type GraduateIndexEntry } from '$lib/data/graduates';
 import { matchesQuery } from '$lib/utils/searchQuery';
 
 /**
@@ -119,7 +119,10 @@ export function filterGraduates(
 		: [];
 
 	return graduates.filter((graduate) => {
-		if (selectedYears.length > 0 && (!graduate.graduationYear || !selectedYears.includes(graduate.graduationYear))) {
+		if (
+			selectedYears.length > 0 &&
+			!getGraduationYears(graduate).some((y) => selectedYears.includes(y))
+		) {
 			return false;
 		}
 		if (photo === 'with' && !graduate.hasPhoto) return false;

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { graduatePhoto, graduatePhotoSrcset, allGraduatePhotos, type GraduateIndexEntry } from '$lib/data/graduates';
+	import { getGraduationYears, graduatePhoto, graduatePhotoSrcset, allGraduatePhotos, type GraduateIndexEntry } from '$lib/data/graduates';
 	import { портретУЧерзі } from '$lib/services/imageQueue';
 	import { запуститиЦикл } from '$lib/utils/photoCycle';
 	import { untrack } from 'svelte';
@@ -263,8 +263,8 @@
 
 	<span class="star__label" class:star__label--top={isNearBottom}>
 		<span class="star__name">{graduate.name}</span>
-		{#if graduate.graduationYear}
-			<span class="star__year">{graduate.graduationYear}</span>
+		{#if getGraduationYears(graduate).length > 0}
+			<span class="star__year">{getGraduationYears(graduate).join(', ')}</span>
 		{/if}
 	</span>
 </button>

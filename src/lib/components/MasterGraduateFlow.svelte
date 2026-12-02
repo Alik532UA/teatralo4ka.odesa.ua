@@ -150,7 +150,7 @@
 						   у працівника такого поля немає, а ці семеро доти летіли
 						   записом випускника й рік показували. Див.
 						   `MasterStudentEntry`. */
-						graduationYear: entry.graduate?.graduationYear ?? null,
+						graduationYear: entry.graduate?.graduationYear ?? null, ...(entry.graduate?.graduationYears && { graduationYears: entry.graduate.graduationYears }),
 						departments: m.departments,
 						...(fromGraduate || m.photo ? { hasPhoto: true as const } : {}),
 						...(entry.graduate?.photoCount ? { photoCount: entry.graduate.photoCount } : {})

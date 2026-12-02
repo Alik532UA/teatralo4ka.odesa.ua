@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { getGraduationYears, graduationCaption, type GraduateIndexEntry } from '$lib/data/graduates';
 import { courseMasterCounts, filterGraduates, makeLanes } from './graduateGalaxy';
-import type { GraduateIndexEntry } from '$lib/data/graduates';
 
 /** Передбачуваний «випадок»: значення по колу, щоб перевіряти межі, а не везіння. */
 const cyclic = (values: number[]) => {
@@ -256,5 +256,23 @@ describe('filterGraduates — прізвище набране не так', () =
 		// Зворотний експеримент: згортання літер не має робити всіх схожими.
 		expect(імена('гуревіч суханова')).toEqual([]);
 		expect(імена('петренко')).toEqual([]);
+	});
+
+	it('фільтр за роками знаходить випускника за будь-яким із його graduationYears', () => {
+		const multi: GraduateIndexEntry = {
+			id: 'danylo-olenin',
+			slug: 'DansComic87',
+			name: 'Данило Оленін',
+			graduationYear: 2021,
+			graduationYears: [2018, 2021],
+			departments: ['art', 'theatre']
+		};
+		const list = [graduate('Інший', 2018), multi];
+		expect(filterGraduates(list, { year: 2018 }).map((g) => g.id)).toEqual(['інший', 'danylo-olenin']);
+		expect(filterGraduates(list, { year: 2021 }).map((g) => g.id)).toEqual(['danylo-olenin']);
+		expect(getGraduationYears(multi)).toEqual([2018, 2021]);
+		expect(graduationCaption(multi, (k) => (k === 'galaxy.graduated' ? 'випуск' : k))).toBe(
+			'випуск 2018, 2021'
+		);
 	});
 });

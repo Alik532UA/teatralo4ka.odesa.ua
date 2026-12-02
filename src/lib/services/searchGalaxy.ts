@@ -1,4 +1,4 @@
-import { LINKED_GRADUATES, graduateAddress, graduateProfilePath } from '$lib/data/graduates';
+import { LINKED_GRADUATES, getGraduationYears, graduateAddress, graduateProfilePath } from '$lib/data/graduates';
 import { PLAYS, playPath } from '$lib/data/plays';
 import { GROUPS, groupProfilePath } from '$lib/data/groups';
 import { FESTIVALS, festivalPath } from '$lib/data/festivals';
@@ -76,10 +76,18 @@ const ПІДПИС: Record<string, string> = {
 
 /** Рік, майстри й відділення в одному рядку — те, за чим людину шукають. */
 function людина(
-	запис: { name: string; graduationYear: number | null; kind?: string; code?: string; slug: string },
+	запис: {
+		name: string;
+		graduationYear: number | null;
+		graduationYears?: readonly number[];
+		kind?: string;
+		code?: string;
+		slug: string;
+	},
 	підпис: string
 ): SearchEntry {
-	const рік = запис.graduationYear ? `${підпис} ${запис.graduationYear}` : підпис;
+	const years = getGraduationYears(запис);
+	const рік = years.length > 0 ? `${підпис} ${years.join(', ')}` : підпис;
 	return {
 		id: `person:${запис.slug}`,
 		title: запис.name,

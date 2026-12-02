@@ -7,7 +7,7 @@
 	import { overlayFade, overlayPop } from '$lib/utils/overlayTransition';
 	import { localeFromPath } from '$lib/i18n/routing';
 	import { masterProfilePath, type Master } from '$lib/data/masters';
-	import type { GraduateIndexEntry } from '$lib/data/graduates';
+	import { getGraduationYears, type GraduateIndexEntry } from '$lib/data/graduates';
 	import { openGraduateModal } from '$lib/services/graduateModal.svelte';
 	import { dualRoleMasterLabelKey, graduatePageLabelKey, graduatePageDefaultText } from '$lib/utils/masterLabel';
 
@@ -51,11 +51,12 @@
 	 * місце, що показує вибір, і мусить знати, як виглядає кожен варіант і куди
 	 * веде. Тому вікно приймає два ЗАПИСИ, а не готові рядки.
 	 */
-	const graduateCaption = $derived(
-		graduate.graduationYear
-			? `${$t('galaxy.graduated', { default: 'випуск' })} ${graduate.graduationYear}`
-			: null
-	);
+	const graduateCaption = $derived.by(() => {
+		const years = getGraduationYears(graduate);
+		return years.length > 0
+			? `${$t('galaxy.graduated', { default: 'випуск' })} ${years.join(', ')}`
+			: null;
+	});
 	const masterCaption = $derived(master.roleTitle ?? null);
 
 	/*

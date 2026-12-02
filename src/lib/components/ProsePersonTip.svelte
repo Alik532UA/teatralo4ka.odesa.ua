@@ -4,7 +4,7 @@
 	import MASTERS_INDEX from '$lib/data/masters.index.json';
 	import INSTITUTIONS_DATA from '$lib/data/institutions.data.json';
 	import EXPERTS_DATA from '$lib/data/experts.data.json';
-	import type { GraduateIndexEntry } from '$lib/data/graduates';
+	import { getGraduationYears, type GraduateIndexEntry } from '$lib/data/graduates';
 
 	/**
 	 * Картка під курсором: хто ця людина, не відводячи читача зі сторінки.
@@ -93,8 +93,9 @@
 			break;
 		}
 
+		const years = getGraduationYears(g);
 		return {
-			випуск: g.graduationYear ? `${$t('galaxy.graduated')} ${g.graduationYear}` : undefined,
+			випуск: years.length > 0 ? `${$t('galaxy.graduated')} ${years.join(', ')}` : undefined,
 			майстри,
 			заклад,
 			майстерВНЗ

@@ -1,4 +1,4 @@
-import { GRADUATES, STUDENTS, type GraduateIndexEntry } from '$lib/data/graduates';
+import { GRADUATES, STUDENTS, getGraduationYears, type GraduateIndexEntry } from '$lib/data/graduates';
 import { MASTERS } from '$lib/data/masters';
 import type {
 	GraduateSubmission,
@@ -84,7 +84,7 @@ export function getAvailableYears(variant: SubmissionVariant): number[] {
 			years.add(y);
 		}
 		for (const person of GRADUATES) {
-			if (person.graduationYear) years.add(person.graduationYear);
+			for (const y of getGraduationYears(person)) years.add(y);
 		}
 	}
 	return [...years].sort((a, b) => b - a);
@@ -99,7 +99,7 @@ export function filterPeopleForStep(
 	const q = query.trim().toLowerCase();
 	const source = getPeopleByVariant(variant);
 	const filtered = source.filter((person) => {
-		if (variant === 'graduate' && year !== null && person.graduationYear !== year) {
+		if (variant === 'graduate' && year !== null && !getGraduationYears(person).includes(year)) {
 			return false;
 		}
 		if (variant === 'student' && year !== null && !person.enrollmentYears?.includes(year)) {

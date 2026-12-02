@@ -7,6 +7,7 @@ export const GRADUATE_ALIASES_DATA: Record<string, string> = {
 	'albina-abuladze': 'albinaabuladze',
 	'alik-zapolnov': 'Alik',
 	'bohdana-dymchenko': 'Dana',
+	'danylo-olenin': 'DansComic87',
 	'danylo-tomachynskyi': 'danio',
 	'daria-dovhan': 'dovhan-daria',
 	'daria-sonhorova': 'behideki',

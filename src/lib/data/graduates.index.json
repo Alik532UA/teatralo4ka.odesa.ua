@@ -2637,22 +2637,6 @@
 		]
 	},
 	{
-		"id": "daniil-olenin",
-		"slug": "daniil-olenin",
-		"name": "Даніїл Оленін",
-		"graduationYear": 2021,
-		"departments": [
-			"theatre"
-		],
-		"profileSize": 422,
-		"playCount": 1,
-		"masters": [
-			{
-				"id": "svitlana-ryskina"
-			}
-		]
-	},
-	{
 		"id": "daniil-prymachov",
 		"slug": "daniil-prymachov",
 		"name": "Даніїл Примачов",
@@ -2744,16 +2728,29 @@
 		]
 	},
 	{
-		"id": "danylo-olienin",
-		"slug": "danylo-olienin",
-		"name": "Данило Олєнін",
-		"graduationYear": 2018,
-		"departments": [
-			"art"
+		"id": "danylo-olenin",
+		"slug": "DansComic87",
+		"aliases": [
+			"danylo-olenin"
 		],
+		"name": "Данило Оленін",
+		"graduationYear": 2021,
+		"graduationYears": [
+			2018,
+			2021
+		],
+		"departments": [
+			"art",
+			"theatre"
+		],
+		"profileSize": 476,
+		"playCount": 1,
 		"masters": [
 			{
 				"id": "vira-kurova"
+			},
+			{
+				"id": "svitlana-ryskina"
 			}
 		]
 	},

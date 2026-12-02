@@ -190,6 +190,10 @@ export const RENAMED_MASTER_SLUGS: Record<string, string> = {
  * «людина перейменувалася».
  */
 export const RENAMED_GRADUATE_ADDRESSES: Record<string, string> = {
+	// 2026-12-02: об'єднання двох дублікатів одного випускника (художнє 2018 і театральне 2021)
+	// в один запис `danylo-olenin` з особистою адресою `DansComic87`.
+	'daniil-olenin': 'DansComic87',
+	'danylo-olienin': 'DansComic87',
 	// 2026-11-21: синхронізація адреси випускниці darya-maystrenko до daria-maistrenko.
 	'darya-maystrenko': 'daria-maistrenko',
 	// 2026-09-01: на прохання самої людини з адреси й з ключа зв'язків прибрано

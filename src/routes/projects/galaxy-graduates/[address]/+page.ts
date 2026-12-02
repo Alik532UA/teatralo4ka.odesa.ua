@@ -3,6 +3,7 @@ import { localeFromPath, localizedPath } from '$lib/i18n/routing';
 import {
 	WITH_PAGE,
 	findByAddress,
+	getGraduationYears,
 	graduateAddress,
 	completeProfile,
 	graduateProfileJson,
@@ -201,6 +202,10 @@ function describe(
 		return знайдений?.displayName ?? запис.name ?? запис.id ?? '';
 	}).filter(Boolean);
 	const year = profile?.graduationYear ?? graduate.graduationYear;
+	const years = getGraduationYears({
+		graduationYear: year,
+		graduationYears: profile?.graduationYears ?? graduate.graduationYears
+	});
 
 	/*
 	 * Кількості вистав тут НЕМАЄ, і це не спрощення.
@@ -226,7 +231,7 @@ function describe(
 			: words.masters;
 
 	return [
-		year ? `${graduate.name}, ${words.graduated} ${year}` : graduate.name,
+		years.length > 0 ? `${graduate.name}, ${words.graduated} ${years.join(', ')}` : graduate.name,
 		masterNames.length > 0 ? `${label}: ${masterNames.join(', ')}` : ''
 	]
 		.filter(Boolean)

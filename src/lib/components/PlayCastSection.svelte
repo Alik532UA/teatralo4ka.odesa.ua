@@ -2,7 +2,7 @@
 	import { t } from 'svelte-i18n';
 	import { Users } from 'lucide-svelte';
 	import GroupPersonCard from '$lib/components/GroupPersonCard.svelte';
-	import { DIRECT_GRADUATES, LINKED_GRADUATES, graduatePhoto } from '$lib/data/graduates';
+	import { DIRECT_GRADUATES, LINKED_GRADUATES, getGraduationYears, graduatePhoto } from '$lib/data/graduates';
 	import { createNameMatcher } from '$lib/utils/participantMatch';
 	import { MASTERS, masterProfilePath } from '$lib/data/masters';
 	import { locale } from 'svelte-i18n';
@@ -197,8 +197,9 @@
 	}
 
 	/** Той самий підпис, що в решти карток сторінки: «випуск 2012». */
-	function підписРоку(year: number | null | undefined): string | null {
-		return year ? `${$t('galaxy.graduationShort', { default: 'випуск' })} ${year}` : null;
+	function підписРоку(grad: Pick<GraduateIndexEntry, 'graduationYear' | 'graduationYears'>): string | null {
+		const years = getGraduationYears(grad);
+		return years.length > 0 ? `${$t('galaxy.graduationShort', { default: 'випуск' })} ${years.join(', ')}` : null;
 	}
 
 	/**
@@ -219,7 +220,7 @@
 		 * паперовий склад, і решта сторінок сайту.
 		 */
 		const запас = особа.graduate
-			? підписРоку(особа.graduate.graduationYear)
+			? підписРоку(особа.graduate)
 			: (особа.master?.subjects?.join(', ') ?? null);
 		if (обраний !== null && обраний !== БЕЗ_НОМЕРА) return roleInItem(особа.roles, обраний) ?? запас;
 		return rolesLine(особа.roles, (programme ?? []).map((item) => item.id)) ?? особа.role ?? запас;
@@ -356,7 +357,7 @@
 							? graduatePhoto(graduate.slug, 192)
 							: (master?.photo ?? null)}
 						subtitle={graduate
-							? підписРоку(graduate.graduationYear)
+							? підписРоку(graduate)
 							: (master?.subjects?.join(', ') ?? null)}
 						href={master && !graduate ? masterProfilePath(master.slug, lang) : undefined}
 						onclick={graduate ? () => openGraduateModal(graduate) : undefined}

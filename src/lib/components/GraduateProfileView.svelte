@@ -1036,6 +1036,7 @@
 			<GraduateYears
 				enrollmentYears={[...enrollmentYears]}
 				graduationYear={graduate.graduationYear}
+				graduationYears={profile?.graduationYears ?? graduate.graduationYears}
 				kind={graduate.kind}
 				{isEn}
 			/>

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
 	import { localizedPath } from '$lib/i18n/routing';
-	import { graduationCaption, type GraduateKind } from '$lib/data/graduates';
+	import { getGraduationYears, graduationCaption, type GraduateKind } from '$lib/data/graduates';
 	import type { ResolvedPathname } from '$app/types';
 
 	/**
@@ -15,12 +15,13 @@
 	interface Props {
 		enrollmentYears: number[];
 		graduationYear: number | null;
+		graduationYears?: readonly number[];
 		/** Хто це для школи — від цього підпис: «випуск», «навчання до», «навчається». */
 		kind?: GraduateKind;
 		isEn: boolean;
 	}
 
-	let { enrollmentYears, graduationYear, kind, isEn }: Props = $props();
+	let { enrollmentYears, graduationYear, graduationYears, kind, isEn }: Props = $props();
 
 	const enrollmentText = $derived(
 		enrollmentYears.length > 0
@@ -28,9 +29,25 @@
 			: null
 	);
 
-	const graduationText = $derived(
-		graduationCaption({ graduationYear, kind }, $t)
+	const allGraduationYears = $derived(
+		getGraduationYears({ graduationYear, graduationYears })
 	);
+
+	const hasYearLinks = $derived(
+		allGraduationYears.length > 0 &&
+			kind !== 'student' &&
+			kind !== 'friend' &&
+			kind !== 'intensiveCourse' &&
+			kind !== 'festivalGuest'
+	);
+
+	const graduationText = $derived(
+		graduationCaption({ graduationYear, graduationYears, kind }, $t)
+	);
+
+	function yearHref(year: number): ResolvedPathname {
+		return `${localizedPath('/projects/galaxy-graduates/', isEn ? 'en' : 'uk')}?roster=open&year=${year}` as ResolvedPathname;
+	}
 
 	/**
 	 * Рік випуску веде в реєстр, відфільтрований по цьому ж року.
@@ -42,8 +59,8 @@
 	 * справедливо перестає впізнавати перевірену адресу.
 	 */
 	const graduationYearHref = $derived(
-		graduationYear
-			? (`${localizedPath('/projects/galaxy-graduates/', isEn ? 'en' : 'uk')}?roster=open&year=${graduationYear}` as ResolvedPathname)
+		hasYearLinks && allGraduationYears.length === 1
+			? yearHref(allGraduationYears[0])
 			: null
 	);
 </script>
@@ -54,7 +71,12 @@
 		{#if enrollmentText && graduationText}<span class="years__sep" aria-hidden="true"
 				>·</span
 			>{/if}
-		{#if graduationText}{#if graduationYearHref}<a
+		{#if graduationText}{#if hasYearLinks && allGraduationYears.length > 1}{#if kind === 'attended'}<span class="years__item">{graduationText}</span>{:else}<span class="years__item">{$t('galaxy.graduated')}</span>{#each allGraduationYears as y (y)}<a
+							class="years__item years__item--link"
+							href={yearHref(y)}
+							title={$t('galaxy.graduatesList', { default: 'Список випускників' })}
+							data-testid="galaxy-card-graduation-year-{y}-link">{y}</a
+						>{/each}{/if}{:else if graduationYearHref}<a
 					class="years__item years__item--link"
 					href={graduationYearHref}
 					title={$t('galaxy.graduatesList', { default: 'Список випускників' })}

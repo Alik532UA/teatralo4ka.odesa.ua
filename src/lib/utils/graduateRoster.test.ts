@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { layoutRoster, rowSizes, sortRoster } from './graduateRoster';
+import { effectiveRosterYear, layoutRoster, rowSizes, sortRoster } from './graduateRoster';
 import type { GraduateIndexEntry } from '$lib/data/graduates';
 
 const person = (
@@ -49,6 +49,20 @@ describe('sortRoster', () => {
 	it('запис без року йде в кінець, а не на початок', () => {
 		const sorted = sortRoster([person('Без', null), person('З роком', 1998)]);
 		expect(sorted.map((g) => g.name)).toEqual(['З роком', 'Без']);
+	});
+
+	it('випускник із двома роками потрапляє в обраний рік фільтра', () => {
+		const multi: GraduateIndexEntry = {
+			...person('Данило Оленін', 2021),
+			graduationYears: [2018, 2021],
+			departments: ['art', 'theatre']
+		};
+		expect(effectiveRosterYear(multi, [])).toBe(2021);
+		expect(effectiveRosterYear(multi, [2018])).toBe(2018);
+		expect(effectiveRosterYear(multi, [2018, 2021])).toBe(2021);
+
+		const sorted = sortRoster([person('Інший', 2019), multi], Math.random, [2018]);
+		expect(sorted.map((g) => g.name)).toEqual(['Інший', 'Данило Оленін']);
 	});
 
 	it('вихідний масив не змінюється', () => {
