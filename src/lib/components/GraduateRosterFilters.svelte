@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
-	import { Check } from 'lucide-svelte';
+	import { Check } from '@lucide/svelte';
 	import Select from '#lib/components/ui/Select.svelte';
 	import FilterDropdown from '#lib/components/ui/FilterDropdown.svelte';
 	import type { SelectOption } from '#lib/components/ui/select';

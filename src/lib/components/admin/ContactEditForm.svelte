@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Info, Lock, Save, X } from 'lucide-svelte';
+	import { Info, Lock, Save, X } from '@lucide/svelte';
 	import { t } from 'svelte-i18n';
 	import { fade, fly } from 'svelte/transition';
 	import { getPersonByKey, resolvePersonByRef, type PersonEntry } from '#lib/data/personLookup';

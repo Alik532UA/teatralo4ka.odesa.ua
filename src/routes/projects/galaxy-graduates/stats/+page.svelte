@@ -9,7 +9,7 @@
 		Copy,
 		Check,
 		BarChart3
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { localizedPath } from '#lib/i18n/routing';
 	import {
 		generateTextReport,

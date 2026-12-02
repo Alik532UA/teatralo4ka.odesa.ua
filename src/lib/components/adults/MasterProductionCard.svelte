@@ -28,7 +28,7 @@
 
 <script lang="ts">
 	import { t } from 'svelte-i18n';
-	import { Video, ExternalLink, Calendar, Users, Trophy } from 'lucide-svelte';
+	import { Video, ExternalLink, Calendar, Users, Trophy } from '@lucide/svelte';
 	import { masterProfilePath } from '#lib/data/masters';
 	import { playPath, type Play } from '#lib/data/plays';
 	import { localizedPath } from '#lib/i18n/routing';

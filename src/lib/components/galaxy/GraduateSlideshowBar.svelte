@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
-	import { X, Expand, Shrink } from 'lucide-svelte';
+	import { X, Expand, Shrink } from '@lucide/svelte';
 	import {
 		slideshow,
 		SLIDE_SECONDS,

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { staticAsset } from '#lib/utils/asset';
-	import { Calendar, Clock, Users, Ticket, Drama, ExternalLink, Sparkles, Play } from 'lucide-svelte';
+	import { Calendar, Clock, Users, Ticket, Drama, ExternalLink, Sparkles, Play } from '@lucide/svelte';
 	import type { UartRepertoireEvent } from '#lib/data/uartRepertoireEvents';
 	import UartCreators from '#lib/components/uart/UartCreators.svelte';
 	import UartCastChips from '#lib/components/uart/UartCastChips.svelte';

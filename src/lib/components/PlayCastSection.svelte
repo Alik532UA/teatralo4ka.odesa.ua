@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
-	import { Users } from 'lucide-svelte';
+	import { Users } from '@lucide/svelte';
 	import GroupPersonCard from '#lib/components/GroupPersonCard.svelte';
 	import { DIRECT_GRADUATES, LINKED_GRADUATES, getGraduationYears, graduatePhoto } from '#lib/data/graduates';
 	import { createNameMatcher } from '#lib/utils/participantMatch';

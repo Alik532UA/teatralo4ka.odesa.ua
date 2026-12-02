@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { asset } from '$app/paths';
 	import { staticAsset } from '#lib/utils/asset';
-	import { Heart } from 'lucide-svelte';
+	import { Heart } from '@lucide/svelte';
 
 	interface Props {
 		isEn?: boolean;

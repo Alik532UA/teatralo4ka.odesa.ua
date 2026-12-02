@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { locale } from 'svelte-i18n';
-	import { SlidersHorizontal, Grid } from 'lucide-svelte';
+	import { SlidersHorizontal, Grid } from '@lucide/svelte';
 	import BrandBigCrestCustomizer from './BrandBigCrestCustomizer.svelte';
 	import BrandBigCrestGrid from './BrandBigCrestGrid.svelte';
 

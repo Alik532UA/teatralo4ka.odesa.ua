@@ -40,7 +40,7 @@ import ukData from '#lib/i18n/locales/uk.json';
 import enData from '#lib/i18n/locales/en.json';
 import MenuEditor from '#lib/components/ui/MenuEditor.svelte';
 import LinkPicker from '#lib/components/ui/LinkPicker.svelte';
-import { ArrowDown, ArrowLeft, ArrowUp, Save } from 'lucide-svelte';
+import { ArrowDown, ArrowLeft, ArrowUp, Save } from '@lucide/svelte';
 import { browser } from "$app/env";
 import { getStaticProjectEntries } from '#lib/config/static-projects';
 import { session, storage } from '#lib/services/storage';
@@ -117,6 +117,7 @@ function selectTab(id: TabId) {
    * стоїть `trailingSlash: 'always'`, і без нього адреса розійшлася б із рештою
    * сайту.
    */
+  // eslint-disable-next-line svelte/no-navigation-without-resolve -- базовий шлях додано через resolve(), суфікс query не приймається правилом
   goto(`${resolve('/admin/settings')}/?tab=${id}`, { state: {}, shallow: true, replace: true });
 }
 

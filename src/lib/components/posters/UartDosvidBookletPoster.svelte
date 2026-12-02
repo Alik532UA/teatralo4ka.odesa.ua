@@ -1,7 +1,7 @@
 <script lang="ts">
 	import UartDosvidCoverSheet from './UartDosvidCoverSheet.svelte';
 	import UartDosvidInsideSheet from './UartDosvidInsideSheet.svelte';
-	import { BookOpen, Layers, Printer, FileText } from 'lucide-svelte';
+	import { BookOpen, Layers, Printer, FileText } from '@lucide/svelte';
 
 	interface Props {
 		isEn?: boolean;

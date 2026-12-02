@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { locale } from 'svelte-i18n';
-	import { ShieldCheck, AlertTriangle } from 'lucide-svelte';
+	import { ShieldCheck, AlertTriangle } from '@lucide/svelte';
 	import { brandGridTheme } from '#lib/services/brandGridTheme.svelte';
 	import BrandCrest from './BrandCrest.svelte';
 	import BrandBigCrest from './BrandBigCrest.svelte';

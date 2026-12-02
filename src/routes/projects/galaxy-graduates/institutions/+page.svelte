@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t, locale } from 'svelte-i18n';
-	import { Users, MapPin } from 'lucide-svelte';
+	import { Users, MapPin } from '@lucide/svelte';
 	import { localizedPath } from '#lib/i18n/routing';
 	import { INSTITUTIONS, institutionPath, institutionSize, matchesInstitutionQuery } from '#lib/data/institutions';
 	import CountryFlag from '#lib/components/icons/CountryFlag.svelte';

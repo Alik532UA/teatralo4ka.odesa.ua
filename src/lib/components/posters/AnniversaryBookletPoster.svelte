@@ -13,7 +13,7 @@
 		ChevronLeft,
 		ChevronRight,
 		Info
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	interface Props {
 		isEn?: boolean;

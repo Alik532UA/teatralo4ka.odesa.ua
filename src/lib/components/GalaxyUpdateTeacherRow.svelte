@@ -2,7 +2,7 @@
 	import { t } from 'svelte-i18n';
 	import { staticAsset } from '#lib/utils/asset';
 	import { asset } from '$app/paths';
-	import { Plus } from 'lucide-svelte';
+	import { Plus } from '@lucide/svelte';
 	import { mastersByMentions, pluralKey } from '#lib/data/masters';
 
 	/**

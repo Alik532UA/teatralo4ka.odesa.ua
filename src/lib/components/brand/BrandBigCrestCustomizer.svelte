@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { browser } from '$app/env';
 	import { locale } from 'svelte-i18n';
-	import { Download, RotateCcw, Loader2 } from 'lucide-svelte';
+	import { Download, RotateCcw, Loader2 } from '@lucide/svelte';
 	import {
 		type CrestConfig,
 		type CrestPreset,

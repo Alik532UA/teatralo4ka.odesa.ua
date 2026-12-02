@@ -35,7 +35,7 @@ import { join } from 'node:path';
  *    показав це першим: посилання складається з `RichTextWithFlags`, тобто
  *    саме з тексту, — а сканер, який знімає розмітку, бачив порожнє тіло й
  *    оголошував посилання безіменним. Значки відрізняються не назвою, а
- *    ПОХОДЖЕННЯМ: усі вони приходять із `lucide-svelte`, і перелік береться з
+ *    ПОХОДЖЕННЯМ: усі вони приходять із `@lucide/svelte`, і перелік береться з
  *    імпортів того самого файлу. Компонент іншого походження вважається
  *    можливим текстом.
  *
@@ -96,20 +96,20 @@ function кінецьТега(src: string, from: number): number {
 type Знахідка = { файл: string; рядок: number; розмітка: string };
 
 /**
- * Значки, імпортовані у файл із `lucide-svelte`.
+ * Значки, імпортовані у файл із `@lucide/svelte`.
  *
  * Саме походження, а не назва: `<X />` — значок, `<RichTextWithFlags />` —
  * текст, і відрізнити їх можна лише за рядком імпорту.
  */
 function значкиФайлу(src: string): Set<string> {
 	const out = new Set<string>();
-	for (const m of src.matchAll(/import\s*\{([^}]*)\}\s*from\s*['"]lucide-svelte['"]/g)) {
+	for (const m of src.matchAll(/import\s*\{([^}]*)\}\s*from\s*['"]@lucide\/svelte['"]/g)) {
 		for (const name of m[1].split(',')) {
 			const clean = name.split(' as ').pop()?.trim();
 			if (clean) out.add(clean);
 		}
 	}
-	for (const m of src.matchAll(/import\s+(\w+)\s+from\s+['"]lucide-svelte\/icons\//g)) out.add(m[1]);
+	for (const m of src.matchAll(/import\s+(\w+)\s+from\s+['"]@lucide\/svelte\/icons\//g)) out.add(m[1]);
 	return out;
 }
 

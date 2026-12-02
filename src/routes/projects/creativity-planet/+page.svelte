@@ -4,7 +4,7 @@
 	import { goto } from "$app/navigation";
 	import { browser } from "$app/env";
 	import { page } from "$app/state";
-	import { Plus, ArrowLeft, ArrowRight } from "lucide-svelte";
+	import { Plus, ArrowLeft, ArrowRight } from "@lucide/svelte";
 	import GraduateCard from "#lib/components/GraduateCard.svelte";
 	import GraduateFormModal from "#lib/components/GraduateFormModal.svelte";
 	import PlanetSplit from "#lib/components/planet/PlanetSplit.svelte";

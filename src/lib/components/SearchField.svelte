@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
-	import { Search, X } from 'lucide-svelte';
+	import { Search, X } from '@lucide/svelte';
 
 	/**
 	 * Поле пошуку зі лічильником знайденого й кнопкою очищення.

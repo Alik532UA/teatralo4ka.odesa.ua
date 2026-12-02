@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { Palette, X } from 'lucide-svelte';
+	import { Palette, X } from '@lucide/svelte';
 	import {
 		BLUR_PX,
 		FILTER_DENSITY,

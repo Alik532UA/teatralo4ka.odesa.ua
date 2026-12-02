@@ -1,6 +1,6 @@
 <script lang="ts">
 	import cumulativeData from '#lib/data/stage-speech/cumulative-tales.data.json';
-	import { Wind, BookOpen, Layers, Zap, ArrowLeft, ArrowRight } from 'lucide-svelte';
+	import { Wind, BookOpen, Layers, Zap, ArrowLeft, ArrowRight } from '@lucide/svelte';
 
 	interface Props {
 		testIdPrefix?: string;

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ArrowLeft, ArrowRight, ExternalLink, Loader2, Sparkles } from 'lucide-svelte';
+	import { ArrowLeft, ArrowRight, ExternalLink, Loader2, Sparkles } from '@lucide/svelte';
 
 	type StepNum = 1 | 2 | 3 | 4 | 5 | 6;
 

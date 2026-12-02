@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Download, ExternalLink } from 'lucide-svelte';
+	import { Download, ExternalLink } from '@lucide/svelte';
 	import { locale } from 'svelte-i18n';
 
 	interface Props {

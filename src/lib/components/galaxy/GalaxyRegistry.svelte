@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
 	import { untrack, type Snippet } from 'svelte';
-	import { CalendarRange, List, LayoutGrid } from 'lucide-svelte';
+	import { CalendarRange, List, LayoutGrid } from '@lucide/svelte';
 	import GalaxyRegistryHeader from '#lib/components/galaxy/GalaxyRegistryHeader.svelte';
 	import type { ViewOption } from '#lib/components/adults/MasterViewToggle.svelte';
 	import GalaxyRows from '#lib/components/galaxy/GalaxyRows.svelte';

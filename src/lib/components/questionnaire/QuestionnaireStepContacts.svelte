@@ -3,7 +3,7 @@
 	import {
 		AtSign, Calendar, Globe, GraduationCap, Loader2, Mic,
 		Music, Palette, Phone, Search, Theater, User, Video
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 		import { tick } from 'svelte';
 	import { slide } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';

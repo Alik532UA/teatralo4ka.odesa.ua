@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
-	import { LayoutGrid, List, CalendarRange, Theater } from 'lucide-svelte';
+	import { LayoutGrid, List, CalendarRange, Theater } from '@lucide/svelte';
 	import { matchesPlayQuery, type Play } from '#lib/data/plays';
 	import { playGroupCaption } from '#lib/data/groups';
 	import { earlyShows } from '#lib/services/earlyShows.svelte';

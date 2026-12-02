@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from "svelte-i18n";
-	import { X, Pencil, Rocket } from "lucide-svelte";
+	import { X, Pencil, Rocket } from "@lucide/svelte";
 	import GraduateCardContactMenu from "./GraduateCardContactMenu.svelte";
 	import type { ResolvedPathname } from "$app/types";
 

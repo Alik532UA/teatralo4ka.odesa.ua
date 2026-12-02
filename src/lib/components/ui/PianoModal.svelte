@@ -2,7 +2,7 @@
 	import { onMount } from "svelte";
 	import { fade } from "svelte/transition";
 	import { t } from "svelte-i18n";
-	import { X } from "lucide-svelte";
+	import { X } from "@lucide/svelte";
 	import { SvelteSet } from "svelte/reactivity";
 	import { captureKeyboard } from "#lib/services/keyboard";
 	import { focusTrap } from "#lib/utils/focusTrap";

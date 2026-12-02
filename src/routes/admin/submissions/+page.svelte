@@ -3,7 +3,7 @@
 	import { toast } from '#lib/controllers/toast.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { ArrowLeft, Loader2, RefreshCw } from 'lucide-svelte';
+	import { ArrowLeft, Loader2, RefreshCw } from '@lucide/svelte';
 	import SubmissionDetail from '#lib/components/admin/SubmissionDetail.svelte';
 	import SubmissionsHistoryTab from '#lib/components/admin/SubmissionsHistoryTab.svelte';
 	import {

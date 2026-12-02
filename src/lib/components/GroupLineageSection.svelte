@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t, locale } from 'svelte-i18n';
-	import { GitBranch } from 'lucide-svelte';
+	import { GitBranch } from '@lucide/svelte';
 	import { localizedPath } from '#lib/i18n/routing';
 	import { groupProfilePath } from '#lib/data/groups';
 	import type { LineageLink } from '#lib/data/groupLineage';

@@ -2,7 +2,7 @@
 		import { t } from 'svelte-i18n';
 		import { staticAsset } from '#lib/utils/asset';
 	import { localizedPath } from '#lib/i18n/routing';
-	import { ArrowRight } from 'lucide-svelte';
+	import { ArrowRight } from '@lucide/svelte';
 	import { FRIENDS_DIR, type Friend } from '#lib/data/friends';
 	import PhotoLightbox from '#lib/components/PhotoLightbox.svelte';
 

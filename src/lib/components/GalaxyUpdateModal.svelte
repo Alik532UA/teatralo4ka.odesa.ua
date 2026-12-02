@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t, locale } from "svelte-i18n";
 	import { staticAsset } from '#lib/utils/asset';
-	import { X } from "lucide-svelte";
+	import { X } from "@lucide/svelte";
 		import { focusTrap } from "#lib/utils/focusTrap";
 	import { MediaQuery } from "svelte/reactivity";
 	import { customScroll } from "#lib/utils/customScroll";

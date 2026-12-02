@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ChevronDown, ChevronUp, ExternalLink, Search, CheckCircle2 } from 'lucide-svelte';
+	import { ChevronDown, ChevronUp, ExternalLink, Search, CheckCircle2 } from '@lucide/svelte';
 	import { localizedPath } from '#lib/i18n/routing';
 	import { getEntityHref, metricStatusColor, STATUS_GOOD, type StatMetric } from '#lib/data/stats';
 

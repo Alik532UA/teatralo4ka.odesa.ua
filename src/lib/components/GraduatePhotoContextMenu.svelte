@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
-	import { Camera, Plus } from 'lucide-svelte';
+	import { Camera, Plus } from '@lucide/svelte';
 	import { fade } from 'svelte/transition';
 
 	interface Props {

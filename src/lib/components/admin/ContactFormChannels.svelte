@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { asset } from '$app/paths';
-	import { Phone, Plus, Send, X } from 'lucide-svelte';
+	import { Phone, Plus, Send, X } from '@lucide/svelte';
 	import { t } from 'svelte-i18n';
 	import {
 		MAX_CONTACT_PHONES,

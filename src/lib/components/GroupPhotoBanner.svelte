@@ -1,5 +1,5 @@
 <script lang="ts">
-		import { ChevronLeft, ChevronRight } from 'lucide-svelte';
+		import { ChevronLeft, ChevronRight } from '@lucide/svelte';
 		import { staticAsset } from '#lib/utils/asset';
 	import { t } from 'svelte-i18n';
 	import { imageSize, type LocalImage } from '#lib/config/localImages';

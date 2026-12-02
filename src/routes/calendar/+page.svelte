@@ -3,7 +3,7 @@
 	import { locale } from 'svelte-i18n';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import { Expand, Shrink } from 'lucide-svelte';
+	import { Expand, Shrink } from '@lucide/svelte';
 	import { ACADEMIC_YEAR_IDS, type AcademicYearId } from '#lib/data/academicYears';
 	import { buildAcademicCalendar } from '#lib/data/academicCalendar';
 	import { yearRangeLabel } from '#lib/data/calendarText';

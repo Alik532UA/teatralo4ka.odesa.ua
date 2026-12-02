@@ -3,7 +3,7 @@
 		import { staticAsset } from '#lib/utils/asset';
 	import { focusTrap } from '#lib/utils/focusTrap';
 	import CountryFlag from '#lib/components/icons/CountryFlag.svelte';
-	import { Heart, Copy, Check, ExternalLink, X } from 'lucide-svelte';
+	import { Heart, Copy, Check, ExternalLink, X } from '@lucide/svelte';
 
 	interface Props {
 		isEn?: boolean;

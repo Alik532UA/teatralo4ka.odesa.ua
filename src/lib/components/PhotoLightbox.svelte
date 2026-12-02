@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ChevronLeft, ChevronRight, X } from 'lucide-svelte';
+	import { ChevronLeft, ChevronRight, X } from '@lucide/svelte';
 	import { t } from 'svelte-i18n';
 	import { focusTrap } from '#lib/utils/focusTrap';
 	import { galleryGestures } from '#lib/utils/galleryGestures';

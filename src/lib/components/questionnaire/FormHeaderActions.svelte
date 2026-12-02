@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { X, ExternalLink, HelpCircle, Info } from 'lucide-svelte';
+	import { X, ExternalLink, HelpCircle, Info } from '@lucide/svelte';
 
 	interface Props {
 		standalonePath: string;

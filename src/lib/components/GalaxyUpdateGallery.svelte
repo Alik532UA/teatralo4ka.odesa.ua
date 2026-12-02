@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
 	import { staticAsset } from '#lib/utils/asset';
-	import { ChevronLeft, ChevronRight } from 'lucide-svelte';
+	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
 	import { untrack } from 'svelte';
 		import { MediaQuery } from 'svelte/reactivity';
 	import { GRADUATES } from '#lib/data/graduates';

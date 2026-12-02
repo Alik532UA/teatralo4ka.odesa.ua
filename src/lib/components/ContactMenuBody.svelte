@@ -3,7 +3,7 @@
 	import { staticAsset } from '#lib/utils/asset';
 	import { asset } from '$app/paths';
 	import { locale } from 'svelte-i18n';
-	import { QrCode } from 'lucide-svelte';
+	import { QrCode } from '@lucide/svelte';
 	import { ADMIN_CONTACTS } from '#lib/config/contacts';
 	import { getQrStrings } from '#lib/data/qrStrings';
 	import { standMode } from '#lib/services/standMode.svelte';

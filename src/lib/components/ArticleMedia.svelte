@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
-	import { Play, Image as ImageIcon, ExternalLink } from 'lucide-svelte';
+	import { Play, Image as ImageIcon, ExternalLink } from '@lucide/svelte';
 	import PhotoLightbox, { type LightboxImage } from '#lib/components/PhotoLightbox.svelte';
 	import VideoModal from '#lib/components/VideoModal.svelte';
 	import { parseVideoUrl, type VideoInfo } from '#lib/utils/videoEmbed';

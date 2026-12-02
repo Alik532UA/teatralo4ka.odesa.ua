@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { asset } from '$app/paths';
 	import { locale } from 'svelte-i18n';
-	import { Drama, Heart, Flame, Sparkles } from 'lucide-svelte';
+	import { Drama, Heart, Flame, Sparkles } from '@lucide/svelte';
 
 	const isEn = $derived($locale === 'en');
 </script>

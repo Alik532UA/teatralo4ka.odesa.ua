@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Check, FileSpreadsheet, Upload, X } from 'lucide-svelte';
+	import { Check, FileSpreadsheet, Upload, X } from '@lucide/svelte';
 	import { t } from 'svelte-i18n';
 	import { getPersonByKey, type PersonEntry } from '#lib/data/personLookup';
 	import { parseGraduateContactsCsv, type CsvContactDraft } from '#lib/utils/graduateContactsCsv';

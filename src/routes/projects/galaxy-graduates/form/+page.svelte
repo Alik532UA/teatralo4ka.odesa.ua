@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { browser } from '$app/env';
 	import { t, locale } from 'svelte-i18n';
-	import { ArrowLeft } from 'lucide-svelte';
+	import { ArrowLeft } from '@lucide/svelte';
 	import { getGraduateById } from '#lib/data/graduateLookup';
 	import { localizedPath } from '#lib/i18n/routing';
 	import GraduateQuestionnaire from '#lib/components/GraduateQuestionnaire.svelte';

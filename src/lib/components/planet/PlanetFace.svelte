@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Flower2 } from 'lucide-svelte';
+	import { Flower2 } from '@lucide/svelte';
 	import { graduatePhoto, graduatePhotoSrcset, type GraduateIndexEntry } from '#lib/data/graduates';
 
 	/**

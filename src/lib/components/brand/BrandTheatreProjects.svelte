@@ -1,7 +1,7 @@
 <script lang="ts">
 		import { locale } from 'svelte-i18n';
 		import { staticAsset } from '#lib/utils/asset';
-	import { Download } from 'lucide-svelte';
+	import { Download } from '@lucide/svelte';
 	import { UART_THEATRE_ASSETS, PRO_TEATR_ASSETS } from '#lib/data/brandAssets';
 	import type { BrandAsset } from '#lib/data/brandAssets';
 
@@ -39,8 +39,8 @@
 
 			<div class="dl-buttons-row">
 				{#each item.downloads as dl (dl.file)}
-					<a
-						href={staticAsset(dl.file)}
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- завантаження статичного файлу через staticAsset() -->
+					<a href={staticAsset(dl.file)}
 						download={dl.downloadName}
 						class="dl-btn"
 						data-testid={`${testIdPrefix}-dl-${item.id}-btn`}

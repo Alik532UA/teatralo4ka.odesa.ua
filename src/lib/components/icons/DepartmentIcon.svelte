@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Drama, Piano, MicVocal, Music, Palette, Guitar, Zap, School } from 'lucide-svelte';
+	import { Drama, Piano, MicVocal, Music, Palette, Guitar, Zap, School } from '@lucide/svelte';
 
 	interface Props {
 		department?: string | null;

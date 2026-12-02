@@ -3,7 +3,7 @@
 	import { errorLogger, type ErrorEvent, type LogLevel } from '#lib/services/errorLogger';
 	import { buildLogReport } from '#lib/services/errorReport';
 	import { showReportFallback } from '#lib/services/perfLog';
-	import { AlertCircle, AlertTriangle, Bug, Check, Copy, Info, Trash2, X } from 'lucide-svelte';
+	import { AlertCircle, AlertTriangle, Bug, Check, Copy, Info, Trash2, X } from '@lucide/svelte';
 	import { onDestroy } from 'svelte';
 	import { t } from 'svelte-i18n';
 

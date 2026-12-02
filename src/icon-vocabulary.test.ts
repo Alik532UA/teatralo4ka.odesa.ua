@@ -236,7 +236,7 @@ describe('словник іконок: одне поняття — одна ік
 					if (!p.includes('/admin')) walk(p);
 				} else if (/\.svelte$/.test(e.name)) {
 					const src = readFileSync(p, 'utf8');
-					if (/\{[^}]*\bAward\b[^}]*\}\s*from\s*'lucide-svelte'/.test(src)) bad.push(p);
+					if (/\{[^}]*\bAward\b[^}]*\}\s*from\s*'@lucide\/svelte'/.test(src)) bad.push(p);
 				}
 			}
 		};

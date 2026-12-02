@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { UART_DOSVID_BOOKLET, UART_BOOKLET_THEMES } from '#lib/data/uartDosvidBooklet';
-	import { Clock, Calendar } from 'lucide-svelte';
+	import { Clock, Calendar } from '@lucide/svelte';
 
 	interface Props {
 		isEn?: boolean;

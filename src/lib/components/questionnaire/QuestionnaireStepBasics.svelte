@@ -2,7 +2,7 @@
 	import { browser } from '$app/env';
 	import { staticAsset } from '#lib/utils/asset';
 	import { tick } from 'svelte';
-	import { Loader2 } from 'lucide-svelte';
+	import { Loader2 } from '@lucide/svelte';
 		import { computeYearGridLayout, splitYearsIntoRows } from '#lib/utils/yearGridLayout';
 	import { computeAvatarGridSize } from '#lib/utils/avatarGridLayout';
 	import { animateYearPickAndAvatars, prefersReducedMotion } from '#lib/utils/questionnaireAnimations';

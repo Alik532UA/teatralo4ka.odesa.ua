@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
-	import { LayoutGrid, Image as ImageIcon, Grid2X2 } from 'lucide-svelte';
+	import { LayoutGrid, Image as ImageIcon, Grid2X2 } from '@lucide/svelte';
 
 	export type ViewMode = 'cards' | 'gallery' | 'compact';
 

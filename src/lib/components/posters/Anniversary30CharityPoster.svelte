@@ -7,7 +7,7 @@
 		ANNIVERSARY_30_RIGHT_PARTICLES,
 	} from "#lib/data/anniversary30";
 	import CountryFlag from "#lib/components/icons/CountryFlag.svelte";
-	import { Heart, ExternalLink, Copy, Check, QrCode } from "lucide-svelte";
+	import { Heart, ExternalLink, Copy, Check, QrCode } from "@lucide/svelte";
 
 	interface Props {
 		isEn?: boolean;

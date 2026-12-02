@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
-	import { ArrowDown, ArrowUp, Image as ImageIcon, Plus, Trash2, Video } from 'lucide-svelte';
+	import { ArrowDown, ArrowUp, Image as ImageIcon, Plus, Trash2, Video } from '@lucide/svelte';
 	import {
 		DEFAULT_MEDIA_SHAPE,
 		MEDIA_LAYOUTS,

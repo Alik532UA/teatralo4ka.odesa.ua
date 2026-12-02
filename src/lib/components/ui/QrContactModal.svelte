@@ -2,7 +2,7 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { staticAsset } from '#lib/utils/asset';
 	import QRCode from 'qrcode';
-	import { X } from 'lucide-svelte';
+	import { X } from '@lucide/svelte';
 	import { locale } from 'svelte-i18n';
 		import { ADMIN_CONTACTS } from '#lib/config/contacts';
 	import { getQrStrings } from '#lib/data/qrStrings';

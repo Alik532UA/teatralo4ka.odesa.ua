@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ClipboardPaste, Save, Trash2 } from 'lucide-svelte';
+	import { ClipboardPaste, Save, Trash2 } from '@lucide/svelte';
 	import { themeLab } from '#lib/services/themeLab.svelte';
 	import { labPresets, MAX_PRESETS } from '#lib/services/themeLabPresets.svelte';
 

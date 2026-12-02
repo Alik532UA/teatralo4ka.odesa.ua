@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ArrowLeft, ArrowRight } from 'lucide-svelte';
+	import { ArrowLeft, ArrowRight } from '@lucide/svelte';
 	import { t } from 'svelte-i18n';
 	import { page } from '$app/state';
 	import type { ResolvedPathname } from '$app/types';

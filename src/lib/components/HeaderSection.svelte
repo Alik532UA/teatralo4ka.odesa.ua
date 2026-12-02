@@ -3,7 +3,7 @@
 	import TickerBanner from "./TickerBanner.svelte";
 	import HeaderSettingsPanel from "./HeaderSettingsPanel.svelte";
 	import SettingsIcon from "./icons/SettingsIcon.svelte";
-	import { Menu, X, Search } from "lucide-svelte";
+	import { Menu, X, Search } from "@lucide/svelte";
 	import { focusTrap } from "#lib/utils/focusTrap";
 	import { customScroll } from "#lib/utils/customScroll";
 	import SearchOverlay from "./SearchOverlay.svelte";

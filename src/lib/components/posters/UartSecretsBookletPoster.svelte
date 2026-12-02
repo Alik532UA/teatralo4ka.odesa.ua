@@ -1,7 +1,7 @@
 <script lang="ts">
 	import UartSecretsCoverSheet from './UartSecretsCoverSheet.svelte';
 	import UartSecretsInsideSheet from './UartSecretsInsideSheet.svelte';
-	import { BookOpen, Layers, Printer, FileText } from 'lucide-svelte';
+	import { BookOpen, Layers, Printer, FileText } from '@lucide/svelte';
 
 	interface Props {
 		isEn?: boolean;

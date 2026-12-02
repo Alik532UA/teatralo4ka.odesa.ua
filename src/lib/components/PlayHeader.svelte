@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Calendar } from 'lucide-svelte';
+	import { Calendar } from '@lucide/svelte';
 	import GroupPhotoBanner from '#lib/components/GroupPhotoBanner.svelte';
 	import GraduateVideoButton from '#lib/components/GraduateVideoButton.svelte';
 	import FestivalVideoPreview from '#lib/components/galaxy/FestivalVideoPreview.svelte';

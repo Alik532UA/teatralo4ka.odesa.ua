@@ -5,7 +5,7 @@
 	import { resolve } from '$app/paths';
 	import { authService } from '#lib/controllers/auth.svelte';
 	import { t } from 'svelte-i18n';
-	import { Mail } from 'lucide-svelte';
+	import { Mail } from '@lucide/svelte';
 	import PasswordInput from '#lib/components/ui/PasswordInput.svelte';
 	import InputTools from '#lib/components/ui/InputTools.svelte';
 

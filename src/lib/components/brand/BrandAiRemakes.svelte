@@ -2,7 +2,7 @@
 		import { locale } from 'svelte-i18n';
 		import { staticAsset } from '#lib/utils/asset';
 	import { BRAND_AI_REMAKES, type BrandAiRemake } from '#lib/data/brandAiRemakes';
-	import { Sparkles, X, Search } from 'lucide-svelte';
+	import { Sparkles, X, Search } from '@lucide/svelte';
 	import BrandAiModal from './BrandAiModal.svelte';
 
 	interface Props {

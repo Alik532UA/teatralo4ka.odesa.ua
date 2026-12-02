@@ -2,7 +2,7 @@
 	import { t, locale } from 'svelte-i18n';
 	import { staticAsset } from '#lib/utils/asset';
 	import { localizedPath } from '#lib/i18n/routing';
-		import { School } from 'lucide-svelte';
+		import { School } from '@lucide/svelte';
 	import { institutionPath, institutionsOfGraduate } from '#lib/data/institutions';
 	import { expertPath, getExpertBySlug, type Expert } from '#lib/data/experts';
 	import RichTextWithFlags from '#lib/components/RichTextWithFlags.svelte';

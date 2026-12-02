@@ -2,7 +2,7 @@
 	import { onMount } from "svelte";
 	import { SvelteSet } from "svelte/reactivity";
 	import { t, locale } from "svelte-i18n";
-	import { ArrowRight, FileText } from "lucide-svelte";
+	import { ArrowRight, FileText } from "@lucide/svelte";
 	import { browser } from "$app/env";
 	import { asset } from "$app/paths";
 	import { safeUrl } from "#lib/utils/safeUrl";

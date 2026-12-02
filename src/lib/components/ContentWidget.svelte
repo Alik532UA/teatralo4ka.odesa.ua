@@ -1,7 +1,7 @@
 <script lang="ts">
 	import ContentCard from '#lib/components/ContentCard.svelte';
 	import type { ContentCardItem } from '#lib/components/ContentCard.svelte';
-	import { GalleryHorizontal, LayoutGrid, List, Play, Pause } from 'lucide-svelte';
+	import { GalleryHorizontal, LayoutGrid, List, Play, Pause } from '@lucide/svelte';
 	import { browser } from '$app/env';
 	import { storage } from '#lib/services/storage';
 	import { allControls } from '#lib/utils/contentWidgetControls';

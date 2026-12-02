@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ArrowUpDown, GraduationCap, Search, Users } from 'lucide-svelte';
+	import { ArrowUpDown, GraduationCap, Search, Users } from '@lucide/svelte';
 	import { t } from 'svelte-i18n';
 	import Select from '#lib/components/ui/Select.svelte';
 	import type { SelectOption } from '#lib/components/ui/select';

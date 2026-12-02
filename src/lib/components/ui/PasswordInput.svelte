@@ -6,7 +6,7 @@
 	порядок trailing [toggle], розмір 18px, єдині відступи, floating-label.
 -->
 <script lang="ts">
-	import { Lock, Eye, EyeOff, AlertCircle } from 'lucide-svelte';
+	import { Lock, Eye, EyeOff, AlertCircle } from '@lucide/svelte';
 	import InputTools from './InputTools.svelte';
 	import { t } from 'svelte-i18n';
 

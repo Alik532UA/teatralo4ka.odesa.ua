@@ -1,7 +1,7 @@
 <script lang="ts">
 		import { locale } from 'svelte-i18n';
 		import { staticAsset } from '#lib/utils/asset';
-	import { Download } from 'lucide-svelte';
+	import { Download } from '@lucide/svelte';
 	import { AVATAR_ASSETS } from '#lib/data/brandAssets';
 
 	interface Props {
@@ -41,8 +41,8 @@
 					<span class="avatar-desc">{isEn ? av.descEn : av.descUk}</span>
 
 					{#each av.downloads as dl (dl.file)}
-						<a
-							href={staticAsset(dl.file)}
+						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- завантаження статичного файлу через staticAsset() -->
+						<a href={staticAsset(dl.file)}
 							download={dl.downloadName}
 							class="dl-btn dl-btn--png"
 							data-testid={`${testIdPrefix}-dl-${av.id}-btn`}

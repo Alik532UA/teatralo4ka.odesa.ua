@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { Check, Copy, GripVertical, Redo2, RotateCcw, Undo2, X } from 'lucide-svelte';
+	import { Check, Copy, GripVertical, Redo2, RotateCcw, Undo2, X } from '@lucide/svelte';
 	import { ui } from '#lib/controllers/ui.svelte';
 	import { captureKeyboard } from '#lib/services/keyboard';
 	import { currentColor, LAB_TOKENS, themeLab } from '#lib/services/themeLab.svelte';

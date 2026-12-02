@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { t, locale } from 'svelte-i18n';
 	import { seo } from '#lib/services/seo.svelte';
-	import { ArrowLeft, Palette } from 'lucide-svelte';
+	import { ArrowLeft, Palette } from '@lucide/svelte';
 	import BrandColors from '#lib/components/brand/BrandColors.svelte';
 	import BrandTypography from '#lib/components/brand/BrandTypography.svelte';
 	import BrandLogos from '#lib/components/brand/BrandLogos.svelte';

@@ -4,7 +4,7 @@
 	import { seo } from '#lib/services/seo.svelte';
 	import DOMPurify from 'isomorphic-dompurify';
 	import { DOMPURIFY_HTML_CONFIG } from '#lib/utils/markedConfig';
-	import { FileText, Download, ExternalLink, ShieldCheck, ArrowLeft, BookOpen, FileCheck } from 'lucide-svelte';
+	import { FileText, Download, ExternalLink, ShieldCheck, ArrowLeft, BookOpen, FileCheck } from '@lucide/svelte';
 
 	let { data } = $props();
 

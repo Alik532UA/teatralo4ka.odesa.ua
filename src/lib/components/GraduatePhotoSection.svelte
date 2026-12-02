@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from "svelte-i18n";
-	import { Flower2, Plus } from "lucide-svelte";
+	import { Flower2, Plus } from "@lucide/svelte";
 	import type { Attachment } from "svelte/attachments";
 	import GraduatePhotoModal from "#lib/components/GraduatePhotoModal.svelte";
 	import GraduatePhotoContextMenu from "#lib/components/GraduatePhotoContextMenu.svelte";

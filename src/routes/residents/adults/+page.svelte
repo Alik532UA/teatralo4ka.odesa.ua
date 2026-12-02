@@ -16,7 +16,7 @@
 		Coffee,
 		ScrollText,
 		CircleQuestionMark
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import CandleIcon from '#lib/components/icons/CandleIcon.svelte';
 	import { seo } from '#lib/services/seo.svelte';
 	import MasterCard from '#lib/components/adults/MasterCard.svelte';

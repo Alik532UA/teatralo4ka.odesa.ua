@@ -14,7 +14,7 @@
 		ScrollText,
 		Newspaper,
 		Video
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { showsCountryName } from '#lib/data/festivals';
 	import { expertPath } from '#lib/data/experts';
 	import type { PageData } from './$types';

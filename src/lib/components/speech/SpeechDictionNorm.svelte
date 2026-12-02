@@ -1,6 +1,6 @@
 <script lang="ts">
 	import rawExercises from '#lib/data/stage-speech/diction-norm.data.json';
-	import { ArrowLeft, ArrowRight, BookOpen, Volume2 } from 'lucide-svelte';
+	import { ArrowLeft, ArrowRight, BookOpen, Volume2 } from '@lucide/svelte';
 
 	interface ExerciseItem {
 		pattern: string;

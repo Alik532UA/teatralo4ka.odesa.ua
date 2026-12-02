@@ -37,7 +37,7 @@
 	 * в самому полі — `Ctrl+V`, `Ctrl+C`, виділення й `Delete`. Тобто це
 	 * зручність для миші й дотику, а не єдиний шлях до дії.
 	 */
-	import { ClipboardPaste, Copy, Eraser } from 'lucide-svelte';
+	import { ClipboardPaste, Copy, Eraser } from '@lucide/svelte';
 	import { t } from 'svelte-i18n';
 	import { browser } from '$app/env';
 	import { toast } from '#lib/controllers/toast.svelte';

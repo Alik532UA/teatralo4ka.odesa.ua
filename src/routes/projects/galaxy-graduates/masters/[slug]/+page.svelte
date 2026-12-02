@@ -2,7 +2,7 @@
 		import { t, locale } from 'svelte-i18n';
 		import { staticAsset } from '#lib/utils/asset';
 	import { localizedPath } from '#lib/i18n/routing';
-	import { Gavel, Dumbbell, Star } from 'lucide-svelte';
+	import { Gavel, Dumbbell, Star } from '@lucide/svelte';
 	import GalaxyBreadcrumb from '#lib/components/galaxy/GalaxyBreadcrumb.svelte';
 	import GroupPersonCard from '#lib/components/GroupPersonCard.svelte';
 	import { graduationCaption } from '#lib/data/graduates';

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { EyeOff, Lock, Phone } from 'lucide-svelte';
+	import { EyeOff, Lock, Phone } from '@lucide/svelte';
 	import { onDestroy, onMount } from 'svelte';
 	import { t } from 'svelte-i18n';
 	import ContactActionChips from '#lib/components/ContactActionChips.svelte';

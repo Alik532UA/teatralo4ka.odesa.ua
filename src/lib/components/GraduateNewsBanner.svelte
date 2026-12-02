@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
-	import { ChevronLeft, ChevronRight, Newspaper } from 'lucide-svelte';
+	import { ChevronLeft, ChevronRight, Newspaper } from '@lucide/svelte';
 	import { localizedPath } from '#lib/i18n/routing';
 	import { codeNewsCards } from '#lib/config/codeNews';
 	import { galleryGestures } from '#lib/utils/galleryGestures';

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Users } from 'lucide-svelte';
+	import { Users } from '@lucide/svelte';
 
 	/**
 	 * Рядок області показу: «Показано N з M» і одне натискання, щоб побачити решту.

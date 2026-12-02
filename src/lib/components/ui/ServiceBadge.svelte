@@ -2,7 +2,7 @@
 	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { onDestroy } from 'svelte';
-	import { Bug, Check, Copy, EyeOff, Trash2 } from 'lucide-svelte';
+	import { Bug, Check, Copy, EyeOff, Trash2 } from '@lucide/svelte';
 	import { debugMode } from '#lib/services/debugMode.svelte';
 	import { errorLogger } from '#lib/services/errorLogger';
 	import { buildLogReport } from '#lib/services/errorReport';

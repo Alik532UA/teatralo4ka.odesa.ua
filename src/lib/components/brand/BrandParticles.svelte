@@ -2,7 +2,7 @@
 	import { asset } from '$app/paths';
 	import { staticAsset } from '#lib/utils/asset';
 	import { locale } from 'svelte-i18n';
-	import { Sparkles, Download, Archive } from 'lucide-svelte';
+	import { Sparkles, Download, Archive } from '@lucide/svelte';
 	import { brandGridTheme } from '#lib/services/brandGridTheme.svelte';
 	import { MINI_ICONS } from '#lib/data/brandAssets';
 
@@ -69,8 +69,8 @@
 				</div>
 
 				<div class="particle-actions">
-					<a
-						href={staticAsset(icon.svgFile)}
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- завантаження статичного файлу через staticAsset() -->
+					<a href={staticAsset(icon.svgFile)}
 						download={`t4-mini-icon-${icon.code}.svg`}
 						class="pill-btn pill-btn--svg"
 						title={isEn ? `Download SVG #${icon.code}` : `Завантажити SVG #${icon.code}`}
@@ -79,8 +79,8 @@
 						<Download size={11} aria-hidden="true" />
 						<span>SVG</span>
 					</a>
-					<a
-						href={staticAsset(icon.pngFile)}
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- завантаження статичного файлу через staticAsset() -->
+					<a href={staticAsset(icon.pngFile)}
 						download={`t4-mini-icon-${icon.code}.png`}
 						class="pill-btn pill-btn--png"
 						title={isEn ? `Download PNG #${icon.code}` : `Завантажити PNG #${icon.code}`}

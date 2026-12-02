@@ -4,7 +4,7 @@
 	import { imageSize, type LocalImage } from '#lib/config/localImages';
 	import type { CalendarView } from '#lib/data/calendarView';
 	import type { Locale } from '#lib/i18n/routing';
-	import { Crown, Gift, PartyPopper, Sparkle, Sparkles, Star } from 'lucide-svelte';
+	import { Crown, Gift, PartyPopper, Sparkle, Sparkles, Star } from '@lucide/svelte';
 	import {
 		GRADING_TEXTS,
 		ONE_LESSON_WEEK_TABLE,

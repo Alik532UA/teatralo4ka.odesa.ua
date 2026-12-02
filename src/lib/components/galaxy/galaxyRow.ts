@@ -1,4 +1,4 @@
-import { Trophy } from 'lucide-svelte';
+import { Trophy } from '@lucide/svelte';
 import type { ResolvedPathname } from '$app/types';
 
 /**

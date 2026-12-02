@@ -13,7 +13,7 @@
 		Plus,
 		RefreshCw,
 		Trash2
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { t } from 'svelte-i18n';
 	import { authService } from '#lib/controllers/auth.svelte';
 	import { toast } from '#lib/controllers/toast.svelte';

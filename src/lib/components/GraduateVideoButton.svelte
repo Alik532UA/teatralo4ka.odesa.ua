@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
-	import { Play } from 'lucide-svelte';
+	import { Play } from '@lucide/svelte';
 	import VideoModal from '#lib/components/VideoModal.svelte';
 	import { parseVideoUrl } from '#lib/utils/videoEmbed';
 

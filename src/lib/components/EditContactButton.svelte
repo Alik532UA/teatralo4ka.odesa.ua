@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
 	import { fly } from 'svelte/transition';
-	import { Pencil, Plus } from 'lucide-svelte';
+	import { Pencil, Plus } from '@lucide/svelte';
 	import ContactMenuBody from './ContactMenuBody.svelte';
 
 	/**

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { GripVertical, Palette, X } from 'lucide-svelte';
+	import { GripVertical, Palette, X } from '@lucide/svelte';
 	import { themeLab } from '#lib/services/themeLab.svelte';
 	import { createWindowDrag } from '#lib/utils/windowDrag.svelte';
 

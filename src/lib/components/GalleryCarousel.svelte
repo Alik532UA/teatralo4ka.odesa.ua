@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Play, Pause } from 'lucide-svelte';
+	import { Play, Pause } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import { t } from 'svelte-i18n';
 	import type { GalleryWidgetConfig } from '#lib/services/settings';

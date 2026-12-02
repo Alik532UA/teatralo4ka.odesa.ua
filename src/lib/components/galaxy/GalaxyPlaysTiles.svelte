@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { locale } from 'svelte-i18n';
-	import { Users, Trophy, Video } from 'lucide-svelte';
+	import { Users, Trophy, Video } from '@lucide/svelte';
 	import { localizedPath } from '#lib/i18n/routing';
 	import { playPath, type Play } from '#lib/data/plays';
 	import GraduateAvatarRow from '#lib/components/GraduateAvatarRow.svelte';

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Search, UserCheck, UserX, X } from 'lucide-svelte';
+	import { Search, UserCheck, UserX, X } from '@lucide/svelte';
 	import { t } from 'svelte-i18n';
 	import {
 		getPeopleSortedUk,

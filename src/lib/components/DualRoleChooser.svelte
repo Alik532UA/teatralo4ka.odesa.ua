@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
-	import { X, GraduationCap, Users } from 'lucide-svelte';
+	import { X, GraduationCap, Users } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { focusTrap } from '#lib/utils/focusTrap';

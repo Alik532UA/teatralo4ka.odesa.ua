@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
 	import { fade, fly } from 'svelte/transition';
-	import { X, ExternalLink } from 'lucide-svelte';
+	import { X, ExternalLink } from '@lucide/svelte';
 	import { browser } from '$app/env';
 	import { focusTrap } from '#lib/utils/focusTrap';
 	import { portalToBody } from '#lib/utils/portalToBody';

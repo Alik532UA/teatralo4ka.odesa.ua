@@ -6,7 +6,7 @@
 		GraduationCap,
 		Trophy,
 		UserPlus
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { localizedPath } from '#lib/i18n/routing';
 	import { groupProfilePath } from '#lib/data/groups';
 	import { festivalPath } from '#lib/data/festivals';

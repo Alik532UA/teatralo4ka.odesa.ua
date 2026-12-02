@@ -11,7 +11,7 @@
 	import { noPermissions } from '#lib/services/userProfile';
 	import { onMount } from 'svelte';
 	import { t } from 'svelte-i18n';
-	import { ArrowLeft, GraduationCap, Save, School, Shield, Trash2, User as UserIcon, UserCheck, UserCog, UserPlus, X } from 'lucide-svelte';
+	import { ArrowLeft, GraduationCap, Save, School, Shield, Trash2, User as UserIcon, UserCheck, UserCog, UserPlus, X } from '@lucide/svelte';
 	import { focusTrap } from '#lib/utils/focusTrap';
 
 	const ADMIN_PERM_FIELDS = [

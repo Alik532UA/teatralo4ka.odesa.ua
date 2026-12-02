@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { t, locale } from 'svelte-i18n';
 	import { seo } from '#lib/services/seo.svelte';
-	import { ArrowLeft, ArrowRight, Mic, BookOpen, Activity, Sparkles } from 'lucide-svelte';
+	import { ArrowLeft, ArrowRight, Mic, BookOpen, Activity, Sparkles } from '@lucide/svelte';
 
 	const isEn = $derived($locale === 'en');
 

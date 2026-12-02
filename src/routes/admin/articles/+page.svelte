@@ -10,7 +10,7 @@
 	import { t, locale } from 'svelte-i18n';
 	import { get } from 'svelte/store';
 	import { Timestamp } from 'firebase/firestore';
-	import { ArrowLeft, Calendar, FileText, Paperclip, Plus, Search, SquarePen, Tag, Trash2 } from 'lucide-svelte';
+	import { ArrowLeft, Calendar, FileText, Paperclip, Plus, Search, SquarePen, Tag, Trash2 } from '@lucide/svelte';
 	import Select from '#lib/components/ui/Select.svelte';
 	import { getContentExcerpt } from '#lib/utils/renderContent';
 

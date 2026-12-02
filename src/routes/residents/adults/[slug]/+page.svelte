@@ -5,7 +5,7 @@
 	import GraduatePhotoModal from "#lib/components/GraduatePhotoModal.svelte";
 	import VerificationNoticeBanner from "#lib/components/VerificationNoticeBanner.svelte";
 	import { localizedPath } from "#lib/i18n/routing";
-	import { ArrowLeft, ArrowRight, Camera } from "lucide-svelte";
+	import { ArrowLeft, ArrowRight, Camera } from "@lucide/svelte";
 	import { graduateCardHref } from "#lib/data/graduates";
 	import DepartmentIcon from "#lib/components/icons/DepartmentIcon.svelte";
 	import MasterGraduateFlow from "#lib/components/MasterGraduateFlow.svelte";

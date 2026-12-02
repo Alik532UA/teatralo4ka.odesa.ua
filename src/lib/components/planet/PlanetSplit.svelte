@@ -12,7 +12,7 @@
 		Sparkles,
 		Piano,
 		Guitar,
-	} from "lucide-svelte";
+	} from "@lucide/svelte";
 	import PlanetFace from "./PlanetFace.svelte";
 	import PlanetSphere from "./PlanetSphere.svelte";
 	import { matchesQuery } from "#lib/utils/searchQuery";

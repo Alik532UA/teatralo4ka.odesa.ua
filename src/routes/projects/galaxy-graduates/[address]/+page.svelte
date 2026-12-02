@@ -4,7 +4,7 @@
 	import { browser } from "$app/env";
 	import { page } from "$app/state";
 	import { goto } from "$app/navigation";
-	import { X } from "lucide-svelte";
+	import { X } from "@lucide/svelte";
 	import GraduateProfileView from "#lib/components/GraduateProfileView.svelte";
 	import EditContactButton from "#lib/components/EditContactButton.svelte";
 	import GraduateGalaxy from "#lib/components/GraduateGalaxy.svelte";

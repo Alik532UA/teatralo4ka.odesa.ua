@@ -4,7 +4,7 @@
 		type RepertoireBgKey,
 		type RepertoireLayoutKey
 	} from './repertoire-a1/RepertoireA1Sheet.svelte';
-	import { Check, Printer } from 'lucide-svelte';
+	import { Check, Printer } from '@lucide/svelte';
 
 	interface Props {
 		isEn?: boolean;

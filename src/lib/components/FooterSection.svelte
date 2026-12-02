@@ -6,7 +6,7 @@
 	import EmailIcon from "./icons/EmailIcon.svelte";
 	import { asset } from '$app/paths';
 	import { t, locale } from "svelte-i18n";
-	import { Phone, X } from "lucide-svelte";
+	import { Phone, X } from "@lucide/svelte";
 	import { focusTrap } from '#lib/utils/focusTrap';
 	import { ui } from "#lib/controllers/ui.svelte";
 	import { standMode } from "#lib/services/standMode.svelte";

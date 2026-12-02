@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { t, locale } from 'svelte-i18n';
 	import { seo } from '#lib/services/seo.svelte';
-	import { ArrowLeft, BookOpen, Volume2 } from 'lucide-svelte';
+	import { ArrowLeft, BookOpen, Volume2 } from '@lucide/svelte';
 	import SpeechHexameter from '#lib/components/speech/SpeechHexameter.svelte';
 	import SpeechMetronome from '#lib/components/speech/SpeechMetronome.svelte';
 	import SpeechStageNav from '#lib/components/speech/SpeechStageNav.svelte';

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { CheckCircle2, Copy, ExternalLink, Trash2, XCircle } from 'lucide-svelte';
+	import { CheckCircle2, Copy, ExternalLink, Trash2, XCircle } from '@lucide/svelte';
 	import SubmissionContactChips from '#lib/components/admin/SubmissionContactChips.svelte';
 	import {
 		SUBMISSION_DEPARTMENT_LABELS,

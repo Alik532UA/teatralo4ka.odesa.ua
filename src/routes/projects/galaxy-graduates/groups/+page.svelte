@@ -10,7 +10,7 @@
 		List,
 		LayoutGrid,
 		GitBranch
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { isOmittedFromTimeline, getGroupLineageBadge, getGroupLineageSubtitle, getGroupLineageTree } from '#lib/data/groupLineage';
 	import GalaxyAddCard from '#lib/components/galaxy/GalaxyAddCard.svelte';
 	import GroupMatesRow from '#lib/components/GroupMatesRow.svelte';

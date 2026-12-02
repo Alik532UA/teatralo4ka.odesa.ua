@@ -1,7 +1,7 @@
 <script lang="ts">
 		import { locale } from 'svelte-i18n';
 		import { staticAsset } from '#lib/utils/asset';
-	import { Download } from 'lucide-svelte';
+	import { Download } from '@lucide/svelte';
 	import { EMBLEM_VARIANTS } from '#lib/data/brandAssets';
 
 	interface Props {
@@ -51,8 +51,8 @@
 
 					<div class="dl-buttons-row">
 						{#each item.downloads as dl (dl.file)}
-							<a
-								href={staticAsset(dl.file)}
+							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- завантаження статичного файлу через staticAsset() -->
+							<a href={staticAsset(dl.file)}
 								download={dl.downloadName}
 								class="dl-btn"
 								class:dl-btn--svg={dl.format === 'SVG'}

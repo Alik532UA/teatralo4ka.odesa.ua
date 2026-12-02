@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { Palette, X, Check } from 'lucide-svelte';
+	import { Palette, X, Check } from '@lucide/svelte';
 	import { POSTER_THEMES, type PosterId } from '#lib/data/posters';
 
 	interface Props {

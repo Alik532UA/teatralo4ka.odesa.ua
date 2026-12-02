@@ -1,7 +1,7 @@
 <script lang="ts">
 		import { locale } from 'svelte-i18n';
 		import { staticAsset } from '#lib/utils/asset';
-	import { Download } from 'lucide-svelte';
+	import { Download } from '@lucide/svelte';
 	import { BIG_EMBLEM_VARIANTS } from '#lib/data/brandAssets';
 
 	interface Props {
@@ -30,8 +30,8 @@
 				<strong class="grid-name">{isEn ? item.nameEn : item.nameUk}</strong>
 				<div class="dl-buttons-row">
 					{#if item.svgFile}
-						<a
-							href={staticAsset(item.svgFile)}
+						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- завантаження статичного файлу через staticAsset() -->
+						<a href={staticAsset(item.svgFile)}
 							download={item.svgFile.split('/').pop()}
 							class="dl-btn dl-btn--svg"
 							data-testid={`${testIdPrefix}-dl-svg-${item.id}-btn`}
@@ -40,8 +40,8 @@
 							<span>SVG</span>
 						</a>
 					{/if}
-					<a
-						href={staticAsset(item.fullFile)}
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- завантаження статичного файлу через staticAsset() -->
+					<a href={staticAsset(item.fullFile)}
 						download={item.downloadName}
 						class="dl-btn dl-btn--png"
 						data-testid={`${testIdPrefix}-dl-png-${item.id}-btn`}

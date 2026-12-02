@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Copy, Loader2, Sparkles } from 'lucide-svelte';
+	import { Copy, Loader2, Sparkles } from '@lucide/svelte';
 	import ContactMenuBody from '../ContactMenuBody.svelte';
 
 	interface Props {

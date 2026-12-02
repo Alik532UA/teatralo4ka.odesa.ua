@@ -1,6 +1,6 @@
 <script lang="ts">
 	import voicePowerData from '#lib/data/stage-speech/voice-power.data.json';
-	import { Activity, Mic, Volume2, Sparkles, ArrowLeft, ArrowRight } from 'lucide-svelte';
+	import { Activity, Mic, Volume2, Sparkles, ArrowLeft, ArrowRight } from '@lucide/svelte';
 
 	interface Props {
 		testIdPrefix?: string;

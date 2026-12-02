@@ -21,7 +21,7 @@
 		Undo, Redo, PlusSquare, MinusSquare, Trash2, Combine, Split,
 		FileJson, Layout, AlertTriangle,
 		ClipboardPaste, Copy as CopyIcon, Eraser
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { t } from 'svelte-i18n';
 
 	interface Props {
@@ -33,9 +33,6 @@
 		"data-testid"?: string;
 	}
 
-	// Правило не розпізнає перейменування "data-testid": testId — сам testId
-	// вживається нижче 59 разів.
-	// eslint-disable-next-line svelte/no-unused-props
 	let { value = $bindable(), placeholder, initialMode = 'visual', onchange, onmodechange, "data-testid": testId = "rich-editor" }: Props = $props();
 
 	let element: HTMLElement;

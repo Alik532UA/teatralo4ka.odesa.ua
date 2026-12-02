@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import { Play, Square, Minus, Plus, Volume2, VolumeX } from 'lucide-svelte';
+	import { Play, Square, Minus, Plus, Volume2, VolumeX } from '@lucide/svelte';
 
 	interface Props {
 		defaultBpm?: number;

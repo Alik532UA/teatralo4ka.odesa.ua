@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Plus, Theater, Trash2 } from 'lucide-svelte';
+	import { Plus, Theater, Trash2 } from '@lucide/svelte';
 	import type {
 		SubmissionMasterEntry,
 		SubmissionPlayEntry,

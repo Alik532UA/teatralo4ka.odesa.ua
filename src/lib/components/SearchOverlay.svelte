@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { locale, t } from 'svelte-i18n';
-	import { Search, X, Compass } from 'lucide-svelte';
+	import { Search, X, Compass } from '@lucide/svelte';
 	import { ui } from '#lib/controllers/ui.svelte';
 	import InputTools from '#lib/components/ui/InputTools.svelte';
 	import SearchHitContent from '#lib/components/SearchHitContent.svelte';

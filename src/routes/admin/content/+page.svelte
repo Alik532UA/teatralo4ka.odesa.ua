@@ -10,7 +10,7 @@
 	import { t, locale } from 'svelte-i18n';
 	import { get } from 'svelte/store';
 	import { Timestamp } from 'firebase/firestore';
-	import { ArrowLeft, Calendar, Eye, EyeOff, FileText, Folder, Globe, Paperclip, Plus, Search, SquarePen, Tag, Trash2 } from 'lucide-svelte';
+	import { ArrowLeft, Calendar, Eye, EyeOff, FileText, Folder, Globe, Paperclip, Plus, Search, SquarePen, Tag, Trash2 } from '@lucide/svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import ContentRowCard from '#lib/components/admin/ContentRowCard.svelte';
 	import NewsExportBar from '#lib/components/admin/NewsExportBar.svelte';
@@ -480,7 +480,7 @@
 	-->
 	{#if !loading && filtered.some((рядок) => рядок.вид === 'code')}
 		<p class="cl-code-note" data-testid="admin-content-code-hint">
-			<!-- Без піктограми: кожна з `lucide-svelte` — окремий компонент у
+			<!-- Без піктограми: кожна з `@lucide/svelte` — окремий компонент у
 			     бандлі, а тут вона не додає нічого, чого не каже сам текст. -->
 			{$t('admin.content.codeNote')}
 		</p>

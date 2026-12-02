@@ -72,6 +72,7 @@
 		if (browser) {
 			const url = new URL(page.url.href);
 			url.searchParams.set('tab', id);
+			// eslint-disable-next-line svelte/no-navigation-without-resolve -- повний URL з page.url.href разом із базовим шляхом
 			goto(url.href, { state: page.state, shallow: true, replace: true });
 		}
 	}

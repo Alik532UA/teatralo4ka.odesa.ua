@@ -2,7 +2,7 @@
 	import UartA1Variant1 from './uart-a1/UartA1Variant1.svelte';
 	import UartA1Variant2 from './uart-a1/UartA1Variant2.svelte';
 	import UartA1Variant3 from './uart-a1/UartA1Variant3.svelte';
-	import { Check, Printer } from 'lucide-svelte';
+	import { Check, Printer } from '@lucide/svelte';
 
 	interface Props {
 		isEn?: boolean;

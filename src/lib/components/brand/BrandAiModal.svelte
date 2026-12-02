@@ -3,7 +3,7 @@
 		import { staticAsset } from '#lib/utils/asset';
 	import { focusTrap } from '#lib/utils/focusTrap';
 	import type { BrandAiRemake } from '#lib/data/brandAiRemakes';
-	import { Download, X, ChevronLeft, ChevronRight } from 'lucide-svelte';
+	import { Download, X, ChevronLeft, ChevronRight } from '@lucide/svelte';
 
 	interface Props {
 		item: BrandAiRemake;
@@ -111,8 +111,8 @@
 				<p class="modal-desc">{isEn ? item.descEn : item.descUk}</p>
 
 				<div class="modal-actions">
-					<a
-						href={staticAsset(item.src)}
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- завантаження статичного файлу через staticAsset() -->
+					<a href={staticAsset(item.src)}
 						download={`teatralo4ka-ai-${item.slug}.webp`}
 						class="download-btn"
 						data-testid={`${testIdPrefix}-modal-download`}

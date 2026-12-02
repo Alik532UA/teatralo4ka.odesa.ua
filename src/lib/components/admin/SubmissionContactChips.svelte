@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Save } from 'lucide-svelte';
+	import { Save } from '@lucide/svelte';
 	import { t } from 'svelte-i18n';
 	import ContactActionChips from '#lib/components/ContactActionChips.svelte';
 	import { authService } from '#lib/controllers/auth.svelte';

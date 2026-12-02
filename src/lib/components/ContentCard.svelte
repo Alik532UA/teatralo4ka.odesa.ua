@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
 	import { t } from "svelte-i18n";
-	import { Play, Image as ImageIcon, ExternalLink } from "lucide-svelte";
+	import { Play, Image as ImageIcon, ExternalLink } from "@lucide/svelte";
 	import { parseVideoUrl } from "#lib/utils/videoEmbed";
 
 	export interface ContentCardItem {

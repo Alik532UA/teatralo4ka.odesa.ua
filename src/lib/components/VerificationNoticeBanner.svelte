@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
 	import { staticAsset } from '#lib/utils/asset';
-	import { AlertTriangle, AlertCircle } from 'lucide-svelte';
+	import { AlertTriangle, AlertCircle } from '@lucide/svelte';
 		import type { VerificationStatusProp } from '#lib/data/groups';
 
 	interface Props {

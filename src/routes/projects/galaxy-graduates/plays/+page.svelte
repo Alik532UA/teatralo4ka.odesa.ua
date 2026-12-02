@@ -7,7 +7,7 @@
 		CalendarRange,
 		List,
 		LayoutGrid
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { localizedPath } from '#lib/i18n/routing';
 	import { PLAYS, playPath, type Play, matchesPlayQuery } from '#lib/data/plays';
 	import { playGroupNames } from '#lib/data/groups';

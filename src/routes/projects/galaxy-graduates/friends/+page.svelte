@@ -4,7 +4,7 @@
 	import { localizedPath } from '#lib/i18n/routing';
 	import { FRIENDS, FRIENDS_DIR, matchesFriendQuery } from '#lib/data/friends';
 	import { expertPath } from '#lib/data/experts';
-	import { LayoutGrid, List } from 'lucide-svelte';
+	import { LayoutGrid, List } from '@lucide/svelte';
 	import GalaxyBreadcrumb from '#lib/components/galaxy/GalaxyBreadcrumb.svelte';
 	import GalaxyRegistryHeader from '#lib/components/galaxy/GalaxyRegistryHeader.svelte';
 	import PhotoLightbox from '#lib/components/PhotoLightbox.svelte';

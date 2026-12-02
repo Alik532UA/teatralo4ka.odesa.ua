@@ -32,7 +32,7 @@
 	import PosterExportMenu from '#lib/components/posters/PosterExportMenu.svelte';
 	import { ensureFontsReady } from '#lib/utils/fonts';
 	import { isTypingTarget } from '#lib/services/keyboard';
-	import { Printer, Expand, Shrink, Sparkles, LayoutList, Calendar } from 'lucide-svelte';
+	import { Printer, Expand, Shrink, Sparkles, LayoutList, Calendar } from '@lucide/svelte';
 
 	const lang = $derived($locale === 'en' ? 'en' : 'uk');
 	const isEn = $derived(lang === 'en');
@@ -118,6 +118,7 @@
 			selectedTheme = DEFAULT_POSTER_THEME;
 			nextUrl.searchParams.set('theme', DEFAULT_POSTER_THEME);
 		}
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- базовий шлях додано через resolve(), search+hash не приймаються правилом
 		goto(resolve('/posters') + nextUrl.search + nextUrl.hash, { state: page.state, shallow: true, replace: true });
 	}
 
@@ -125,6 +126,7 @@
 		selectedTheme = themeId;
 		const nextUrl = new URL(window.location.href);
 		nextUrl.searchParams.set('theme', themeId);
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- базовий шлях додано через resolve(), search+hash не приймаються правилом
 		goto(resolve('/posters') + nextUrl.search + nextUrl.hash, { state: page.state, shallow: true, replace: true });
 	}
 
@@ -136,6 +138,7 @@
 		} else {
 			nextUrl.searchParams.delete('mode');
 		}
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- базовий шлях додано через resolve(), search+hash не приймаються правилом
 		goto(resolve('/posters') + nextUrl.search + nextUrl.hash, { state: page.state, shallow: true, replace: true });
 	}
 

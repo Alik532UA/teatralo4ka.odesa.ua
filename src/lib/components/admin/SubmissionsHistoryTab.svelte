@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { ArrowUpDown, Copy, ExternalLink } from 'lucide-svelte';
+	import { ArrowUpDown, Copy, ExternalLink } from '@lucide/svelte';
 	import type { GraduateSubmission } from '#lib/schemas/submissions';
 	import {
 		HISTORY_PERIOD_PRESETS,

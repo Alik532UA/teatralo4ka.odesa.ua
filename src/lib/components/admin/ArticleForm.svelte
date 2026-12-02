@@ -23,14 +23,14 @@
 	import { resolve } from '$app/paths';
 	import { t, locale } from 'svelte-i18n';
 	import { get } from 'svelte/store';
-	import { ArrowLeft, Play, Save } from 'lucide-svelte';
+	import { ArrowLeft, Play, Save } from '@lucide/svelte';
 	import { parseVideoUrl } from '#lib/utils/videoEmbed';
 	import {
 		Languages, EyeOff, CheckCircle2, XCircle,
 		Settings, LayoutPanelTop, FilePlus, FileEdit,
 		FileDown, Paperclip, Info, AlertTriangle,
 		FileText, Globe, Folder
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	import ArticleMediaEditor from '#lib/components/admin/ArticleMediaEditor.svelte';
 	import {

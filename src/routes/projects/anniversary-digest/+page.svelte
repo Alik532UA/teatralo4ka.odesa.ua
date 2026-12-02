@@ -7,7 +7,7 @@
 	} from '#lib/data/anniversaryDigest';
 	import AnniversaryDigestStage from '#lib/components/projects/AnniversaryDigestStage.svelte';
 	import Anniversary30CharityCard from '#lib/components/posters/anniversary-30/Anniversary30CharityCard.svelte';
-	import { ArrowLeft, Calendar, Tv } from 'lucide-svelte';
+	import { ArrowLeft, Calendar, Tv } from '@lucide/svelte';
 
 	const isEn = $derived($locale === 'en');
 	const meta = ANNIVERSARY_DIGEST_META;

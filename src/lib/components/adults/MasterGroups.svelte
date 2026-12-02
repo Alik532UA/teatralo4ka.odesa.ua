@@ -10,7 +10,7 @@
 		List,
 		LayoutGrid,
 		GitBranch
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { isOmittedFromTimeline, getGroupLineageBadge, getGroupLineageSubtitle, getGroupLineageTree } from '#lib/data/groupLineage';
 	import { localizedPath } from '#lib/i18n/routing';
 	import { groupProfilePath, type GraduateGroup, playIdsOfGroup } from '#lib/data/groups';

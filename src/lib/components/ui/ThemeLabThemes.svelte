@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Palette } from 'lucide-svelte';
+	import { Palette } from '@lucide/svelte';
 	import { LAB_PAIRS, themeLab } from '#lib/services/themeLab.svelte';
 	import { auditThemes, type ThemeVerdict } from '#lib/utils/themeAudit';
 

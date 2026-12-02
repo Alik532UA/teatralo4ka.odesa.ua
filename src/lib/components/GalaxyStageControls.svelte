@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
-	import { Search, Spotlight, Theater, School, Drama, GraduationCap, BookHeart, Plus, Menu, X, Expand, Shrink, Play, Pause } from 'lucide-svelte';
+	import { Search, Spotlight, Theater, School, Drama, GraduationCap, BookHeart, Plus, Menu, X, Expand, Shrink, Play, Pause } from '@lucide/svelte';
 	import UserRoundGroup from '#lib/components/icons/UserRoundGroup.svelte';
 	import { localizedPath, type Locale } from '#lib/i18n/routing';
 	import { fullscreen } from '#lib/services/fullscreen.svelte';

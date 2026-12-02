@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t, locale } from 'svelte-i18n';
 	import { staticAsset } from '#lib/utils/asset';
-		import { Users, MapPin, ExternalLink } from 'lucide-svelte';
+		import { Users, MapPin, ExternalLink } from '@lucide/svelte';
 	import { localizedPath } from '#lib/i18n/routing';
 	import CountryFlag from '#lib/components/icons/CountryFlag.svelte';
 	import GroupPersonCard from '#lib/components/GroupPersonCard.svelte';

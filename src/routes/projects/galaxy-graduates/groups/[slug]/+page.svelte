@@ -7,7 +7,7 @@
 		Sparkles,
 		GraduationCap,
 		Calendar
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import type { PageData } from './$types';
 	import { graduationCaption, type GraduateIndexEntry } from '#lib/data/graduates';
 	import GraduateCard from '#lib/components/GraduateCard.svelte';

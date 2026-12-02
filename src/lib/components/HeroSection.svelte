@@ -2,7 +2,7 @@
 	import { t } from "svelte-i18n";
 	import { staticAsset } from '#lib/utils/asset';
 		import { onMount } from "svelte";
-	import { MapPinned, Phone, Mail } from "lucide-svelte";
+	import { MapPinned, Phone, Mail } from "@lucide/svelte";
 	import { ui } from "#lib/controllers/ui.svelte";
 	import { standMode } from "#lib/services/standMode.svelte";
 	import { HERO_PHOTOS, HERO_SIZES, heroSrcset } from '#lib/config/heroPhotos';

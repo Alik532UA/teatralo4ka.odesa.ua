@@ -65,7 +65,7 @@ describe('сирий <svg> у розмітці', () => {
 
 		expect(
 			offenders,
-			`сирий <svg> у розмітці (UI-UX-v9 § 3): візьміть іконку з lucide-svelte або винесіть у components/icons/\n${offenders.join('\n')}`
+			`сирий <svg> у розмітці (UI-UX-v9 § 3): візьміть іконку з @lucide/svelte або винесіть у components/icons/\n${offenders.join('\n')}`
 		).toEqual([]);
 	});
 

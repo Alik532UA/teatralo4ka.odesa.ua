@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t, locale } from "svelte-i18n";
 	import { untrack } from "svelte";
-	import { X, Plus, Eraser, SlidersHorizontal } from "lucide-svelte";
+	import { X, Plus, Eraser, SlidersHorizontal } from "@lucide/svelte";
 	import { focusTrap } from "#lib/utils/focusTrap";
 	import {
 		GRADUATION_YEARS,

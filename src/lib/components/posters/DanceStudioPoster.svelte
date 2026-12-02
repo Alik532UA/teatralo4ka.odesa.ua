@@ -2,7 +2,7 @@
 	import { asset } from '$app/paths';
 	import { staticAsset } from '#lib/utils/asset';
 	import { DANCE_STUDIO_POSTER, POSTER_THEMES, DEFAULT_POSTER_THEME } from '#lib/data/posters';
-	import { CalendarDays, Clock, MapPin, UserCheck } from 'lucide-svelte';
+	import { CalendarDays, Clock, MapPin, UserCheck } from '@lucide/svelte';
 
 	interface Props {
 		isEn?: boolean;

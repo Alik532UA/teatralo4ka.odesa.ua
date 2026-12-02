@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { GraduationCap, Plus, Trash2, UserCheck, Users, X } from 'lucide-svelte';
+	import { GraduationCap, Plus, Trash2, UserCheck, Users, X } from '@lucide/svelte';
 	import type {
 		SubmissionDepartment,
 		SubmissionMasterEntry,

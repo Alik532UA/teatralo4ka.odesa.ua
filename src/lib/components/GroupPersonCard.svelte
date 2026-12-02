@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { User } from 'lucide-svelte';
+	import { User } from '@lucide/svelte';
 	import type { ResolvedPathname } from '$app/types';
 	import GraduateAvatarRow from '#lib/components/GraduateAvatarRow.svelte';
 

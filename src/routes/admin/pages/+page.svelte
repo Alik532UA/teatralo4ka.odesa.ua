@@ -8,7 +8,7 @@
 	import { getDisplayDate, type Article, type StoredArticle } from '#lib/services/articles';
 	import { t, locale } from 'svelte-i18n';
 	import { get } from 'svelte/store';
-	import { ArrowLeft, Calendar, FilePlus, Search, SquarePen, Trash2 } from 'lucide-svelte';
+	import { ArrowLeft, Calendar, FilePlus, Search, SquarePen, Trash2 } from '@lucide/svelte';
 	import Select from '#lib/components/ui/Select.svelte';
 	import { getContentExcerpt } from '#lib/utils/renderContent';
 

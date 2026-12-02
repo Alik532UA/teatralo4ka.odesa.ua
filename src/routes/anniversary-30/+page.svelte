@@ -17,7 +17,7 @@
 		BookOpen,
 		Globe,
 		PartyPopper
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	const isEn = $derived($locale === 'en');
 	const poster = ANNIVERSARY_30_POSTER;

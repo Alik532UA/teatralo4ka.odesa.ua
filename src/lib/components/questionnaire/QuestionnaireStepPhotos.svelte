@@ -1,7 +1,7 @@
 <script lang="ts">
 		import { slide } from 'svelte/transition';
 		import { staticAsset } from '#lib/utils/asset';
-	import { Camera, ImagePlus, Images, Plus, Trash2 } from 'lucide-svelte';
+	import { Camera, ImagePlus, Images, Plus, Trash2 } from '@lucide/svelte';
 	import ContactMenuBody from '../ContactMenuBody.svelte';
 	import {
 		MAX_EXTRA_AVATARS,

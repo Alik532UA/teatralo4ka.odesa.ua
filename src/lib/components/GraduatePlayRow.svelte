@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t, locale } from 'svelte-i18n';
-	import { Theater } from 'lucide-svelte';
+	import { Theater } from '@lucide/svelte';
 	import RichTextWithFlags from '#lib/components/RichTextWithFlags.svelte';
 	import PlayRowVideoButton from '#lib/components/PlayRowVideoButton.svelte';
 	import PlayRowGroups from '#lib/components/PlayRowGroups.svelte';

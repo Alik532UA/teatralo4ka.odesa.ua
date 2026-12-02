@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { locale } from 'svelte-i18n';
-	import { Activity, X, Volume2 } from 'lucide-svelte';
+	import { Activity, X, Volume2 } from '@lucide/svelte';
 	import SpeechMetronome from '#lib/components/speech/SpeechMetronome.svelte';
 
 	interface Props {

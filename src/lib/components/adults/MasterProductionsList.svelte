@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
-	import { Trophy, Video, Users } from 'lucide-svelte';
+	import { Trophy, Video, Users } from '@lucide/svelte';
 	import { playPath, type Play } from '#lib/data/plays';
 	import { localizedPath } from '#lib/i18n/routing';
 	import { playGroupCaption } from '#lib/data/groups';

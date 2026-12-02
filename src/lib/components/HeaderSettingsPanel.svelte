@@ -11,7 +11,7 @@
 		type Theme,
 	} from "#lib/config/themes";
 	import { dev } from "$app/env";
-	import { Sun, Palette, FlaskConical, Moon, Waves, TestTube } from "lucide-svelte";
+	import { Sun, Palette, FlaskConical, Moon, Waves, TestTube } from "@lucide/svelte";
 
 	interface Props {
 		isOpen: boolean;

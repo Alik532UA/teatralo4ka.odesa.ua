@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { locale } from 'svelte-i18n';
-	import { ArrowLeft, ArrowRight, Grid } from 'lucide-svelte';
+	import { ArrowLeft, ArrowRight, Grid } from '@lucide/svelte';
 
 	interface Props {
 		current:

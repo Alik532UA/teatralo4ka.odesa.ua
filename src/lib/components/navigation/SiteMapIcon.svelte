@@ -4,7 +4,7 @@
 		Drama, Music, Palette, Sparkles, Users, Smile, Compass, Globe, Flame, Spotlight,
 		Sun, Theater, Heart, Languages, Camera, BookMarked, Mic, Volume2, Activity,
 		Shuffle, Layers, BookOpen, Zap, Clock, BookHeart, Plus, GraduationCap
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	interface Props {
 		name?: string;

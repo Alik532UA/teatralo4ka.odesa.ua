@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import type { DigestEpisode } from '#lib/data/anniversaryDigest';
 	import { parseVideoUrl } from '#lib/utils/videoEmbed';
-	import { ExternalLink, HelpCircle, Play, Sparkles } from 'lucide-svelte';
+	import { ExternalLink, HelpCircle, Play, Sparkles } from '@lucide/svelte';
 
 	interface Props {
 		episode: DigestEpisode;

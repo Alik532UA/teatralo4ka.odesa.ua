@@ -6,7 +6,7 @@
 	import { seo } from '#lib/services/seo.svelte';
 	import DOMPurify from 'isomorphic-dompurify';
 	import { DOMPURIFY_HTML_CONFIG } from '#lib/utils/markedConfig';
-	import { FileText, ArrowRight } from 'lucide-svelte';
+	import { FileText, ArrowRight } from '@lucide/svelte';
 	import GalleryCarousel from '#lib/components/GalleryCarousel.svelte';
 	import PhotoLightbox, { type LightboxImage } from '#lib/components/PhotoLightbox.svelte';
 	import PhotoBentoGallery from '#lib/components/PhotoBentoGallery.svelte';

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
-	import { Theater } from 'lucide-svelte';
+	import { Theater } from '@lucide/svelte';
 	import GroupPlaysTimeline from '#lib/components/GroupPlaysTimeline.svelte';
 	import type { Play } from '#lib/data/plays';
 

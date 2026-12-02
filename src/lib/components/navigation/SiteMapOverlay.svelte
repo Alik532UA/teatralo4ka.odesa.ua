@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { locale, t } from 'svelte-i18n';
 	import { staticAsset } from '#lib/utils/asset';
-	import { X, Compass, Search } from 'lucide-svelte';
+	import { X, Compass, Search } from '@lucide/svelte';
 		import { withLocale, type Locale } from '#lib/i18n/routing';
 	import { focusTrap } from '#lib/utils/focusTrap';
 	import { SITE_MAP_COLUMNS } from '#lib/config/siteMapStructure';
