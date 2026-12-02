@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t, locale } from 'svelte-i18n';
-	import { browser } from '$app/environment';
-	import { localizedPath } from '$lib/i18n/routing';
+	import { browser } from '$app/env';
+	import { localizedPath } from '#lib/i18n/routing';
 
 	/**
 	 * Клавіша підвала, що по черзі стає то піаніно, то входом у галактику, —

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Play, Pause, RotateCcw, History, Sparkles } from 'lucide-svelte';
-	import { STATUS_GOOD, STATUS_MID, type HistoryDailySnapshot } from '$lib/data/stats';
+	import { STATUS_GOOD, STATUS_MID, type HistoryDailySnapshot } from '#lib/data/stats';
 
 	interface Props {
 		snapshots: HistoryDailySnapshot[];

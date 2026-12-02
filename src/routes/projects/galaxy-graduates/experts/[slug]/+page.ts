@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
-import { expertPath } from '$lib/data/experts';
-import { MOVED_EXPERT_SLUGS } from '$lib/config/renamedAddresses';
-import { localeFromPath, localizedPath } from '$lib/i18n/routing';
+import { expertPath } from '#lib/data/experts';
+import { MOVED_EXPERT_SLUGS } from '#lib/config/renamedAddresses';
+import { localeFromPath, localizedPath } from '#lib/i18n/routing';
 import type { PageLoad, EntryGenerator } from './$types';
 
 /**

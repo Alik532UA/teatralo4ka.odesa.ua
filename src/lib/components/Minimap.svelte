@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { afterNavigate } from '$app/navigation';
-	import { scrollbar } from '$lib/controllers/scrollbar.svelte';
-	import { endless } from '$lib/controllers/endless.svelte';
-	import { ui } from '$lib/controllers/ui.svelte';
+	import { scrollbar } from '#lib/controllers/scrollbar.svelte';
+	import { endless } from '#lib/controllers/endless.svelte';
+	import { ui } from '#lib/controllers/ui.svelte';
 	import { Spring } from 'svelte/motion';
-	import { HoldScroll } from '$lib/utils/holdScroll.svelte';
+	import { HoldScroll } from '#lib/utils/holdScroll.svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { t } from 'svelte-i18n';
 

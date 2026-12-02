@@ -7,7 +7,7 @@
 		phoneTelegramHref,
 		phoneTelHref,
 		telegramHandleHref
-	} from '$lib/utils/contactLinks';
+	} from '#lib/utils/contactLinks';
 
 	interface Props {
 		phones: string[];
@@ -88,7 +88,7 @@
 					aria-label={$t('admin.contacts.tgGuessAria', { values: { phone } })}
 					data-testid="{testIdPrefix}-tg-guess-link"
 				>
-					<img src={asset('/social_media/social_media_telegram_se512.svg')} alt="" width="14" height="14" aria-hidden="true" />
+					<img src={asset('social_media/social_media_telegram_se512.svg')} alt="" width="14" height="14" aria-hidden="true" />
 					<span class="cac-guess__q" aria-hidden="true">?</span>
 				</a>
 			{/if}
@@ -106,7 +106,7 @@
 				title={$t('admin.contacts.tgConfirmedTitle', { values: { handle: tg } })}
 				data-testid="{testIdPrefix}-handle-link"
 			>
-				<img src={asset('/social_media/social_media_telegram_se512.svg')} alt="" width="14" height="14" aria-hidden="true" />
+				<img src={asset('social_media/social_media_telegram_se512.svg')} alt="" width="14" height="14" aria-hidden="true" />
 				<span>@{tg}</span>
 			</a>
 			<button

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { base } from "$app/paths";
+	import { asset } from "$app/paths";
 	import { onMount } from "svelte";
-	import { browser } from "$app/environment";
+	import { browser } from "$app/env";
 	import { t } from "svelte-i18n";
 
 	let { size = 'large' }: { size?: 'large' | 'small' } = $props();
@@ -98,14 +98,14 @@
 	data-status={status}
 >
 	<img
-		src="{base}/logo/svg/t4_logo_IndividualParticles_MaskRed_2026.svg"
+		src={asset('logo/svg/t4_logo_IndividualParticles_MaskRed_2026.svg')}
 		alt={$t('common.logoAlt')}
 		class="logo-svg logo-red"
 		width={d.width}
 		height={d.height}
 	/>
 	<img
-		src="{base}/logo/svg/t4_logo_IndividualParticles_MaskBlue_2026.svg"
+		src={asset('logo/svg/t4_logo_IndividualParticles_MaskBlue_2026.svg')}
 		alt={$t('common.logoAlt')}
 		class="logo-svg logo-blue"
 		width={d.width}

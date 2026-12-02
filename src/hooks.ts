@@ -1,5 +1,5 @@
-import type { Reroute } from '@sveltejs/kit';
-import { stripLocale } from '$lib/i18n/routing';
+import type { Reroute } from '@sveltejs/kit/hooks';
+import { stripLocale } from '#lib/i18n/routing';
 
 /**
  * Мовний префікс в адресі без дублювання маршрутів (I18N-v9 § 3.1).

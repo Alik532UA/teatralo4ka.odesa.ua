@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { LEFT_MINI_ICONS, RIGHT_MINI_ICONS } from '$lib/data/posviataInvitations';
+	import { LEFT_MINI_ICONS, RIGHT_MINI_ICONS } from '#lib/data/posviataInvitations';
 
 	interface Props {
 		side: 'left' | 'right';

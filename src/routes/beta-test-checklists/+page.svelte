@@ -1,20 +1,20 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import { browser } from '$app/environment';
-	import { replaceState } from '$app/navigation';
+	import { browser } from '$app/env';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import type { Pathname, ResolvedPathname } from '$app/types';
-	import { localizedPath } from '$lib/i18n/routing';
+	import type { ResolvedPathname } from '$app/types';
+	import { localizedPath, type Pathname } from '#lib/i18n/routing';
 	import { locale } from 'svelte-i18n';
-	import { ui } from '$lib/controllers/ui.svelte';
+	import { ui } from '#lib/controllers/ui.svelte';
 	import {
 		BETA_TABS,
 		COVERAGE_ORDER,
 		UI_TEXT,
 		type Coverage,
 		type Localized
-	} from '$lib/data/betaChecklist';
+	} from '#lib/data/betaChecklist';
 	import {
 		buildReport,
 		clearMarks,
@@ -26,7 +26,7 @@
 		toggleMark,
 		type Marks,
 		type Vote
-	} from '$lib/services/betaProgress';
+	} from '#lib/services/betaProgress';
 
 	/**
 	 * Службова сторінка для живих тестувальників (BETA-CHECKLIST-v9).
@@ -70,10 +70,9 @@
 	function selectTab(id: string) {
 		activeTab = id;
 		if (browser) {
-			const url = new URL(page.url);
+			const url = new URL(page.url.href);
 			url.searchParams.set('tab', id);
-			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			replaceState(url.href, page.state);
+			goto(url.href, { state: page.state, shallow: true, replace: true });
 		}
 	}
 

@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
 	import { Check } from 'lucide-svelte';
-	import Select from '$lib/components/ui/Select.svelte';
-	import FilterDropdown from '$lib/components/ui/FilterDropdown.svelte';
-	import type { SelectOption } from '$lib/components/ui/select';
-	import { getMasterById } from '$lib/data/masters';
-	import type { Department } from '$lib/data/graduates';
-	import DepartmentIcon from '$lib/components/icons/DepartmentIcon.svelte';
+	import Select from '#lib/components/ui/Select.svelte';
+	import FilterDropdown from '#lib/components/ui/FilterDropdown.svelte';
+	import type { SelectOption } from '#lib/components/ui/select';
+	import { getMasterById } from '#lib/data/masters';
+	import type { Department } from '#lib/data/graduates';
+	import DepartmentIcon from '#lib/components/icons/DepartmentIcon.svelte';
 
 	interface Props {
 		departments: readonly Department[];

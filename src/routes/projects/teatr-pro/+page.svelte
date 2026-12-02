@@ -1,13 +1,13 @@
 <script lang="ts">
-	import StaticPage from '$lib/components/StaticPage.svelte';
+	import StaticPage from '#lib/components/StaticPage.svelte';
 	import { resolve } from '$app/paths';
 	import { t, locale } from 'svelte-i18n';
-	import { TEATR_PRO_FESTIVALS } from '$lib/data/festivals';
-	import { festivalRow } from '$lib/components/galaxy/festivalRow';
-	import GalaxyRows from '$lib/components/galaxy/GalaxyRows.svelte';
-	import type { GalaxyRow } from '$lib/components/galaxy/galaxyRow';
-	import GraduateCard from '$lib/components/GraduateCard.svelte';
-	import { closeGraduateModal, graduateFromPageState } from '$lib/services/graduateModal.svelte';
+	import { TEATR_PRO_FESTIVALS } from '#lib/data/festivals';
+	import { festivalRow } from '#lib/components/galaxy/festivalRow';
+	import GalaxyRows from '#lib/components/galaxy/GalaxyRows.svelte';
+	import type { GalaxyRow } from '#lib/components/galaxy/galaxyRow';
+	import GraduateCard from '#lib/components/GraduateCard.svelte';
+	import { closeGraduateModal, graduateFromPageState } from '#lib/services/graduateModal.svelte';
 
 	/**
 	 * Загальна сторінка фестивалю — про сам фестиваль, а не про його випуск.

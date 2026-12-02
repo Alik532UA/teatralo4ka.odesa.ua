@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import type { CalendarDay, CalendarMonth } from '$lib/data/academicCalendar';
-	import { dayLabel, pick, VACATION_NAMES, WEEKDAYS } from '$lib/data/calendarText';
-	import type { Locale } from '$lib/i18n/routing';
-	import { monthGridStep } from '$lib/utils/monthGridStep';
+	import type { CalendarDay, CalendarMonth } from '#lib/data/academicCalendar';
+	import { dayLabel, pick, VACATION_NAMES, WEEKDAYS } from '#lib/data/calendarText';
+	import type { Locale } from '#lib/i18n/routing';
+	import { monthGridStep } from '#lib/utils/monthGridStep';
 
 	/**
 	 * Картка місяця — сітка за шаблоном WAI-ARIA APG «Grid».

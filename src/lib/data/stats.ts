@@ -1,5 +1,5 @@
 import { asset } from '$app/paths';
-import type { Pathname } from '$app/types';
+import type { Pathname } from '#lib/i18n/routing';
 
 export type MissingItemTuple = [id: string, title: string, subtitle?: string];
 
@@ -52,11 +52,11 @@ export interface HistoryDailySnapshot {
 }
 
 export function statsJsonUrl(): string {
-	return asset('/galaxy/stats.json');
+	return asset('galaxy/stats.json');
 }
 
 export function statsHistoryJsonUrl(): string {
-	return asset('/galaxy/stats-history.json');
+	return asset('galaxy/stats-history.json');
 }
 
 /**

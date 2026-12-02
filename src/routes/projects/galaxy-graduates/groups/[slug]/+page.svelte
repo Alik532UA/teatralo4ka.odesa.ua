@@ -1,28 +1,28 @@
 <script lang="ts">
 	import { t, locale } from 'svelte-i18n';
-	import { localizedPath } from '$lib/i18n/routing';
-	import { asset } from '$app/paths';
-	import {
+	import { staticAsset } from '#lib/utils/asset';
+	import { localizedPath } from '#lib/i18n/routing';
+		import {
 		Users,
 		Sparkles,
 		GraduationCap,
 		Calendar
 	} from 'lucide-svelte';
 	import type { PageData } from './$types';
-	import { graduationCaption, type GraduateIndexEntry } from '$lib/data/graduates';
-	import GraduateCard from '$lib/components/GraduateCard.svelte';
+	import { graduationCaption, type GraduateIndexEntry } from '#lib/data/graduates';
+	import GraduateCard from '#lib/components/GraduateCard.svelte';
 	import {
 		closeGraduateModal,
 		graduateFromPageState,
 		openGraduateModal
-	} from '$lib/services/graduateModal.svelte';
-	import GroupPersonCard from '$lib/components/GroupPersonCard.svelte';
-	import GroupLineageSection from '$lib/components/GroupLineageSection.svelte';
-	import GroupRepertoire from '$lib/components/GroupRepertoire.svelte';
-	import EditContactButton from '$lib/components/EditContactButton.svelte';
-	import GroupPhotoBanner from '$lib/components/GroupPhotoBanner.svelte';
-	import VerificationNoticeBanner from '$lib/components/VerificationNoticeBanner.svelte';
-	import GalaxyBreadcrumb from '$lib/components/galaxy/GalaxyBreadcrumb.svelte';
+	} from '#lib/services/graduateModal.svelte';
+	import GroupPersonCard from '#lib/components/GroupPersonCard.svelte';
+	import GroupLineageSection from '#lib/components/GroupLineageSection.svelte';
+	import GroupRepertoire from '#lib/components/GroupRepertoire.svelte';
+	import EditContactButton from '#lib/components/EditContactButton.svelte';
+	import GroupPhotoBanner from '#lib/components/GroupPhotoBanner.svelte';
+	import VerificationNoticeBanner from '#lib/components/VerificationNoticeBanner.svelte';
+	import GalaxyBreadcrumb from '#lib/components/galaxy/GalaxyBreadcrumb.svelte';
 
 	let { data }: { data: PageData } = $props();
 
@@ -154,7 +154,7 @@
 						дістає анкету сама, тож посилання для цього не потрібне.
 					-->
 					{#each members as member, idx (member.slug)}
-						{@const photoSrc = member.hasPhoto ? asset(`/graduates/${member.slug}-192.webp`) : null}
+						{@const photoSrc = member.hasPhoto ? staticAsset(`graduates/${member.slug}-192.webp`) : null}
 						<GroupPersonCard
 							name={member.name}
 							photo={photoSrc}
@@ -200,7 +200,7 @@
 				-->
 				<div class="people-grid">
 					{#each data.masters as master, idx (master.id)}
-						{@const masterPhoto = 'photo' in master && master.photo ? asset(master.photo) : null}
+						{@const masterPhoto = 'photo' in master && master.photo ? staticAsset(master.photo) : null}
 						<GroupPersonCard
 							name={isEn ? master.displayNameEn : master.displayName}
 							photo={masterPhoto}
@@ -214,7 +214,7 @@
 					{#each data.teachers as teacher, idx (teacher.id)}
 						<GroupPersonCard
 							name={isEn ? teacher.displayNameEn : teacher.displayName}
-							photo={teacher.photo ? asset(teacher.photo) : null}
+							photo={teacher.photo ? staticAsset(teacher.photo) : null}
 							subtitle={teacher.subject}
 							href={localizedPath(`/residents/adults/${teacher.slug}`, currentLang)}
 							index={members.length + data.masters.length + idx}

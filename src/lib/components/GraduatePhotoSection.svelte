@@ -2,15 +2,15 @@
 	import { t } from "svelte-i18n";
 	import { Flower2, Plus } from "lucide-svelte";
 	import type { Attachment } from "svelte/attachments";
-	import GraduatePhotoModal from "$lib/components/GraduatePhotoModal.svelte";
-	import GraduatePhotoContextMenu from "$lib/components/GraduatePhotoContextMenu.svelte";
+	import GraduatePhotoModal from "#lib/components/GraduatePhotoModal.svelte";
+	import GraduatePhotoContextMenu from "#lib/components/GraduatePhotoContextMenu.svelte";
 	import {
 		graduatePhoto,
 		graduatePhotoSrcset,
 		allGraduatePhotos,
 		type GraduateIndexEntry,
-	} from "$lib/data/graduates";
-	import { tickCarouselProgress } from '$lib/utils/carouselInteraction';
+	} from "#lib/data/graduates";
+	import { tickCarouselProgress } from '#lib/utils/carouselInteraction';
 
 	interface Props {
 		graduate: GraduateIndexEntry;

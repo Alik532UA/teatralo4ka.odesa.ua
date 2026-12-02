@@ -1,4 +1,4 @@
-import type { ContactMode } from '$lib/services/standMode.svelte';
+import type { ContactMode } from '#lib/services/standMode.svelte';
 
 export interface QrStrings {
 	title: string;

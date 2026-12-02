@@ -6,7 +6,7 @@
 		type CrestElement,
 		type CrestSubPart,
 		isColorDark
-	} from '$lib/data/brandAssets/crestLayers';
+	} from '#lib/data/brandAssets/crestLayers';
 	import BrandBigCrestPresets from './BrandBigCrestPresets.svelte';
 	import BrandBigCrestPalette from './BrandBigCrestPalette.svelte';
 

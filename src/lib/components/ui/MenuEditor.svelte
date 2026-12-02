@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Select from '$lib/components/ui/Select.svelte';
-	import LinkPicker from '$lib/components/ui/LinkPicker.svelte';
-	import type { MenuConfig, MenuItem, MenuSection, MenuLinkType } from '$lib/services/settings';
+	import Select from '#lib/components/ui/Select.svelte';
+	import LinkPicker from '#lib/components/ui/LinkPicker.svelte';
+	import type { MenuConfig, MenuItem, MenuSection, MenuLinkType } from '#lib/services/settings';
 	import { ArrowDown, ArrowUp, ChevronDown, ChevronUp, Eye, EyeOff, Pencil, Save, Trash2 } from 'lucide-svelte';
 	import { t } from 'svelte-i18n';
 	import { SvelteSet } from 'svelte/reactivity';

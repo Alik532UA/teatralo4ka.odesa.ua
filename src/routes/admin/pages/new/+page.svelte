@@ -5,7 +5,7 @@
 
 	// Redirect to unified content route
 	onMount(() => {
-		goto(resolve('/admin/content/new?type=page'), { replaceState: true });
+		goto(resolve('/admin/content/new?type=page'), { replace: true });
 	});
 </script>
 

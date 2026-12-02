@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import config from '../svelte.config.js';
+import config from '../kit.config.js';
 
 /**
  * Хеш інлайн-скрипта у CSP мусить збігатися з тим, що обчислить БРАУЗЕР
@@ -56,8 +56,8 @@ const sha256 = (text: string) =>
 
 /** Хеші зі зібраного конфігу — те, що справді поїде в заголовок. */
 const cspHashes: string[] = (() => {
-	const directive = (config as { kit?: { csp?: { directives?: Record<string, string[]> } } }).kit
-		?.csp?.directives?.['script-src'];
+	const directive = (config as { csp?: { directives?: Record<string, string[]> } }).csp
+		?.directives?.['script-src'];
 	return (directive ?? []).filter((value) => value.startsWith('sha256-'));
 })();
 

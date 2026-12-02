@@ -1,4 +1,4 @@
-import type { MasterIndexEntry } from '$lib/data/masters';
+import type { MasterIndexEntry } from '#lib/data/masters';
 
 /**
  * Підпис «майстер курсу» в роді й числі.

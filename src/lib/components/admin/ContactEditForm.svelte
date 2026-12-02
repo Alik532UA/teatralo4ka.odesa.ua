@@ -2,19 +2,19 @@
 	import { Info, Lock, Save, X } from 'lucide-svelte';
 	import { t } from 'svelte-i18n';
 	import { fade, fly } from 'svelte/transition';
-	import { getPersonByKey, resolvePersonByRef, type PersonEntry } from '$lib/data/personLookup';
+	import { getPersonByKey, resolvePersonByRef, type PersonEntry } from '#lib/data/personLookup';
 	import {
 		MAX_CONTACT_NOTE_LENGTH,
 		MAX_CONTACT_PHONES,
 		MAX_CONTACT_TELEGRAMS,
 		type GraduateContact
-	} from '$lib/schemas/graduateContacts';
-	import { graduateContactsService } from '$lib/services/graduateContacts.svelte';
-	import { fetchGraduateContactById } from '$lib/services/graduateContactsApi';
-	import { toast } from '$lib/controllers/toast.svelte';
-	import { focusTrap } from '$lib/utils/focusTrap';
-	import { collectContactChannels, mergeDraftWithExisting, splitInputRows } from '$lib/utils/graduateContactMerge';
-	import { portalToBody } from '$lib/utils/portalToBody';
+	} from '#lib/schemas/graduateContacts';
+	import { graduateContactsService } from '#lib/services/graduateContacts.svelte';
+	import { fetchGraduateContactById } from '#lib/services/graduateContactsApi';
+	import { toast } from '#lib/controllers/toast.svelte';
+	import { focusTrap } from '#lib/utils/focusTrap';
+	import { collectContactChannels, mergeDraftWithExisting, splitInputRows } from '#lib/utils/graduateContactMerge';
+	import { portalToBody } from '#lib/utils/portalToBody';
 	import ContactFormChannels, { type PhoneRow, type TelegramRow } from './ContactFormChannels.svelte';
 	import PersonPicker from './PersonPicker.svelte';
 

@@ -6,8 +6,8 @@
 		SLIDE_SECONDS,
 		SLIDE_FADE_MS,
 		SLIDESHOW_FILTERS
-	} from '$lib/services/graduateSlideshow.svelte';
-	import { fullscreen } from '$lib/services/fullscreen.svelte';
+	} from '#lib/services/graduateSlideshow.svelte';
+	import { fullscreen } from '#lib/services/fullscreen.svelte';
 
 	/**
 	 * Рядок налаштувань слайдшоу — згори екрана, поверх картки.

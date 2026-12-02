@@ -1,13 +1,13 @@
 import { error, redirect } from '@sveltejs/kit';
-import { localeFromPath, localizedPath } from '$lib/i18n/routing';
-import { RENAMED_PLAY_IDS } from '$lib/config/renamedAddresses';
-import { detailWords, joinDescription } from '$lib/config/seoDetail';
-import { PLAYS, getPlayById, playPath } from '$lib/data/plays';
-import { castOf, loadPlayCast } from '$lib/data/playCast';
-import { classifyPlayGroups, groupsOfPlay, namedGroupsOfPlay } from '$lib/data/groups';
-import { FESTIVALS } from '$lib/data/festivals';
-import mastersIndex from '$lib/data/masters.index.json';
-import type { MasterIndexEntry } from '$lib/data/masters';
+import { localeFromPath, localizedPath } from '#lib/i18n/routing';
+import { RENAMED_PLAY_IDS } from '#lib/config/renamedAddresses';
+import { detailWords, joinDescription } from '#lib/config/seoDetail';
+import { PLAYS, getPlayById, playPath } from '#lib/data/plays';
+import { castOf, loadPlayCast } from '#lib/data/playCast';
+import { classifyPlayGroups, groupsOfPlay, namedGroupsOfPlay } from '#lib/data/groups';
+import { FESTIVALS } from '#lib/data/festivals';
+import mastersIndex from '#lib/data/masters.index.json';
+import type { MasterIndexEntry } from '#lib/data/masters';
 
 export const prerender = true;
 

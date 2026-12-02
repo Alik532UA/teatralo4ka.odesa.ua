@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { t, locale } from "svelte-i18n";
+	import { staticAsset } from '#lib/utils/asset';
 	import { X } from "lucide-svelte";
-	import { asset } from "$app/paths";
-	import { focusTrap } from "$lib/utils/focusTrap";
+		import { focusTrap } from "#lib/utils/focusTrap";
 	import { MediaQuery } from "svelte/reactivity";
-	import { customScroll } from "$lib/utils/customScroll";
-	import { scrollFade } from "$lib/utils/scrollFade";
-	import { overlayFade, overlayPop } from "$lib/utils/overlayTransition";
+	import { customScroll } from "#lib/utils/customScroll";
+	import { scrollFade } from "#lib/utils/scrollFade";
+	import { overlayFade, overlayPop } from "#lib/utils/overlayTransition";
 	import GalaxyUpdateSearch from "./GalaxyUpdateSearch.svelte";
 	import GalaxyUpdateFeatures from "./GalaxyUpdateFeatures.svelte";
 	import GalaxyUpdateActions from "./GalaxyUpdateActions.svelte";
@@ -60,7 +60,7 @@
 	const lang = $derived($locale === "en" ? "en" : "uk");
 
 	$effect(() => {
-		const file = asset(`/galaxy/update-${lang}.json`);
+		const file = staticAsset(`galaxy/update-${lang}.json`);
 		let alive = true;
 		fetch(file)
 			.then((r) => (r.ok ? r.json() : null))

@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { locale } from 'svelte-i18n';
-	import { asset } from '$app/paths';
-	import { localizedPath } from '$lib/i18n/routing';
-	import { groupProfilePath } from '$lib/data/groups';
-	import { LINKED_GRADUATES } from '$lib/data/graduates';
-	import LineageBranchConnector from '$lib/components/icons/LineageBranchConnector.svelte';
-	import type { GalaxyRowLineageTree, GalaxyRowLineageNode } from '$lib/data/groupLineage';
+	import { staticAsset } from '#lib/utils/asset';
+		import { localizedPath } from '#lib/i18n/routing';
+	import { groupProfilePath } from '#lib/data/groups';
+	import { LINKED_GRADUATES } from '#lib/data/graduates';
+	import LineageBranchConnector from '#lib/components/icons/LineageBranchConnector.svelte';
+	import type { GalaxyRowLineageTree, GalaxyRowLineageNode } from '#lib/data/groupLineage';
 
 	interface Props {
 		tree: GalaxyRowLineageTree;
@@ -82,7 +82,7 @@
 				{#each getMicroFaces(node) as face (face.id)}
 					{#if face.hasPhoto}
 						<img
-							src={asset(`/graduates/${face.slug}-96.webp`)}
+							src={staticAsset(`graduates/${face.slug}-96.webp`)}
 							alt={face.name}
 							class="lineage-face"
 							loading="lazy"

@@ -1,9 +1,9 @@
 import { error } from '@sveltejs/kit';
-import { detailWords, joinDescription } from '$lib/config/seoDetail';
-import { INSTITUTIONS, getInstitutionBySlug, institutionSize } from '$lib/data/institutions';
-import { localeFromPath } from '$lib/i18n/routing';
-import { LINKED_GRADUATES, type GraduateIndexEntry } from '$lib/data/graduates';
-import type { InstitutionStudent } from '$lib/data/institutions';
+import { detailWords, joinDescription } from '#lib/config/seoDetail';
+import { INSTITUTIONS, getInstitutionBySlug, institutionSize } from '#lib/data/institutions';
+import { localeFromPath } from '#lib/i18n/routing';
+import { LINKED_GRADUATES, type GraduateIndexEntry } from '#lib/data/graduates';
+import type { InstitutionStudent } from '#lib/data/institutions';
 
 export const prerender = true;
 

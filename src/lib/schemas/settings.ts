@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { SCROLLBAR_MODE_IDS } from '$lib/config/scrollbarModes';
-import { BACKGROUND_TYPE_IDS } from '$lib/config/backgroundOptions';
-import { isSafeUrl } from '$lib/utils/safeUrl';
-import { errorLogger } from '$lib/services/errorLogger';
+import { SCROLLBAR_MODE_IDS } from '#lib/config/scrollbarModes';
+import { BACKGROUND_TYPE_IDS } from '#lib/config/backgroundOptions';
+import { isSafeUrl } from '#lib/utils/safeUrl';
+import { errorLogger } from '#lib/services/errorLogger';
 
 /**
  * Валідація налаштувань, що приходять із Firestore.

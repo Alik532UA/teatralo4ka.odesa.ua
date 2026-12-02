@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
-	import { asset } from '$app/paths';
-	import MASTERS_INDEX from '$lib/data/masters.index.json';
-	import INSTITUTIONS_DATA from '$lib/data/institutions.data.json';
-	import EXPERTS_DATA from '$lib/data/experts.data.json';
-	import { getGraduationYears, type GraduateIndexEntry } from '$lib/data/graduates';
+	import { staticAsset } from '#lib/utils/asset';
+		import MASTERS_INDEX from '#lib/data/masters.index.json';
+	import INSTITUTIONS_DATA from '#lib/data/institutions.data.json';
+	import EXPERTS_DATA from '#lib/data/experts.data.json';
+	import { getGraduationYears, type GraduateIndexEntry } from '#lib/data/graduates';
 
 	/**
 	 * Картка під курсором: хто ця людина, не відводячи читача зі сторінки.
@@ -65,7 +65,7 @@
 			.map((m) => (typeof m === 'string' ? m : m.id))
 			.map((id) => (MASTERS_INDEX as Майстер[]).find((x) => x.slug === id))
 			.filter((m) => m !== undefined)
-			.map((m) => ({ name: m.displayName, photo: m.photo ? asset(m.photo) : undefined }));
+			.map((m) => ({ name: m.displayName, photo: m.photo ? staticAsset(m.photo) : undefined }));
 
 		/*
 		 * Заклад шукається ЗА РЕБРОМ «людина + рік», а не полем в анкеті: у
@@ -89,7 +89,7 @@
 			const ф = targetSlug
 				? (EXPERTS_DATA as Фахівець[]).find((x) => x.slug === targetSlug)
 				: undefined;
-			if (ф) майстерВНЗ = { name: ф.name, photo: ф.photo ? asset(ф.photo) : undefined };
+			if (ф) майстерВНЗ = { name: ф.name, photo: ф.photo ? staticAsset(ф.photo) : undefined };
 			break;
 		}
 

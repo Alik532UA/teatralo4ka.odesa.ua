@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { locale } from 'svelte-i18n';
-	import { BRAND_PALETTE } from '$lib/data/brandAssets/crestLayers';
+	import { BRAND_PALETTE } from '#lib/data/brandAssets/crestLayers';
 
 	interface Props {
 		currentColor: string;

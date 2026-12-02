@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { asset, resolve } from '$app/paths';
-	import { imageSize, type LocalImage } from '$lib/config/localImages';
+	import { resolve } from '$app/paths';
+	import { staticAsset } from '#lib/utils/asset';
+	import { imageSize, type LocalImage } from '#lib/config/localImages';
 
 	/**
 	 * Звужує шлях до ключа мапи розмірів.
@@ -103,7 +104,7 @@
 					{@const size = imageSize(item.image)}
 					<a href={item.href} class="deps__card" data-testid={`info-card-${item.id}`} style="animation-delay: {i * 0.1}s">
 						<div class="deps__image-wrap" data-testid={`info-card-image-container-${item.id}`}>
-							<img src={asset(item.image)} alt={item.title()} class="deps__image" loading="lazy" width={size.width} height={size.height} data-testid={`info-card-img-${item.id}`} />
+							<img src={staticAsset(item.image)} alt={item.title()} class="deps__image" loading="lazy" width={size.width} height={size.height} data-testid={`info-card-img-${item.id}`} />
 							<div class="deps__overlay"></div>
 						</div>
 						<div class="deps__content" data-testid={`info-card-panel-${item.id}`}>
@@ -125,7 +126,7 @@
 					{@const size = imageSize(dep.image)}
 					<a href={dep.href} class="deps__card" data-testid={`department-card-${dep.id}`} style="animation-delay: {i * 0.1}s">
 						<div class="deps__image-wrap" data-testid={`department-card-image-container-${dep.id}`}>
-							<img src={asset(dep.image)} alt={dep.title()} class="deps__image" loading="lazy" width={size.width} height={size.height} data-testid={`department-card-img-${dep.id}`} />
+							<img src={staticAsset(dep.image)} alt={dep.title()} class="deps__image" loading="lazy" width={size.width} height={size.height} data-testid={`department-card-img-${dep.id}`} />
 							<div class="deps__overlay"></div>
 						</div>
 						<div class="deps__content" data-testid={`department-card-panel-${dep.id}`}>
@@ -147,7 +148,7 @@
 					{@const size = imageSize(resident.image)}
 					<a href={resident.href} class="deps__card" data-testid={`resident-card-${resident.id}`} style="animation-delay: {i * 0.1}s">
 						<div class="deps__image-wrap" data-testid={`resident-card-image-container-${resident.id}`}>
-							<img src={asset(resident.image)} alt={resident.title()} class="deps__image" loading="lazy" width={size.width} height={size.height} data-testid={`resident-card-img-${resident.id}`} />
+							<img src={staticAsset(resident.image)} alt={resident.title()} class="deps__image" loading="lazy" width={size.width} height={size.height} data-testid={`resident-card-img-${resident.id}`} />
 							<div class="deps__overlay"></div>
 						</div>
 						<div class="deps__content" data-testid={`resident-card-panel-${resident.id}`}>

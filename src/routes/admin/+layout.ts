@@ -1,7 +1,7 @@
-import { browser } from "$app/environment";
+import { browser } from "$app/env";
 import { redirect } from "@sveltejs/kit";
 import { resolve } from '$app/paths';
-import { authService } from "$lib/controllers/auth.svelte";
+import { authService } from "#lib/controllers/auth.svelte";
 
 export const prerender = true;
 export const ssr = false;

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Check, Copy } from 'lucide-svelte';
 	import { resolve } from '$app/paths';
-	import type { SubmissionVariant } from '$lib/schemas/submissions';
+	import type { SubmissionVariant } from '#lib/schemas/submissions';
 
 	interface Props {
 		variant: SubmissionVariant;

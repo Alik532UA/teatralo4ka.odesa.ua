@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { contentRows, filterRows, rowTypeCounts, rowYears, type ContentRow } from './adminContentRows';
-import { codeNewsCards } from '$lib/config/codeNews';
-import type { StoredArticle } from '$lib/services/articles';
+import { codeNewsCards } from '#lib/config/codeNews';
+import type { StoredArticle } from '#lib/services/articles';
 
 /**
  * Перелік адмінки на СПРАВЖНІХ новинах із коду й вигаданих статтях із бази.

@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { authService } from '$lib/controllers/auth.svelte';
-	import { toast } from '$lib/controllers/toast.svelte';
+	import { authService } from '#lib/controllers/auth.svelte';
+	import { toast } from '#lib/controllers/toast.svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { signOut } from 'firebase/auth';
-	import { auth } from '$lib/firebase/config';
+	import { auth } from '#lib/firebase/config';
 	import { t } from 'svelte-i18n';
 
 	let { children } = $props();

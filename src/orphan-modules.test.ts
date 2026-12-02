@@ -50,7 +50,7 @@ import { join, dirname } from 'node:path';
  * 1. **Barrel-імпорт.** `schemas/index.ts` беруть як `from '../schemas'` — імені
  *    файлу в специфікаторі немає взагалі. Тому серед розширень пробується
  *    `/index.ts`.
- * 2. **Побічний імпорт без `from`.** `import '$lib/i18n';` у `+layout.ts` не має
+ * 2. **Побічний імпорт без `from`.** `import '#lib/i18n';` у `+layout.ts` не має
  *    слова `from`, і регулярка, написана лише під `from '…'`, оголосила б
  *    осиротілими `i18n/index.ts` і слідом усі чотири контролери.
  * 3. **`.svelte.ts` імпортують БЕЗ `.ts`** (`from './toast.svelte'`), тож серед
@@ -97,7 +97,7 @@ const ІНСТРУМЕНТИ = ['scripts', 'e2e', 'vitest'];
 
 /** Конфіги в корені: їхні імпорти теж тримають модулі живими. */
 const КОНФІГИ = [
-	'svelte.config.js',
+	'kit.config.js',
 	'vite.config.ts',
 	'vitest.config.ts',
 	'playwright.config.ts',
@@ -161,7 +161,7 @@ function шаблониGlob(текст: string): string[] {
 }
 
 function абсолютний(специфікатор: string, звідки: string): string | null {
-	if (специфікатор.startsWith('$lib')) return шлях(join('src/lib', специфікатор.slice(4)));
+	if (специфікатор.startsWith('#lib')) return шлях(join('src/lib', специфікатор.slice(4)));
 	if (специфікатор.startsWith('.')) return шлях(join(dirname(звідки), специфікатор));
 	// `$app/*`, `$env/*`, пакети — поза репозиторієм, графа не продовжують.
 	return null;

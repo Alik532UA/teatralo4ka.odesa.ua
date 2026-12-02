@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { asset } from '$app/paths';
+	import { staticAsset } from '#lib/utils/asset';
 	import {
 		ANNIVERSARY_BOOKLET_DATA,
 		type BookletPageData
-	} from '$lib/data/anniversaryBooklet';
+	} from '#lib/data/anniversaryBooklet';
 	import {
 		BookOpen,
 		Printer,
@@ -269,7 +270,7 @@
 									<div class="centerfold-full">
 										<div class="centerfold-image-box">
 											<img
-												src={asset('/posters/anniversary-booklet/teachers-centerfold.webp')}
+												src={asset('posters/anniversary-booklet/teachers-centerfold.webp')}
 												alt={isEn ? 'Faculty and masters collective portrait' : 'Спільне фото колективу викладачів та майстрів'}
 												class="centerfold-img"
 												width="2400"
@@ -309,7 +310,7 @@
 			<div class="centerfold-full">
 				<div class="centerfold-image-box">
 					<img
-						src={asset('/posters/anniversary-booklet/teachers-centerfold.webp')}
+						src={asset('posters/anniversary-booklet/teachers-centerfold.webp')}
 						alt={isEn ? 'Faculty and masters collective portrait' : 'Спільне фото колективу викладачів та майстрів'}
 						class="centerfold-img"
 						width="2400"
@@ -385,7 +386,7 @@
 
 				<div class="cover-photo-frame">
 					<img
-						src={asset(page.photos[0].src)}
+						src={staticAsset(page.photos[0].src)}
 						alt={isEn ? page.photos[0].altEn : page.photos[0].altUk}
 						class="cover-photo"
 						width="1088"
@@ -431,7 +432,7 @@
 						{#each page.photos as photo, idx (idx)}
 							<figure class="photo-cell">
 								<img
-									src={asset(photo.src)}
+									src={staticAsset(photo.src)}
 									alt={isEn ? photo.altEn : photo.altUk}
 									class="strip-img"
 									width="540"
@@ -477,7 +478,7 @@
 						{#each page.photos as photo, idx (idx)}
 							<div class="hymn-photo-item">
 								<img
-									src={asset(photo.src)}
+									src={staticAsset(photo.src)}
 									alt={isEn ? photo.altEn : photo.altUk}
 									class="hymn-thumb"
 									width="540"
@@ -521,7 +522,7 @@
 						{#each page.photos as photo, idx (idx)}
 							<div class="hymn-photo-item">
 								<img
-									src={asset(photo.src)}
+									src={staticAsset(photo.src)}
 									alt={isEn ? photo.altEn : photo.altUk}
 									class="hymn-thumb"
 									width="540"

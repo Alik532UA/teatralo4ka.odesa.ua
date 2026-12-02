@@ -1,7 +1,7 @@
-import { codeNewsCards, codeNewsTime } from '$lib/config/codeNews';
-import type { ContentType, StoredArticle } from '$lib/services/articles';
+import { codeNewsCards, codeNewsTime } from '#lib/config/codeNews';
+import type { ContentType, StoredArticle } from '#lib/services/articles';
 import { getDisplayDate } from './articleDate';
-import type { ContentCardItem } from '$lib/components/ContentCard.svelte';
+import type { ContentCardItem } from '#lib/components/ContentCard.svelte';
 import { hiddenCodeNews, replacementFor, type NewsOverrides } from './newsOverrides';
 
 /**

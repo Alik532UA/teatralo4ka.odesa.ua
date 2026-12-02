@@ -1,18 +1,18 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { staticAsset } from '#lib/utils/asset';
 	import {
 		WITH_PAGE,
 		findByAddress,
 		graduatePhoto,
 		type GraduateIndexEntry
-	} from '$lib/data/graduates';
-	import { asset } from '$app/paths';
-	import MASTERS_INDEX from '$lib/data/masters.index.json';
-	import EXPERTS_DATA from '$lib/data/experts.data.json';
-	import { openGraduateModal } from '$lib/services/graduateModal.svelte';
-	import { stripLocale } from '$lib/i18n/routing';
-	import GraduateCardOnPage from '$lib/components/GraduateCardOnPage.svelte';
-	import ProsePersonTip from '$lib/components/ProsePersonTip.svelte';
+	} from '#lib/data/graduates';
+		import MASTERS_INDEX from '#lib/data/masters.index.json';
+	import EXPERTS_DATA from '#lib/data/experts.data.json';
+	import { openGraduateModal } from '#lib/services/graduateModal.svelte';
+	import { stripLocale } from '#lib/i18n/routing';
+	import GraduateCardOnPage from '#lib/components/GraduateCardOnPage.svelte';
+	import ProsePersonTip from '#lib/components/ProsePersonTip.svelte';
 
 	/**
 	 * Посилання на ЛЮДИНУ всередині тексту: обличчя перед іменем, а натискання
@@ -174,7 +174,7 @@
 		const фахівець = /^\/projects\/galaxy-graduates\/masters\/([^/]+)$/.exec(шлях);
 		if (фахівець) {
 			const e = (EXPERTS_DATA as Фахівець[]).find((x) => x.slug === фахівець[1]);
-			return e ? { name: e.name, photo: e.photo ? asset(e.photo) : undefined } : { name: '' };
+			return e ? { name: e.name, photo: e.photo ? staticAsset(e.photo) : undefined } : { name: '' };
 		}
 
 		const випускник = /^\/projects\/galaxy-graduates\/([^/]+)$/.exec(шлях);
@@ -199,7 +199,7 @@
 			const m = (MASTERS_INDEX as Майстер[]).find(
 				(x) => x.slug === майстер[1]
 			);
-			return m ? { name: m.displayName, photo: m.photo ? asset(m.photo) : undefined } : null;
+			return m ? { name: m.displayName, photo: m.photo ? staticAsset(m.photo) : undefined } : null;
 		}
 
 		return null;

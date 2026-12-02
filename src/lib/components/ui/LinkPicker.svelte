@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Select from '$lib/components/ui/Select.svelte';
-	import type { MenuLinkType } from '$lib/services/settings';
+	import Select from '#lib/components/ui/Select.svelte';
+	import type { MenuLinkType } from '#lib/services/settings';
 	import { t } from 'svelte-i18n';
 
 	interface Props {

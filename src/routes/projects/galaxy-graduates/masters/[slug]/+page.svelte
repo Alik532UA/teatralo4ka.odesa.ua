@@ -1,19 +1,19 @@
 <script lang="ts">
-	import { asset } from '$app/paths';
-	import { t, locale } from 'svelte-i18n';
-	import { localizedPath } from '$lib/i18n/routing';
+		import { t, locale } from 'svelte-i18n';
+		import { staticAsset } from '#lib/utils/asset';
+	import { localizedPath } from '#lib/i18n/routing';
 	import { Gavel, Dumbbell, Star } from 'lucide-svelte';
-	import GalaxyBreadcrumb from '$lib/components/galaxy/GalaxyBreadcrumb.svelte';
-	import GroupPersonCard from '$lib/components/GroupPersonCard.svelte';
-	import { graduationCaption } from '$lib/data/graduates';
-	import GraduateCard from '$lib/components/GraduateCard.svelte';
+	import GalaxyBreadcrumb from '#lib/components/galaxy/GalaxyBreadcrumb.svelte';
+	import GroupPersonCard from '#lib/components/GroupPersonCard.svelte';
+	import { graduationCaption } from '#lib/data/graduates';
+	import GraduateCard from '#lib/components/GraduateCard.svelte';
 	import {
 		closeGraduateModal,
 		graduateFromPageState,
 		openGraduateModal
-	} from '$lib/services/graduateModal.svelte';
-	import ExpertFriendCard from '$lib/components/galaxy/ExpertFriendCard.svelte';
-	import PrivateContactsSlot from '$lib/components/PrivateContactsSlot.svelte';
+	} from '#lib/services/graduateModal.svelte';
+	import ExpertFriendCard from '#lib/components/galaxy/ExpertFriendCard.svelte';
+	import PrivateContactsSlot from '#lib/components/PrivateContactsSlot.svelte';
 	import type { PageData } from './$types';
 
 	/**
@@ -97,7 +97,7 @@
 		{#if data.expert.photo}
 			<img
 				class="expert__photo"
-				src={asset(data.expert.photo)}
+				src={staticAsset(data.expert.photo)}
 				width="160"
 				height="160"
 				alt={name}
@@ -191,7 +191,7 @@
 			{#each data.students as person, idx (person.id)}
 				<GroupPersonCard
 					name={person.name}
-					photo={person.hasPhoto ? asset(`/graduates/${person.slug}-192.webp`) : null}
+					photo={person.hasPhoto ? staticAsset(`graduates/${person.slug}-192.webp`) : null}
 					subtitle={graduationCaption(person, $t)}
 					onclick={() => openGraduateModal(person)}
 					splitName

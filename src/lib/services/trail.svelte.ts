@@ -1,4 +1,4 @@
-import { stripLocale } from '$lib/i18n/routing';
+import { stripLocale } from '#lib/i18n/routing';
 import { session } from './storage';
 
 /**

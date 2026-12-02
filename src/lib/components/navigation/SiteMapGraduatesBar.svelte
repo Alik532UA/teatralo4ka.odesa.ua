@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
 	import { ChevronLeft, ChevronRight, Play, Pause } from 'lucide-svelte';
-	import type { Locale } from '$lib/i18n/routing';
-	import { WITH_PHOTO, graduatePhoto, graduateCardHref, graduationCaption, type GraduateIndexEntry } from '$lib/data/graduates';
+	import type { Locale } from '#lib/i18n/routing';
+	import { WITH_PHOTO, graduatePhoto, graduateCardHref, graduationCaption, type GraduateIndexEntry } from '#lib/data/graduates';
 	import SiteMapPersonTip from './SiteMapPersonTip.svelte';
 
 	interface Props {

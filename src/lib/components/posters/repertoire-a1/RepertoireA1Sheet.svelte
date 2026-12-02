@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { asset } from '$app/paths';
-	import { REPERTOIRE_NOVEMBER_2026 } from '$lib/data/repertoireNovember2026';
+		import { REPERTOIRE_NOVEMBER_2026 } from '#lib/data/repertoireNovember2026';
+		import { staticAsset } from '#lib/utils/asset';
 
 	export type RepertoireBgKey = 'theatre' | 'black' | 'yellow' | 'white' | 'blue';
 	export type RepertoireLayoutKey = 'timeline5' | 'merged4';
@@ -66,7 +66,7 @@
 					title={onToggleLogo ? (isEn ? 'Switch school logo' : 'Змінити логотип школи') : undefined}
 				>
 					<img
-						src={asset(
+						src={staticAsset(
 							schoolLogoVariant === 'logo2026'
 								? '/logo/svg/t4_logo_2026.svg'
 								: isLight
@@ -83,7 +83,7 @@
 				</button>
 
 				<img
-					src={asset(
+					src={staticAsset(
 						isLight
 							? '/brand/theatre-projects/pro-teatr-logo-transparent-light.webp'
 							: '/posters/pro-teatr-logo-dark.webp'
@@ -97,7 +97,7 @@
 				/>
 
 				<img
-					src={asset(
+					src={staticAsset(
 						isLight
 							? '/brand/theatre-projects/uart-logo-transparent-light.webp'
 							: '/posters/uart-logo-dark.webp'
@@ -133,7 +133,7 @@
 					<!-- Центральна колонка: художній арт 16:9 -->
 					<div class="event-image-wrap">
 						<img
-							src={asset(ev.image)}
+							src={staticAsset(ev.image)}
 							alt={isEn ? ev.titleEn : ev.titleUk}
 							class="event-img"
 							width="1376"
@@ -184,7 +184,7 @@
 
 			<div class="footer-qr-slot">
 				<img
-					src={asset(data.ticketQrCode)}
+					src={staticAsset(data.ticketQrCode)}
 					alt={isEn ? 'concert.ua/uk/talent/navchalnii-teatr-uart' : 'Квитки на concert.ua'}
 					class="footer-qr-img"
 					width="1000"

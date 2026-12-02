@@ -134,7 +134,7 @@ const SCAN_FILES = [
 	'AGENTS.md',
 	'README.md',
 	'eslint.config.js',
-	'svelte.config.js',
+	'kit.config.js',
 	'vite.config.ts',
 	'playwright.config.ts',
 	'vitest.config.ts'

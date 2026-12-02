@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Flower2 } from 'lucide-svelte';
-	import { graduatePhoto, graduatePhotoSrcset, type GraduateIndexEntry } from '$lib/data/graduates';
+	import { graduatePhoto, graduatePhotoSrcset, type GraduateIndexEntry } from '#lib/data/graduates';
 
 	/**
 	 * Обличчя учня — портрет у колі або САМА КВІТКА.

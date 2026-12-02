@@ -1,16 +1,16 @@
 <script lang="ts">
 	import { locale, t } from 'svelte-i18n';
 	import { asset, resolve } from '$app/paths';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { onMount } from 'svelte';
-	import { seo } from '$lib/services/seo.svelte';
+	import { seo } from '#lib/services/seo.svelte';
 	import DOMPurify from 'isomorphic-dompurify';
-	import { DOMPURIFY_HTML_CONFIG } from '$lib/utils/markedConfig';
+	import { DOMPURIFY_HTML_CONFIG } from '#lib/utils/markedConfig';
 	import { FileText, ArrowRight } from 'lucide-svelte';
-	import GalleryCarousel from '$lib/components/GalleryCarousel.svelte';
-	import PhotoLightbox, { type LightboxImage } from '$lib/components/PhotoLightbox.svelte';
-	import PhotoBentoGallery from '$lib/components/PhotoBentoGallery.svelte';
-	import { getAboutPageSettings, getCachedAboutPageSettings, DEFAULT_GALLERY_WIDGET_ABOUT, DEFAULT_GALLERY_WIDGET_ABOUT_MOBILE, type GalleryWidgetConfig } from '$lib/services/settings';
+	import GalleryCarousel from '#lib/components/GalleryCarousel.svelte';
+	import PhotoLightbox, { type LightboxImage } from '#lib/components/PhotoLightbox.svelte';
+	import PhotoBentoGallery from '#lib/components/PhotoBentoGallery.svelte';
+	import { getAboutPageSettings, getCachedAboutPageSettings, DEFAULT_GALLERY_WIDGET_ABOUT, DEFAULT_GALLERY_WIDGET_ABOUT_MOBILE, type GalleryWidgetConfig } from '#lib/services/settings';
 
 	let { data } = $props();
 
@@ -93,16 +93,16 @@
 	});
 
 	const galleryImages = $derived([
-		{ src: asset('/photo/IMG_1608.jpg'), alt: $t('about.gallery.default'), title: $t('about.gallery.default'), position: '0% center' },
-		{ src: asset('/photo/IMG_1741.jpg'), alt: $t('about.gallery.default'), title: $t('about.gallery.default'), position: 'center 100%' },
-		{ src: asset('/photo/IMG_1616.jpg'), alt: $t('about.gallery.default'), title: $t('about.gallery.default'), position: '10% center' },
-		{ src: asset('/photo/IMG_3992.jpg'), alt: $t('about.gallery.default'), title: $t('about.gallery.default') },
-		{ src: asset('/photo/IMG_6667.jpg'), alt: $t('about.gallery.default'), title: $t('about.gallery.default'), position: '20% center' },
-		{ src: asset('/photo/IMG_4558.jpg'), alt: $t('about.gallery.default'), title: $t('about.gallery.default'), position: '20% center' },
-		{ src: asset('/photo/IMG_4851.jpg'), alt: $t('about.gallery.default'), title: $t('about.gallery.default') },
-		{ src: asset('/photo/IMG_4485.jpg'), alt: $t('about.gallery.default'), title: $t('about.gallery.default'), position: 'center 65%' },
-		{ src: asset('/photo/IMG_6705.jpg'), alt: $t('about.gallery.default'), title: $t('about.gallery.default') },
-		{ src: asset('/photo/IMG_6921.jpg'), alt: $t('about.gallery.default'), title: $t('about.gallery.default'), position: '70% center' },
+		{ src: asset('photo/IMG_1608.jpg'), alt: $t('about.gallery.default'), title: $t('about.gallery.default'), position: '0% center' },
+		{ src: asset('photo/IMG_1741.jpg'), alt: $t('about.gallery.default'), title: $t('about.gallery.default'), position: 'center 100%' },
+		{ src: asset('photo/IMG_1616.jpg'), alt: $t('about.gallery.default'), title: $t('about.gallery.default'), position: '10% center' },
+		{ src: asset('photo/IMG_3992.jpg'), alt: $t('about.gallery.default'), title: $t('about.gallery.default') },
+		{ src: asset('photo/IMG_6667.jpg'), alt: $t('about.gallery.default'), title: $t('about.gallery.default'), position: '20% center' },
+		{ src: asset('photo/IMG_4558.jpg'), alt: $t('about.gallery.default'), title: $t('about.gallery.default'), position: '20% center' },
+		{ src: asset('photo/IMG_4851.jpg'), alt: $t('about.gallery.default'), title: $t('about.gallery.default') },
+		{ src: asset('photo/IMG_4485.jpg'), alt: $t('about.gallery.default'), title: $t('about.gallery.default'), position: 'center 65%' },
+		{ src: asset('photo/IMG_6705.jpg'), alt: $t('about.gallery.default'), title: $t('about.gallery.default') },
+		{ src: asset('photo/IMG_6921.jpg'), alt: $t('about.gallery.default'), title: $t('about.gallery.default'), position: '70% center' },
 	]);
 </script>
 

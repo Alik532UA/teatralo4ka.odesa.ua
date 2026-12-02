@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { asset } from '$app/paths';
-	import { t } from 'svelte-i18n';
-	import { localizedPath } from '$lib/i18n/routing';
+		import { t } from 'svelte-i18n';
+		import { staticAsset } from '#lib/utils/asset';
+	import { localizedPath } from '#lib/i18n/routing';
 	import { ArrowRight } from 'lucide-svelte';
-	import { FRIENDS_DIR, type Friend } from '$lib/data/friends';
-	import PhotoLightbox from '$lib/components/PhotoLightbox.svelte';
+	import { FRIENDS_DIR, type Friend } from '#lib/data/friends';
+	import PhotoLightbox from '#lib/components/PhotoLightbox.svelte';
 
 	interface Props {
 		friend: Friend;
@@ -18,7 +18,7 @@
 
 	const images = $derived([
 		{
-			src: asset(`${FRIENDS_DIR}/${friend.slug}.webp`),
+			src: staticAsset(`${FRIENDS_DIR}/${friend.slug}.webp`),
 			alt: name,
 			title: `${name} — ${friend.role[currentLang]}`
 		}
@@ -47,7 +47,7 @@
 		data-testid="expert-friend-card-btn"
 	>
 		<img
-			src={asset(`${FRIENDS_DIR}/${friend.slug}-480.webp`)}
+			src={staticAsset(`${FRIENDS_DIR}/${friend.slug}-480.webp`)}
 			width={friend.thumb.w}
 			height={friend.thumb.h}
 			alt={`${name} — ${$t('galaxy.friendsTitle')}`}

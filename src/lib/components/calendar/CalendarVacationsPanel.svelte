@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { asset } from '$app/paths';
-	import { imageSize, type LocalImage } from '$lib/config/localImages';
-	import type { AcademicYear, VacationId } from '$lib/data/academicYears';
-	import { pick, vacationLines, VACATION_SHORT_NAMES } from '$lib/data/calendarText';
-	import type { Locale } from '$lib/i18n/routing';
+		import { imageSize, type LocalImage } from '#lib/config/localImages';
+		import { staticAsset } from '#lib/utils/asset';
+	import type { AcademicYear, VacationId } from '#lib/data/academicYears';
+	import { pick, vacationLines, VACATION_SHORT_NAMES } from '#lib/data/calendarText';
+	import type { Locale } from '#lib/i18n/routing';
 
 	/**
 	 * Панель «Канікули» плаката: три блоки з датами й прикрасами сезону.
@@ -52,7 +52,7 @@
 			{#each DECOR[vacation] as decor (decor.file)}
 				{@const size = imageSize(decor.file)}
 				<img
-					src={asset(decor.file)}
+					src={staticAsset(decor.file)}
 					alt=""
 					class="dec-icon {decor.cls}"
 					width={size.width}

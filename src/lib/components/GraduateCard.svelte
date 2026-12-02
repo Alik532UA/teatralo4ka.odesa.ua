@@ -1,23 +1,23 @@
 <script lang="ts">
 	import { getAbortSignal } from "svelte";
 	import { page } from "$app/state";
-	import { focusTrap } from "$lib/utils/focusTrap";
-	import { overlayFade, overlayPop } from "$lib/utils/overlayTransition";
+	import { focusTrap } from "#lib/utils/focusTrap";
+	import { overlayFade, overlayPop } from "#lib/utils/overlayTransition";
 	import {
 		type GraduateIndexEntry,
 		type GraduateProfile,
 		graduateAddress,
 		hasProfile,
-	} from "$lib/data/graduates";
-	import { localeFromPath, localizedPath } from "$lib/i18n/routing";
+	} from "#lib/data/graduates";
+	import { localeFromPath, localizedPath } from "#lib/i18n/routing";
 	import {
 		cachedGraduateProfile,
 		ensureGraduateProfile,
-	} from "$lib/services/graduateProfiles.svelte";
+	} from "#lib/services/graduateProfiles.svelte";
 	import GraduateProfileView from "./GraduateProfileView.svelte";
 	import GraduateCardToolbar from "./GraduateCardToolbar.svelte";
 
-	import { browser } from "$app/environment";
+	import { browser } from "$app/env";
 
 	interface Props {
 		graduate: GraduateIndexEntry | null;

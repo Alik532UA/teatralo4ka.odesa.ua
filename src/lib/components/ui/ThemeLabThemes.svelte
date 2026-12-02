@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Palette } from 'lucide-svelte';
-	import { LAB_PAIRS, themeLab } from '$lib/services/themeLab.svelte';
-	import { auditThemes, type ThemeVerdict } from '$lib/utils/themeAudit';
+	import { LAB_PAIRS, themeLab } from '#lib/services/themeLab.svelte';
+	import { auditThemes, type ThemeVerdict } from '#lib/utils/themeAudit';
 
 	/**
 	 * «А ЩО В ІНШИХ ТЕМАХ» — питання, через яке панель показувала зелене, а CI

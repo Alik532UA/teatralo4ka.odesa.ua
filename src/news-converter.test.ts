@@ -16,7 +16,7 @@ import {
 	type ПунктФайла
 } from '../scripts/news-from-firestore';
 import { розмірБайтів, формат } from '../scripts/image-header';
-import { pageMetadataSchema } from '$lib/i18n/schema';
+import { pageMetadataSchema } from '#lib/i18n/schema';
 
 /**
  * Конвертер новин пише в СІМ файлів, і жоден із них не перевіряє компілятор.

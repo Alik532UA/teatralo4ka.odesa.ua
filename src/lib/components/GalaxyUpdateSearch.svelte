@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { localizedPath, type Locale } from '$lib/i18n/routing';
+	import { localizedPath, type Locale } from '#lib/i18n/routing';
 	import type { ResolvedPathname } from '$app/types';
 	import {
 		GRADUATES,
@@ -7,8 +7,8 @@
 		graduateAddress,
 		graduateProfilePath,
 		type GraduateIndexEntry
-	} from '$lib/data/graduates';
-	import { filterGraduates } from '$lib/utils/graduateGalaxy';
+	} from '#lib/data/graduates';
+	import { filterGraduates } from '#lib/utils/graduateGalaxy';
 
 	/**
 	 * Пошук себе просто у вітальному вікні.

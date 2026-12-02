@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
 	import { LayoutGrid, List, CalendarRange, Theater } from 'lucide-svelte';
-	import { matchesPlayQuery, type Play } from '$lib/data/plays';
-	import { playGroupCaption } from '$lib/data/groups';
-	import { earlyShows } from '$lib/services/earlyShows.svelte';
+	import { matchesPlayQuery, type Play } from '#lib/data/plays';
+	import { playGroupCaption } from '#lib/data/groups';
+	import { earlyShows } from '#lib/services/earlyShows.svelte';
 	import {
 		productionsViewMode,
 		isProductionView
-	} from '$lib/services/productionsViewMode.svelte';
+	} from '#lib/services/productionsViewMode.svelte';
 	import MasterProductionCard from './MasterProductionCard.svelte';
 	import MasterProductionsFilters, { type FilterType } from './MasterProductionsFilters.svelte';
 	import MasterProductionsList from './MasterProductionsList.svelte';

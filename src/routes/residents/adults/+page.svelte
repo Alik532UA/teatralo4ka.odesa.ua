@@ -17,17 +17,17 @@
 		ScrollText,
 		CircleQuestionMark
 	} from 'lucide-svelte';
-	import CandleIcon from '$lib/components/icons/CandleIcon.svelte';
-	import { seo } from '$lib/services/seo.svelte';
-	import MasterCard from '$lib/components/adults/MasterCard.svelte';
-	import MasterPoster from '$lib/components/adults/MasterPoster.svelte';
-	import MasterCompact from '$lib/components/adults/MasterCompact.svelte';
-	import MasterViewToggle from '$lib/components/adults/MasterViewToggle.svelte';
+	import CandleIcon from '#lib/components/icons/CandleIcon.svelte';
+	import { seo } from '#lib/services/seo.svelte';
+	import MasterCard from '#lib/components/adults/MasterCard.svelte';
+	import MasterPoster from '#lib/components/adults/MasterPoster.svelte';
+	import MasterCompact from '#lib/components/adults/MasterCompact.svelte';
+	import MasterViewToggle from '#lib/components/adults/MasterViewToggle.svelte';
 	import { onMount } from 'svelte';
-	import SearchField from '$lib/components/SearchField.svelte';
-	import { masterSection, matchesMasterQuery, type MasterSection } from '$lib/data/masters';
-	import { storage } from '$lib/services/storage';
-	import { adultsViewMode, isMode } from '$lib/services/adultsViewMode.svelte';
+	import SearchField from '#lib/components/SearchField.svelte';
+	import { masterSection, matchesMasterQuery, type MasterSection } from '#lib/data/masters';
+	import { storage } from '#lib/services/storage';
+	import { adultsViewMode, isMode } from '#lib/services/adultsViewMode.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();

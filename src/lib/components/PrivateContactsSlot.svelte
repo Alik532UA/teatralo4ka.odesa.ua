@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { browser } from '$app/environment';
-	import { hasPrivateContactsViewerHint } from '$lib/services/privateContactsVisibility.svelte';
+	import { browser } from '$app/env';
+	import { hasPrivateContactsViewerHint } from '#lib/services/privateContactsVisibility.svelte';
 
 	interface Props {
 		docId: string;
@@ -18,7 +18,7 @@
 </script>
 
 {#if privateContactsHint && docId}
-	{#await import('$lib/components/GraduatePrivateContacts.svelte') then { default: GraduatePrivateContacts }}
+	{#await import('#lib/components/GraduatePrivateContacts.svelte') then { default: GraduatePrivateContacts }}
 		<GraduatePrivateContacts {docId} {tone} {align} />
 	{/await}
 {/if}

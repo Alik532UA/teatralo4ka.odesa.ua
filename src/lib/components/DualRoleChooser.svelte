@@ -3,13 +3,13 @@
 	import { X, GraduationCap, Users } from 'lucide-svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { focusTrap } from '$lib/utils/focusTrap';
-	import { overlayFade, overlayPop } from '$lib/utils/overlayTransition';
-	import { localeFromPath } from '$lib/i18n/routing';
-	import { masterProfilePath, type Master } from '$lib/data/masters';
-	import { getGraduationYears, type GraduateIndexEntry } from '$lib/data/graduates';
-	import { openGraduateModal } from '$lib/services/graduateModal.svelte';
-	import { dualRoleMasterLabelKey, graduatePageLabelKey, graduatePageDefaultText } from '$lib/utils/masterLabel';
+	import { focusTrap } from '#lib/utils/focusTrap';
+	import { overlayFade, overlayPop } from '#lib/utils/overlayTransition';
+	import { localeFromPath } from '#lib/i18n/routing';
+	import { masterProfilePath, type Master } from '#lib/data/masters';
+	import { getGraduationYears, type GraduateIndexEntry } from '#lib/data/graduates';
+	import { openGraduateModal } from '#lib/services/graduateModal.svelte';
+	import { dualRoleMasterLabelKey, graduatePageLabelKey, graduatePageDefaultText } from '#lib/utils/masterLabel';
 
 	/**
 	 * Вибір, яку зі ДВОХ сторінок відкрити, коли людина є і випускником, і

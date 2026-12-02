@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
 	import { Play } from 'lucide-svelte';
-	import VideoModal from '$lib/components/VideoModal.svelte';
-	import { parseVideoUrl } from '$lib/utils/videoEmbed';
+	import VideoModal from '#lib/components/VideoModal.svelte';
+	import { parseVideoUrl } from '#lib/utils/videoEmbed';
 
 	interface Props {
 		/** Посилання на запис. Порожнє або нерозпізнане — кнопки немає. */

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import config from '../svelte.config.js';
+import config from '../kit.config.js';
 import {
 	BETA_CHECKS,
 	BETA_TABS,
@@ -38,7 +38,7 @@ const walk = (dir: string, out: string[] = []): string[] => {
 	return out;
 };
 
-const PRERENDER_ENTRIES: string[] = config.kit?.prerender?.entries ?? [];
+const PRERENDER_ENTRIES: string[] = config.prerender?.entries ?? [];
 
 /**
  * Сторінки, ЯКІ ІСНУЮТЬ, — із файлової системи, а не лише зі списку в конфізі.
@@ -306,13 +306,13 @@ describe('чеклист бета-тестування: сторінка поз�
 		expect(missing, 'без запису в entries сторінки просто не буде у build/').toEqual([]);
 	});
 
-	it('svelte.config.js повторює перелік дослівно', () => {
+	it('kit.config.js повторює перелік дослівно', () => {
 		// Конфіг збірки не може імпортувати `.ts` через аліас, тож адреса написана
 		// там удруге. Два списки без інваріанта — це два списки, що розходяться.
-		const source = readFileSync('svelte.config.js', 'utf8');
+		const source = readFileSync('kit.config.js', 'utf8');
 		const listed = /const HIDDEN_ENTRIES = \[([^\]]*)\]/.exec(source)?.[1] ?? '';
 		const parsed = [...listed.matchAll(/'([^']+)'/g)].map((m) => m[1]);
-		expect(parsed.length, 'HIDDEN_ENTRIES у svelte.config.js не знайдено').toBeGreaterThan(0);
+		expect(parsed.length, 'HIDDEN_ENTRIES у kit.config.js не знайдено').toBeGreaterThan(0);
 		expect(parsed).toEqual([...HIDDEN_ROUTES]);
 	});
 

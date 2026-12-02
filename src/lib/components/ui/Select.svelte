@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { placePanel } from '$lib/utils/dropdownPlace';
+	import { placePanel } from '#lib/utils/dropdownPlace';
 	import type { SelectOption } from './select';
 	import type { Snippet } from 'svelte';
 

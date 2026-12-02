@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { GraduateContact } from '$lib/schemas/graduateContacts';
+import type { GraduateContact } from '#lib/schemas/graduateContacts';
 import { filterAndSortContacts, masterFilterOptions, type ContactLookupDeps } from './graduateContactsView';
 
 function makeContact(

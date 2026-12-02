@@ -14,7 +14,7 @@ import {
 	withOverflowGroup,
 	type NavGroup
 } from './navigation';
-import type { CtaConfig, MenuConfig, MenuItem, MenuSection } from '$lib/services/settings';
+import type { CtaConfig, MenuConfig, MenuItem, MenuSection } from '#lib/services/settings';
 
 /**
  * Логіка шапки, винесена з `.svelte` саме заради цих перевірок.

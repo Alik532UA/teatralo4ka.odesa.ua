@@ -9,7 +9,7 @@
 		type MediaKind,
 		type MediaLayout,
 		type MediaShape
-	} from '$lib/utils/articleMedia';
+	} from '#lib/utils/articleMedia';
 
 	/**
 	 * Медіа статті в адмінці: перелік знімків і записів замість двох полів.

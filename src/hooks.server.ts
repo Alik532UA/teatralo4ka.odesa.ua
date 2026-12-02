@@ -1,5 +1,5 @@
-import type { Handle } from '@sveltejs/kit';
-import { localeFromPath, DEFAULT_LOCALE } from '$lib/i18n/routing';
+import type { Handle } from '@sveltejs/kit/hooks';
+import { localeFromPath, DEFAULT_LOCALE } from '#lib/i18n/routing';
 
 /**
  * `<html lang>` у ЗІБРАНОМУ HTML (I18N-v9 § 5.2, ACCESSIBILITY-v9 — обидва HIGH).

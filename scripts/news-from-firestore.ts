@@ -60,7 +60,7 @@ const СТАТИКА = join(КОРІНЬ, 'static');
 const РЕЄСТР = join(КОРІНЬ, 'src', 'lib', 'config', 'codeNews.ts');
 const РОЗМІРИ = join(КОРІНЬ, 'src', 'lib', 'config', 'localImages.ts');
 const ПОШУК = join(КОРІНЬ, 'src', 'lib', 'config', 'searchablePages.ts');
-const КОНФІГ = join(КОРІНЬ, 'svelte.config.js');
+const КОНФІГ = join(КОРІНЬ, 'kit.config.js');
 
 export const ОЧІКУВАНИЙ_ФОРМАТ = 'teatralo4ka-news-batch';
 

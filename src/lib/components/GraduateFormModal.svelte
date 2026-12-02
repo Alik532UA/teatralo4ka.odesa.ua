@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { t, locale } from "svelte-i18n";
 	import { fade, fly } from "svelte/transition";
-	import { focusTrap } from "$lib/utils/focusTrap";
-	import { browser } from "$app/environment";
-	import { localizedPath } from '$lib/i18n/routing';
-	import { syncSplashHeaderTitle, type AmbientStage } from '$lib/utils/questionnaireAnimations';
-	import type { GraduateIndexEntry } from '$lib/data/graduates';
+	import { focusTrap } from "#lib/utils/focusTrap";
+	import { browser } from "$app/env";
+	import { localizedPath } from '#lib/i18n/routing';
+	import { syncSplashHeaderTitle, type AmbientStage } from '#lib/utils/questionnaireAnimations';
+	import type { GraduateIndexEntry } from '#lib/data/graduates';
 	import GraduateQuestionnaire from './GraduateQuestionnaire.svelte';
 	import QuestionnaireModeTabs, { type QuestionnaireMode } from './questionnaire/QuestionnaireModeTabs.svelte';
 	import FormHeaderActions from './questionnaire/FormHeaderActions.svelte';

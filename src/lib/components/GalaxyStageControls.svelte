@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
 	import { Search, Spotlight, Theater, School, Drama, GraduationCap, BookHeart, Plus, Menu, X, Expand, Shrink, Play, Pause } from 'lucide-svelte';
-	import UserRoundGroup from '$lib/components/icons/UserRoundGroup.svelte';
-	import { localizedPath, type Locale } from '$lib/i18n/routing';
-	import { fullscreen } from '$lib/services/fullscreen.svelte';
-	import { slideshow } from '$lib/services/graduateSlideshow.svelte';
-	import { isNearBox } from '$lib/utils/pointerProximity';
+	import UserRoundGroup from '#lib/components/icons/UserRoundGroup.svelte';
+	import { localizedPath, type Locale } from '#lib/i18n/routing';
+	import { fullscreen } from '#lib/services/fullscreen.svelte';
+	import { slideshow } from '#lib/services/graduateSlideshow.svelte';
+	import { isNearBox } from '#lib/utils/pointerProximity';
 
 	/**
 	 * Керування сценою галактики: переліки й кнопка анкети.

@@ -3,15 +3,15 @@ import { describe, expect, it } from 'vitest';
 import ukJson from './lib/i18n/locales/uk.json';
 import enJson from './lib/i18n/locales/en.json';
 import mastersIndex from './lib/data/masters.index.json';
-import { FESTIVALS, matchesFestivalQuery } from '$lib/data/festivals';
-import { GROUPS, matchesGroupQuery } from '$lib/data/groups';
-import { INSTITUTIONS, matchesInstitutionQuery } from '$lib/data/institutions';
-import { THEATRES, matchesTheatreQuery } from '$lib/data/theatres';
-import { PLAYS, matchesPlayQuery } from '$lib/data/plays';
-import { matchesMasterQuery } from '$lib/data/masters';
-import { filterGraduates } from '$lib/utils/graduateGalaxy';
-import graduatesIndex from '$lib/data/graduates.index.json';
-import type { GraduateIndexEntry } from '$lib/data/graduates';
+import { FESTIVALS, matchesFestivalQuery } from '#lib/data/festivals';
+import { GROUPS, matchesGroupQuery } from '#lib/data/groups';
+import { INSTITUTIONS, matchesInstitutionQuery } from '#lib/data/institutions';
+import { THEATRES, matchesTheatreQuery } from '#lib/data/theatres';
+import { PLAYS, matchesPlayQuery } from '#lib/data/plays';
+import { matchesMasterQuery } from '#lib/data/masters';
+import { filterGraduates } from '#lib/utils/graduateGalaxy';
+import graduatesIndex from '#lib/data/graduates.index.json';
+import type { GraduateIndexEntry } from '#lib/data/graduates';
 
 /**
  * ПОЛЕ ПОШУКУ ВИКОНУЄ СВОЮ ОБІЦЯНКУ.

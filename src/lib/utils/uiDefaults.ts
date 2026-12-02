@@ -1,5 +1,5 @@
-import type { BackgroundType } from '$lib/config/backgroundOptions';
-import type { ScrollbarMode } from '$lib/config/scrollbarModes';
+import type { BackgroundType } from '#lib/config/backgroundOptions';
+import type { ScrollbarMode } from '#lib/config/scrollbarModes';
 
 /**
  * Що з типових значень адміністратора справді застосувати до цього відвідувача.

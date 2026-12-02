@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { asset } from '$app/paths';
+	import { staticAsset } from '#lib/utils/asset';
 
 	interface Props {
 		name: string;
@@ -65,7 +66,7 @@
 
 		<div class="sitemap-tip__ask">
 			<img
-				src={asset('/graduates/alik-zapolnov-96.webp')}
+				src={asset('graduates/alik-zapolnov-96.webp')}
 				alt="Алік Запольнов"
 				width="24"
 				height="24"
@@ -82,7 +83,7 @@
 						aria-label={c.name}
 						data-testid={`sitemap-person-tip-${c.name.toLowerCase()}-link`}
 					>
-						<img src={asset(`/social_media/${c.icon}`)} alt="" width="20" height="20" />
+						<img src={staticAsset(`social_media/${c.icon}`)} alt="" width="20" height="20" />
 					</a>
 				{/each}
 			</div>

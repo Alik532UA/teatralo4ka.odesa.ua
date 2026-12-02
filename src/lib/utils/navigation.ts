@@ -1,6 +1,6 @@
-import { withLocale, type Locale } from '$lib/i18n/routing';
-import { base, resolve } from '$app/paths';
-import type { CtaConfig, MenuConfig, MenuLinkType } from '$lib/services/settings';
+import { withLocale, type Locale } from '#lib/i18n/routing';
+import { resolve } from '$app/paths';
+import type { CtaConfig, MenuConfig, MenuLinkType } from '#lib/services/settings';
 
 /**
  * Перетворення конфігу меню на те, що малює шапка.
@@ -40,9 +40,9 @@ export const CTA_GROUP_ID = '__cta-group';
 /**
  * Доводить адресу з конфігу до придатної для `href`.
  *
- * `base`, а не `resolve()`: адресу пише адміністратор в адмінці, тож маршрут
- * не відомий на збірці й типізувати його нема як. Виняток — стара форма
- * «голий slug», яка означає статтю новин: там маршрут відомий.
+ * Адресу пише адміністратор в адмінці, тож маршрут не відомий на збірці й
+ * типізувати його нема як. Виняток — стара форма «голий slug», яка означає
+ * статтю новин: там маршрут відомий.
  */
 export function resolvedHref(href: string | undefined, linkType: string, lang = 'uk'): string {
 	if (!href) return '#';
@@ -52,8 +52,7 @@ export function resolvedHref(href: string | undefined, linkType: string, lang = 
 		if (href.startsWith('/')) path = href;
 		else path = resolve('/news/[id]', { id: href });
 	}
-	const localized = withLocale(path, (lang as Locale) || 'uk');
-	return `${base}${localized}`;
+	return withLocale(path, (lang as Locale) || 'uk');
 }
 
 /** Мітка потрібною мовою; порожня англійська падає назад на українську. */

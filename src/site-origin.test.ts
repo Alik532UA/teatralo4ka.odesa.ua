@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { SITE_ORIGIN, siteUrl } from '$lib/config/site';
+import { SITE_ORIGIN, siteUrl } from '#lib/config/site';
 
 /**
  * CUSTOM-DOMAIN-v9 § 1 і § 5 — адреса сайту живе в одному місці.

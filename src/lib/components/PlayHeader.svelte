@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { Calendar } from 'lucide-svelte';
-	import GroupPhotoBanner from '$lib/components/GroupPhotoBanner.svelte';
-	import GraduateVideoButton from '$lib/components/GraduateVideoButton.svelte';
-	import FestivalVideoPreview from '$lib/components/galaxy/FestivalVideoPreview.svelte';
-	import EditContactButton from '$lib/components/EditContactButton.svelte';
-	import { parseVideoUrl } from '$lib/utils/videoEmbed';
-	import type { Play } from '$lib/data/plays';
+	import GroupPhotoBanner from '#lib/components/GroupPhotoBanner.svelte';
+	import GraduateVideoButton from '#lib/components/GraduateVideoButton.svelte';
+	import FestivalVideoPreview from '#lib/components/galaxy/FestivalVideoPreview.svelte';
+	import EditContactButton from '#lib/components/EditContactButton.svelte';
+	import { parseVideoUrl } from '#lib/utils/videoEmbed';
+	import type { Play } from '#lib/data/plays';
 
 	/**
 	 * Шапка сторінки вистави: афіша, значки, назва, автори й записи.

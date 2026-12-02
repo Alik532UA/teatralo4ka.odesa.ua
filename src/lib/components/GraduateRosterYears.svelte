@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from "svelte-i18n";
 	import { untrack } from "svelte";
-	import { customScroll } from "$lib/utils/customScroll";
+	import { customScroll } from "#lib/utils/customScroll";
 
 	interface Props {
 		years: readonly number[];

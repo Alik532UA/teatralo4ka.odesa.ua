@@ -1,7 +1,7 @@
-import type { Pathname } from '$app/types';
+import type { Pathname } from '#lib/i18n/routing';
 import groupsData from './groups.data.json';
 import { PLAYS, getPlayById } from './plays';
-import { matchesQuery } from '$lib/utils/searchQuery';
+import { matchesQuery } from '#lib/utils/searchQuery';
 
 export interface GroupMaster {
 	id: string;

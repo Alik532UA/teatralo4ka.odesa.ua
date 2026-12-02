@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Pipette, Sparkles } from 'lucide-svelte';
-	import { LAB_PAIRS, LAB_TOKENS, pairPasses, pairRatio, themeLab } from '$lib/services/themeLab.svelte';
-	import { AA_NORMAL } from '$lib/utils/contrast';
-	import { suggestShade } from '$lib/utils/themeAudit';
+	import { LAB_PAIRS, LAB_TOKENS, pairPasses, pairRatio, themeLab } from '#lib/services/themeLab.svelte';
+	import { AA_NORMAL } from '#lib/utils/contrast';
+	import { suggestShade } from '#lib/utils/themeAudit';
 
 	/**
 	 * ЩО ПРАВЛЯТЬ і ЩО З ЦЬОГО ВИЙШЛО — тринадцять полів і вісім вердиктів.

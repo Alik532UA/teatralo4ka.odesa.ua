@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { asset, resolve } from "$app/paths";
+	import { resolve } from "$app/paths";
+	import { staticAsset } from '#lib/utils/asset';
 	import {
 		ANNIVERSARY_30_POSTER,
 		ANNIVERSARY_30_LEFT_PARTICLES,
 		ANNIVERSARY_30_RIGHT_PARTICLES,
-	} from "$lib/data/anniversary30";
+	} from "#lib/data/anniversary30";
 	import Anniversary30CharityCard from "./anniversary-30/Anniversary30CharityCard.svelte";
 	import {
 		Calendar,
@@ -74,7 +75,7 @@
 		<aside class="side-icons side-icons--left" aria-hidden="true">
 			{#each ANNIVERSARY_30_LEFT_PARTICLES as p, i (i)}
 				<img
-					src={asset(p.iconFile)}
+					src={staticAsset(p.iconFile)}
 					alt={isEn ? p.nameEn : p.nameUk}
 					width={p.size}
 					height={p.size}
@@ -90,7 +91,7 @@
 		<aside class="side-icons side-icons--right" aria-hidden="true">
 			{#each ANNIVERSARY_30_RIGHT_PARTICLES as p, i (i)}
 				<img
-					src={asset(p.iconFile)}
+					src={staticAsset(p.iconFile)}
 					alt={isEn ? p.nameEn : p.nameUk}
 					width={p.size}
 					height={p.size}
@@ -108,7 +109,7 @@
 			<header class="poster-header">
 				<div class="emblem-wrap">
 					<img
-						src={asset(
+						src={staticAsset(
 							"/logo/svg/t4_logo_IndividualParticles_MasksTwo_2026.svg",
 						)}
 						alt={isEn

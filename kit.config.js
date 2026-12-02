@@ -360,7 +360,7 @@ const HIDDEN_ENTRIES = ['/beta-test-checklists', '/projects/galaxy-graduates/sta
 import adapter from '@sveltejs/adapter-static';
 import { relative, sep } from 'node:path';
 
-/** @type {import('@sveltejs/kit').Config} */
+/** @type {import('@sveltejs/kit/vite').Config} */
 const config = {
 	compilerOptions: {
 		// defaults to rune mode for the project, except for `node_modules`. Can be removed in svelte 6.
@@ -372,9 +372,8 @@ const config = {
 			return isExternalLibrary ? undefined : true;
 		}
 	},
-	kit: {
-		version: { pollInterval: 60000 },
-		adapter: adapter({
+	version: { pollInterval: 60000 },
+	adapter: adapter({
 			pages: 'build',
 			assets: 'build',
 			fallback: '404.html',
@@ -549,9 +548,8 @@ const config = {
 			// для них можлива лише над `build/` (SEO-v9 § 6.1) і мусить уміти
 			// відрізняти їх від адрес динамічних маршрутів `/news/[id]` та
 			// `/projects/[slug]`, яких у `build/` немає навмисно.
-			handleHttpError: 'fail',
-			handleUnseenRoutes: 'ignore'
-		}
+		handleHttpError: 'fail',
+		handleUnseenRoutes: 'ignore'
 	}
 };
 

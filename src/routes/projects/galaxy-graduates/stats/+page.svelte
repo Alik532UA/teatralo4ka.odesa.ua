@@ -10,7 +10,7 @@
 		Check,
 		BarChart3
 	} from 'lucide-svelte';
-	import { localizedPath } from '$lib/i18n/routing';
+	import { localizedPath } from '#lib/i18n/routing';
 	import {
 		generateTextReport,
 		type StatCategory,
@@ -18,10 +18,10 @@
 		type HistoryDailySnapshot,
 		METRIC_STATUS_INK,
 		metricStatusColor
-	} from '$lib/data/stats';
-	import StatsMetricCard from '$lib/components/galaxy/StatsMetricCard.svelte';
-	import StatsTimeline from '$lib/components/galaxy/StatsTimeline.svelte';
-	import GalaxyBreadcrumb from '$lib/components/galaxy/GalaxyBreadcrumb.svelte';
+	} from '#lib/data/stats';
+	import StatsMetricCard from '#lib/components/galaxy/StatsMetricCard.svelte';
+	import StatsTimeline from '#lib/components/galaxy/StatsTimeline.svelte';
+	import GalaxyBreadcrumb from '#lib/components/galaxy/GalaxyBreadcrumb.svelte';
 
 	interface Props {
 		data: {

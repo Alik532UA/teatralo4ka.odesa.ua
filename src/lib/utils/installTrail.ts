@@ -1,6 +1,6 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { beforeNavigate } from '$app/navigation';
-import { trail } from '$lib/services/trail.svelte';
+import { trail } from '#lib/services/trail.svelte';
 
 /**
  * Підписка на переходи для сліду «звідки прийшов».

@@ -2,8 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { linkedGraduateId, linkedMasterId, dualRoleCount } from '$lib/data/dualRole';
-import { MASTERS, getStudentsByMaster } from '$lib/data/masters';
+import { linkedGraduateId, linkedMasterId, dualRoleCount } from '#lib/data/dualRole';
+import { MASTERS, getStudentsByMaster } from '#lib/data/masters';
 
 /**
  * Одна людина у двох реєстрах: випускник, який тепер тут працює.

@@ -1,26 +1,26 @@
 <script lang="ts">
 	import { t, locale } from "svelte-i18n";
-	import EditContactButton from "$lib/components/EditContactButton.svelte";
-	import PrivateContactsSlot from "$lib/components/PrivateContactsSlot.svelte";
-	import GraduatePhotoModal from "$lib/components/GraduatePhotoModal.svelte";
-	import VerificationNoticeBanner from "$lib/components/VerificationNoticeBanner.svelte";
-	import { localizedPath } from "$lib/i18n/routing";
+	import EditContactButton from "#lib/components/EditContactButton.svelte";
+	import PrivateContactsSlot from "#lib/components/PrivateContactsSlot.svelte";
+	import GraduatePhotoModal from "#lib/components/GraduatePhotoModal.svelte";
+	import VerificationNoticeBanner from "#lib/components/VerificationNoticeBanner.svelte";
+	import { localizedPath } from "#lib/i18n/routing";
 	import { ArrowLeft, ArrowRight, Camera } from "lucide-svelte";
-	import { graduateCardHref } from "$lib/data/graduates";
-	import DepartmentIcon from "$lib/components/icons/DepartmentIcon.svelte";
-	import MasterGraduateFlow from "$lib/components/MasterGraduateFlow.svelte";
-	import MasterNews from "$lib/components/adults/MasterNews.svelte";
-	import MasterFestivals from "$lib/components/adults/MasterFestivals.svelte";
-	import MasterGroups from "$lib/components/adults/MasterGroups.svelte";
-	import MasterProductions from "$lib/components/adults/MasterProductions.svelte";
-	import { playsByIds } from "$lib/data/plays";
-	import { yearsOfService, pluralKey } from "$lib/data/masters";
-	import { bioParagraphs } from "$lib/utils/bioParagraphs";
+	import { graduateCardHref } from "#lib/data/graduates";
+	import DepartmentIcon from "#lib/components/icons/DepartmentIcon.svelte";
+	import MasterGraduateFlow from "#lib/components/MasterGraduateFlow.svelte";
+	import MasterNews from "#lib/components/adults/MasterNews.svelte";
+	import MasterFestivals from "#lib/components/adults/MasterFestivals.svelte";
+	import MasterGroups from "#lib/components/adults/MasterGroups.svelte";
+	import MasterProductions from "#lib/components/adults/MasterProductions.svelte";
+	import { playsByIds } from "#lib/data/plays";
+	import { yearsOfService, pluralKey } from "#lib/data/masters";
+	import { bioParagraphs } from "#lib/utils/bioParagraphs";
 	import {
 		graduatePageLabelKey,
 		graduatePageDefaultText,
-	} from "$lib/utils/masterLabel";
-	import RichTextWithFlags from "$lib/components/RichTextWithFlags.svelte";
+	} from "#lib/utils/masterLabel";
+	import RichTextWithFlags from "#lib/components/RichTextWithFlags.svelte";
 	import type { PageData } from "./$types";
 
 	let { data }: { data: PageData } = $props();

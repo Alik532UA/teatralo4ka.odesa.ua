@@ -6,7 +6,7 @@ import {
 	NEWS_EXPORT_KIND,
 	NEWS_EXPORT_VERSION
 } from './newsExport';
-import type { StoredArticle } from '$lib/services/articles';
+import type { StoredArticle } from '#lib/services/articles';
 
 /**
  * Файл, який автор віддає AI-агенту, мусить нести ВСЕ потрібне конвертерові.

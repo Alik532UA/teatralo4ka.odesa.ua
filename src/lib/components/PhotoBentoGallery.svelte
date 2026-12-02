@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { activateOnKey } from '$lib/utils/activateOnKey';
+	import { activateOnKey } from '#lib/utils/activateOnKey';
 
 	/**
 	 * Знімок плитки. Ширший за `LightboxImage` на два поля, і кожне має причину:

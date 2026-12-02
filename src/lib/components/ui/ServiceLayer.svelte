@@ -1,21 +1,21 @@
 <script lang="ts">
-	import { dev } from '$app/environment';
+	import { dev } from '$app/env';
 	import { goto } from '$app/navigation';
 	import { onDestroy, onMount } from 'svelte';
 	import { locale } from 'svelte-i18n';
 	import { get } from 'svelte/store';
-	import { ui } from '$lib/controllers/ui.svelte';
-	import { nextLanguage } from '$lib/i18n/switchLanguage';
-	import { acceptsShortcut } from '$lib/services/keyboard';
-	import { createKeySequence } from '$lib/services/keySequence';
-	import { debugMode } from '$lib/services/debugMode.svelte';
-	import { earlyShows, EARLY_URL_PARAM } from '$lib/services/earlyShows.svelte';
-	import { hardReset, RESET_PRESSES_DEV, RESET_PRESSES_PROD } from '$lib/services/resetService';
-	import { themeLab, THEME_LAB_URL_PARAM } from '$lib/services/themeLab.svelte';
+	import { ui } from '#lib/controllers/ui.svelte';
+	import { nextLanguage } from '#lib/i18n/switchLanguage';
+	import { acceptsShortcut } from '#lib/services/keyboard';
+	import { createKeySequence } from '#lib/services/keySequence';
+	import { debugMode } from '#lib/services/debugMode.svelte';
+	import { earlyShows, EARLY_URL_PARAM } from '#lib/services/earlyShows.svelte';
+	import { hardReset, RESET_PRESSES_DEV, RESET_PRESSES_PROD } from '#lib/services/resetService';
+	import { themeLab, THEME_LAB_URL_PARAM } from '#lib/services/themeLab.svelte';
 	import { page } from '$app/state';
-	import { visibilityFromUrl } from '$lib/services/urlParams';
-	import { isLocale, localizedPath, DEFAULT_LOCALE, type Locale } from '$lib/i18n/routing';
-	import { nextTheme } from '$lib/config/themes';
+	import { visibilityFromUrl } from '#lib/services/urlParams';
+	import { isLocale, localizedPath, DEFAULT_LOCALE, type Locale } from '#lib/i18n/routing';
+	import { nextTheme } from '#lib/config/themes';
 	import ServiceBadge from './ServiceBadge.svelte';
 
 	/**

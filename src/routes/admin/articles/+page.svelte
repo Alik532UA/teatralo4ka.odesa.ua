@@ -1,18 +1,18 @@
 <script lang="ts">
-	import { authService } from '$lib/controllers/auth.svelte';
-	import { toast } from '$lib/controllers/toast.svelte';
+	import { authService } from '#lib/controllers/auth.svelte';
+	import { toast } from '#lib/controllers/toast.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { deleteArticle, fetchAllArticles, addArticle, updateArticle } from '$lib/services/admin-articles';
-	import { logError } from '$lib/services/firebaseErrors';
-	import { getDisplayDate, type Article, type StoredArticle } from '$lib/services/articles';
-	import { ARTICLE_CATEGORIES, getCategoryLabel } from '$lib/config/categories';
+	import { deleteArticle, fetchAllArticles, addArticle, updateArticle } from '#lib/services/admin-articles';
+	import { logError } from '#lib/services/firebaseErrors';
+	import { getDisplayDate, type Article, type StoredArticle } from '#lib/services/articles';
+	import { ARTICLE_CATEGORIES, getCategoryLabel } from '#lib/config/categories';
 	import { t, locale } from 'svelte-i18n';
 	import { get } from 'svelte/store';
 	import { Timestamp } from 'firebase/firestore';
 	import { ArrowLeft, Calendar, FileText, Paperclip, Plus, Search, SquarePen, Tag, Trash2 } from 'lucide-svelte';
-	import Select from '$lib/components/ui/Select.svelte';
-	import { getContentExcerpt } from '$lib/utils/renderContent';
+	import Select from '#lib/components/ui/Select.svelte';
+	import { getContentExcerpt } from '#lib/utils/renderContent';
 
 	let articles = $state<StoredArticle[]>([]);
 	let loading = $state(true);

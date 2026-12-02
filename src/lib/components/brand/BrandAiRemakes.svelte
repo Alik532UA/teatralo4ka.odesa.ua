@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { asset } from '$app/paths';
-	import { locale } from 'svelte-i18n';
-	import { BRAND_AI_REMAKES, type BrandAiRemake } from '$lib/data/brandAiRemakes';
+		import { locale } from 'svelte-i18n';
+		import { staticAsset } from '#lib/utils/asset';
+	import { BRAND_AI_REMAKES, type BrandAiRemake } from '#lib/data/brandAiRemakes';
 	import { Sparkles, X, Search } from 'lucide-svelte';
 	import BrandAiModal from './BrandAiModal.svelte';
 
@@ -127,7 +127,7 @@
 				data-testid={`${testIdPrefix}-item-${item.slug}-btn`}
 			>
 				<img
-					src={asset(item.src)}
+					src={staticAsset(item.src)}
 					alt={`${item.titleUk} - AI logo remake`}
 					width="560"
 					height="560"

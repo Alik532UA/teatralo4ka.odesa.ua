@@ -1,17 +1,17 @@
 <script lang="ts">
-	import { authService } from '$lib/controllers/auth.svelte';
-	import { toast } from '$lib/controllers/toast.svelte';
+	import { authService } from '#lib/controllers/auth.svelte';
+	import { toast } from '#lib/controllers/toast.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { getAdminArticleById, updateArticle } from '$lib/services/admin-articles';
-	import { DEFAULT_MEDIA_SHAPE, type ArticleMediaItem, type MediaLayout, type MediaShape } from '$lib/utils/articleMedia';
-	import { logError } from '$lib/services/firebaseErrors';
+	import { getAdminArticleById, updateArticle } from '#lib/services/admin-articles';
+	import { DEFAULT_MEDIA_SHAPE, type ArticleMediaItem, type MediaLayout, type MediaShape } from '#lib/utils/articleMedia';
+	import { logError } from '#lib/services/firebaseErrors';
 	import { onMount } from 'svelte';
-	import type { DateMode, ContentType } from '$lib/services/articles';
+	import type { DateMode, ContentType } from '#lib/services/articles';
 	import { t } from 'svelte-i18n';
 	import { get } from 'svelte/store';
-	import ArticleForm, { type ArticleFormData } from '$lib/components/admin/ArticleForm.svelte';
+	import ArticleForm, { type ArticleFormData } from '#lib/components/admin/ArticleForm.svelte';
 
 	const id = $derived(page.params.id);
 	let loading = $state(true);

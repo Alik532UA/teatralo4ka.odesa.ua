@@ -1,6 +1,6 @@
-import { graduateAddress, hasProfile, type GraduateIndexEntry, type GraduateTeacher } from '$lib/data/graduates';
-import { getGroupsByMember } from '$lib/data/groups';
-import { MASTERS, relationSubjects } from '$lib/data/masters';
+import { graduateAddress, hasProfile, type GraduateIndexEntry, type GraduateTeacher } from '#lib/data/graduates';
+import { getGroupsByMember } from '#lib/data/groups';
+import { MASTERS, relationSubjects } from '#lib/data/masters';
 import type {
 	SubmissionDepartment,
 	SubmissionExistingAvatarDecision,
@@ -8,8 +8,8 @@ import type {
 	SubmissionPlayEntry,
 	SubmissionTeacherEntry,
 	SubmissionVariant
-} from '$lib/schemas/submissions';
-import { cachedGraduateProfile, ensureGraduateProfile } from '$lib/services/graduateProfiles.svelte';
+} from '#lib/schemas/submissions';
+import { cachedGraduateProfile, ensureGraduateProfile } from '#lib/services/graduateProfiles.svelte';
 import { parseDraftJson } from './questionnaireHelpers';
 
 /** Чи належить збережена чернетка саме переданій людині. */

@@ -4,9 +4,9 @@
 		SubmissionMasterEntry,
 		SubmissionPlayEntry,
 		SubmissionVariant
-	} from '$lib/schemas/submissions';
-	import { suggestPlays } from '$lib/utils/questionnaireHelpers';
-	import { attachAdaptiveChipLimit } from '$lib/utils/adaptiveChipLimit';
+	} from '#lib/schemas/submissions';
+	import { suggestPlays } from '#lib/utils/questionnaireHelpers';
+	import { attachAdaptiveChipLimit } from '#lib/utils/adaptiveChipLimit';
 
 	interface Props {
 		variant: SubmissionVariant;

@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onDestroy, untrack } from 'svelte';
-	import InputTools from '$lib/components/ui/InputTools.svelte';
-	import type { ContentFormat, ContentType, DateMode } from '$lib/services/articles';
+	import InputTools from '#lib/components/ui/InputTools.svelte';
+	import type { ContentFormat, ContentType, DateMode } from '#lib/services/articles';
 	import { Timestamp } from 'firebase/firestore';
-	import { generateSlug } from '$lib/services/admin-articles';
-	import { ARTICLE_CATEGORIES } from '$lib/config/categories';
+	import { generateSlug } from '#lib/services/admin-articles';
+	import { ARTICLE_CATEGORIES } from '#lib/config/categories';
 	import {
 		CATEGORY_NONE,
 		datePresetValue,
@@ -15,16 +15,16 @@
 		sanitizeSlug,
 		validateForm,
 		type DatePreset
-	} from '$lib/utils/articleForm';
-	import RichTextEditor from '$lib/components/ui/RichTextEditor.svelte';
-	import ArticlePreviewCard from '$lib/components/admin/ArticlePreviewCard.svelte';
-	import ArticleCategoryPicker from '$lib/components/admin/ArticleCategoryPicker.svelte';
-	import { toast } from '$lib/controllers/toast.svelte';
+	} from '#lib/utils/articleForm';
+	import RichTextEditor from '#lib/components/ui/RichTextEditor.svelte';
+	import ArticlePreviewCard from '#lib/components/admin/ArticlePreviewCard.svelte';
+	import ArticleCategoryPicker from '#lib/components/admin/ArticleCategoryPicker.svelte';
+	import { toast } from '#lib/controllers/toast.svelte';
 	import { resolve } from '$app/paths';
 	import { t, locale } from 'svelte-i18n';
 	import { get } from 'svelte/store';
 	import { ArrowLeft, Play, Save } from 'lucide-svelte';
-	import { parseVideoUrl } from '$lib/utils/videoEmbed';
+	import { parseVideoUrl } from '#lib/utils/videoEmbed';
 	import {
 		Languages, EyeOff, CheckCircle2, XCircle,
 		Settings, LayoutPanelTop, FilePlus, FileEdit,
@@ -32,7 +32,7 @@
 		FileText, Globe, Folder
 	} from 'lucide-svelte';
 
-	import ArticleMediaEditor from '$lib/components/admin/ArticleMediaEditor.svelte';
+	import ArticleMediaEditor from '#lib/components/admin/ArticleMediaEditor.svelte';
 	import {
 		coverOf,
 		DEFAULT_MEDIA_SHAPE,
@@ -40,7 +40,7 @@
 		type ArticleMediaItem,
 		type MediaLayout,
 		type MediaShape
-	} from '$lib/utils/articleMedia';
+	} from '#lib/utils/articleMedia';
 
 	export interface ArticleFormData {
 		contentType: ContentType;

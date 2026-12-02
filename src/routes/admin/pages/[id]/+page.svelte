@@ -11,7 +11,7 @@
 		// Раніше було `${base}/admin/content/${id}`, і без id виходила адреса
 		// «.../undefined». resolve() вимагає рядок, тож випадок довелося назвати.
 		goto(id ? resolve('/admin/content/[id]', { id }) : resolve('/admin/content'), {
-			replaceState: true
+			replace: true
 		});
 	});
 </script>

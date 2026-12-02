@@ -1,4 +1,4 @@
-import { UKRAINIAN_HOLIDAYS } from '$lib/config/ukrainianHolidays';
+import { UKRAINIAN_HOLIDAYS } from '#lib/config/ukrainianHolidays';
 import {
 	ACADEMIC_YEARS,
 	academicYearIdOf,

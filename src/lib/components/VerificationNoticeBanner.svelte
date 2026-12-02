@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
+	import { staticAsset } from '#lib/utils/asset';
 	import { AlertTriangle, AlertCircle } from 'lucide-svelte';
-	import { asset } from '$app/paths';
-	import type { VerificationStatusProp } from '$lib/data/groups';
+		import type { VerificationStatusProp } from '#lib/data/groups';
 
 	interface Props {
 		status?: VerificationStatusProp | null;
@@ -56,7 +56,7 @@
 								data-testid="verification-banner-link-{contact.name.toLowerCase()}"
 							>
 								<img
-									src={asset(`/social_media/${contact.icon}`)}
+									src={staticAsset(`social_media/${contact.icon}`)}
 									alt={contact.name}
 									width="20"
 									height="20"

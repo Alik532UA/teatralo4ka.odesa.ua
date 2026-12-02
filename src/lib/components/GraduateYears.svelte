@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
-	import { localizedPath } from '$lib/i18n/routing';
-	import { getGraduationYears, graduationCaption, type GraduateKind } from '$lib/data/graduates';
+	import { localizedPath } from '#lib/i18n/routing';
+	import { getGraduationYears, graduationCaption, type GraduateKind } from '#lib/data/graduates';
 	import type { ResolvedPathname } from '$app/types';
 
 	/**

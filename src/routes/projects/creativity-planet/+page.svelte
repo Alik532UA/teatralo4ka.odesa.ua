@@ -1,25 +1,25 @@
 <script lang="ts">
 	import { t, locale as мова } from "svelte-i18n";
 	import { getAbortSignal } from "svelte";
-	import { goto, pushState } from "$app/navigation";
-	import { browser } from "$app/environment";
+	import { goto } from "$app/navigation";
+	import { browser } from "$app/env";
 	import { page } from "$app/state";
 	import { Plus, ArrowLeft, ArrowRight } from "lucide-svelte";
-	import GraduateCard from "$lib/components/GraduateCard.svelte";
-	import GraduateFormModal from "$lib/components/GraduateFormModal.svelte";
-	import PlanetSplit from "$lib/components/planet/PlanetSplit.svelte";
+	import GraduateCard from "#lib/components/GraduateCard.svelte";
+	import GraduateFormModal from "#lib/components/GraduateFormModal.svelte";
+	import PlanetSplit from "#lib/components/planet/PlanetSplit.svelte";
 	import {
 		cachedGraduateProfile,
 		ensureGraduateProfile,
-	} from "$lib/services/graduateProfiles.svelte";
-	import { localizedPath } from "$lib/i18n/routing";
+	} from "#lib/services/graduateProfiles.svelte";
+	import { localizedPath } from "#lib/i18n/routing";
 	import {
 		STUDENTS,
 		graduateAddress,
 		graduateProfilePath,
 		hasProfile,
 		type GraduateIndexEntry,
-	} from "$lib/data/graduates";
+	} from "#lib/data/graduates";
 
 	/**
 	 * ПЛАНЕТА ТВОРЧОСТІ — ті, хто вчиться зараз.
@@ -96,7 +96,7 @@
 			await goto(адреса(учень));
 			return;
 		}
-		pushState(адреса(учень), { graduateAddress: graduateAddress(учень) });
+		goto(адреса(учень), { state: { graduateAddress: graduateAddress(учень) }, shallow: true });
 	}
 
 	let анкетаВідкрита = $state(false);

@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { GraduateSubmissionSchema } from './submissions';
-import { canManageSubmissions } from '$lib/services/userProfile';
+import { canManageSubmissions } from '#lib/services/userProfile';
 import {
 	extractNameFromRawText,
 	formatSubmissionAsProfileJson,
 	formatSubmissionAsText,
 	formatSubmissionDate,
 	stripEmpty
-} from '$lib/services/submissions';
+} from '#lib/services/submissions';
 import {
 	buildSubmissionPayload,
 	filterPeopleForStep,
@@ -18,16 +18,16 @@ import {
 	suggestPlays,
 	suggestTeachers,
 	validateStructuredForm
-} from '$lib/utils/questionnaireHelpers';
+} from '#lib/utils/questionnaireHelpers';
 import {
 	buildExistingAvatarDecisions,
 	extractIndexPrefill,
 	extractProfilePrefill,
 	isDraftForPerson,
 	loadPersonProfilePrefill
-} from '$lib/utils/questionnairePrefill';
-import { QuestionnaireForm } from '$lib/controllers/questionnaire.svelte';
-import { computeYearGridLayout, splitYearsIntoRows } from '$lib/utils/yearGridLayout';
+} from '#lib/utils/questionnairePrefill';
+import { QuestionnaireForm } from '#lib/controllers/questionnaire.svelte';
+import { computeYearGridLayout, splitYearsIntoRows } from '#lib/utils/yearGridLayout';
 
 describe('GraduateSubmissionSchema та помічники анкети', () => {
 	it('валідує коректну анкету випускника', () => {

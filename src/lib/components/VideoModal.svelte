@@ -2,10 +2,10 @@
 	import { t } from 'svelte-i18n';
 	import { fade, fly } from 'svelte/transition';
 	import { X, ExternalLink } from 'lucide-svelte';
-	import { browser } from '$app/environment';
-	import { focusTrap } from '$lib/utils/focusTrap';
-	import { portalToBody } from '$lib/utils/portalToBody';
-	import type { VideoInfo } from '$lib/utils/videoEmbed';
+	import { browser } from '$app/env';
+	import { focusTrap } from '#lib/utils/focusTrap';
+	import { portalToBody } from '#lib/utils/portalToBody';
+	import type { VideoInfo } from '#lib/utils/videoEmbed';
 
 	interface Props {
 		/** Розібране посилання. `null` — плеєр закритий. */

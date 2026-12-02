@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { Locale } from '$lib/i18n/routing';
-	import { floatBottom } from '$lib/utils/floatBottom';
+	import type { Locale } from '#lib/i18n/routing';
+	import { floatBottom } from '#lib/utils/floatBottom';
 	import GalaxyUpdateIllustration from './GalaxyUpdateIllustration.svelte';
 	import GalaxyUpdateStars from './GalaxyUpdateStars.svelte';
 	import GalaxyUpdateTeacherRow from './GalaxyUpdateTeacherRow.svelte';

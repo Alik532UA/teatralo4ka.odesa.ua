@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount, onDestroy, untrack } from 'svelte';
-	import { browser } from '$app/environment';
-	import { toast } from '$lib/controllers/toast.svelte';
+	import { browser } from '$app/env';
+	import { toast } from '#lib/controllers/toast.svelte';
 	import { Editor } from '@tiptap/core';
 	import StarterKit from '@tiptap/starter-kit';
 	import Placeholder from '@tiptap/extension-placeholder';

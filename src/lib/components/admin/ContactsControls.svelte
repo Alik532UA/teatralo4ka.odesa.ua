@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { ArrowUpDown, GraduationCap, Search, Users } from 'lucide-svelte';
 	import { t } from 'svelte-i18n';
-	import Select from '$lib/components/ui/Select.svelte';
-	import type { SelectOption } from '$lib/components/ui/select';
-	import type { PersonCategory } from '$lib/data/personLookup';
-	import type { ContactFilterMode, ContactMasterOption, ContactSortMode } from '$lib/utils/graduateContactsView';
+	import Select from '#lib/components/ui/Select.svelte';
+	import type { SelectOption } from '#lib/components/ui/select';
+	import type { PersonCategory } from '#lib/data/personLookup';
+	import type { ContactFilterMode, ContactMasterOption, ContactSortMode } from '#lib/utils/graduateContactsView';
 
 	interface Props {
 		queryText: string;

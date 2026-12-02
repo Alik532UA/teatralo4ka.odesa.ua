@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { asset } from '$app/paths';
-	import { locale } from 'svelte-i18n';
+		import { locale } from 'svelte-i18n';
+		import { staticAsset } from '#lib/utils/asset';
 
 	interface Props {
 		testIdPrefix?: string;
@@ -102,7 +102,7 @@
 				<span class="toc-badge">
 					{#if item.type === 'img' && item.src}
 						<img
-							src={asset(item.src)}
+							src={staticAsset(item.src)}
 							alt=""
 							aria-hidden="true"
 							width="40"

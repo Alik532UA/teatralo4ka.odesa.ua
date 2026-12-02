@@ -7,17 +7,17 @@
 		Trophy,
 		UserPlus
 	} from 'lucide-svelte';
-	import { localizedPath } from '$lib/i18n/routing';
-	import { groupProfilePath } from '$lib/data/groups';
-	import { festivalPath } from '$lib/data/festivals';
-	import { masterProfilePath } from '$lib/data/masters';
-	import GroupPersonCard from '$lib/components/GroupPersonCard.svelte';
-	import PlayCastSection from '$lib/components/PlayCastSection.svelte';
-	import PlayHeader from '$lib/components/PlayHeader.svelte';
-	import GraduateCardOnPage from '$lib/components/GraduateCardOnPage.svelte';
-	import VerificationNoticeBanner from '$lib/components/VerificationNoticeBanner.svelte';
+	import { localizedPath } from '#lib/i18n/routing';
+	import { groupProfilePath } from '#lib/data/groups';
+	import { festivalPath } from '#lib/data/festivals';
+	import { masterProfilePath } from '#lib/data/masters';
+	import GroupPersonCard from '#lib/components/GroupPersonCard.svelte';
+	import PlayCastSection from '#lib/components/PlayCastSection.svelte';
+	import PlayHeader from '#lib/components/PlayHeader.svelte';
+	import GraduateCardOnPage from '#lib/components/GraduateCardOnPage.svelte';
+	import VerificationNoticeBanner from '#lib/components/VerificationNoticeBanner.svelte';
 	import type { PageData } from './$types';
-	import GalaxyBreadcrumb from '$lib/components/galaxy/GalaxyBreadcrumb.svelte';
+	import GalaxyBreadcrumb from '#lib/components/galaxy/GalaxyBreadcrumb.svelte';
 
 	let { data }: { data: PageData } = $props();
 

@@ -1,5 +1,5 @@
-import { getGraduationYears } from '$lib/data/graduates';
-import type { PersonEntry } from '$lib/data/personLookup';
+import { getGraduationYears } from '#lib/data/graduates';
+import type { PersonEntry } from '#lib/data/personLookup';
 
 type Translate = (key: string, options?: { values?: Record<string, string | number> }) => string;
 

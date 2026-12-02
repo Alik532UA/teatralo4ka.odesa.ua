@@ -1,10 +1,10 @@
-import { asset, base } from "$app/paths";
+import { asset } from "$app/paths";
 import { STORAGE_PREFIX } from "../config/storage";
 import { storage } from "./storage";
 import { errorLogger } from "./errorLogger";
 
-// asset(), а не base: це статичний файл, а не маршрут.
-const VERSION_URL = asset('/app-version.json');
+// asset(): це статичний файл, а не маршрут.
+const VERSION_URL = asset('app-version.json');
 const CACHE_VERSION_KEY = "app_cache_version";
 
 /**
@@ -133,7 +133,7 @@ async function applyUpdate(nextVersion: string) {
         //    service workers — filtering by scope keeps us from unregistering theirs.
         if ("serviceWorker" in navigator) {
             const registrations = await navigator.serviceWorker.getRegistrations();
-            const ourScope = location.origin + base + '/';
+            const ourScope = location.origin + '/';
             await Promise.all(
                 registrations
                     .filter(reg => reg.scope.startsWith(ourScope))

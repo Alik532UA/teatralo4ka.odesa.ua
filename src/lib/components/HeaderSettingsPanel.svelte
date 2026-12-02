@@ -1,16 +1,16 @@
 <script lang="ts">
 	import DebugSettingsDropdown from "./DebugSettingsDropdown.svelte";
 	import { t, locale } from "svelte-i18n";
-	import { ui } from "$lib/controllers/ui.svelte";
-	import type { DebugPanelConfig } from "$lib/services/settings";
+	import { ui } from "#lib/controllers/ui.svelte";
+	import type { DebugPanelConfig } from "#lib/services/settings";
 	import {
 		nextTheme,
 		themeColumns,
 		DEV_THEME_CYCLE,
 		PROD_THEME_CYCLE,
 		type Theme,
-	} from "$lib/config/themes";
-	import { dev } from "$app/environment";
+	} from "#lib/config/themes";
+	import { dev } from "$app/env";
 	import { Sun, Palette, FlaskConical, Moon, Waves, TestTube } from "lucide-svelte";
 
 	interface Props {

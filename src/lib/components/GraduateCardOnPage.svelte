@@ -1,6 +1,6 @@
 <script lang="ts">
 	import GraduateCard from './GraduateCard.svelte';
-	import { closeGraduateModal, graduateFromPageState } from '$lib/services/graduateModal.svelte';
+	import { closeGraduateModal, graduateFromPageState } from '#lib/services/graduateModal.svelte';
 
 	/**
 	 * Картка випускника, що відкривається НА ЦІЙ сторінці.

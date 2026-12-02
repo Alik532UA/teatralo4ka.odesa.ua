@@ -1,4 +1,4 @@
-import type { ScrollbarMode } from '$lib/config/scrollbarModes';
+import type { ScrollbarMode } from '#lib/config/scrollbarModes';
 import type { DocumentReference, FieldValue, Timestamp } from "firebase/firestore";
 import { firebaseAuth, firestore } from "../firebase/lazy";
 import { storage } from "./storage";

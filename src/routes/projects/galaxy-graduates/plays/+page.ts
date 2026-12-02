@@ -1,4 +1,4 @@
-import { castIdsOf, loadPlayCast } from '$lib/data/playCast';
+import { castIdsOf, loadPlayCast } from '#lib/data/playCast';
 
 /**
  * Перелік показів дістає склад ЗВІДСИ, а не імпортом.

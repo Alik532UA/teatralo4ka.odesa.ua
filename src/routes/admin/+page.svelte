@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { authService } from '$lib/controllers/auth.svelte';
+	import { authService } from '#lib/controllers/auth.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { signOut } from 'firebase/auth';
-	import { auth } from '$lib/firebase/config';
-	import { canManageSubmissions as hasSubmissionsAccess, canViewGraduateContacts } from '$lib/services/userProfile';
+	import { auth } from '#lib/firebase/config';
+	import { canManageSubmissions as hasSubmissionsAccess, canViewGraduateContacts } from '#lib/services/userProfile';
 	import { t } from 'svelte-i18n';
 
 	$effect(() => {

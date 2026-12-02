@@ -6,8 +6,8 @@ import { marked } from 'marked';
 // articles.ts, і щойно [slug] почне прередеритися, збірка впаде.
 // Решта файлів проєкту вже на isomorphic — цей був єдиним винятком.
 import DOMPurify from 'isomorphic-dompurify';
-import type { ContentFormat } from '$lib/services/articles';
-import { DOMPURIFY_HTML_CONFIG, configureMarkedRenderer } from '$lib/utils/markedConfig';
+import type { ContentFormat } from '#lib/services/articles';
+import { DOMPURIFY_HTML_CONFIG, configureMarkedRenderer } from '#lib/utils/markedConfig';
 
 // Initialize shared marked renderer for client-side usage
 configureMarkedRenderer();

@@ -1,5 +1,5 @@
 import type { Attachment } from 'svelte/attachments';
-import { ui } from '$lib/controllers/ui.svelte';
+import { ui } from '#lib/controllers/ui.svelte';
 
 export interface CustomScrollOptions {
 	/** Базова ширина повзунка у стані спокою (px). Типово 6. */

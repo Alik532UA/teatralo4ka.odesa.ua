@@ -2,9 +2,9 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { t } from 'svelte-i18n';
-	import { stripLocale } from '$lib/i18n/routing';
-	import { getArticleById } from '$lib/services/articles';
-	import DetailPage from '$lib/components/DetailPage.svelte';
+	import { stripLocale } from '#lib/i18n/routing';
+	import { getArticleById } from '#lib/services/articles';
+	import DetailPage from '#lib/components/DetailPage.svelte';
 
 	/**
 	 * Новина з адмінки за ПРЯМИМ посиланням — інакше вона недосяжна.

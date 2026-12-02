@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { asset } from '$app/paths';
-	import { UART_DOSVID_BOOKLET } from '$lib/data/uartDosvidBooklet';
+	import { staticAsset } from '#lib/utils/asset';
+	import { UART_DOSVID_BOOKLET } from '#lib/data/uartDosvidBooklet';
 
 	interface Props {
 		isEn?: boolean;
@@ -34,7 +35,7 @@
 	>
 		<div class="image-wrapper">
 			<img
-				src={asset(data.coverLeftImage)}
+				src={staticAsset(data.coverLeftImage)}
 				alt={isEn
 					? 'Back cover artwork illustration'
 					: 'Художня ілюстрація задньої обкладинки вистави'}
@@ -67,7 +68,7 @@
 	>
 		<div class="image-wrapper">
 			<img
-				src={asset(data.coverRightImage)}
+				src={staticAsset(data.coverRightImage)}
 				alt={isEn
 					? 'Front cover artwork with teenagers and bread'
 					: 'Художня афіша вистави «Досвід» (підлітки та хлібина)'}
@@ -107,7 +108,7 @@
 				<div class="logos-upper-row">
 					<div class="logo-box logo-box--uart">
 						<img
-							src={asset(isLight ? '/posters/uart-logo-light.webp' : '/posters/uart-logo-dark.webp')}
+							src={staticAsset(isLight ? '/posters/uart-logo-light.webp' : '/posters/uart-logo-dark.webp')}
 							alt={isEn ? 'UArt Educational Theatre Logo' : 'Логотип Навчального театру «UArt»'}
 							class="partner-logo partner-logo--uart"
 							width="88"
@@ -129,7 +130,7 @@
 					>
 						{#if schoolLogoVariant === 'crest'}
 							<img
-								src={asset(isLight ? '/posters/teatralo4ka-crest-light.svg' : '/posters/teatralo4ka-crest-dark.svg')}
+								src={staticAsset(isLight ? '/posters/teatralo4ka-crest-light.svg' : '/posters/teatralo4ka-crest-dark.svg')}
 								alt={isEn ? 'Odesa Theatre School Historical Crest' : 'Історичний герб Одеської театральної школи'}
 								class="partner-logo partner-logo--school"
 								width="72"
@@ -139,7 +140,7 @@
 							/>
 						{:else}
 							<img
-								src={asset('/logo/svg/t4_logo_2026.svg')}
+								src={asset('logo/svg/t4_logo_2026.svg')}
 								alt={isEn ? 'Odesa Theatre School 2026 Emblem' : 'Емблема 2026 Одеської театральної школи'}
 								class="partner-logo partner-logo--school"
 								width="88"
@@ -152,7 +153,7 @@
 
 					<div class="logo-box logo-box--krendel">
 						<img
-							src={asset('/posters/krendel-logo.svg')}
+							src={asset('posters/krendel-logo.svg')}
 							alt={isEn ? 'Krendel Bakery Logo' : 'Логотип булочної «Крендель»'}
 							class="partner-logo partner-logo--krendel"
 							width="85"
@@ -166,7 +167,7 @@
 				<div class="logos-lower-row">
 					<div class="logo-box logo-box--pro-teatr">
 						<img
-							src={asset(isLight ? '/posters/pro-teatr-logo-light.webp' : '/posters/pro-teatr-logo-dark.webp')}
+							src={staticAsset(isLight ? '/posters/pro-teatr-logo-light.webp' : '/posters/pro-teatr-logo-dark.webp')}
 							alt={isEn ? 'NGO PRO.THEATRE Logo' : 'Логотип ГО «PRO.ТЕАТР»'}
 							class="partner-logo partner-logo--pro-teatr"
 							width="380"

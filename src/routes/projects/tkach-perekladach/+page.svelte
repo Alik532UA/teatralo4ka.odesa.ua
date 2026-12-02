@@ -1,5 +1,5 @@
 <script lang="ts">
-	import StaticPage from '$lib/components/StaticPage.svelte';
+	import StaticPage from '#lib/components/StaticPage.svelte';
 	import { resolve } from '$app/paths';
 	import { t } from 'svelte-i18n';
 	import { onMount } from 'svelte';

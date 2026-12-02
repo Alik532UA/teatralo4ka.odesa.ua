@@ -1,11 +1,11 @@
 import { Timestamp } from 'firebase/firestore';
-import { asset } from '$app/paths';
+import { staticAsset } from '#lib/utils/asset';
 import { addArticle } from './admin-articles';
 import { saveNewsOverrides } from './newsOverrides';
-import { codeNewsById } from '$lib/config/codeNews';
-import { loadPageMarkdown } from '$lib/i18n/loader';
-import { withReplacement, type NewsOverrides } from '$lib/utils/newsOverrides';
-import type { ArticleMediaItem } from '$lib/utils/articleMedia';
+import { codeNewsById } from '#lib/config/codeNews';
+import { loadPageMarkdown } from '#lib/i18n/loader';
+import { withReplacement, type NewsOverrides } from '#lib/utils/newsOverrides';
+import type { ArticleMediaItem } from '#lib/utils/articleMedia';
 import type { ArticleTranslation } from './articles';
 
 /**
@@ -43,7 +43,7 @@ import type { ArticleTranslation } from './articles';
 function зАдресами(media: readonly ArticleMediaItem[]): ArticleMediaItem[] {
 	return media.map((елемент) =>
 		елемент.kind === 'photo'
-			? { ...елемент, url: asset(елемент.url as `/${string}`) }
+			? { ...елемент, url: staticAsset(елемент.url as `/${string}`) }
 			: { ...елемент }
 	);
 }

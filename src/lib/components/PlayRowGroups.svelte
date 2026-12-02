@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { t, locale } from 'svelte-i18n';
-	import { localizedPath } from '$lib/i18n/routing';
-	import { coGroupsForPlay, groupProfilePath } from '$lib/data/groups';
-	import { balancedRows } from '$lib/utils/balancedRows';
+	import { localizedPath } from '#lib/i18n/routing';
+	import { coGroupsForPlay, groupProfilePath } from '#lib/data/groups';
+	import { balancedRows } from '#lib/utils/balancedRows';
 
 	/**
 	 * Плашка «разом з …» у рядку вистави анкети: з якими групами грала людина.

@@ -1,9 +1,9 @@
 import { resolve } from '$app/paths';
-import { listPageSlugs, loadPageForSearch } from '$lib/i18n/loader';
-import { SEARCHABLE_PAGES } from '$lib/config/searchablePages';
-import { getArticles } from '$lib/services/articles';
-import { isSafeUrl } from '$lib/utils/safeUrl';
-import { plainTextFromMarkdown, type SearchEntry } from '$lib/utils/siteSearch';
+import { listPageSlugs, loadPageForSearch } from '#lib/i18n/loader';
+import { SEARCHABLE_PAGES } from '#lib/config/searchablePages';
+import { getArticles } from '#lib/services/articles';
+import { isSafeUrl } from '#lib/utils/safeUrl';
+import { plainTextFromMarkdown, type SearchEntry } from '#lib/utils/siteSearch';
 
 /**
  * Збирає те, по чому шукаємо.

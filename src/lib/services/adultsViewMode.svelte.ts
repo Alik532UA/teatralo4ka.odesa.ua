@@ -1,6 +1,6 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { storage } from './storage';
-import type { ViewMode } from '$lib/components/adults/MasterViewToggle.svelte';
+import type { ViewMode } from '#lib/components/adults/MasterViewToggle.svelte';
 
 /**
  * Режим показу майстрів на `/residents/adults`: картки / галерея / компактно.

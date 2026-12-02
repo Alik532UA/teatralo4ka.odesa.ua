@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { asset } from '$app/paths';
-	import { UART_SECRETS_BOOKLET } from '$lib/data/uartSecretsBooklet';
+	import { staticAsset } from '#lib/utils/asset';
+	import { UART_SECRETS_BOOKLET } from '#lib/data/uartSecretsBooklet';
 
 	interface Props {
 		isEn?: boolean;
@@ -44,7 +45,7 @@
 					title={onToggleLogo ? (isEn ? 'Switch logo' : 'Змінити логотип школи') : undefined}
 				>
 					<img
-						src={asset(schoolLogoVariant === 'logo2026' ? '/logo/svg/t4_logo_2026.svg' : '/posters/teatralo4ka-crest-dark.svg')}
+						src={staticAsset(schoolLogoVariant === 'logo2026' ? '/logo/svg/t4_logo_2026.svg' : '/posters/teatralo4ka-crest-dark.svg')}
 						alt={isEn ? 'Odesa Theatre School' : 'Одеська театральна школа'}
 						class="p-logo"
 						width="450"
@@ -55,7 +56,7 @@
 				</button>
 
 				<img
-					src={asset('/posters/pro-teatr-logo-dark.webp')}
+					src={asset('posters/pro-teatr-logo-dark.webp')}
 					alt={isEn ? 'NGO PRO.THEATRE' : 'ГО «PRO.ТЕАТР»'}
 					class="p-logo p-logo--pro"
 					width="800"
@@ -65,7 +66,7 @@
 				/>
 
 				<img
-					src={asset('/posters/uart-logo-dark.webp')}
+					src={asset('posters/uart-logo-dark.webp')}
 					alt={isEn ? 'Educational Theatre UArt' : 'Навчальний театр «UArt»'}
 					class="p-logo"
 					width="600"
@@ -81,7 +82,7 @@
 		<!-- 2. НАЗВА ВИСТАВИ: по центру на ~55% ширини з повітрям -->
 		<section class="title-section-center">
 			<img
-				src={asset(data.a1TitleImage)}
+				src={staticAsset(data.a1TitleImage)}
 				alt={isEn ? 'Too Many Secrets title' : 'Назва: «Дуже багато SEкретів»'}
 				class="title-img-50"
 				width="1136"
@@ -106,7 +107,7 @@
 		<!-- 4. ПОРТРЕТИ: по центру на 95% ширини афіші (опущені нижче для балансу композиції) -->
 		<section class="lineup-section-center">
 			<img
-				src={asset(data.a1LineupImage)}
+				src={staticAsset(data.a1LineupImage)}
 				alt={isEn ? 'Cast portraits lineup' : 'Портрети акторського складу вистави'}
 				class="lineup-img-95"
 				width="1674"
@@ -127,7 +128,7 @@
 			<div class="bottom-left-qr">
 				<div class="qr-box">
 					<img
-						src={asset(data.concertUaQr)}
+						src={staticAsset(data.concertUaQr)}
 						alt={isEn ? 'Tickets on Concert.ua' : 'Квитки на Concert.ua'}
 						class="qr-code-img"
 						width="1000"
@@ -142,7 +143,7 @@
 			<!-- В самому низу афіші: силует M впритул до нижнього краю без відступу -->
 			<div class="bottom-center-graphic">
 				<img
-					src={asset(data.a1BottomImage)}
+					src={staticAsset(data.a1BottomImage)}
 					alt=""
 					class="bottom-img-m"
 					width="575"

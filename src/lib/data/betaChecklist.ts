@@ -1,7 +1,7 @@
-import { UKRAINIAN_HOLIDAYS } from '$lib/config/ukrainianHolidays';
-import { RENAMED_NEWS_IDS } from '$lib/config/newsAliases';
-import { RENAMED_PATHS } from '$lib/config/renamedAddresses';
-import { CODE_NEWS } from '$lib/config/codeNews';
+import { UKRAINIAN_HOLIDAYS } from '#lib/config/ukrainianHolidays';
+import { RENAMED_NEWS_IDS } from '#lib/config/newsAliases';
+import { RENAMED_PATHS } from '#lib/config/renamedAddresses';
+import { CODE_NEWS } from '#lib/config/codeNews';
 /**
  * Дані чеклиста бета-тестування (BETA-CHECKLIST-v9).
  *

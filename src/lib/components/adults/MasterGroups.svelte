@@ -11,14 +11,14 @@
 		LayoutGrid,
 		GitBranch
 	} from 'lucide-svelte';
-	import { isOmittedFromTimeline, getGroupLineageBadge, getGroupLineageSubtitle, getGroupLineageTree } from '$lib/data/groupLineage';
-	import { localizedPath } from '$lib/i18n/routing';
-	import { groupProfilePath, type GraduateGroup, playIdsOfGroup } from '$lib/data/groups';
-	import GraduateAvatarRow from '$lib/components/GraduateAvatarRow.svelte';
+	import { isOmittedFromTimeline, getGroupLineageBadge, getGroupLineageSubtitle, getGroupLineageTree } from '#lib/data/groupLineage';
+	import { localizedPath } from '#lib/i18n/routing';
+	import { groupProfilePath, type GraduateGroup, playIdsOfGroup } from '#lib/data/groups';
+	import GraduateAvatarRow from '#lib/components/GraduateAvatarRow.svelte';
 	import MasterViewToggle, { type ViewOption } from './MasterViewToggle.svelte';
-	import GalaxyRows from '$lib/components/galaxy/GalaxyRows.svelte';
-	import type { GalaxyRow } from '$lib/components/galaxy/galaxyRow';
-	import { createGalaxyView } from '$lib/services/galaxyViewMode.svelte';
+	import GalaxyRows from '#lib/components/galaxy/GalaxyRows.svelte';
+	import type { GalaxyRow } from '#lib/components/galaxy/galaxyRow';
+	import { createGalaxyView } from '#lib/services/galaxyViewMode.svelte';
 
 	/**
 	 * Навчальні групи майстра курсу.

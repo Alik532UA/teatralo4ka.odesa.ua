@@ -1,18 +1,18 @@
 <script lang="ts">
-	import Select from '$lib/components/ui/Select.svelte';
-	import { authService, type UserProfile } from '$lib/controllers/auth.svelte';
-	import { toast } from '$lib/controllers/toast.svelte';
+	import Select from '#lib/components/ui/Select.svelte';
+	import { authService, type UserProfile } from '#lib/controllers/auth.svelte';
+	import { toast } from '#lib/controllers/toast.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { collection, getDocs, doc, updateDoc, query, orderBy, setDoc, deleteDoc, where, serverTimestamp, limit } from 'firebase/firestore';
-	import { ADMIN_USERS_LIMIT } from '$lib/firebase/queryLimits';
-	import { db } from '$lib/firebase/config';
-	import { toFriendlyMessage, logError } from '$lib/services/firebaseErrors';
-	import { noPermissions } from '$lib/services/userProfile';
+	import { ADMIN_USERS_LIMIT } from '#lib/firebase/queryLimits';
+	import { db } from '#lib/firebase/config';
+	import { toFriendlyMessage, logError } from '#lib/services/firebaseErrors';
+	import { noPermissions } from '#lib/services/userProfile';
 	import { onMount } from 'svelte';
 	import { t } from 'svelte-i18n';
 	import { ArrowLeft, GraduationCap, Save, School, Shield, Trash2, User as UserIcon, UserCheck, UserCog, UserPlus, X } from 'lucide-svelte';
-	import { focusTrap } from '$lib/utils/focusTrap';
+	import { focusTrap } from '#lib/utils/focusTrap';
 
 	const ADMIN_PERM_FIELDS = [
 		['canManageUsers', 'admin.users.manageUsers'],

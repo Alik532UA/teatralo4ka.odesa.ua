@@ -4,7 +4,7 @@ import {
 	type ContactEntityType,
 	type ContactSource,
 	type GraduateContact
-} from '$lib/schemas/graduateContacts';
+} from '#lib/schemas/graduateContacts';
 import { normalizePhoneNumber, normalizeTelegramHandle } from './contactLinks';
 
 export interface SaveGraduateContactInput {

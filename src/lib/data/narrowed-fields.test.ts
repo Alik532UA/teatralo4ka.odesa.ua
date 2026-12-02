@@ -8,7 +8,7 @@ import festivalsData from './festivals.data.json';
 import friendsData from './friends.data.json';
 import { DEPARTMENTS, GRADUATE_KINDS } from './graduates';
 import { MASTER_CATEGORIES, MASTER_STATUSES } from './masters';
-import { VISIBILITY_LEVELS } from '$lib/config/visibility';
+import { VISIBILITY_LEVELS } from '#lib/config/visibility';
 
 /**
  * Поля, які компілятор звірити не може.

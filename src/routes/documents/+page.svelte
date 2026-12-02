@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { locale, t } from 'svelte-i18n';
 	import { asset, resolve } from '$app/paths';
-	import { seo } from '$lib/services/seo.svelte';
+	import { seo } from '#lib/services/seo.svelte';
 	import DOMPurify from 'isomorphic-dompurify';
-	import { DOMPURIFY_HTML_CONFIG } from '$lib/utils/markedConfig';
+	import { DOMPURIFY_HTML_CONFIG } from '#lib/utils/markedConfig';
 	import { FileText, Download, ExternalLink, ShieldCheck, ArrowLeft, BookOpen, FileCheck } from 'lucide-svelte';
 
 	let { data } = $props();
@@ -78,7 +78,7 @@
 								</a>
 
 								<a
-									href={asset('/documents/statut-2025.pdf')}
+									href={asset('documents/statut-2025.pdf')}
 									target="_blank"
 									rel="noopener noreferrer"
 									class="btn btn-outline doc-btn"
@@ -89,7 +89,7 @@
 								</a>
 
 								<a
-									href={asset('/documents/statut-2025.pdf')}
+									href={asset('documents/statut-2025.pdf')}
 									download="Statut-Odeska-Teatralna-Shkola-2025.pdf"
 									class="btn btn-outline doc-btn"
 									data-testid="doc-statute-download-btn"

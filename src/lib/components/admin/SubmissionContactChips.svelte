@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { Save } from 'lucide-svelte';
 	import { t } from 'svelte-i18n';
-	import ContactActionChips from '$lib/components/ContactActionChips.svelte';
-	import { authService } from '$lib/controllers/auth.svelte';
-	import { toast } from '$lib/controllers/toast.svelte';
-	import { graduateContactsService } from '$lib/services/graduateContacts.svelte';
-	import { canViewGraduateContacts } from '$lib/services/userProfile';
-	import { parseContactText } from '$lib/utils/contactLinks';
+	import ContactActionChips from '#lib/components/ContactActionChips.svelte';
+	import { authService } from '#lib/controllers/auth.svelte';
+	import { toast } from '#lib/controllers/toast.svelte';
+	import { graduateContactsService } from '#lib/services/graduateContacts.svelte';
+	import { canViewGraduateContacts } from '#lib/services/userProfile';
+	import { parseContactText } from '#lib/utils/contactLinks';
 
 	interface Props {
 		contact: string;

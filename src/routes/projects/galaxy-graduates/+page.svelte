@@ -1,24 +1,24 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
 	import { onMount, getAbortSignal, untrack } from 'svelte';
-	import { goto, pushState, replaceState, afterNavigate } from '$app/navigation';
-	import { browser } from '$app/environment';
+	import { goto, afterNavigate } from '$app/navigation';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
-	import GalaxyStageControls from '$lib/components/GalaxyStageControls.svelte';
-	import GraduateGalaxy from '$lib/components/GraduateGalaxy.svelte';
-	import GraduateCard from '$lib/components/GraduateCard.svelte';
-	import GraduateRoster from '$lib/components/GraduateRoster.svelte';
-	import GraduateFormModal from '$lib/components/GraduateFormModal.svelte';
-	import GraduateSlideshowBar from '$lib/components/galaxy/GraduateSlideshowBar.svelte';
-	import { slideshow, matchesSlideshowFilter } from '$lib/services/graduateSlideshow.svelte';
-	import { fullscreen } from '$lib/services/fullscreen.svelte';
-	import { INSTITUTIONS } from '$lib/data/institutions';
-	import { THEATRES } from '$lib/data/theatres';
+	import GalaxyStageControls from '#lib/components/GalaxyStageControls.svelte';
+	import GraduateGalaxy from '#lib/components/GraduateGalaxy.svelte';
+	import GraduateCard from '#lib/components/GraduateCard.svelte';
+	import GraduateRoster from '#lib/components/GraduateRoster.svelte';
+	import GraduateFormModal from '#lib/components/GraduateFormModal.svelte';
+	import GraduateSlideshowBar from '#lib/components/galaxy/GraduateSlideshowBar.svelte';
+	import { slideshow, matchesSlideshowFilter } from '#lib/services/graduateSlideshow.svelte';
+	import { fullscreen } from '#lib/services/fullscreen.svelte';
+	import { INSTITUTIONS } from '#lib/data/institutions';
+	import { THEATRES } from '#lib/data/theatres';
 	import {
 		cachedGraduateProfile,
 		ensureGraduateProfile
-	} from '$lib/services/graduateProfiles.svelte';
-	import { localeFromPath, localizedPath } from '$lib/i18n/routing';
+	} from '#lib/services/graduateProfiles.svelte';
+	import { localeFromPath, localizedPath } from '#lib/i18n/routing';
 	import {
 		GRADUATES,
 		graduateAddress,
@@ -26,7 +26,7 @@
 		type Department,
 		type GraduateIndexEntry,
 		hasProfile
-	} from '$lib/data/graduates';
+	} from '#lib/data/graduates';
 
 	let { data } = $props();
 
@@ -283,6 +283,14 @@
 		history.back();
 	}
 
+	function navigateCard(graduate: GraduateIndexEntry, replace = false) {
+		goto(profileHref(graduate), {
+			state: { graduateAddress: graduateAddress(graduate) },
+			shallow: true,
+			...(replace ? { replace: true } : {})
+		});
+	}
+
 	async function openGraduate(graduate: GraduateIndexEntry) {
 		/*
 		 * Розвилки «є код / немає коду» тут БІЛЬШЕ НЕМА.
@@ -308,7 +316,7 @@
 		// піде по профіль. Доти виклик стояв і тут, і в ефекті, тож на кожен
 		// клік летіли ДВА запити за той самий файл: `profiles.has(code)` ще
 		// порожній, поки перший не відповів.
-		pushState(profileHref(graduate), { graduateAddress: graduateAddress(graduate) });
+		navigateCard(graduate);
 	}
 
 	/**
@@ -355,7 +363,7 @@
 		крок = 0;
 		if (!черга.length) return;
 		slideshow.active = true;
-		pushState(profileHref(черга[0]), { graduateAddress: graduateAddress(черга[0]) });
+		navigateCard(черга[0]);
 		/*
 		 * Показ відкривається на весь екран — так просив автор, і це його суть:
 		 * анкети дивляться, а не гортають між іншими справами.
@@ -432,9 +440,7 @@
 					setTimeout(() => {
 						крок = (крок + 1) % черга.length;
 						const наступний = черга[крок];
-						replaceState(profileHref(наступний), {
-							graduateAddress: graduateAddress(наступний)
-						});
+						navigateCard(наступний, true);
 						slideshow.dimmed = false;
 					}, згасання)
 				);
@@ -477,7 +483,7 @@
 				stopSlideshow();
 				return;
 			}
-			replaceState(profileHref(черга[0]), { graduateAddress: graduateAddress(черга[0]) });
+			navigateCard(черга[0], true);
 		});
 	});
 
@@ -714,7 +720,7 @@
 	вони не мусять.
 -->
 {#if updateOpen}
-	{#await import('$lib/components/GalaxyUpdateModal.svelte') then { default: GalaxyUpdateModal }}
+	{#await import('#lib/components/GalaxyUpdateModal.svelte') then { default: GalaxyUpdateModal }}
 		<GalaxyUpdateModal onclose={closeUpdate} />
 	{/await}
 {/if}

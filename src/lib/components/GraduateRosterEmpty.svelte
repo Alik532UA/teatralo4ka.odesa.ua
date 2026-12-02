@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from "svelte-i18n";
 	import { X, RotateCcw } from "lucide-svelte";
-	import type { Department } from "$lib/data/graduates";
+	import type { Department } from "#lib/data/graduates";
 	import DepartmentIcon from "./icons/DepartmentIcon.svelte";
 
 	interface Props {

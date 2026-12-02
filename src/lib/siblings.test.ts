@@ -43,9 +43,9 @@ describe('рядок цього сайту в таблиці сусідів', ()
 	 * помилку, яку цей проєкт уже робив із подвійним `SITE_ORIGIN`.
 	 */
 	it('несе порожню базу, як і конфіг збірки', () => {
-		const config = readFileSync('svelte.config.js', 'utf8');
+		const config = readFileSync('kit.config.js', 'utf8');
 		const declared = /^\s*base: '([^']*)'/m.exec(config)?.[1];
-		expect(declared, 'svelte.config.js більше не оголошує базу').toBeDefined();
+		expect(declared, 'kit.config.js більше не оголошує базу').toBeDefined();
 		expect(ROW.base).toBe(declared);
 	});
 

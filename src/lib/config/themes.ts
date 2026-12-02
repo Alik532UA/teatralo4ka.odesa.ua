@@ -17,7 +17,7 @@
  * як плавне затемнення, а не як стрибки між родинами кольорів.
  */
 
-import { dev } from '$app/environment';
+import { dev } from '$app/env';
 
 export type Theme = 'light' | 'light-yellow' | 'yellow' | 'dark' | 'dark-cyan' | 'dark-blue';
 

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Attachment } from 'svelte/attachments';
-	import { localizedPath, type Locale } from '$lib/i18n/routing';
-	import { mastersByMentions } from '$lib/data/masters';
+	import { localizedPath, type Locale } from '#lib/i18n/routing';
+	import { mastersByMentions } from '#lib/data/masters';
 
 	/**
 	 * Карусель викладачів по дузі — ілюстрація до пункту «У викладачів

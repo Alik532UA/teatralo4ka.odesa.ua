@@ -1,5 +1,5 @@
-import { asset } from '$app/paths';
-import type { LocalImage } from '$lib/config/localImages';
+import type { LocalImage } from '#lib/config/localImages';
+import { staticAsset } from '#lib/utils/asset';
 
 /**
  * Знімки героя головної: який файл для слота, який — для повного екрана.
@@ -78,13 +78,13 @@ export const HERO_PHOTOS = [
  */
 export const HERO_SIZES = '(max-width: 768px) min(100vw - 4rem, 500px), 544px';
 
-/** Абсолютний `srcset`: кожен шлях крізь `asset()`, як і одиночний `src`. */
+/** Абсолютний `srcset`: кожен шлях крізь `staticAsset()`, як і одиночний `src`. */
 export function heroSrcset(набір: string): string {
 	return набір
 		.split(', ')
 		.map((запис) => {
 			const [шлях, дескриптор] = запис.split(' ');
-			return `${asset(шлях)} ${дескриптор}`;
+			return `${staticAsset(шлях)} ${дескриптор}`;
 		})
 		.join(', ');
 }

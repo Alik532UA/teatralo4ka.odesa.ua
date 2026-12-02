@@ -1,5 +1,5 @@
 import { error, redirect } from '@sveltejs/kit';
-import { localeFromPath, localizedPath } from '$lib/i18n/routing';
+import { localeFromPath, localizedPath } from '#lib/i18n/routing';
 import {
 	WITH_PAGE,
 	findByAddress,
@@ -12,14 +12,14 @@ import {
 	hasProfile,
 	type GraduateIndexEntry,
 	type GraduateProfile
-} from '$lib/data/graduates';
-import { getMasterById } from '$lib/data/masters';
+} from '#lib/data/graduates';
+import { getMasterById } from '#lib/data/masters';
 import {
 	GRADUATE_ALIASES,
 	GRADUATE_MOVED_TO_ADULT,
 	RENAMED_GRADUATE_ADDRESSES
-} from '$lib/config/renamedAddresses';
-import { masterGender } from '$lib/utils/masterLabel';
+} from '#lib/config/renamedAddresses';
+import { masterGender } from '#lib/utils/masterLabel';
 
 /**
  * Власна сторінка випускника — і власна адреса.

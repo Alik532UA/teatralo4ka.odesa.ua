@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { UART_DOSVID_BOOKLET, UART_BOOKLET_THEMES } from '$lib/data/uartDosvidBooklet';
+	import { UART_DOSVID_BOOKLET, UART_BOOKLET_THEMES } from '#lib/data/uartDosvidBooklet';
 	import { Clock, Calendar } from 'lucide-svelte';
 
 	interface Props {

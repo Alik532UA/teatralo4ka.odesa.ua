@@ -14,10 +14,10 @@ import {
 	groupsOfPlay
 } from './groups';
 import { PLAYS } from './plays';
-import graduatesIndex from '$lib/data/graduates.index.json';
-import mastersIndex from '$lib/data/masters.index.json';
-import type { GraduateIndexEntry } from '$lib/data/graduates';
-import type { MasterIndexEntry } from '$lib/data/masters';
+import graduatesIndex from '#lib/data/graduates.index.json';
+import mastersIndex from '#lib/data/masters.index.json';
+import type { GraduateIndexEntry } from '#lib/data/graduates';
+import type { MasterIndexEntry } from '#lib/data/masters';
 
 describe('GROUPS data integrity', () => {
 	it('усі групи мають коректний slug, назву та роки випуску', () => {

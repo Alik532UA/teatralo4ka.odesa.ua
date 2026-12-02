@@ -2,8 +2,8 @@ import { marked } from 'marked';
 import DOMPurify from 'isomorphic-dompurify';
 import { pageMetadataSchema } from './schema';
 import type { PageContent, PageMetadata, TableOfContents } from './types';
-import { DOMPURIFY_HTML_CONFIG, configureMarkedRenderer } from '$lib/utils/markedConfig';
-import { plainTextFromMarkdown } from '$lib/utils/siteSearch';
+import { DOMPURIFY_HTML_CONFIG, configureMarkedRenderer } from '#lib/utils/markedConfig';
+import { plainTextFromMarkdown } from '#lib/utils/siteSearch';
 
 // Initialize shared marked renderer for server-side usage
 configureMarkedRenderer();

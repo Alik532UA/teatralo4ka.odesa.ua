@@ -1,10 +1,10 @@
 <script lang="ts">
-import { authService } from '$lib/controllers/auth.svelte';
-import { toast } from '$lib/controllers/toast.svelte';
-import { goto, replaceState } from '$app/navigation';
+import { authService } from '#lib/controllers/auth.svelte';
+import { toast } from '#lib/controllers/toast.svelte';
+import { goto } from '$app/navigation';
 import { page } from '$app/state';
 import { resolve } from '$app/paths';
-import { logError } from '$lib/services/firebaseErrors';
+import { logError } from '#lib/services/firebaseErrors';
 import {
   getHomeSettings, updateHomeSettings, DEFAULT_BLOCKS, type BlockConfig,
   getHeaderSettings, updateHeaderSettings, DEFAULT_HEADER_SETTINGS,
@@ -23,27 +23,27 @@ import {
   type GalleryWidgetConfig, type GalleryAspectRatio,
   KNOWN_PAGE_ROUTES,
   getHotNewsSettings, updateHotNewsSettings,
-} from '$lib/services/settings';
+} from '#lib/services/settings';
 import {
   DEFAULT_HOT_NEWS,
   type HotNewsConfig, type HotNewsCorner, type HotNewsDisplayMode, type HotNewsFrequency, type HotNewsItem, type HotNewsScope
-} from '$lib/utils/hotNews';
-import Select from '$lib/components/ui/Select.svelte';
-import { SCROLLBAR_MODES, type ScrollbarMode } from '$lib/config/scrollbarModes';
-import { BACKGROUND_OPTIONS } from '$lib/config/backgroundOptions';
+} from '#lib/utils/hotNews';
+import Select from '#lib/components/ui/Select.svelte';
+import { SCROLLBAR_MODES, type ScrollbarMode } from '#lib/config/scrollbarModes';
+import { BACKGROUND_OPTIONS } from '#lib/config/backgroundOptions';
 import { collection, getDocs, query, orderBy as fsOrderBy, limit } from 'firebase/firestore';
-  import { ADMIN_LIST_LIMIT } from '$lib/firebase/queryLimits';
-import { db } from '$lib/firebase/config';
+  import { ADMIN_LIST_LIMIT } from '#lib/firebase/queryLimits';
+import { db } from '#lib/firebase/config';
 import { t } from 'svelte-i18n';
 import { untrack } from 'svelte';
-import ukData from '$lib/i18n/locales/uk.json';
-import enData from '$lib/i18n/locales/en.json';
-import MenuEditor from '$lib/components/ui/MenuEditor.svelte';
-import LinkPicker from '$lib/components/ui/LinkPicker.svelte';
+import ukData from '#lib/i18n/locales/uk.json';
+import enData from '#lib/i18n/locales/en.json';
+import MenuEditor from '#lib/components/ui/MenuEditor.svelte';
+import LinkPicker from '#lib/components/ui/LinkPicker.svelte';
 import { ArrowDown, ArrowLeft, ArrowUp, Save } from 'lucide-svelte';
-import { browser } from "$app/environment";
-import { getStaticProjectEntries } from '$lib/config/static-projects';
-import { session, storage } from '$lib/services/storage';
+import { browser } from "$app/env";
+import { getStaticProjectEntries } from '#lib/config/static-projects';
+import { session, storage } from '#lib/services/storage';
 
 // ── Tabs ──────────────────────────────────────────────────────────────────────
 type TabId = 'home' | 'news' | 'hotNews' | 'projects' | 'gallery' | 'cta' | 'headerBar' | 'navMenu' | 'ticker' | 'debug';
@@ -117,8 +117,7 @@ function selectTab(id: TabId) {
    * стоїть `trailingSlash: 'always'`, і без нього адреса розійшлася б із рештою
    * сайту.
    */
-  // eslint-disable-next-line svelte/no-navigation-without-resolve
-  replaceState(`${resolve('/admin/settings')}/?tab=${id}`, {});
+  goto(`${resolve('/admin/settings')}/?tab=${id}`, { state: {}, shallow: true, replace: true });
 }
 
 // Reset sub-tab when main tab changes

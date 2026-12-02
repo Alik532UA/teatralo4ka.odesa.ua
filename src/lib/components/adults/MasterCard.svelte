@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
 	import { ChevronRight, Camera } from 'lucide-svelte';
-	import DepartmentIcon from '$lib/components/icons/DepartmentIcon.svelte';
-	import { masterProfilePath, type Master } from '$lib/data/masters';
+	import DepartmentIcon from '#lib/components/icons/DepartmentIcon.svelte';
+	import { masterProfilePath, type Master } from '#lib/data/masters';
 
 	interface Props {
 		master: Master;

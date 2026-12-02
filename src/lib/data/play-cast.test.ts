@@ -14,7 +14,7 @@ const cast = JSON.parse(
 ) as Record<string, CastEntry[]>;
 import { PLAYS } from './plays';
 import { WITH_PAGE } from './graduates';
-import { createNameMatcher } from '$lib/utils/participantMatch';
+import { createNameMatcher } from '#lib/utils/participantMatch';
 
 /**
  * Склад вистав не має права відстати від анкет.

@@ -3,45 +3,45 @@
 	import { SvelteSet } from "svelte/reactivity";
 	import { t, locale } from "svelte-i18n";
 	import { ArrowRight, FileText } from "lucide-svelte";
-	import { browser } from "$app/environment";
+	import { browser } from "$app/env";
 	import { asset } from "$app/paths";
-	import { safeUrl } from "$lib/utils/safeUrl";
-	import DepartmentIcon from "$lib/components/icons/DepartmentIcon.svelte";
-	import RichTextWithFlags from "$lib/components/RichTextWithFlags.svelte";
-	import GraduatePlayRow from "$lib/components/GraduatePlayRow.svelte";
-	import GraduateFormModal from "$lib/components/GraduateFormModal.svelte";
-	import GraduateVideoButton from "$lib/components/GraduateVideoButton.svelte";
-	import GraduateYears from "$lib/components/GraduateYears.svelte";
-	import GraduatePhotoSection from "$lib/components/GraduatePhotoSection.svelte";
-	import { customScroll } from "$lib/utils/customScroll";
-	import { scrollFade } from "$lib/utils/scrollFade";
+	import { safeUrl } from "#lib/utils/safeUrl";
+	import DepartmentIcon from "#lib/components/icons/DepartmentIcon.svelte";
+	import RichTextWithFlags from "#lib/components/RichTextWithFlags.svelte";
+	import GraduatePlayRow from "#lib/components/GraduatePlayRow.svelte";
+	import GraduateFormModal from "#lib/components/GraduateFormModal.svelte";
+	import GraduateVideoButton from "#lib/components/GraduateVideoButton.svelte";
+	import GraduateYears from "#lib/components/GraduateYears.svelte";
+	import GraduatePhotoSection from "#lib/components/GraduatePhotoSection.svelte";
+	import { customScroll } from "#lib/utils/customScroll";
+	import { scrollFade } from "#lib/utils/scrollFade";
 	import {
 		getMasterById,
 		masterProfilePath,
 		relationSubjects,
-	} from "$lib/data/masters";
-	import { localizedPath } from "$lib/i18n/routing";
-	import { linkedMasterId } from "$lib/data/dualRole";
-	import { cleanGroupLabel, getGroupsByMember } from "$lib/data/groups";
-	import { graduateNewsKey, loadPersonNews, type PersonNews } from "$lib/data/newsBacklinks";
-	import { masterLabelKey, dualRoleMasterLabelKey } from '$lib/utils/masterLabel';
-	import GraduateFestivals from "$lib/components/GraduateFestivals.svelte";
-	import GraduateTheatres from "$lib/components/GraduateTheatres.svelte";
-	import { hasPrivateContactsViewerHint } from "$lib/services/privateContactsVisibility.svelte";
-	import GroupMatesRow from "$lib/components/GroupMatesRow.svelte";
-	import GraduateBlockEmpty from "$lib/components/GraduateBlockEmpty.svelte";
-	import GroupPhotoBanner from "$lib/components/GroupPhotoBanner.svelte";
-	import GraduateNewsBanner from "$lib/components/GraduateNewsBanner.svelte";
-	import { getFestivalsByMember } from "$lib/data/festivals";
-	import { theatresOfGraduate } from "$lib/data/theatres";
-	import GraduateInstitutions from "$lib/components/GraduateInstitutions.svelte";
-	import { groupPlayRows } from "$lib/data/playRowGroups";
+	} from "#lib/data/masters";
+	import { localizedPath } from "#lib/i18n/routing";
+	import { linkedMasterId } from "#lib/data/dualRole";
+	import { cleanGroupLabel, getGroupsByMember } from "#lib/data/groups";
+	import { graduateNewsKey, loadPersonNews, type PersonNews } from "#lib/data/newsBacklinks";
+	import { masterLabelKey, dualRoleMasterLabelKey } from '#lib/utils/masterLabel';
+	import GraduateFestivals from "#lib/components/GraduateFestivals.svelte";
+	import GraduateTheatres from "#lib/components/GraduateTheatres.svelte";
+	import { hasPrivateContactsViewerHint } from "#lib/services/privateContactsVisibility.svelte";
+	import GroupMatesRow from "#lib/components/GroupMatesRow.svelte";
+	import GraduateBlockEmpty from "#lib/components/GraduateBlockEmpty.svelte";
+	import GroupPhotoBanner from "#lib/components/GroupPhotoBanner.svelte";
+	import GraduateNewsBanner from "#lib/components/GraduateNewsBanner.svelte";
+	import { getFestivalsByMember } from "#lib/data/festivals";
+	import { theatresOfGraduate } from "#lib/data/theatres";
+	import GraduateInstitutions from "#lib/components/GraduateInstitutions.svelte";
+	import { groupPlayRows } from "#lib/data/playRowGroups";
 	import {
 		type Department,
 		type GraduateIndexEntry,
 		type GraduateProfile,
 		hasProfile,
-	} from "$lib/data/graduates";
+	} from "#lib/data/graduates";
 
 	interface Props {
 		/** Запис з індексу — є завжди, навіть коли подробиць немає. */
@@ -708,15 +708,15 @@
 	function getSocialIcon(network: string): string | null {
 		const lower = network.toLowerCase();
 		if (lower.includes("facebook") || lower === "fb")
-			return asset("/social_media/social_media_facebook_se512.svg");
+			return asset("social_media/social_media_facebook_se512.svg");
 		if (lower.includes("instagram") || lower === "ig")
-			return asset("/social_media/social_media_instagram_se512.svg");
+			return asset("social_media/social_media_instagram_se512.svg");
 		if (lower.includes("telegram") || lower === "tg")
-			return asset("/social_media/social_media_telegram_se512.svg");
+			return asset("social_media/social_media_telegram_se512.svg");
 		if (lower.includes("youtube") || lower === "yt")
-			return asset("/social_media/social_media_youtube_se512.svg");
+			return asset("social_media/social_media_youtube_se512.svg");
 		if (lower.includes("tiktok") || lower === "tt")
-			return asset("/social_media/social_media_tiktok_se512.svg");
+			return asset("social_media/social_media_tiktok_se512.svg");
 		return null;
 	}
 </script>
@@ -1020,13 +1020,13 @@
 						</li>
 					{/each}
 					{#if privateContactsHint}
-						{#await import('$lib/components/GraduatePrivateContacts.svelte') then { default: GraduatePrivateContacts }}
+						{#await import('#lib/components/GraduatePrivateContacts.svelte') then { default: GraduatePrivateContacts }}
 							<GraduatePrivateContacts graduateId={graduate.id} asListItem />
 						{/await}
 					{/if}
 				</ul>
 			{:else if privateContactsHint}
-				{#await import('$lib/components/GraduatePrivateContacts.svelte') then { default: GraduatePrivateContacts }}
+				{#await import('#lib/components/GraduatePrivateContacts.svelte') then { default: GraduatePrivateContacts }}
 					<GraduatePrivateContacts graduateId={graduate.id} />
 				{/await}
 			{/if}

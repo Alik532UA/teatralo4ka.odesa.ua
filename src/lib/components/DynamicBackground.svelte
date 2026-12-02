@@ -4,17 +4,20 @@
 	import FloatingShapes from "./backgrounds/FloatingShapes.svelte";
 	import MiniIcons from "./backgrounds/MiniIcons.svelte";
 	import { onMount } from "svelte";
-	import type { Theme } from "$lib/config/themes";
+	import type { Theme } from "#lib/config/themes";
 
-	let { backgroundType = 0, theme = "light", enabled = false } = $props<{
+	interface Props {
 		backgroundType?: 0 | 1 | 2 | 3 | 4;
 		theme?: Theme;
 		enabled?: boolean;
-	}>();
+	}
+
+	let { backgroundType = 0, theme = "light", enabled = false }: Props = $props();
 
 	let fixedHeight = $state("100vh");
 	let lastWidth = 0;
 	let isVisible = $derived(enabled && backgroundType !== 0);
+	let engineTheme = $derived<'light' | 'dark'>(theme.startsWith('dark') ? 'dark' : 'light');
 
 	onMount(() => {
 		const updateHeight = () => {
@@ -54,16 +57,16 @@
 	data-visible={isVisible ? 'true' : 'false'}
 >
 	<div class="bg-layer" class:active={backgroundType === 1}>
-		<Particles {theme} active={isVisible && backgroundType === 1} />
+		<Particles theme={engineTheme} active={isVisible && backgroundType === 1} />
 	</div>
 	<div class="bg-layer" class:active={backgroundType === 2}>
-		<Waves {theme} active={isVisible && backgroundType === 2} />
+		<Waves theme={engineTheme} active={isVisible && backgroundType === 2} />
 	</div>
 	<div class="bg-layer" class:active={backgroundType === 3}>
-		<FloatingShapes {theme} active={isVisible && backgroundType === 3} />
+		<FloatingShapes theme={engineTheme} active={isVisible && backgroundType === 3} />
 	</div>
 	<div class="bg-layer" class:active={backgroundType === 4}>
-		<MiniIcons {theme} active={isVisible && backgroundType === 4} />
+		<MiniIcons theme={engineTheme} active={isVisible && backgroundType === 4} />
 	</div>
 </div>
 

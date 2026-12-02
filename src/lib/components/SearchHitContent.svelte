@@ -13,7 +13,7 @@
 		User,
 		Users
 	} from 'lucide-svelte';
-	import { highlightMatchParts, searchKindKey, type SearchHit, type SearchKind } from '$lib/utils/siteSearch';
+	import { highlightMatchParts, searchKindKey, type SearchHit, type SearchKind } from '#lib/utils/siteSearch';
 
 	interface Props {
 		hit: SearchHit;

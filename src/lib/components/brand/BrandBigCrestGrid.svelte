@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { asset } from '$app/paths';
-	import { locale } from 'svelte-i18n';
+		import { locale } from 'svelte-i18n';
+		import { staticAsset } from '#lib/utils/asset';
 	import { Download } from 'lucide-svelte';
-	import { BIG_EMBLEM_VARIANTS } from '$lib/data/brandAssets';
+	import { BIG_EMBLEM_VARIANTS } from '#lib/data/brandAssets';
 
 	interface Props {
 		testIdPrefix?: string;
@@ -18,7 +18,7 @@
 		<div class="big-grid-card">
 			<div class="big-grid-preview">
 				<img
-					src={asset(item.previewUrl)}
+					src={staticAsset(item.previewUrl)}
 					alt={isEn ? item.nameEn : item.nameUk}
 					width="260"
 					height="130"
@@ -31,7 +31,7 @@
 				<div class="dl-buttons-row">
 					{#if item.svgFile}
 						<a
-							href={asset(item.svgFile)}
+							href={staticAsset(item.svgFile)}
 							download={item.svgFile.split('/').pop()}
 							class="dl-btn dl-btn--svg"
 							data-testid={`${testIdPrefix}-dl-svg-${item.id}-btn`}
@@ -41,7 +41,7 @@
 						</a>
 					{/if}
 					<a
-						href={asset(item.fullFile)}
+						href={staticAsset(item.fullFile)}
 						download={item.downloadName}
 						class="dl-btn dl-btn--png"
 						data-testid={`${testIdPrefix}-dl-png-${item.id}-btn`}

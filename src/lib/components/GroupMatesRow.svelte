@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { getGroupBySlug } from '$lib/data/groups';
-	import GraduateAvatarRow from '$lib/components/GraduateAvatarRow.svelte';
+	import { getGroupBySlug } from '#lib/data/groups';
+	import GraduateAvatarRow from '#lib/components/GraduateAvatarRow.svelte';
 
 	/**
 	 * Однокурсники — тонка обгортка над `GraduateAvatarRow`.

@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { t, locale } from 'svelte-i18n';
 	import { asset } from '$app/paths';
-	import VideoModal from '$lib/components/VideoModal.svelte';
-	import { parseVideoUrl } from '$lib/utils/videoEmbed';
-	import { playPath, type Play } from '$lib/data/plays';
-	import { localizedPath } from '$lib/i18n/routing';
+	import VideoModal from '#lib/components/VideoModal.svelte';
+	import { parseVideoUrl } from '#lib/utils/videoEmbed';
+	import { playPath, type Play } from '#lib/data/plays';
+	import { localizedPath } from '#lib/i18n/routing';
 
 	interface Props {
 		plays: readonly Play[];
@@ -64,7 +64,7 @@
 					data-testid="group-play-video-btn-{play.year}"
 				>
 					<img
-						src={asset('/social_media/social_media_youtube_se512.svg')}
+						src={asset('social_media/social_media_youtube_se512.svg')}
 						alt=""
 						width="24"
 						height="24"

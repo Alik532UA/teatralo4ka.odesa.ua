@@ -64,7 +64,7 @@ describe('запити до Firestore мають межу', () => {
 		.map((file) => ({ file, text: readFileSync(file, 'utf8') }))
 		// Лише файли, які справді ходять у Firestore. `query(` як слово
 		// зустрічається і в іншому значенні (медіа-запити, DOM-селектори).
-		.filter(({ text }) => /from ["'](?:firebase\/firestore|\$lib\/firebase\/lazy)["']/.test(text));
+		.filter(({ text }) => /from ["'](?:firebase\/firestore|#lib\/firebase\/lazy)["']/.test(text));
 
 	const calls = sources.flatMap(({ file, text }) =>
 		queryCallArgs(text).map((args) => ({ file, args, text }))

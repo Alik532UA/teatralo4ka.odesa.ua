@@ -1,45 +1,45 @@
 <script lang="ts">
-	import HeaderSection from '$lib/components/HeaderSection.svelte';
-	import FooterSection from '$lib/components/FooterSection.svelte';
-	import DynamicBackground from '$lib/components/DynamicBackground.svelte';
-	import Toast from '$lib/components/ui/Toast.svelte';
-	import HotNews from '$lib/components/HotNews.svelte';
-	import ConfirmModal from '$lib/components/ui/ConfirmModal.svelte';
-	import ServiceLayer from '$lib/components/ui/ServiceLayer.svelte';
-	import '$lib/styles/global.css';
-	import '$lib/i18n';
-	import { stripLocale } from '$lib/i18n/routing';
+	import HeaderSection from '#lib/components/HeaderSection.svelte';
+	import FooterSection from '#lib/components/FooterSection.svelte';
+	import DynamicBackground from '#lib/components/DynamicBackground.svelte';
+	import Toast from '#lib/components/ui/Toast.svelte';
+	import HotNews from '#lib/components/HotNews.svelte';
+	import ConfirmModal from '#lib/components/ui/ConfirmModal.svelte';
+	import ServiceLayer from '#lib/components/ui/ServiceLayer.svelte';
+	import '#lib/styles/global.css';
+	import '#lib/i18n';
+	import { stripLocale } from '#lib/i18n/routing';
 	import {
 		FALLBACK_LANG,
 		SEO_FALLBACK,
 		routeToSeoKey,
 		type SeoLangKey
-	} from '$lib/config/seoPages';
-	import { browser } from '$app/environment';
+	} from '#lib/config/seoPages';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { asset } from '$app/paths';
 	import { t, locale } from 'svelte-i18n';
-	import ErrorBoundary from '$lib/components/ErrorBoundary.svelte';
-	import { installMailtoToast } from '$lib/utils/emailCopy';
-	import { dismissSplash } from '$lib/utils/splash';
-	import Minimap from '$lib/components/Minimap.svelte';
-	import PageScrollbar from '$lib/components/PageScrollbar.svelte';
-	import ScrollToTopButton from '$lib/components/ScrollToTopButton.svelte';
-	import ScrollbarContextMenu from '$lib/components/ScrollbarContextMenu.svelte';
-	import { ui } from '$lib/controllers/ui.svelte';
-	import { scrollbar } from '$lib/controllers/scrollbar.svelte';
-	import { endless } from '$lib/controllers/endless.svelte';
-	import { checkForUpdates } from '$lib/services/version';
-	import { SITE_ORIGIN } from '$lib/config/site';
+	import ErrorBoundary from '#lib/components/ErrorBoundary.svelte';
+	import { installMailtoToast } from '#lib/utils/emailCopy';
+	import { dismissSplash } from '#lib/utils/splash';
+	import Minimap from '#lib/components/Minimap.svelte';
+	import PageScrollbar from '#lib/components/PageScrollbar.svelte';
+	import ScrollToTopButton from '#lib/components/ScrollToTopButton.svelte';
+	import ScrollbarContextMenu from '#lib/components/ScrollbarContextMenu.svelte';
+	import { ui } from '#lib/controllers/ui.svelte';
+	import { scrollbar } from '#lib/controllers/scrollbar.svelte';
+	import { endless } from '#lib/controllers/endless.svelte';
+	import { checkForUpdates } from '#lib/services/version';
+	import { SITE_ORIGIN } from '#lib/config/site';
 	import { onMount } from 'svelte';
-	import { trackPageView } from '$lib/services/analytics';
-	import { webVitals } from '$lib/controllers/webVitals.svelte';
+	import { trackPageView } from '#lib/services/analytics';
+	import { webVitals } from '#lib/controllers/webVitals.svelte';
 	import { afterNavigate } from '$app/navigation';
-	import { installViewTransitions } from '$lib/utils/viewTransition';
-	import { installTrail } from '$lib/utils/installTrail';
-	import { installImageReveal } from '$lib/utils/installImageReveal';
-	import { logService } from '$lib/services/errorLogger';
-	import { standMode } from '$lib/services/standMode.svelte';
+	import { installViewTransitions } from '#lib/utils/viewTransition';
+	import { installTrail } from '#lib/utils/installTrail';
+	import { installImageReveal } from '#lib/utils/installImageReveal';
+	import { logService } from '#lib/services/errorLogger';
+	import { standMode } from '#lib/services/standMode.svelte';
 
 	let { children, data } = $props();
 
@@ -255,7 +255,7 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" type="image/png" href={asset('/favicon.png')} />
+	<link rel="icon" type="image/png" href={asset('favicon.png')} />
 
 	<!-- Службова сторінка не отримує ні canonical, ні hreflang, зате отримує
 	     noindex (BETA-CHECKLIST-v9 § 4). Прапорець приходить із `+layout.ts` —
@@ -364,7 +364,7 @@
 
 <!-- Повноформатна карта сайту (десктопний оверлей) — завантажується динамічно лише при відкритті -->
 {#if ui.siteMapOpen}
-	{#await import('$lib/components/navigation/SiteMapOverlay.svelte') then { default: SiteMapOverlay }}
+	{#await import('#lib/components/navigation/SiteMapOverlay.svelte') then { default: SiteMapOverlay }}
 		<SiteMapOverlay bind:open={ui.siteMapOpen} onclose={() => (ui.siteMapOpen = false)} />
 	{/await}
 {/if}
@@ -373,7 +373,7 @@
 <HotNews />
 
 {#if standMode.modalOpen}
-	{#await import('$lib/components/ui/QrContactModal.svelte') then { default: QrContactModal }}
+	{#await import('#lib/components/ui/QrContactModal.svelte') then { default: QrContactModal }}
 		<QrContactModal />
 	{/await}
 {/if}

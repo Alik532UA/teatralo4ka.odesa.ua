@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { t, locale } from 'svelte-i18n';
 	import { ArrowLeft } from 'lucide-svelte';
-	import { getGraduateById } from '$lib/data/graduateLookup';
-	import { localizedPath } from '$lib/i18n/routing';
-	import GraduateQuestionnaire from '$lib/components/GraduateQuestionnaire.svelte';
+	import { getGraduateById } from '#lib/data/graduateLookup';
+	import { localizedPath } from '#lib/i18n/routing';
+	import GraduateQuestionnaire from '#lib/components/GraduateQuestionnaire.svelte';
 
 	const FALLBACK_GRADUATE_FORM =
 		'https://docs.google.com/forms/d/e/1FAIpQLSfT1mDSKiVjVSisavSUCBSfB43IE_Dj7dzP5EngQOA9O1V3Ng/viewform';

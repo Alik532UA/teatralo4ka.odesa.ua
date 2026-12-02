@@ -1,6 +1,6 @@
-import { loadPageWithMetadata } from '$lib/i18n/loader';
-import { localeFromPath } from '$lib/i18n/routing';
-import { getListedMasters, getGraduatesByMaster } from '$lib/data/masters';
+import { loadPageWithMetadata } from '#lib/i18n/loader';
+import { localeFromPath } from '#lib/i18n/routing';
+import { getListedMasters, getGraduatesByMaster } from '#lib/data/masters';
 import type { PageLoad } from './$types';
 
 export const prerender = true;

@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
+	import { staticAsset } from '#lib/utils/asset';
 	import { ChevronLeft, ChevronRight } from 'lucide-svelte';
 	import { untrack } from 'svelte';
-	import { asset } from '$app/paths';
-	import { MediaQuery } from 'svelte/reactivity';
-	import { GRADUATES } from '$lib/data/graduates';
-	import { galleryGestures } from '$lib/utils/galleryGestures';
+		import { MediaQuery } from 'svelte/reactivity';
+	import { GRADUATES } from '#lib/data/graduates';
+	import { galleryGestures } from '#lib/utils/galleryGestures';
 	import PhotoLightbox, { type LightboxImage } from './PhotoLightbox.svelte';
 
 	/**
@@ -151,7 +151,7 @@
 
 	const знімки = $derived<LightboxImage[]>(
 		КАДРИ.map((к, i) => ({
-			src: asset(`/graduates/gallery/${к.slug}/${к.file}`),
+			src: staticAsset(`graduates/gallery/${к.slug}/${к.file}`),
 			alt: імена[i],
 			title: імена[i]
 		}))
@@ -195,7 +195,7 @@
 			<img
 				class="gallery__shot"
 				class:gallery__shot--active={i === показано}
-				src={asset(`/galaxy/update-gallery-${String(i + 1).padStart(2, '0')}.webp`)}
+				src={staticAsset(`galaxy/update-gallery-${String(i + 1).padStart(2, '0')}.webp`)}
 				width={Ш}
 				height={В}
 				alt=""

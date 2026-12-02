@@ -1,10 +1,10 @@
-import { localeFromPath } from '$lib/i18n/routing';
+import { localeFromPath } from '#lib/i18n/routing';
 import {
 	statsJsonUrl,
 	statsHistoryJsonUrl,
 	type StatsData,
 	type HistoryDailySnapshot
-} from '$lib/data/stats';
+} from '#lib/data/stats';
 
 export const prerender = true;
 

@@ -1,14 +1,14 @@
 <script lang="ts">
-	import ArticleForm from '$lib/components/admin/ArticleForm.svelte';
-	import type { ArticleFormData } from '$lib/components/admin/ArticleForm.svelte';
-	import { addArticle } from '$lib/services/admin-articles';
-	import { toast } from '$lib/controllers/toast.svelte';
+	import ArticleForm from '#lib/components/admin/ArticleForm.svelte';
+	import type { ArticleFormData } from '#lib/components/admin/ArticleForm.svelte';
+	import { addArticle } from '#lib/services/admin-articles';
+	import { toast } from '#lib/controllers/toast.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { t } from 'svelte-i18n';
 	import { get } from 'svelte/store';
 	import { page } from '$app/state';
-	import type { ContentType } from '$lib/services/articles';
+	import type { ContentType } from '#lib/services/articles';
 
 	let submitting = $state(false);
 

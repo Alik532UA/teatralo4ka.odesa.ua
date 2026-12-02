@@ -1,9 +1,9 @@
-import { dev } from '$app/environment';
-import type { HandleClientError } from '@sveltejs/kit';
-import { migrateStorageKeys } from '$lib/utils/storageMigration';
-import { storage } from '$lib/services/storage';
-import { errorLogger } from '$lib/services/errorLogger';
-import { errorToMessageKey } from '$lib/errors';
+import { dev } from '$app/env';
+import type { HandleClientError } from '@sveltejs/kit/hooks';
+import { migrateStorageKeys } from '#lib/utils/storageMigration';
+import { storage } from '#lib/services/storage';
+import { errorLogger } from '#lib/services/errorLogger';
+import { errorToMessageKey } from '#lib/errors';
 
 /**
  * Telemetry endpoint for CSP validation (OBSERVABILITY-v9 § 1.5):
@@ -50,11 +50,19 @@ export function init() {
 	storage.remove('adults_section_revealed');
 }
 
-export const handleError: HandleClientError = async ({ error, event, status, message }) => {
-	if (status === 404) return;
+export const handleError: HandleClientError = async ({ kind, error, event }) => {
+	if (kind === 'framework' && error.status === 404) return;
+
+	const status = kind === 'framework' ? error.status : undefined;
+	const message =
+		kind === 'framework' || kind === 'app'
+			? error.message
+			: error instanceof Error
+				? error.message
+				: String(error);
 
 	const _key = errorToMessageKey(error);
-	const normalized = error instanceof Error ? error : new Error(String(error));
+	const normalized = error instanceof Error ? error : new Error(message);
 	// logService.error: errorLogger.logError handles writing to cache
 	const errorId = errorLogger.logError(normalized, {
 		component: 'client-unhandled',
@@ -63,7 +71,7 @@ export const handleError: HandleClientError = async ({ error, event, status, mes
 
 	if (tracker) {
 		const Sentry = await tracker;
-		Sentry?.captureException(error, { extra: { route: event?.url?.pathname, status, message, errorId } });
+		Sentry?.captureException(error, { extra: { route: event?.url?.pathname, kind, status, message, errorId } });
 	}
 
 	return { message: 'Something went wrong', errorId };

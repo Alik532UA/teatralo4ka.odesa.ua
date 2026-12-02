@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { browser } from '$app/environment';
-	import { WITH_PHOTO, WITHOUT_PHOTO, type GraduateIndexEntry } from '$lib/data/graduates';
-	import { galaxyShare, makeLanes, shuffled, type Lane } from '$lib/utils/graduateGalaxy';
+	import { browser } from '$app/env';
+	import { WITH_PHOTO, WITHOUT_PHOTO, type GraduateIndexEntry } from '#lib/data/graduates';
+	import { galaxyShare, makeLanes, shuffled, type Lane } from '#lib/utils/graduateGalaxy';
 	import GraduateStar from './GraduateStar.svelte';
 
 	interface Props {
@@ -220,7 +220,7 @@
 	<!-- Зірки на канвасі — оформлення; читалці вони ні про що не кажуть. -->
 	<div class="galaxy__stars" aria-hidden="true">
 		{#if browser}
-			{#await import('$lib/components/backgrounds/Starfield.svelte') then { default: Starfield }}
+			{#await import('#lib/components/backgrounds/Starfield.svelte') then { default: Starfield }}
 				<Starfield {paused} />
 			{/await}
 		{/if}

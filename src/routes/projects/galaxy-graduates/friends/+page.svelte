@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { asset } from '$app/paths';
-	import { t, locale } from 'svelte-i18n';
-	import { localizedPath } from '$lib/i18n/routing';
-	import { FRIENDS, FRIENDS_DIR, matchesFriendQuery } from '$lib/data/friends';
-	import { expertPath } from '$lib/data/experts';
+		import { t, locale } from 'svelte-i18n';
+		import { staticAsset } from '#lib/utils/asset';
+	import { localizedPath } from '#lib/i18n/routing';
+	import { FRIENDS, FRIENDS_DIR, matchesFriendQuery } from '#lib/data/friends';
+	import { expertPath } from '#lib/data/experts';
 	import { LayoutGrid, List } from 'lucide-svelte';
-	import GalaxyBreadcrumb from '$lib/components/galaxy/GalaxyBreadcrumb.svelte';
-	import GalaxyRegistryHeader from '$lib/components/galaxy/GalaxyRegistryHeader.svelte';
-	import PhotoLightbox from '$lib/components/PhotoLightbox.svelte';
-	import { createViewState } from '$lib/services/galaxyViewMode.svelte';
-	import type { ViewOption } from '$lib/components/adults/MasterViewToggle.svelte';
+	import GalaxyBreadcrumb from '#lib/components/galaxy/GalaxyBreadcrumb.svelte';
+	import GalaxyRegistryHeader from '#lib/components/galaxy/GalaxyRegistryHeader.svelte';
+	import PhotoLightbox from '#lib/components/PhotoLightbox.svelte';
+	import { createViewState } from '#lib/services/galaxyViewMode.svelte';
+	import type { ViewOption } from '#lib/components/adults/MasterViewToggle.svelte';
 
 	/**
 	 * Друзі школи — стіна підписаних карток.
@@ -93,7 +93,7 @@
 	 */
 	const знімки = $derived(
 		знайдені.map((f) => ({
-			src: asset(`${FRIENDS_DIR}/${f.slug}.webp`),
+			src: staticAsset(`${FRIENDS_DIR}/${f.slug}.webp`),
 			alt: імя(f),
 			title: `${імя(f)} — ${f.role[lang]}`
 		}))
@@ -155,7 +155,7 @@
 							{#if вигляд.current === 'tiles'}
 								<div class="friend__shot">
 									<img
-										src={asset(`${FRIENDS_DIR}/${друг.slug}-480.webp`)}
+										src={staticAsset(`${FRIENDS_DIR}/${друг.slug}-480.webp`)}
 										width={друг.thumb.w}
 										height={друг.thumb.h}
 										alt={імя(друг)}
@@ -185,7 +185,7 @@
 								data-testid="galaxy-friends-open-btn-{друг.slug}"
 							>
 								<img
-									src={asset(`${FRIENDS_DIR}/${друг.slug}-480.webp`)}
+									src={staticAsset(`${FRIENDS_DIR}/${друг.slug}-480.webp`)}
 									width={друг.thumb.w}
 									height={друг.thumb.h}
 									alt={імя(друг)}

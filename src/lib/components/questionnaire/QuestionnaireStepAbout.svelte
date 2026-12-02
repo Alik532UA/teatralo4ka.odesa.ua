@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { FileText, FolderPlus, MessageSquareText } from 'lucide-svelte';
-	import { MAX_APPLICANT_NOTE_LENGTH, type SubmissionVariant } from '$lib/schemas/submissions';
+	import { MAX_APPLICANT_NOTE_LENGTH, type SubmissionVariant } from '#lib/schemas/submissions';
 
 	interface Props {
 		variant: SubmissionVariant;

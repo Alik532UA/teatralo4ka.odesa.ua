@@ -1,8 +1,8 @@
-import type { GraduateIndexEntry } from '$lib/data/graduates';
-import { getGraduateById } from '$lib/data/graduateLookup';
-import { getMasterById } from '$lib/data/masters';
-import { resolvePersonByRef, type PersonCategory } from '$lib/data/personLookup';
-import type { GraduateContact } from '$lib/schemas/graduateContacts';
+import type { GraduateIndexEntry } from '#lib/data/graduates';
+import { getGraduateById } from '#lib/data/graduateLookup';
+import { getMasterById } from '#lib/data/masters';
+import { resolvePersonByRef, type PersonCategory } from '#lib/data/personLookup';
+import type { GraduateContact } from '#lib/schemas/graduateContacts';
 import { graduateMasterIds } from './graduateGalaxy';
 
 export type ContactFilterMode = 'all' | 'phone' | 'telegram' | 'no-form' | 'unlinked';

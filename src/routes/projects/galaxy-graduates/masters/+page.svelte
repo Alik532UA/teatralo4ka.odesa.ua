@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { asset } from '$app/paths';
-	import { t, locale } from 'svelte-i18n';
-	import { localizedPath } from '$lib/i18n/routing';
-	import { EXPERTS, expertPath } from '$lib/data/experts';
-	import { INSTITUTIONS } from '$lib/data/institutions';
-	import { FESTIVALS } from '$lib/data/festivals';
-	import GroupPersonCard from '$lib/components/GroupPersonCard.svelte';
-	import GalaxyBreadcrumb from '$lib/components/galaxy/GalaxyBreadcrumb.svelte';
-	import GalaxyRegistry from '$lib/components/galaxy/GalaxyRegistry.svelte';
-	import type { GalaxyRow } from '$lib/components/galaxy/galaxyRow';
+		import { t, locale } from 'svelte-i18n';
+		import { staticAsset } from '#lib/utils/asset';
+	import { localizedPath } from '#lib/i18n/routing';
+	import { EXPERTS, expertPath } from '#lib/data/experts';
+	import { INSTITUTIONS } from '#lib/data/institutions';
+	import { FESTIVALS } from '#lib/data/festivals';
+	import GroupPersonCard from '#lib/components/GroupPersonCard.svelte';
+	import GalaxyBreadcrumb from '#lib/components/galaxy/GalaxyBreadcrumb.svelte';
+	import GalaxyRegistry from '#lib/components/galaxy/GalaxyRegistry.svelte';
+	import type { GalaxyRow } from '#lib/components/galaxy/galaxyRow';
 
 	/**
 	 * Перелік запрошених фахівців — шостий розділ галактики.
@@ -247,7 +247,7 @@
 			{@const фахівець = заАдресою.get(row.key)!}
 			<GroupPersonCard
 				name={isEn && фахівець.nameEn ? фахівець.nameEn : фахівець.name}
-				photo={фахівець.photo ? asset(фахівець.photo) : null}
+				photo={фахівець.photo ? staticAsset(фахівець.photo) : null}
 				subtitle={фахівець.city}
 				href={localizedPath(expertPath(фахівець.slug), currentLang)}
 				splitName

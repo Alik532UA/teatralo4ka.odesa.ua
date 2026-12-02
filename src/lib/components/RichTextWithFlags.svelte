@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { locale } from 'svelte-i18n';
 	import { asset } from '$app/paths';
-	import CountryFlag from '$lib/components/icons/CountryFlag.svelte';
-	import { parseContentWithFlags } from '$lib/utils/formatFlags';
-	import { safeUrl } from '$lib/utils/safeUrl';
-	import { withLocale } from '$lib/i18n/routing';
+	import CountryFlag from '#lib/components/icons/CountryFlag.svelte';
+	import { parseContentWithFlags } from '#lib/utils/formatFlags';
+	import { safeUrl } from '#lib/utils/safeUrl';
+	import { withLocale } from '#lib/i18n/routing';
 
 	interface Props {
 		text: string;
@@ -40,15 +40,15 @@
 	function getSocialIcon(network: string): string | null {
 		const lower = network.toLowerCase();
 		if (lower.includes('facebook') || lower === 'fb')
-			return asset('/social_media/social_media_facebook_se512.svg');
+			return asset('social_media/social_media_facebook_se512.svg');
 		if (lower.includes('instagram') || lower === 'ig')
-			return asset('/social_media/social_media_instagram_se512.svg');
+			return asset('social_media/social_media_instagram_se512.svg');
 		if (lower.includes('telegram') || lower === 'tg')
-			return asset('/social_media/social_media_telegram_se512.svg');
+			return asset('social_media/social_media_telegram_se512.svg');
 		if (lower.includes('youtube') || lower === 'yt')
-			return asset('/social_media/social_media_youtube_se512.svg');
+			return asset('social_media/social_media_youtube_se512.svg');
 		if (lower.includes('tiktok') || lower === 'tt')
-			return asset('/social_media/social_media_tiktok_se512.svg');
+			return asset('social_media/social_media_tiktok_se512.svg');
 		return null;
 	}
 </script>

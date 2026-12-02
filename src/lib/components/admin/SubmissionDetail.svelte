@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { CheckCircle2, Copy, ExternalLink, Trash2, XCircle } from 'lucide-svelte';
-	import SubmissionContactChips from '$lib/components/admin/SubmissionContactChips.svelte';
+	import SubmissionContactChips from '#lib/components/admin/SubmissionContactChips.svelte';
 	import {
 		SUBMISSION_DEPARTMENT_LABELS,
 		formatSubmissionAsProfileJson,
 		formatSubmissionAsText,
 		formatSubmissionDate
-	} from '$lib/services/submissions';
-	import { isSafeUrl } from '$lib/utils/safeUrl';
-	import type { GraduateSubmission, SubmissionStatus } from '$lib/schemas/submissions';
+	} from '#lib/services/submissions';
+	import { isSafeUrl } from '#lib/utils/safeUrl';
+	import type { GraduateSubmission, SubmissionStatus } from '#lib/schemas/submissions';
 
 	interface Props {
 		selected: GraduateSubmission;

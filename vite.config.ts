@@ -1,11 +1,12 @@
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 import { readFileSync } from 'node:fs';
+import kitConfig from './kit.config.js';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 
 export default defineConfig({
-	plugins: [sveltekit()],
+	plugins: [sveltekit(kitConfig)],
 
 	/**
 	 * Номер збірки — константою на етапі збірки, а не читанням файла в рантаймі.
@@ -23,29 +24,13 @@ export default defineConfig({
 	},
 
 	/**
-	 * Sourcemap для попередньо зібраних залежностей у dev — вимкнено.
+	 * Збірка Vite 8 на Rolldown / Oxc.
 	 *
-	 * `tiptap-markdown` публікує бандл, у sourcemap якого сім джерел записані
-	 * абсолютними адресами `https://raw.githubusercontent.com/fb55/entities/…`
-	 * з `sourcesContent: null`. DevTools іде за ними, CSP їх блокує — і на
-	 * кожному відкритті редактора в консолі сім червоних рядків. Постійний шум
-	 * такого штибу навчає не читати консоль, а тоді там губиться і справжня
-	 * помилка.
-	 *
-	 * Що втрачається: покрокове налагодження ВСЕРЕДИНІ node_modules у dev.
-	 * Sourcemap власного коду це не зачіпає — їх робить сам Vite при
-	 * трансформації, а не оптимізатор залежностей. Повертається одним рядком.
-	 *
-	 * На збірку не впливає: у продакшні мап немає взагалі.
+	 * Раніше тут стояв `optimizeDeps.esbuildOptions: { sourcemap: false }` для
+	 * `tiptap-markdown`, але у Vite 8 оптимізатор працює на Rolldown без esbuild.
 	 */
-	optimizeDeps: {
-		esbuildOptions: {
-			sourcemap: false
-		}
-	},
-
 	build: {
-		rollupOptions: {
+		rolldownOptions: {
 			output: {
 				manualChunks: (id) => {
 					/*
@@ -67,7 +52,7 @@ export default defineConfig({
 				},
 			},
 		},
-		minify: 'esbuild',
+		minify: 'oxc',
 		cssCodeSplit: true,
 		chunkSizeWarningLimit: 500,
 	},

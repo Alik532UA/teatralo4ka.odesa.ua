@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { onDestroy } from 'svelte';
 	import { Bug, Check, Copy, EyeOff, Trash2 } from 'lucide-svelte';
-	import { debugMode } from '$lib/services/debugMode.svelte';
-	import { errorLogger } from '$lib/services/errorLogger';
-	import { buildLogReport } from '$lib/services/errorReport';
-	import { showReportFallback } from '$lib/services/perfLog';
+	import { debugMode } from '#lib/services/debugMode.svelte';
+	import { errorLogger } from '#lib/services/errorLogger';
+	import { buildLogReport } from '#lib/services/errorReport';
+	import { showReportFallback } from '#lib/services/perfLog';
 	import ErrorLogModal from './ErrorLogModal.svelte';
 
 	/**

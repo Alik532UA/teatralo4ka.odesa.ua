@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { asset } from '$app/paths';
-	import { locale } from 'svelte-i18n';
+		import { locale } from 'svelte-i18n';
+		import { staticAsset } from '#lib/utils/asset';
 	import { Download } from 'lucide-svelte';
-	import { AVATAR_ASSETS } from '$lib/data/brandAssets';
+	import { AVATAR_ASSETS } from '#lib/data/brandAssets';
 
 	interface Props {
 		testIdPrefix?: string;
@@ -27,7 +27,7 @@
 			<div class="avatar-card">
 				<div class="avatar-preview">
 					<img
-						src={asset(av.previewUrl)}
+						src={staticAsset(av.previewUrl)}
 						alt={isEn ? av.nameEn : av.nameUk}
 						width="160"
 						height="160"
@@ -42,7 +42,7 @@
 
 					{#each av.downloads as dl (dl.file)}
 						<a
-							href={asset(dl.file)}
+							href={staticAsset(dl.file)}
 							download={dl.downloadName}
 							class="dl-btn dl-btn--png"
 							data-testid={`${testIdPrefix}-dl-${av.id}-btn`}

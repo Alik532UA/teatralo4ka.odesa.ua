@@ -1,10 +1,10 @@
 import { waitLocale, locale } from 'svelte-i18n';
-import '$lib/i18n';
-import { DEFAULT_LOCALE, localeFromPath, localeAlternates } from '$lib/i18n/routing';
-import { SITE_ORIGIN } from '$lib/config/site';
-import { isHiddenRoute } from '$lib/config/hiddenRoutes';
-import { isUnlistedMasterPath } from '$lib/config/mastersVisibility';
-import { isUnlistedGraduatePath } from '$lib/config/graduatesVisibility';
+import '#lib/i18n';
+import { DEFAULT_LOCALE, localeFromPath, localeAlternates } from '#lib/i18n/routing';
+import { SITE_ORIGIN } from '#lib/config/site';
+import { isHiddenRoute } from '#lib/config/hiddenRoutes';
+import { isUnlistedMasterPath } from '#lib/config/mastersVisibility';
+import { isUnlistedGraduatePath } from '#lib/config/graduatesVisibility';
 
 export const prerender = true;
 export const ssr = true;

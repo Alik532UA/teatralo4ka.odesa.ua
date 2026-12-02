@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { ChevronLeft, ChevronRight, X } from 'lucide-svelte';
 	import { t } from 'svelte-i18n';
-	import { focusTrap } from '$lib/utils/focusTrap';
-	import { galleryGestures } from '$lib/utils/galleryGestures';
+	import { focusTrap } from '#lib/utils/focusTrap';
+	import { galleryGestures } from '#lib/utils/galleryGestures';
 	import GalleryThumbRail from './GalleryThumbRail.svelte';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 
 	/**
 	 * Портал: переміщує елемент у `document.body`, щоб він вийшов з будь-якого

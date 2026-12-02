@@ -9,9 +9,9 @@ import {
 	theatresOfGraduate,
 	theatresOfMaster
 } from './theatres';
-import graduatesIndex from '$lib/data/graduates.index.json';
-import mastersIndex from '$lib/data/masters.index.json';
-import type { GraduateIndexEntry } from '$lib/data/graduates';
+import graduatesIndex from '#lib/data/graduates.index.json';
+import mastersIndex from '#lib/data/masters.index.json';
+import type { GraduateIndexEntry } from '#lib/data/graduates';
 
 /**
  * Цілісність реєстру театрів.

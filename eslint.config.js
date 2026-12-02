@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import svelte from 'eslint-plugin-svelte';
 import globals from 'globals';
 import ts from 'typescript-eslint';
-import svelteConfig from './svelte.config.js';
+import svelteConfig from './kit.config.js';
 
 /**
  * Правила зібрані за CODE-QUALITY-v9 § 6.4 та SVELTE-CORE-v9 § 6.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getGraduationYears, graduationCaption, type GraduateIndexEntry } from '$lib/data/graduates';
+import { getGraduationYears, graduationCaption, type GraduateIndexEntry } from '#lib/data/graduates';
 import { courseMasterCounts, filterGraduates, makeLanes } from './graduateGalaxy';
 
 /** Передбачуваний «випадок»: значення по колу, щоб перевіряти межі, а не везіння. */

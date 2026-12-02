@@ -38,7 +38,7 @@ export async function profileText(): Promise<ReadonlyMap<string, string>> {
 	if (кеш) return кеш;
 
 	try {
-		const відповідь = await fetch(asset('/search/profiles.json'));
+		const відповідь = await fetch(asset('search/profiles.json'));
 		if (!відповідь.ok) throw new Error(`HTTP ${відповідь.status}`);
 		const дані = (await відповідь.json()) as Record<string, string>;
 		кеш = new Map(Object.entries(дані));

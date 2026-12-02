@@ -6,8 +6,8 @@
 		getPersonByKey,
 		matchesPersonQuery,
 		type PersonEntry
-	} from '$lib/data/personLookup';
-	import { personRoleBadge } from '$lib/utils/personLabels';
+	} from '#lib/data/personLookup';
+	import { personRoleBadge } from '#lib/utils/personLabels';
 
 	type PickerTab = 'all' | 'graduate' | 'student' | 'master' | 'other';
 

@@ -1,5 +1,5 @@
-import { cleanGroupLabel, getGroupByTitleOrAbbr } from '$lib/data/groups';
-import type { GraduateSubmission, SubmissionDepartment } from '$lib/schemas/submissions';
+import { cleanGroupLabel, getGroupByTitleOrAbbr } from '#lib/data/groups';
+import type { GraduateSubmission, SubmissionDepartment } from '#lib/schemas/submissions';
 
 export const SUBMISSION_DEPARTMENT_LABELS: Record<SubmissionDepartment, string> = {
 	theatre: 'Театральне',

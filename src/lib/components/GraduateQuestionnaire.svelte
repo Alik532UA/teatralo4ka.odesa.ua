@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { onDestroy } from 'svelte';
 	import { cubicOut } from 'svelte/easing';
 	import { SvelteMap } from 'svelte/reactivity';
@@ -11,26 +11,26 @@
 	import QuestionnaireBottomNav from './questionnaire/QuestionnaireBottomNav.svelte';
 	import QuestionnaireStepper, { type StepNum } from './questionnaire/QuestionnaireStepper.svelte';
 	import QuestionnaireModeTabs, { type QuestionnaireMode } from './questionnaire/QuestionnaireModeTabs.svelte';
-	import { QuestionnaireForm } from '$lib/controllers/questionnaire.svelte';
-	import type { GraduateIndexEntry } from '$lib/data/graduates';
-	import type { SubmissionVariant } from '$lib/schemas/submissions';
-	import { storage } from '$lib/services/storage';
-	import { formatSubmissionAsText } from '$lib/services/submissions';
+	import { QuestionnaireForm } from '#lib/controllers/questionnaire.svelte';
+	import type { GraduateIndexEntry } from '#lib/data/graduates';
+	import type { SubmissionVariant } from '#lib/schemas/submissions';
+	import { storage } from '#lib/services/storage';
+	import { formatSubmissionAsText } from '#lib/services/submissions';
 	import {
 		filterPeopleForStep,
 		getAvailableYears,
 		getPeopleByVariant
-	} from '$lib/utils/questionnaireHelpers';
-	import { isDraftForPerson } from '$lib/utils/questionnairePrefill';
-	import { attachAdaptiveQuestionnaireFit, syncQuestionnaireFit } from '$lib/utils/adaptiveQuestionnaireFit';
-	import { attachMarqueePlaceholders } from '$lib/utils/marqueePlaceholder';
+	} from '#lib/utils/questionnaireHelpers';
+	import { isDraftForPerson } from '#lib/utils/questionnairePrefill';
+	import { attachAdaptiveQuestionnaireFit, syncQuestionnaireFit } from '#lib/utils/adaptiveQuestionnaireFit';
+	import { attachMarqueePlaceholders } from '#lib/utils/marqueePlaceholder';
 	import {
 		animateStepChildrenStagger,
 		prefersReducedMotion,
 		startAmbientSequence,
 		syncSplashIntroPrompt,
 		type AmbientStage
-	} from '$lib/utils/questionnaireAnimations';
+	} from '#lib/utils/questionnaireAnimations';
 
 	interface Props {
 		variant?: SubmissionVariant;

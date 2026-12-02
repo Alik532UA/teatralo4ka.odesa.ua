@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { InvitationStudent, PosviataSlotTime } from '$lib/data/posviataInvitations';
+	import type { InvitationStudent, PosviataSlotTime } from '#lib/data/posviataInvitations';
 	import PosviataInvitationCard from './PosviataInvitationCard.svelte';
 
 	interface Props {

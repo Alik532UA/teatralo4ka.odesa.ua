@@ -1,4 +1,4 @@
-import { STORAGE_PREFIX } from '$lib/config/storage';
+import { STORAGE_PREFIX } from '#lib/config/storage';
 import { session, storage } from './storage';
 
 /**

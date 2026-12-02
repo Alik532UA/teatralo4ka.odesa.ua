@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { GraduateIndexEntry } from '$lib/data/graduates';
-	import type { SubmissionVariant } from '$lib/schemas/submissions';
-	import type { QuestionnaireForm } from '$lib/controllers/questionnaire.svelte';
+	import type { GraduateIndexEntry } from '#lib/data/graduates';
+	import type { SubmissionVariant } from '#lib/schemas/submissions';
+	import type { QuestionnaireForm } from '#lib/controllers/questionnaire.svelte';
 	import type { StepNum } from './QuestionnaireStepper.svelte';
 	import QuestionnaireStepBasics from './QuestionnaireStepBasics.svelte';
 	import QuestionnaireStepContacts from './QuestionnaireStepContacts.svelte';

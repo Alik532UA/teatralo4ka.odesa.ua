@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { t, locale } from 'svelte-i18n';
-	import { localizedPath } from '$lib/i18n/routing';
-	import { festivalPath, showsCountryName, type Festival } from '$lib/data/festivals';
-	import GraduateAvatarRow from '$lib/components/GraduateAvatarRow.svelte';
-	import CountryFlag from '$lib/components/icons/CountryFlag.svelte';
+	import { localizedPath } from '#lib/i18n/routing';
+	import { festivalPath, showsCountryName, type Festival } from '#lib/data/festivals';
+	import GraduateAvatarRow from '#lib/components/GraduateAvatarRow.svelte';
+	import CountryFlag from '#lib/components/icons/CountryFlag.svelte';
 
 	interface Props {
 		/**

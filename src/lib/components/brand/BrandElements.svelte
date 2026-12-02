@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { asset } from '$app/paths';
-	import { locale } from 'svelte-i18n';
+		import { locale } from 'svelte-i18n';
+		import { staticAsset } from '#lib/utils/asset';
 	import { Download } from 'lucide-svelte';
-	import { SEPARATE_ELEMENTS } from '$lib/data/brandAssets';
+	import { SEPARATE_ELEMENTS } from '#lib/data/brandAssets';
 
 	interface Props {
 		testIdPrefix?: string;
@@ -31,7 +31,7 @@
 			<div class="element-card" data-testid={`${testIdPrefix}-item-${elem.id}`}>
 				<div class="element-preview">
 					<img
-						src={asset(elem.previewUrl)}
+						src={staticAsset(elem.previewUrl)}
 						alt={isEn ? elem.nameEn : elem.nameUk}
 						width="160"
 						height="80"
@@ -46,7 +46,7 @@
 					<div class="dl-buttons-row">
 						{#each elem.downloads as dl (dl.file)}
 							<a
-								href={asset(dl.file)}
+								href={staticAsset(dl.file)}
 								download={dl.downloadName}
 								class="dl-btn"
 								class:dl-btn--svg={dl.format === 'SVG'}
@@ -73,7 +73,7 @@
 		<div class="url-card" data-testid={`${testIdPrefix}-item-${urlElement.id}`}>
 			<div class="url-preview">
 				<img
-					src={asset(urlElement.previewUrl)}
+					src={staticAsset(urlElement.previewUrl)}
 					alt={isEn ? urlElement.nameEn : urlElement.nameUk}
 					width="440"
 					height="80"
@@ -96,7 +96,7 @@
 				<div class="dl-buttons-row">
 					{#each urlElement.downloads as dl (dl.file)}
 						<a
-							href={asset(dl.file)}
+							href={staticAsset(dl.file)}
 							download={dl.downloadName}
 							class="dl-btn"
 							class:dl-btn--svg={dl.format === 'SVG'}

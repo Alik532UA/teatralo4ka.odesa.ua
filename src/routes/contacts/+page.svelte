@@ -1,5 +1,5 @@
 <script lang="ts">
-	import StaticPage from '$lib/components/StaticPage.svelte';
+	import StaticPage from '#lib/components/StaticPage.svelte';
 
 	let { data } = $props();
 </script>

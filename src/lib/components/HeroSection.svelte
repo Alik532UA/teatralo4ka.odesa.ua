@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { t } from "svelte-i18n";
-	import { asset } from '$app/paths';
-	import { onMount } from "svelte";
+	import { staticAsset } from '#lib/utils/asset';
+		import { onMount } from "svelte";
 	import { MapPinned, Phone, Mail } from "lucide-svelte";
-	import { ui } from "$lib/controllers/ui.svelte";
-	import { standMode } from "$lib/services/standMode.svelte";
-	import { HERO_PHOTOS, HERO_SIZES, heroSrcset } from '$lib/config/heroPhotos';
-	import { imageSize, type LocalImage } from "$lib/config/localImages";
-	import PhotoLightbox, { type LightboxImage } from "$lib/components/PhotoLightbox.svelte";
-	import { activateOnKey } from "$lib/utils/activateOnKey";
+	import { ui } from "#lib/controllers/ui.svelte";
+	import { standMode } from "#lib/services/standMode.svelte";
+	import { HERO_PHOTOS, HERO_SIZES, heroSrcset } from '#lib/config/heroPhotos';
+	import { imageSize, type LocalImage } from "#lib/config/localImages";
+	import PhotoLightbox, { type LightboxImage } from "#lib/components/PhotoLightbox.svelte";
+	import { activateOnKey } from "#lib/utils/activateOnKey";
 
 	/**
 	 * Перелік знімків живе в `config/heroPhotos` — там і причини: чому два
@@ -35,7 +35,7 @@
 
 	const lightboxImages = $derived<LightboxImage[]>(
 		heroPhotos.map((photo) => ({
-			src: asset(photo.full),
+			src: staticAsset(photo.full),
 			alt: $t('hero.title'),
 			title: $t('hero.title')
 		}))
@@ -64,7 +64,7 @@
 			{#each socialIcons as icon (icon.id)}
 				{@const size = imageSize(icon.file)}
 				<a href={$t(icon.href)} target="_blank" rel="noopener noreferrer" class="hero__social-btn" aria-label={icon.label} onclick={icon.id === 'tg' ? (e) => standMode.handleContactClick(e) : undefined} data-testid="hero-social-{icon.id}-btn">
-					<img src={asset(icon.file)} alt={icon.alt} width={size.width} height={size.height} />
+					<img src={staticAsset(icon.file)} alt={icon.alt} width={size.width} height={size.height} />
 				</a>
 			{/each}
 		</div>
@@ -100,7 +100,7 @@
 				{#each heroPhotos as photo, i (photo.thumb)}
 					{@const size = imageSize(photo.thumb)}
 					<img
-						src={asset(photo.thumb)}
+						src={staticAsset(photo.thumb)}
 						srcset={heroSrcset(photo.srcset)}
 						sizes={HERO_SIZES}
 						alt=""

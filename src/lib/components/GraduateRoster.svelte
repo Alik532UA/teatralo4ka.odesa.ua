@@ -2,23 +2,23 @@
 	import { t, locale } from "svelte-i18n";
 	import { untrack } from "svelte";
 	import { X, Plus, Eraser, SlidersHorizontal } from "lucide-svelte";
-	import { focusTrap } from "$lib/utils/focusTrap";
+	import { focusTrap } from "#lib/utils/focusTrap";
 	import {
 		GRADUATION_YEARS,
 		type Department,
 		type GraduateIndexEntry,
-	} from "$lib/data/graduates";
-	import { courseMasterCounts, filterGraduates } from "$lib/utils/graduateGalaxy";
+	} from "#lib/data/graduates";
+	import { courseMasterCounts, filterGraduates } from "#lib/utils/graduateGalaxy";
 	import {
 		centeredScrollTop, effectiveRosterYear, fitZoom, formatGraduateNoun, layoutRoster, sortRoster, type Cell,
-	} from "$lib/utils/graduateRoster";
+	} from "#lib/utils/graduateRoster";
 	import GraduateRosterHead from "./GraduateRosterHead.svelte";
 	import GraduateRosterRow from "./GraduateRosterRow.svelte";
 	import GraduateRosterYears from "./GraduateRosterYears.svelte";
 	import GraduateRosterFilters from "./GraduateRosterFilters.svelte";
 	import GraduateRosterEmpty from "./GraduateRosterEmpty.svelte";
-	import { customScroll } from "$lib/utils/customScroll";
-	import { overlayFade, overlayPop } from "$lib/utils/overlayTransition";
+	import { customScroll } from "#lib/utils/customScroll";
+	import { overlayFade, overlayPop } from "#lib/utils/overlayTransition";
 
 	interface Props {
 		graduates: readonly GraduateIndexEntry[];

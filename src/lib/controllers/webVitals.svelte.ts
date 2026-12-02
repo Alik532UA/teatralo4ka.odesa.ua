@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 /**
  * Core Web Vitals collection (OBSERVABILITY-v9 § 2.1).

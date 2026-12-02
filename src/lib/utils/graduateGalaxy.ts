@@ -1,5 +1,5 @@
-import { getGraduationYears, type Department, type GraduateIndexEntry } from '$lib/data/graduates';
-import { matchesQuery } from '$lib/utils/searchQuery';
+import { getGraduationYears, type Department, type GraduateIndexEntry } from '#lib/data/graduates';
+import { matchesQuery } from '#lib/utils/searchQuery';
 
 /**
  * Чиста логіка галактики випускників: розкладка доріжок і фільтр переліку.

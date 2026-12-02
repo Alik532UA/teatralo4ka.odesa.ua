@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
-	import { graduatePhoto, graduatePhotoSrcset, type GraduateIndexEntry } from '$lib/data/graduates';
-	import DepartmentIcon from '$lib/components/icons/DepartmentIcon.svelte';
+	import { graduatePhoto, graduatePhotoSrcset, type GraduateIndexEntry } from '#lib/data/graduates';
+	import DepartmentIcon from '#lib/components/icons/DepartmentIcon.svelte';
 
 	interface Props {
 		graduate: GraduateIndexEntry;

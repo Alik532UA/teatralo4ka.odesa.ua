@@ -15,8 +15,8 @@
 	} from "lucide-svelte";
 	import PlanetFace from "./PlanetFace.svelte";
 	import PlanetSphere from "./PlanetSphere.svelte";
-	import { matchesQuery } from "$lib/utils/searchQuery";
-	import type { GraduateIndexEntry, Department } from "$lib/data/graduates";
+	import { matchesQuery } from "#lib/utils/searchQuery";
+	import type { GraduateIndexEntry, Department } from "#lib/data/graduates";
 
 	/**
 	 * ПЛАНЕТА Й ПЕРЕЛІК — куля з обличчями ліворуч, імена праворуч.

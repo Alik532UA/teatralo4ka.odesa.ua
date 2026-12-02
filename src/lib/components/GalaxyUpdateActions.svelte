@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { localizedPath, type Locale } from '$lib/i18n/routing';
+	import { localizedPath, type Locale } from '#lib/i18n/routing';
 	import type { ResolvedPathname } from '$app/types';
 	import ContactAskButton from './ContactAskButton.svelte';
 

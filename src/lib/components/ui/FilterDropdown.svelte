@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { ChevronDown } from 'lucide-svelte';
-	import { containingBlockOffset, placePanel } from '$lib/utils/dropdownPlace';
+	import { containingBlockOffset, placePanel } from '#lib/utils/dropdownPlace';
 
 	/**
 	 * Каркас випадайного списку фільтра: кнопка, підкладка й панель.

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
 	import { ChevronLeft, ChevronRight, Play, Pause } from 'lucide-svelte';
-	import { withLocale, type Locale } from '$lib/i18n/routing';
-	import { codeNewsCards } from '$lib/config/codeNews';
+	import { withLocale, type Locale } from '#lib/i18n/routing';
+	import { codeNewsCards } from '#lib/config/codeNews';
 
 	interface Props {
 		lang: Locale;

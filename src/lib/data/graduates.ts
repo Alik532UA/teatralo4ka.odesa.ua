@@ -1,9 +1,9 @@
 import indexData from './graduates.index.json';
-import { asset } from '$app/paths';
-import type { Pathname, ResolvedPathname } from '$app/types';
-import { localizedPath, type Locale } from '$lib/i18n/routing';
-import type { Visibility } from '$lib/config/visibility';
-import { isGraduateLinked, isGraduateListed } from '$lib/config/graduatesVisibility';
+import { staticAsset } from '#lib/utils/asset';
+import type { ResolvedPathname } from '$app/types';
+import { localizedPath, type Locale, type Pathname } from '#lib/i18n/routing';
+import type { Visibility } from '#lib/config/visibility';
+import { isGraduateLinked, isGraduateListed } from '#lib/config/graduatesVisibility';
 
 /**
  * Випускники «Галактики» — дані в репозиторії, не у Firestore.
@@ -498,7 +498,7 @@ export function completeProfile(raw: Partial<GraduateProfile>): GraduateProfile 
  * трьох виходило `undefined.json`.
  */
 export function graduateProfileJson(address: string): string {
-	return asset(`/graduates/profiles/${address}.json`);
+	return staticAsset(`graduates/profiles/${address}.json`);
 }
 
 /**
@@ -730,7 +730,7 @@ export const PHOTO_SIZES = [96, 192, 480] as const;
 
 /** Адреса портрета потрібного розміру. */
 export function graduatePhoto(slug: string, size: (typeof PHOTO_SIZES)[number]): string {
-	return asset(`/graduates/${slug}-${size}.webp`);
+	return staticAsset(`graduates/${slug}-${size}.webp`);
 }
 
 /** `srcset` на всі наявні розміри — браузер обирає під щільність екрана сам. */
@@ -740,7 +740,7 @@ export function graduatePhotoSrcset(slug: string): string {
 
 /** Адреса додаткового портрета (index ≥ 2). */
 export function graduateExtraPhoto(slug: string, index: number, size: (typeof PHOTO_SIZES)[number]): string {
-	return asset(`/graduates/${slug}-${index}-${size}.webp`);
+	return staticAsset(`graduates/${slug}-${index}-${size}.webp`);
 }
 
 /** `srcset` для додаткового портрета. */

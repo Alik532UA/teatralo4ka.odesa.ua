@@ -7,20 +7,20 @@
 	import { asset } from '$app/paths';
 	import { t, locale } from "svelte-i18n";
 	import { Phone, X } from "lucide-svelte";
-	import { focusTrap } from '$lib/utils/focusTrap';
-	import { ui } from "$lib/controllers/ui.svelte";
-	import { standMode } from "$lib/services/standMode.svelte";
-	import { siblingUrl } from "$lib/siblings";
-	import { browser } from '$app/environment';
+	import { focusTrap } from '#lib/utils/focusTrap';
+	import { ui } from "#lib/controllers/ui.svelte";
+	import { standMode } from "#lib/services/standMode.svelte";
+	import { siblingUrl } from "#lib/siblings";
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
-	import { replaceState, afterNavigate } from '$app/navigation';
+	import { goto, afterNavigate } from '$app/navigation';
 	import { onMount, untrack } from 'svelte';
 
 	let isPianoOpen = $state(false);
 
 	function syncPianoUrl(open: boolean) {
 		if (!browser) return;
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		const current = url.searchParams.get("piano");
 		const target = open ? "open" : null;
 		if (current !== target) {
@@ -29,7 +29,7 @@
 			} else {
 				url.searchParams.delete("piano");
 			}
-			replaceState(url.pathname + url.search + url.hash, {});
+			goto(url.pathname + url.search + url.hash, { state: {}, shallow: true, replace: true });
 		}
 	}
 
@@ -154,7 +154,7 @@
 					rel="noopener noreferrer"
 					data-testid="footer-facebook-link"
 				>
-					<img src={asset('/social_media/social_media_facebook_se512.svg')} alt="Facebook" width="24" height="24" />
+					<img src={asset('social_media/social_media_facebook_se512.svg')} alt="Facebook" width="24" height="24" />
 				</a>
 				<a
 					href={$t("footer.instagram")}
@@ -164,7 +164,7 @@
 					rel="noopener noreferrer"
 					data-testid="footer-instagram-link"
 				>
-					<img src={asset('/social_media/social_media_instagram_se512.svg')} alt="Instagram" width="24" height="24" />
+					<img src={asset('social_media/social_media_instagram_se512.svg')} alt="Instagram" width="24" height="24" />
 				</a>
 				{#if $t('footer.telegram')}
 					   <a
@@ -176,7 +176,7 @@
 						   onclick={(e) => standMode.handleContactClick(e)}
 						   data-testid="footer-telegram-link"
 					   >
-						   <img src={asset('/social_media/social_media_telegram_se512.svg')} alt="Telegram" width="24" height="24" />
+						   <img src={asset('social_media/social_media_telegram_se512.svg')} alt="Telegram" width="24" height="24" />
 					   </a>
 				{/if}
 				{#if $t('footer.youtube')}
@@ -188,7 +188,7 @@
 						   rel="noopener noreferrer"
 						   data-testid="footer-youtube-link"
 					   >
-						   <img src={asset('/social_media/social_media_youtube_se512.svg')} alt="YouTube" width="24" height="24" />
+						   <img src={asset('social_media/social_media_youtube_se512.svg')} alt="YouTube" width="24" height="24" />
 					   </a>
 				{/if}
 				{#if $t('footer.tiktok')}
@@ -200,7 +200,7 @@
 						   rel="noopener noreferrer"
 						   data-testid="footer-tiktok-link"
 					   >
-						   <img src={asset('/social_media/social_media_tiktok_se512.svg')} alt="TikTok" width="24" height="24" />
+						   <img src={asset('social_media/social_media_tiktok_se512.svg')} alt="TikTok" width="24" height="24" />
 					   </a>
 				{/if}
 			</div>

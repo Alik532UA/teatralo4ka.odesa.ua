@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
 	import { resolve } from '$app/paths';
-	import ContentWidget from '$lib/components/ContentWidget.svelte';
-	import type { ContentCardItem } from '$lib/components/ContentCard.svelte';
-	import type { ContentWidgetConfig } from '$lib/components/ContentWidget.svelte';
-	import { projectsToContentConfig, DEFAULT_PROJECTS_WIDGET_HOME, type ProjectsWidgetConfig } from '$lib/services/settings';
+	import ContentWidget from '#lib/components/ContentWidget.svelte';
+	import type { ContentCardItem } from '#lib/components/ContentCard.svelte';
+	import type { ContentWidgetConfig } from '#lib/components/ContentWidget.svelte';
+	import { projectsToContentConfig, DEFAULT_PROJECTS_WIDGET_HOME, type ProjectsWidgetConfig } from '#lib/services/settings';
 
 	interface Props {
 		items?: ContentCardItem[];

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { asset } from '$app/paths';
-	import { ADMIN_CONTACTS } from '$lib/config/contacts';
+		import { ADMIN_CONTACTS } from '#lib/config/contacts';
+		import { staticAsset } from '#lib/utils/asset';
 
 	export type QuestionnaireMode = 'step' | 'full' | 'text';
 
@@ -47,7 +47,7 @@
 	>
 		<span class="gq__tab-icons" aria-hidden="true">
 			{#each ADMIN_CONTACTS.slice(0, 3) as mc (mc.name)}
-				<img src={asset(`/social_media/${mc.icon}`)} alt="" width="15" height="15" />
+				<img src={staticAsset(`social_media/${mc.icon}`)} alt="" width="15" height="15" />
 			{/each}
 		</span>
 		<span>У месенджер</span>

@@ -8,7 +8,7 @@
 		List,
 		LayoutGrid
 	} from 'lucide-svelte';
-	import { localizedPath } from '$lib/i18n/routing';
+	import { localizedPath } from '#lib/i18n/routing';
 	import {
 		FESTIVALS,
 		type Festival,
@@ -16,18 +16,18 @@
 		latestYear,
 		matchesFestivalQuery,
 		showsCountryName
-	} from '$lib/data/festivals';
-	import GalaxyAddCard from '$lib/components/galaxy/GalaxyAddCard.svelte';
-	import CountryFlag from '$lib/components/icons/CountryFlag.svelte';
-	import GraduateAvatarRow from '$lib/components/GraduateAvatarRow.svelte';
-	import { type ViewOption } from '$lib/components/adults/MasterViewToggle.svelte';
-	import GalaxyRows from '$lib/components/galaxy/GalaxyRows.svelte';
-	import GraduateCardOnPage from '$lib/components/GraduateCardOnPage.svelte';
-	import type { GalaxyRow } from '$lib/components/galaxy/galaxyRow';
-	import { festivalRow } from '$lib/components/galaxy/festivalRow';
-	import { createGalaxyView } from '$lib/services/galaxyViewMode.svelte';
-	import GalaxyBreadcrumb from '$lib/components/galaxy/GalaxyBreadcrumb.svelte';
-	import GalaxyRegistryHeader from '$lib/components/galaxy/GalaxyRegistryHeader.svelte';
+	} from '#lib/data/festivals';
+	import GalaxyAddCard from '#lib/components/galaxy/GalaxyAddCard.svelte';
+	import CountryFlag from '#lib/components/icons/CountryFlag.svelte';
+	import GraduateAvatarRow from '#lib/components/GraduateAvatarRow.svelte';
+	import { type ViewOption } from '#lib/components/adults/MasterViewToggle.svelte';
+	import GalaxyRows from '#lib/components/galaxy/GalaxyRows.svelte';
+	import GraduateCardOnPage from '#lib/components/GraduateCardOnPage.svelte';
+	import type { GalaxyRow } from '#lib/components/galaxy/galaxyRow';
+	import { festivalRow } from '#lib/components/galaxy/festivalRow';
+	import { createGalaxyView } from '#lib/services/galaxyViewMode.svelte';
+	import GalaxyBreadcrumb from '#lib/components/galaxy/GalaxyBreadcrumb.svelte';
+	import GalaxyRegistryHeader from '#lib/components/galaxy/GalaxyRegistryHeader.svelte';
 
 	const isEn = $derived($locale === 'en');
 	const currentLang = $derived<'uk' | 'en'>(isEn ? 'en' : 'uk');

@@ -1,14 +1,14 @@
-import { firestore } from '$lib/firebase/lazy';
-import { ADMIN_CONTACTS_PAGE_SIZE } from '$lib/firebase/queryLimits';
-import { normalizeGraduateContact, type GraduateContact } from '$lib/schemas/graduateContacts';
-import { errorLogger } from '$lib/services/errorLogger';
-import { rethrowFriendly } from '$lib/services/firebaseErrors';
+import { firestore } from '#lib/firebase/lazy';
+import { ADMIN_CONTACTS_PAGE_SIZE } from '#lib/firebase/queryLimits';
+import { normalizeGraduateContact, type GraduateContact } from '#lib/schemas/graduateContacts';
+import { errorLogger } from '#lib/services/errorLogger';
+import { rethrowFriendly } from '#lib/services/firebaseErrors';
 import {
 	buildContactDocId,
 	mergeContactInputs,
 	prepareValidatedContact,
 	type SaveGraduateContactInput
-} from '$lib/utils/graduateContactMerge';
+} from '#lib/utils/graduateContactMerge';
 
 const PROJECT_ID = import.meta.env.VITE_PROJECT_ID || 'teatralo4ka';
 const BATCH_WRITE_LIMIT = 400;

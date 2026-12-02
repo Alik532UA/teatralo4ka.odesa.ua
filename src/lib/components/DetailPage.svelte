@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { getDisplayDate, type Article } from '$lib/services/articles';
+	import { getDisplayDate, type Article } from '#lib/services/articles';
 	import { onMount } from 'svelte';
-	import { renderContent, getContentExcerpt } from '$lib/utils/renderContent';
+	import { renderContent, getContentExcerpt } from '#lib/utils/renderContent';
 		import { locale, t } from 'svelte-i18n';
-	import { seo } from '$lib/services/seo.svelte';
-	import { getCategoryLabel } from '$lib/config/categories';
-	import ArticleView from '$lib/components/ArticleView.svelte';
-	import { legacyMedia } from '$lib/utils/articleMedia';
+	import { seo } from '#lib/services/seo.svelte';
+	import { getCategoryLabel } from '#lib/config/categories';
+	import ArticleView from '#lib/components/ArticleView.svelte';
+	import { legacyMedia } from '#lib/utils/articleMedia';
 	import { page } from '$app/state';
 
 	interface Props {

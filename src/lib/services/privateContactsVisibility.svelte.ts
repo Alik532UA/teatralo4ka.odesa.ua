@@ -1,4 +1,4 @@
-import { storage } from '$lib/services/storage';
+import { storage } from '#lib/services/storage';
 
 const VISIBILITY_STORAGE_KEY = 'admin_show_graduate_contacts';
 const ACCESS_HINT_STORAGE_KEY = 'admin_contacts_hint';

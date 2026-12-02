@@ -1,5 +1,5 @@
 <script lang="ts">
-	import rawSkoromovky from '$lib/data/stage-speech/skoromovky.data.json';
+	import rawSkoromovky from '#lib/data/stage-speech/skoromovky.data.json';
 	import { Search, Shuffle, Check, Copy, Sparkles } from 'lucide-svelte';
 
 	interface Skoromovka {

@@ -1,21 +1,21 @@
-import { asset } from '$app/paths';
+import { staticAsset } from '#lib/utils/asset';
 import {
 	LINKED_GRADUATES,
 	getGraduationYears,
 	graduateAddress,
 	graduatePhoto,
 	graduateProfilePath
-} from '$lib/data/graduates';
-import { PLAYS, playPath } from '$lib/data/plays';
-import { GROUPS, groupProfilePath } from '$lib/data/groups';
-import { FESTIVALS, festivalPath } from '$lib/data/festivals';
-import { INSTITUTIONS, institutionPath } from '$lib/data/institutions';
-import { THEATRES, theatrePath } from '$lib/data/theatres';
-import { MASTERS, masterProfilePath } from '$lib/data/masters';
-import { EXPERTS, expertPath } from '$lib/data/experts';
-import { FRIENDS, FRIENDS_DIR } from '$lib/data/friends';
-import { isMasterListed } from '$lib/config/mastersVisibility';
-import type { SearchEntry } from '$lib/utils/siteSearch';
+} from '#lib/data/graduates';
+import { PLAYS, playPath } from '#lib/data/plays';
+import { GROUPS, groupProfilePath } from '#lib/data/groups';
+import { FESTIVALS, festivalPath } from '#lib/data/festivals';
+import { INSTITUTIONS, institutionPath } from '#lib/data/institutions';
+import { THEATRES, theatrePath } from '#lib/data/theatres';
+import { MASTERS, masterProfilePath } from '#lib/data/masters';
+import { EXPERTS, expertPath } from '#lib/data/experts';
+import { FRIENDS, FRIENDS_DIR } from '#lib/data/friends';
+import { isMasterListed } from '#lib/config/mastersVisibility';
+import type { SearchEntry } from '#lib/utils/siteSearch';
 
 /**
  * Галактика в пошуку по сайту: люди, вистави, курси, фестивалі, заклади, театри.
@@ -140,7 +140,7 @@ export function galaxyEntries(
 			href: `${playPath(p.id)}/`,
 			kind: 'play',
 			subtitle: [p.year, p.theatreGroup || p.theatreGroupAlt].filter(Boolean).join(' · ') || undefined,
-			avatar: p.photos?.[0] ? asset(p.photos[0]) : undefined,
+			avatar: p.photos?.[0] ? staticAsset(p.photos[0]) : undefined,
 			/* Автор і курс тут не прикраса: виставу шукають і за п'єсою, і за
 			   курсом, який її грав. */
 			text: [p.year, p.author, p.theatreGroup, p.theatreGroupAlt].filter(Boolean).join(' ')
@@ -155,7 +155,7 @@ export function galaxyEntries(
 			href: `${groupProfilePath(g.slug)}/`,
 			kind: 'group',
 			subtitle: [g.abbr, роки].filter(Boolean).join(' · ') || undefined,
-			avatar: g.photos?.[0] ? asset(g.photos[0]) : undefined,
+			avatar: g.photos?.[0] ? staticAsset(g.photos[0]) : undefined,
 			text: [g.nameEn, g.abbr, ...(g.graduationYears ?? [])].filter(Boolean).join(' ')
 		});
 	}
@@ -220,7 +220,7 @@ export function galaxyEntries(
 			href: `${masterProfilePath(m.slug)}/`,
 			kind: 'master',
 			subtitle: [m.roleTitle, предмети].filter(Boolean).join(' · ') || undefined,
-			avatar: m.photo ? asset(m.photo) : undefined,
+			avatar: m.photo ? staticAsset(m.photo) : undefined,
 			text: [m.fullName, m.displayNameEn, m.fullNameEn, m.roleTitle, ...(m.subjects ?? [])]
 				.filter(Boolean)
 				.join(' ')
@@ -247,7 +247,7 @@ export function galaxyEntries(
 			href: `${expertPath(e.slug)}/`,
 			kind: 'expert',
 			subtitle: [e.city, titles[0] || friend?.role.uk].filter(Boolean).join(' · ') || undefined,
-			avatar: e.photo ? asset(e.photo) : undefined,
+			avatar: e.photo ? staticAsset(e.photo) : undefined,
 			text: [e.nameEn, e.city, ...titles, ...fests, ...friendText].filter(Boolean).join(' ')
 		});
 	}
@@ -265,7 +265,7 @@ export function galaxyEntries(
 			href: '/projects/galaxy-graduates/friends/',
 			kind: 'friend',
 			subtitle: f.role.uk,
-			avatar: asset(`${FRIENDS_DIR}/${f.slug}-480.webp`),
+			avatar: staticAsset(`${FRIENDS_DIR}/${f.slug}-480.webp`),
 			text: [f.nameEn, f.role.uk, f.role.en, 'зіркові друзі', 'друг школи'].filter(Boolean).join(' ')
 		});
 	}

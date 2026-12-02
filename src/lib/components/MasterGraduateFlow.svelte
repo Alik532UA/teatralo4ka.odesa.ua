@@ -2,21 +2,21 @@
 	import { onMount } from 'svelte';
 	import { Spring } from 'svelte/motion';
 	import { MediaQuery } from 'svelte/reactivity';
-	import { hideWhenScrolledDeep } from '$lib/utils/hideWhenScrolledDeep.svelte';
+	import { hideWhenScrolledDeep } from '#lib/utils/hideWhenScrolledDeep.svelte';
 	import { goto } from '$app/navigation';
 	import { locale, t } from 'svelte-i18n';
 	import { page } from '$app/state';
-	import { localeFromPath } from '$lib/i18n/routing';
-	import type { GraduateIndexEntry } from '$lib/data/graduates';
-	import { masterProfilePath, type MasterStudentEntry } from '$lib/data/masters';
-	import GraduateStar from '$lib/components/GraduateStar.svelte';
-	import GraduateCard from '$lib/components/GraduateCard.svelte';
-	import DualRoleChooser from '$lib/components/DualRoleChooser.svelte';
+	import { localeFromPath } from '#lib/i18n/routing';
+	import type { GraduateIndexEntry } from '#lib/data/graduates';
+	import { masterProfilePath, type MasterStudentEntry } from '#lib/data/masters';
+	import GraduateStar from '#lib/components/GraduateStar.svelte';
+	import GraduateCard from '#lib/components/GraduateCard.svelte';
+	import DualRoleChooser from '#lib/components/DualRoleChooser.svelte';
 	import {
 		closeGraduateModal,
 		graduateFromPageState,
 		openGraduateModal
-	} from '$lib/services/graduateModal.svelte';
+	} from '#lib/services/graduateModal.svelte';
 
 	interface Props {
 		graduates?: GraduateIndexEntry[];

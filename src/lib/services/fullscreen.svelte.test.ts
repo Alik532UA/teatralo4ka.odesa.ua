@@ -35,7 +35,7 @@ import { fullscreen } from './fullscreen.svelte';
  * Один випадок — «без браузера» в кінці файлу — вертає `false` через
  * `vi.doMock` і власний імпорт, тобто перевіряє протилежне тим самим способом.
  */
-vi.mock('$app/environment', () => ({ browser: true, dev: false, building: false }));
+vi.mock('$app/env', () => ({ browser: true, dev: false, building: false }));
 
 /** Той самий атрибут, що в `styles/global.css`. Модуль його не експортує. */
 const FAKE = 'data-fake-fullscreen';
@@ -58,7 +58,7 @@ afterEach(() => {
 	patched.length = 0;
 	document.documentElement.removeAttribute(FAKE);
 	fullscreen.active = false;
-	vi.doUnmock('$app/environment');
+	vi.doUnmock('$app/env');
 	vi.resetModules();
 });
 
@@ -235,7 +235,7 @@ describe('fullscreen', () => {
 	describe('без браузера', () => {
 		it('toggle() і watch() нічого не роблять і не кидають', async () => {
 			vi.resetModules();
-			vi.doMock('$app/environment', () => ({ browser: false, dev: false }));
+			vi.doMock('$app/env', () => ({ browser: false, dev: false }));
 			const { fullscreen: ssr } = await import('./fullscreen.svelte');
 
 			expect(() => ssr.toggle()).not.toThrow();

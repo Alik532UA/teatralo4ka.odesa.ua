@@ -1,9 +1,18 @@
 <script lang="ts">
-	import { ui } from '$lib/controllers/ui.svelte';
-	import { scrollbar } from '$lib/controllers/scrollbar.svelte';
-	import { SCROLLBAR_MODES } from '$lib/config/scrollbarModes';
-	import { BACKGROUND_OPTIONS, type BackgroundType } from '$lib/config/backgroundOptions';
+	import { ui } from '#lib/controllers/ui.svelte';
+	import { scrollbar } from '#lib/controllers/scrollbar.svelte';
+	import { SCROLLBAR_MODES } from '#lib/config/scrollbarModes';
+	import { BACKGROUND_OPTIONS, type BackgroundType } from '#lib/config/backgroundOptions';
 	import { t } from 'svelte-i18n';
+
+	interface Props {
+		isOpen: boolean;
+		testId?: string;
+		showBackground?: boolean;
+		showBlur?: boolean;
+		showScrollbar?: boolean;
+		mobile?: boolean;
+	}
 
 	let { 
 		isOpen = false, 
@@ -12,14 +21,7 @@
 		showBlur = true,
 		showScrollbar = true,
 		mobile = false
-	} = $props<{ 
-		isOpen: boolean; 
-		testId?: string; 
-		showBackground?: boolean; 
-		showBlur?: boolean;
-		showScrollbar?: boolean;
-		mobile?: boolean;
-	}>();
+	}: Props = $props();
 
 	/**
 	 * «Немає» — це нульовий тип І вимкнений фон; будь-який інший — увімкнений.

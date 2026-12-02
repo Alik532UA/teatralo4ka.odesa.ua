@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { locale, t } from 'svelte-i18n';
 	import { Newspaper } from 'lucide-svelte';
-	import { localizedPath } from '$lib/i18n/routing';
-	import type { FestivalNewsItem } from '$lib/data/newsBacklinks';
+	import { localizedPath } from '#lib/i18n/routing';
+	import type { FestivalNewsItem } from '#lib/data/newsBacklinks';
 
 	/**
 	 * Новини, у яких згадали цього працівника.

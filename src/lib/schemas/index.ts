@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isSafeUrl } from '$lib/utils/safeUrl';
+import { isSafeUrl } from '#lib/utils/safeUrl';
 
 export { NewsItemSchema, type NewsItem, validateNews } from './news';
 export {

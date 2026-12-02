@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { ARTICLE_CATEGORIES, getCategoryLabel } from '$lib/config/categories';
-	import InputTools from '$lib/components/ui/InputTools.svelte';
-	import { CATEGORY_CUSTOM, CATEGORY_NONE } from '$lib/utils/articleForm';
+	import { ARTICLE_CATEGORIES, getCategoryLabel } from '#lib/config/categories';
+	import InputTools from '#lib/components/ui/InputTools.svelte';
+	import { CATEGORY_CUSTOM, CATEGORY_NONE } from '#lib/utils/articleForm';
 	import { locale, t } from 'svelte-i18n';
 	import { get } from 'svelte/store';
-	import { placePanel } from '$lib/utils/dropdownPlace';
+	import { placePanel } from '#lib/utils/dropdownPlace';
 
 	/**
 	 * Вибір категорії: без категорії / зі списку / власна двома мовами.

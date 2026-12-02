@@ -31,7 +31,7 @@ export function resolve(id: string, params?: Record<string, string>): string {
 }
 
 export function asset(file: string): string {
-	return file;
+	return file.startsWith('/') ? file : `/${file}`;
 }
 
 export const resolveRoute = resolve;

@@ -1,13 +1,13 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import ArticleMedia from '$lib/components/ArticleMedia.svelte';
+	import ArticleMedia from '#lib/components/ArticleMedia.svelte';
 	import {
 		DEFAULT_MEDIA_SHAPE,
 		type ArticleMediaItem,
 		type MediaLayout,
 		type MediaShape
-	} from '$lib/utils/articleMedia';
-	import { measureHeight } from '$lib/utils/measureHeight';
+	} from '#lib/utils/articleMedia';
+	import { measureHeight } from '#lib/utils/measureHeight';
 
 	/**
 	 * Сторінка однієї статті: медіа ліворуч, плашка з датою, назва, текст.

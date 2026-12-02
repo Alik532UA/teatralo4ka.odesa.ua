@@ -7,8 +7,8 @@
 		FILTER_MODES,
 		type CalendarView,
 		type FilterMode
-	} from '$lib/data/calendarView';
-	import type { Locale } from '$lib/i18n/routing';
+	} from '#lib/data/calendarView';
+	import type { Locale } from '#lib/i18n/routing';
 	import CalendarThemeGrid from './CalendarThemeGrid.svelte';
 
 	/**

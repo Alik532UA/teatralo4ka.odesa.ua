@@ -1,7 +1,7 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { storage } from './storage';
-import { AA_NORMAL, contrast, parseColor, type Rgb } from '$lib/utils/contrast';
-import { THEME_CYCLE } from '$lib/config/themes';
+import { AA_NORMAL, contrast, parseColor, type Rgb } from '#lib/utils/contrast';
+import { THEME_CYCLE } from '#lib/config/themes';
 
 /**
  * ЛАБОРАТОРІЯ КОЛЬОРІВ — дизайнер вписує колір і одразу бачить сайт.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CALENDAR_THEMES } from '$lib/config/calendarThemes';
+import { CALENDAR_THEMES } from '#lib/config/calendarThemes';
 import { ACADEMIC_YEAR_IDS, DEFAULT_ACADEMIC_YEAR_ID } from './academicYears';
 import {
 	BLUR_PX,

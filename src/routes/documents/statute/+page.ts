@@ -1,4 +1,4 @@
-import { loadPageWithMetadata } from '$lib/i18n/loader';
+import { loadPageWithMetadata } from '#lib/i18n/loader';
 import type { PageLoad } from './$types';
 
 export const prerender = true;

@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { t, locale } from 'svelte-i18n';
-	import { seo } from '$lib/services/seo.svelte';
+	import { seo } from '#lib/services/seo.svelte';
 	import { ArrowLeft, Drama } from 'lucide-svelte';
-	import UartManifest from '$lib/components/uart/UartManifest.svelte';
-	import UartShowcase from '$lib/components/uart/UartShowcase.svelte';
+	import UartManifest from '#lib/components/uart/UartManifest.svelte';
+	import UartShowcase from '#lib/components/uart/UartShowcase.svelte';
 
 	const isEn = $derived($locale === 'en');
 

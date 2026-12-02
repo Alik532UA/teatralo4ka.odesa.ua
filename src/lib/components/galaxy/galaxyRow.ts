@@ -52,7 +52,7 @@ export interface GalaxyMark {
 	href?: string;
 }
 
-import type { GalaxyRowLineageTree } from '$lib/data/groupLineage';
+import type { GalaxyRowLineageTree } from '#lib/data/groupLineage';
 
 export interface GalaxyRow {
 	/** Ключ `{#each}` і хвіст `data-testid`. Стійкий: `id` або слаг, не індекс. */

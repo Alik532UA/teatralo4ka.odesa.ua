@@ -11,21 +11,21 @@
 		LayoutGrid,
 		GitBranch
 	} from 'lucide-svelte';
-	import { isOmittedFromTimeline, getGroupLineageBadge, getGroupLineageSubtitle, getGroupLineageTree } from '$lib/data/groupLineage';
-	import GalaxyAddCard from '$lib/components/galaxy/GalaxyAddCard.svelte';
-	import GroupMatesRow from '$lib/components/GroupMatesRow.svelte';
-	import { localizedPath } from '$lib/i18n/routing';
-	import { GROUPS, groupProfilePath, matchesGroupQuery, playIdsOfGroup } from '$lib/data/groups';
-	import GalaxyScope from '$lib/components/galaxy/GalaxyScope.svelte';
-	import mastersIndex from '$lib/data/masters.index.json';
-	import type { MasterIndexEntry } from '$lib/data/masters';
-	import { type ViewOption } from '$lib/components/adults/MasterViewToggle.svelte';
-	import GalaxyRows from '$lib/components/galaxy/GalaxyRows.svelte';
-	import GraduateCardOnPage from '$lib/components/GraduateCardOnPage.svelte';
-	import type { GalaxyRow } from '$lib/components/galaxy/galaxyRow';
-	import { createGalaxyView } from '$lib/services/galaxyViewMode.svelte';
-	import GalaxyBreadcrumb from '$lib/components/galaxy/GalaxyBreadcrumb.svelte';
-	import GalaxyRegistryHeader from '$lib/components/galaxy/GalaxyRegistryHeader.svelte';
+	import { isOmittedFromTimeline, getGroupLineageBadge, getGroupLineageSubtitle, getGroupLineageTree } from '#lib/data/groupLineage';
+	import GalaxyAddCard from '#lib/components/galaxy/GalaxyAddCard.svelte';
+	import GroupMatesRow from '#lib/components/GroupMatesRow.svelte';
+	import { localizedPath } from '#lib/i18n/routing';
+	import { GROUPS, groupProfilePath, matchesGroupQuery, playIdsOfGroup } from '#lib/data/groups';
+	import GalaxyScope from '#lib/components/galaxy/GalaxyScope.svelte';
+	import mastersIndex from '#lib/data/masters.index.json';
+	import type { MasterIndexEntry } from '#lib/data/masters';
+	import { type ViewOption } from '#lib/components/adults/MasterViewToggle.svelte';
+	import GalaxyRows from '#lib/components/galaxy/GalaxyRows.svelte';
+	import GraduateCardOnPage from '#lib/components/GraduateCardOnPage.svelte';
+	import type { GalaxyRow } from '#lib/components/galaxy/galaxyRow';
+	import { createGalaxyView } from '#lib/services/galaxyViewMode.svelte';
+	import GalaxyBreadcrumb from '#lib/components/galaxy/GalaxyBreadcrumb.svelte';
+	import GalaxyRegistryHeader from '#lib/components/galaxy/GalaxyRegistryHeader.svelte';
 
 	const isEn = $derived($locale === 'en');
 	const currentLang = $derived<'uk' | 'en'>(isEn ? 'en' : 'uk');

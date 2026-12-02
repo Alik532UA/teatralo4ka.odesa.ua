@@ -1,9 +1,9 @@
 <script module lang="ts">
-	import { LINKED_GRADUATES, type GraduateIndexEntry } from '$lib/data/graduates';
-	import { getAllMasters } from '$lib/data/masters';
-	import { playGroupCaption } from '$lib/data/groups';
-	import GraduateAvatarRow from '$lib/components/GraduateAvatarRow.svelte';
-	import { createNameMatcher } from '$lib/utils/participantMatch';
+	import { LINKED_GRADUATES, type GraduateIndexEntry } from '#lib/data/graduates';
+	import { getAllMasters } from '#lib/data/masters';
+	import { playGroupCaption } from '#lib/data/groups';
+	import GraduateAvatarRow from '#lib/components/GraduateAvatarRow.svelte';
+	import { createNameMatcher } from '#lib/utils/participantMatch';
 
 	/*
 	 * Розкладка робиться ОДИН раз на модуль, а не на кожну картку вистави: у
@@ -29,10 +29,10 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
 	import { Video, ExternalLink, Calendar, Users, Trophy } from 'lucide-svelte';
-	import { masterProfilePath } from '$lib/data/masters';
-	import { playPath, type Play } from '$lib/data/plays';
-	import { localizedPath } from '$lib/i18n/routing';
-	import { openGraduateModal } from '$lib/services/graduateModal.svelte';
+	import { masterProfilePath } from '#lib/data/masters';
+	import { playPath, type Play } from '#lib/data/plays';
+	import { localizedPath } from '#lib/i18n/routing';
+	import { openGraduateModal } from '#lib/services/graduateModal.svelte';
 	import type { ResolvedPathname } from '$app/types';
 
 	interface Props {

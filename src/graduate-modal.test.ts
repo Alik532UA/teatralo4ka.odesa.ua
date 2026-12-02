@@ -57,11 +57,11 @@ function обійти(тека: string, out: string[] = []): string[] {
 const ФАЙЛИ = обійти(КОРІНЬ);
 const текст = new Map(ФАЙЛИ.map((f) => [resolve(f), безКоментарів(readFileSync(f, 'utf8'))]));
 
-/** `$lib/...` і відносні шляхи — в абсолютні, щоб граф зійшовся сам із собою. */
+/** `#lib/...` і відносні шляхи — в абсолютні, щоб граф зійшовся сам із собою. */
 function куди(звідки: string, адреса: string): string | null {
 	if (!adresaSvelte(адреса)) return null;
 	const шлях =
-		адреса.startsWith('$lib/') ? join(КОРІНЬ, 'lib', адреса.slice('$lib/'.length))
+		адреса.startsWith('#lib/') ? join(КОРІНЬ, 'lib', адреса.slice('#lib/'.length))
 		: адреса.startsWith('.') ? join(dirname(звідки), адреса)
 		: null;
 	return шлях ? resolve(шлях) : null;

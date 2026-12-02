@@ -1,6 +1,6 @@
 import type { ResolvedPathname } from '$app/types';
-import { CALENDAR_THEMES, DEFAULT_CALENDAR_THEME_ID } from '$lib/config/calendarThemes';
-import { localizedPath, type Locale } from '$lib/i18n/routing';
+import { CALENDAR_THEMES, DEFAULT_CALENDAR_THEME_ID } from '#lib/config/calendarThemes';
+import { localizedPath, type Locale } from '#lib/i18n/routing';
 import { DEFAULT_ACADEMIC_YEAR_ID, isAcademicYearId, type AcademicYearId } from './academicYears';
 
 /**
@@ -73,7 +73,7 @@ function intParam(raw: string | null, min: number, max: number, fallback: number
 	return Number.isFinite(value) ? clamp(Math.round(value), min, max) : fallback;
 }
 
-export function parseCalendarView(params: URLSearchParams): CalendarView {
+export function parseCalendarView(params: Pick<URLSearchParams, 'get'>): CalendarView {
 	const year = params.get('year') ?? '';
 	const tab = params.get('tab') ?? '';
 	const bg = params.get('bg') ?? '';

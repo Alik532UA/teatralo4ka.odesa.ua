@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { locale, t } from 'svelte-i18n';
 	import { Search, X, Compass } from 'lucide-svelte';
-	import { ui } from '$lib/controllers/ui.svelte';
-	import InputTools from '$lib/components/ui/InputTools.svelte';
-	import SearchHitContent from '$lib/components/SearchHitContent.svelte';
-	import { MIN_QUERY_LENGTH, searchEntries, type SearchEntry, type SearchHit } from '$lib/utils/siteSearch';
-	import { focusTrap } from '$lib/utils/focusTrap';
+	import { ui } from '#lib/controllers/ui.svelte';
+	import InputTools from '#lib/components/ui/InputTools.svelte';
+	import SearchHitContent from '#lib/components/SearchHitContent.svelte';
+	import { MIN_QUERY_LENGTH, searchEntries, type SearchEntry, type SearchHit } from '#lib/utils/siteSearch';
+	import { focusTrap } from '#lib/utils/focusTrap';
 
 	/**
 	 * Пошук по сайту накладкою.
@@ -87,10 +87,10 @@
 	$effect(() => {
 		if (!open || galaxy.length > 0 || galaxyLoading) return;
 		galaxyLoading = true;
-		import('$lib/services/searchGalaxy')
+		import('#lib/services/searchGalaxy')
 			.then(async ({ galaxyEntries }) => {
 				galaxy = galaxyEntries(undefined, назваКраїни);
-				const { profileText } = await import('$lib/services/searchProfiles');
+				const { profileText } = await import('#lib/services/searchProfiles');
 				galaxy = galaxyEntries(await profileText(), назваКраїни);
 			})
 			.catch((error) => console.warn('Пошук: реєстри галактики недоступні', error))
@@ -106,7 +106,7 @@
 	$effect(() => {
 		if (!open || pagesLoading || (pages.length > 0 && news.length > 0)) return;
 		pagesLoading = true;
-		import('$lib/services/searchIndex')
+		import('#lib/services/searchIndex')
 			.then(async ({ pageEntries, newsEntries }) => {
 				pages = pageEntries();
 				news = await newsEntries();

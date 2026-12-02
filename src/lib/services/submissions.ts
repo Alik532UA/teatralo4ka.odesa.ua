@@ -1,11 +1,11 @@
-import { firestore } from '$lib/firebase/lazy';
+import { firestore } from '#lib/firebase/lazy';
 import { errorLogger } from './errorLogger';
 import { rethrowFriendly } from './firebaseErrors';
 import {
 	GraduateSubmissionSchema,
 	type GraduateSubmission,
 	type SubmissionStatus
-} from '$lib/schemas/submissions';
+} from '#lib/schemas/submissions';
 
 export {
 	SUBMISSION_DEPARTMENT_LABELS,

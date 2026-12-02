@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { t, locale } from 'svelte-i18n';
-	import { localizedPath } from '$lib/i18n/routing';
-	import { asset } from '$app/paths';
-	import {
+	import { staticAsset } from '#lib/utils/asset';
+	import { localizedPath } from '#lib/i18n/routing';
+		import {
 		Theater,
 		Users,
 		GraduationCap,
@@ -15,28 +15,28 @@
 		Newspaper,
 		Video
 	} from 'lucide-svelte';
-	import { showsCountryName } from '$lib/data/festivals';
-	import { expertPath } from '$lib/data/experts';
+	import { showsCountryName } from '#lib/data/festivals';
+	import { expertPath } from '#lib/data/experts';
 	import type { PageData } from './$types';
-	import { graduationCaption, rosterOrder } from '$lib/data/graduates';
-	import CountryFlag from '$lib/components/icons/CountryFlag.svelte';
-	import GraduateCard from '$lib/components/GraduateCard.svelte';
+	import { graduationCaption, rosterOrder } from '#lib/data/graduates';
+	import CountryFlag from '#lib/components/icons/CountryFlag.svelte';
+	import GraduateCard from '#lib/components/GraduateCard.svelte';
 	import {
 		closeGraduateModal,
 		graduateFromPageState,
 		openGraduateModal
-	} from '$lib/services/graduateModal.svelte';
-	import GroupPersonCard from '$lib/components/GroupPersonCard.svelte';
-	import GroupPlaysTimeline from '$lib/components/GroupPlaysTimeline.svelte';
-	import GroupPhotoBanner from '$lib/components/GroupPhotoBanner.svelte';
-	import PhotoLightbox from '$lib/components/PhotoLightbox.svelte';
-	import { imageSize, type LocalImage } from '$lib/config/localImages';
-	import EditContactButton from '$lib/components/EditContactButton.svelte';
-	import VerificationNoticeBanner from '$lib/components/VerificationNoticeBanner.svelte';
-	import GalaxyBreadcrumb from '$lib/components/galaxy/GalaxyBreadcrumb.svelte';
-	import GraduateVideoButton from '$lib/components/GraduateVideoButton.svelte';
-	import FestivalVideoPreview from '$lib/components/galaxy/FestivalVideoPreview.svelte';
-	import { parseVideoUrl } from '$lib/utils/videoEmbed';
+	} from '#lib/services/graduateModal.svelte';
+	import GroupPersonCard from '#lib/components/GroupPersonCard.svelte';
+	import GroupPlaysTimeline from '#lib/components/GroupPlaysTimeline.svelte';
+	import GroupPhotoBanner from '#lib/components/GroupPhotoBanner.svelte';
+	import PhotoLightbox from '#lib/components/PhotoLightbox.svelte';
+	import { imageSize, type LocalImage } from '#lib/config/localImages';
+	import EditContactButton from '#lib/components/EditContactButton.svelte';
+	import VerificationNoticeBanner from '#lib/components/VerificationNoticeBanner.svelte';
+	import GalaxyBreadcrumb from '#lib/components/galaxy/GalaxyBreadcrumb.svelte';
+	import GraduateVideoButton from '#lib/components/GraduateVideoButton.svelte';
+	import FestivalVideoPreview from '#lib/components/galaxy/FestivalVideoPreview.svelte';
+	import { parseVideoUrl } from '#lib/utils/videoEmbed';
 
 	let { data }: { data: PageData } = $props();
 
@@ -171,7 +171,7 @@
 
 	const sheetImages = $derived(
 		(openBlock?.items ?? []).map((src) => ({
-			src: asset(src),
+			src: staticAsset(src),
 			alt: `${openBlock ? $t(openBlock.label) : ''} — ${festivalTitle}`,
 			title: festivalTitle
 		}))
@@ -329,7 +329,7 @@
 				-->
 				<div class="people-grid" data-testid="festival-members-list">
 					{#each members as member, idx (member.id)}
-						{@const photoSrc = member.hasPhoto ? asset(`/graduates/${member.slug}-192.webp`) : null}
+						{@const photoSrc = member.hasPhoto ? staticAsset(`graduates/${member.slug}-192.webp`) : null}
 						<GroupPersonCard
 							name={member.name}
 							photo={photoSrc}
@@ -349,7 +349,7 @@
 					{#each data.memberMasters as master, idx (master.id)}
 						<GroupPersonCard
 							name={isEn ? master.displayNameEn : master.displayName}
-							photo={master.photo ? asset(master.photo) : null}
+							photo={master.photo ? staticAsset(master.photo) : null}
 							href={localizedPath(`/residents/adults/${master.slug}`, currentLang)}
 							splitName
 							index={data.members.length + idx}
@@ -376,7 +376,7 @@
 				</div>
 				<div class="people-grid" data-testid="festival-alumni-list">
 					{#each data.alumni as person, idx (person.id)}
-						{@const photoSrc = person.hasPhoto ? asset(`/graduates/${person.slug}-192.webp`) : null}
+						{@const photoSrc = person.hasPhoto ? staticAsset(`graduates/${person.slug}-192.webp`) : null}
 						<GroupPersonCard
 							name={person.name}
 							photo={photoSrc}
@@ -421,7 +421,7 @@
 						{#each role.people as person, idx (person.slug)}
 							<GroupPersonCard
 								name={isEn && person.nameEn ? person.nameEn : person.name}
-								photo={person.photo ? asset(person.photo) : null}
+								photo={person.photo ? staticAsset(person.photo) : null}
 								subtitle={person.city}
 								href={localizedPath(expertPath(person.slug), currentLang)}
 								splitName
@@ -435,7 +435,7 @@
 						{#each role.masters as master, idx (master.id)}
 							<GroupPersonCard
 								name={isEn ? master.displayNameEn : master.displayName}
-								photo={master.photo ? asset(master.photo) : null}
+								photo={master.photo ? staticAsset(master.photo) : null}
 								subtitle={role.key === 'coaches' ? 'Одеса' : undefined}
 								href={localizedPath(`/residents/adults/${master.slug}`, currentLang)}
 								splitName
@@ -447,7 +447,7 @@
 							Випускники як коучі фестивалю.
 						-->
 						{#each role.alumni as person, idx (person.id)}
-							{@const photoSrc = person.hasPhoto ? asset(`/graduates/${person.slug}-192.webp`) : null}
+							{@const photoSrc = person.hasPhoto ? staticAsset(`graduates/${person.slug}-192.webp`) : null}
 							<GroupPersonCard
 								name={person.name}
 								photo={photoSrc}
@@ -518,7 +518,7 @@
 					{#each data.masters as master, idx (master.id)}
 						<GroupPersonCard
 							name={isEn ? master.displayNameEn : master.displayName}
-							photo={master.photo ? asset(master.photo) : null}
+							photo={master.photo ? staticAsset(master.photo) : null}
 							href={localizedPath(`/residents/adults/${master.slug}`, currentLang)}
 							index={учасників + idx}
 							testid="festival-teacher-card-{master.slug}"
@@ -625,7 +625,7 @@
 								data-testid="festival-{block.key}-btn-{i}"
 							>
 								<img
-									src={asset(sheet)}
+									src={staticAsset(sheet)}
 									alt="{$t(block.label)} — {festivalTitle}"
 									width={size.width}
 									height={size.height}

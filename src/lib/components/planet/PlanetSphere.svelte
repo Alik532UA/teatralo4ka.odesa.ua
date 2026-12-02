@@ -5,8 +5,8 @@
 		faceFloor,
 		fitFaceFraction,
 		planetSpots,
-	} from "$lib/utils/planetLayout";
-	import type { GraduateIndexEntry, Department } from "$lib/data/graduates";
+	} from "#lib/utils/planetLayout";
+	import type { GraduateIndexEntry, Department } from "#lib/data/graduates";
 
 	/**
 	 * САМА КУЛЯ з обличчями на кільцях.

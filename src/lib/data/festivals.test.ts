@@ -9,13 +9,13 @@ import {
 	TEATR_PRO_FESTIVALS,
 	TEATR_PRO_NAME
 } from './festivals';
-import { parseVideoUrl } from '$lib/utils/videoEmbed';
-import uk from '$lib/i18n/locales/uk.json';
-import graduatesIndex from '$lib/data/graduates.index.json';
-import playsData from '$lib/data/plays.data.json';
-import mastersIndex from '$lib/data/masters.index.json';
-import { EXPERTS } from '$lib/data/experts';
-import type { GraduateIndexEntry } from '$lib/data/graduates';
+import { parseVideoUrl } from '#lib/utils/videoEmbed';
+import uk from '#lib/i18n/locales/uk.json';
+import graduatesIndex from '#lib/data/graduates.index.json';
+import playsData from '#lib/data/plays.data.json';
+import mastersIndex from '#lib/data/masters.index.json';
+import { EXPERTS } from '#lib/data/experts';
+import type { GraduateIndexEntry } from '#lib/data/graduates';
 
 /**
  * Цілісність реєстру фестивалів.

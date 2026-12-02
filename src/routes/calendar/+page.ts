@@ -1,5 +1,5 @@
-import { calendarPageSeo } from '$lib/data/calendarText';
-import { localeFromPath } from '$lib/i18n/routing';
+import { calendarPageSeo } from '#lib/data/calendarText';
+import { localeFromPath } from '#lib/i18n/routing';
 import type { PageLoad } from './$types';
 
 export const prerender = true;

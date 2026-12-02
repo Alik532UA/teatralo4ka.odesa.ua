@@ -1,16 +1,16 @@
 <script lang="ts">
-	import { authService } from '$lib/controllers/auth.svelte';
-	import { toast } from '$lib/controllers/toast.svelte';
+	import { authService } from '#lib/controllers/auth.svelte';
+	import { toast } from '#lib/controllers/toast.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { deleteArticle, fetchAllPages, updateArticle } from '$lib/services/admin-articles';
-	import { logError } from '$lib/services/firebaseErrors';
-	import { getDisplayDate, type Article, type StoredArticle } from '$lib/services/articles';
+	import { deleteArticle, fetchAllPages, updateArticle } from '#lib/services/admin-articles';
+	import { logError } from '#lib/services/firebaseErrors';
+	import { getDisplayDate, type Article, type StoredArticle } from '#lib/services/articles';
 	import { t, locale } from 'svelte-i18n';
 	import { get } from 'svelte/store';
 	import { ArrowLeft, Calendar, FilePlus, Search, SquarePen, Trash2 } from 'lucide-svelte';
-	import Select from '$lib/components/ui/Select.svelte';
-	import { getContentExcerpt } from '$lib/utils/renderContent';
+	import Select from '#lib/components/ui/Select.svelte';
+	import { getContentExcerpt } from '#lib/utils/renderContent';
 
 	let pages = $state<StoredArticle[]>([]);
 	let loading = $state(true);

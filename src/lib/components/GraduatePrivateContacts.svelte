@@ -2,10 +2,10 @@
 	import { EyeOff, Lock, Phone } from 'lucide-svelte';
 	import { onDestroy, onMount } from 'svelte';
 	import { t } from 'svelte-i18n';
-	import ContactActionChips from '$lib/components/ContactActionChips.svelte';
-	import { graduateContactsService } from '$lib/services/graduateContacts.svelte';
-	import { privateContactsVisibility } from '$lib/services/privateContactsVisibility.svelte';
-	import { containingBlockOffset, placePanel } from '$lib/utils/dropdownPlace';
+	import ContactActionChips from '#lib/components/ContactActionChips.svelte';
+	import { graduateContactsService } from '#lib/services/graduateContacts.svelte';
+	import { privateContactsVisibility } from '#lib/services/privateContactsVisibility.svelte';
+	import { containingBlockOffset, placePanel } from '#lib/utils/dropdownPlace';
 
 	interface Props {
 		graduateId?: string;

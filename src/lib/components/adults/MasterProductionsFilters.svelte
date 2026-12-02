@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
 	import { Trophy, Video, Search } from 'lucide-svelte';
-	import { earlyShows } from '$lib/services/earlyShows.svelte';
+	import { earlyShows } from '#lib/services/earlyShows.svelte';
 
 	export type FilterType = 'all' | 'dtsh' | 'early' | 'awards' | 'video';
 

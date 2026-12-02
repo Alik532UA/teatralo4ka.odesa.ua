@@ -1,8 +1,8 @@
 import { redirect } from '@sveltejs/kit';
-import { localeFromPath, localizedPath } from '$lib/i18n/routing';
-import { loadPageWithMetadata } from '$lib/i18n/loader';
-import { CODE_NEWS, codeNewsById } from '$lib/config/codeNews';
-import { RENAMED_NEWS_IDS } from '$lib/config/newsAliases';
+import { localeFromPath, localizedPath } from '#lib/i18n/routing';
+import { loadPageWithMetadata } from '#lib/i18n/loader';
+import { CODE_NEWS, codeNewsById } from '#lib/config/codeNews';
+import { RENAMED_NEWS_IDS } from '#lib/config/newsAliases';
 
 /**
  * Новина приходить із ДВОХ джерел, і маршрут у них один.

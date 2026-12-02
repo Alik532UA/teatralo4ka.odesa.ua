@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { t, locale } from 'svelte-i18n';
-	import { seo } from '$lib/services/seo.svelte';
+	import { seo } from '#lib/services/seo.svelte';
 	import { ArrowLeft, BookOpen, ListOrdered } from 'lucide-svelte';
-	import SpeechDictionNorm from '$lib/components/speech/SpeechDictionNorm.svelte';
-	import SpeechMetronomeWindow from '$lib/components/speech/SpeechMetronomeWindow.svelte';
-	import SpeechStageNav from '$lib/components/speech/SpeechStageNav.svelte';
-	import dictionData from '$lib/data/stage-speech/diction-norm.data.json';
+	import SpeechDictionNorm from '#lib/components/speech/SpeechDictionNorm.svelte';
+	import SpeechMetronomeWindow from '#lib/components/speech/SpeechMetronomeWindow.svelte';
+	import SpeechStageNav from '#lib/components/speech/SpeechStageNav.svelte';
+	import dictionData from '#lib/data/stage-speech/diction-norm.data.json';
 
 	const isEn = $derived($locale === 'en');
 

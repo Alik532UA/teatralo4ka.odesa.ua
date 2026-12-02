@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
 	import { Play, Image as ImageIcon, ExternalLink } from 'lucide-svelte';
-	import PhotoLightbox, { type LightboxImage } from '$lib/components/PhotoLightbox.svelte';
-	import VideoModal from '$lib/components/VideoModal.svelte';
-	import { parseVideoUrl, type VideoInfo } from '$lib/utils/videoEmbed';
-	import { activateOnKey } from '$lib/utils/activateOnKey';
-	import { measureWidth } from '$lib/utils/measureHeight';
+	import PhotoLightbox, { type LightboxImage } from '#lib/components/PhotoLightbox.svelte';
+	import VideoModal from '#lib/components/VideoModal.svelte';
+	import { parseVideoUrl, type VideoInfo } from '#lib/utils/videoEmbed';
+	import { activateOnKey } from '#lib/utils/activateOnKey';
+	import { measureWidth } from '#lib/utils/measureHeight';
 	import {
 		DEFAULT_MEDIA_SHAPE,
 		fitCount,
@@ -15,7 +15,7 @@
 		type ArticleMediaItem,
 		type MediaLayout,
 		type MediaShape
-	} from '$lib/utils/articleMedia';
+	} from '#lib/utils/articleMedia';
 
 	/**
 	 * Медіа статті: стовпець плиток збоку від тексту, решта — під ним.

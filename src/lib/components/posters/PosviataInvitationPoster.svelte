@@ -3,7 +3,7 @@
 		chunkStudents,
 		getStudentsForSlot,
 		type PosviataSlotTime
-	} from '$lib/data/posviataInvitations';
+	} from '#lib/data/posviataInvitations';
 	import PosviataInvitationSheet from './PosviataInvitationSheet.svelte';
 	import PosviataInvitationToolbar, {
 		type InvitationMode

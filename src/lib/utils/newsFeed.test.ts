@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { newsFeed, type DatedCard } from './newsFeed';
-import { CODE_NEWS, codeNewsCards, codeNewsTime, replacedArticleIds } from '$lib/config/codeNews';
+import { CODE_NEWS, codeNewsCards, codeNewsTime, replacedArticleIds } from '#lib/config/codeNews';
 
 /**
  * Хронологія переліку новин — на СПРАВЖНІХ новинах із коду.

@@ -1,11 +1,12 @@
 <script lang="ts">
-	import { resolve, asset } from '$app/paths';
+	import { resolve } from '$app/paths';
+	import { staticAsset } from '#lib/utils/asset';
 	import { Calendar, Clock, Users, Ticket, Drama, ExternalLink, Sparkles, Play } from 'lucide-svelte';
-	import type { UartRepertoireEvent } from '$lib/data/uartRepertoireEvents';
-	import UartCreators from '$lib/components/uart/UartCreators.svelte';
-	import UartCastChips from '$lib/components/uart/UartCastChips.svelte';
-	import VideoModal from '$lib/components/VideoModal.svelte';
-	import { parseVideoUrl } from '$lib/utils/videoEmbed';
+	import type { UartRepertoireEvent } from '#lib/data/uartRepertoireEvents';
+	import UartCreators from '#lib/components/uart/UartCreators.svelte';
+	import UartCastChips from '#lib/components/uart/UartCastChips.svelte';
+	import VideoModal from '#lib/components/VideoModal.svelte';
+	import { parseVideoUrl } from '#lib/utils/videoEmbed';
 
 	interface Props {
 		event: UartRepertoireEvent;
@@ -35,7 +36,7 @@
 				data-testid={`uart-poster-video-${event.id}-btn`}
 			>
 				<img
-					src={asset(event.posterUrl)}
+					src={staticAsset(event.posterUrl)}
 					alt={isEn ? event.posterAltEn : event.posterAltUk}
 					class="production-card__poster"
 					width="1376"
@@ -51,7 +52,7 @@
 		{:else}
 			<div class="production-card__poster-box">
 				<img
-					src={asset(event.posterUrl)}
+					src={staticAsset(event.posterUrl)}
 					alt={isEn ? event.posterAltEn : event.posterAltUk}
 					class="production-card__poster"
 					width="1376"

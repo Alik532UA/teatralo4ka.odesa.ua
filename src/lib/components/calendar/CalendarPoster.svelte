@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { asset } from '$app/paths';
-	import { getCalendarThemeById } from '$lib/config/calendarThemes';
-	import { imageSize, type LocalImage } from '$lib/config/localImages';
-	import { ACADEMIC_YEARS } from '$lib/data/academicYears';
-	import type { CalendarDay, CalendarMonth } from '$lib/data/academicCalendar';
-	import { academicYearLabel, pick, rangeText } from '$lib/data/calendarText';
-	import type { CalendarView } from '$lib/data/calendarView';
-	import type { Locale } from '$lib/i18n/routing';
+		import { getCalendarThemeById } from '#lib/config/calendarThemes';
+		import { staticAsset } from '#lib/utils/asset';
+	import { imageSize, type LocalImage } from '#lib/config/localImages';
+	import { ACADEMIC_YEARS } from '#lib/data/academicYears';
+	import type { CalendarDay, CalendarMonth } from '#lib/data/academicCalendar';
+	import { academicYearLabel, pick, rangeText } from '#lib/data/calendarText';
+	import type { CalendarView } from '#lib/data/calendarView';
+	import type { Locale } from '#lib/i18n/routing';
 	import CalendarMonthCard from './CalendarMonthCard.svelte';
 	import CalendarVacationsPanel from './CalendarVacationsPanel.svelte';
 
@@ -50,7 +50,7 @@
 </script>
 
 <!--
-	Шлях фону — без `asset()`, і це свідомо. Під prerender `asset()` віддає
+	Шлях фону — без `staticAsset()`, і це свідомо. Під prerender `staticAsset()` віддає
 	ВІДНОСНИЙ шлях, а `url()` у CSS-змінній браузер може розвʼязати від таблиці
 	стилів, де змінну прочитано, а не від сторінки. Сайт живе в корені домену
 	(`base = ''`), тож абсолютний шлях правильний завжди.
@@ -78,7 +78,7 @@
 			</div>
 			<div class="header-masks-wrap">
 				<img
-					src={asset(MASKS)}
+					src={staticAsset(MASKS)}
 					alt={isEn ? 'Theatrical masks' : 'Театральні маски'}
 					class="header-masks"
 					width={masksSize.width}

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import { Printer, Download, ChevronDown, Image as ImageIcon, Sparkles, Loader2 } from 'lucide-svelte';
-	import { exportPosterAsImage, type PosterExportFormat } from '$lib/utils/posterExport';
-	import type { PosterId } from '$lib/data/posters';
+	import { exportPosterAsImage, type PosterExportFormat } from '#lib/utils/posterExport';
+	import type { PosterId } from '#lib/data/posters';
 
 	let {
 		posterContainer,

@@ -1,5 +1,5 @@
-import { codeNewsCards, codeNewsTime, replacedArticleIds } from '$lib/config/codeNews';
-import type { ContentCardItem } from '$lib/components/ContentCard.svelte';
+import { codeNewsCards, codeNewsTime, replacedArticleIds } from '#lib/config/codeNews';
+import type { ContentCardItem } from '#lib/components/ContentCard.svelte';
 import { hiddenCodeNews, type NewsOverrides } from './newsOverrides';
 
 /**

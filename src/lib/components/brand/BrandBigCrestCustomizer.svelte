@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { locale } from 'svelte-i18n';
 	import { Download, RotateCcw, Loader2 } from 'lucide-svelte';
 	import {
@@ -8,7 +8,7 @@
 		DEFAULT_CREST_CONFIG,
 		getCrestSvgString,
 		getCrestViewBox
-	} from '$lib/data/brandAssets/crestLayers';
+	} from '#lib/data/brandAssets/crestLayers';
 	import BrandBigCrestStage from './BrandBigCrestStage.svelte';
 	import BrandBigCrestControls from './BrandBigCrestControls.svelte';
 

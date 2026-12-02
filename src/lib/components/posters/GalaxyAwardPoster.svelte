@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { asset } from '$app/paths';
+	import { staticAsset } from '#lib/utils/asset';
 	import {
 		SOFIIA_PODIAKOVA_AWARD,
 		GALAXY_AWARD_THEMES
-	} from '$lib/data/galaxyAward';
-	import StarEight from '$lib/components/icons/StarEight.svelte';
+	} from '#lib/data/galaxyAward';
+	import StarEight from '#lib/components/icons/StarEight.svelte';
 
 	interface Props {
 		isEn?: boolean;
@@ -64,7 +64,7 @@
 			<!-- Шапка: Герб та офіційний підпис школи -->
 			<header class="award-header">
 				<img
-					src={asset(
+					src={staticAsset(
 						isLight
 							? '/brand/big-emblem/svg/big-emblem-2025-color-color-hands-text.svg'
 							: '/brand/big-emblem/svg/big-emblem-2025-color-white-text.svg'
@@ -103,7 +103,7 @@
 				<div class="honoree-aura">
 					<div class="honoree-photo-frame">
 						<img
-							src={asset(award.photo)}
+							src={staticAsset(award.photo)}
 							alt={isEn ? award.personNameEn : award.personNameUk}
 							width="280"
 							height="280"
@@ -142,7 +142,7 @@
 				<div class="qr-col">
 					<div class="qr-wrap">
 						<img
-							src={asset(award.qrCode)}
+							src={staticAsset(award.qrCode)}
 							alt={isEn ? 'QR code to graduate profile' : 'QR-код для переходу на сторінку випускниці'}
 							width="112"
 							height="112"

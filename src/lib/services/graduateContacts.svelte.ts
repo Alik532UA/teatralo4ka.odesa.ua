@@ -1,8 +1,8 @@
 import { SvelteMap } from 'svelte/reactivity';
-import { browser } from '$app/environment';
-import { firestore } from '$lib/firebase/lazy';
-import type { GraduateContact } from '$lib/schemas/graduateContacts';
-import { errorLogger } from '$lib/services/errorLogger';
+import { browser } from '$app/env';
+import { firestore } from '#lib/firebase/lazy';
+import type { GraduateContact } from '#lib/schemas/graduateContacts';
+import { errorLogger } from '#lib/services/errorLogger';
 import {
 	deleteGraduateContactDoc,
 	fetchGraduateContactById,
@@ -11,13 +11,13 @@ import {
 	mergeAndSaveGraduateContactDoc,
 	saveGraduateContactDoc,
 	type GraduateContactsPageResult
-} from '$lib/services/graduateContactsApi';
+} from '#lib/services/graduateContactsApi';
 import {
 	hasPrivateContactsViewerHint,
 	setPrivateContactsViewerHint
-} from '$lib/services/privateContactsVisibility.svelte';
-import { canViewGraduateContacts, normalizeProfile } from '$lib/services/userProfile';
-import type { SaveGraduateContactInput } from '$lib/utils/graduateContactMerge';
+} from '#lib/services/privateContactsVisibility.svelte';
+import { canViewGraduateContacts, normalizeProfile } from '#lib/services/userProfile';
+import type { SaveGraduateContactInput } from '#lib/utils/graduateContactMerge';
 import type { User } from 'firebase/auth';
 
 export type { GraduateContactsPageResult, SaveGraduateContactInput };

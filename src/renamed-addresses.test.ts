@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import config from '../svelte.config.js';
+import config from '../kit.config.js';
 import {
 	RENAMED_EXPERT_SLUGS,
 	RENAMED_FESTIVAL_SLUGS,
@@ -52,7 +52,7 @@ import { WITH_PAGE, graduateAddress } from './lib/data/graduates';
  * одразу дві, «стара адреса не забирає чинну сторінку» і «ціль існує».
  */
 
-const ENTRIES: string[] = config.kit?.prerender?.entries ?? [];
+const ENTRIES: string[] = config.prerender?.entries ?? [];
 
 const МАПИ = {
 	фестивалі: RENAMED_FESTIVAL_SLUGS,

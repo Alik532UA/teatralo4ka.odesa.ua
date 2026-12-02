@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { asset } from '$app/paths';
-	import { slide } from 'svelte/transition';
+		import { slide } from 'svelte/transition';
+		import { staticAsset } from '#lib/utils/asset';
 	import { Camera, ImagePlus, Images, Plus, Trash2 } from 'lucide-svelte';
 	import ContactMenuBody from '../ContactMenuBody.svelte';
 	import {
@@ -9,8 +9,8 @@
 		type ExistingAvatarAction,
 		type SubmissionExistingAvatarDecision,
 		type SubmissionVariant
-	} from '$lib/schemas/submissions';
-	import { isPrimaryAvatarRequired } from '$lib/utils/questionnaireHelpers';
+	} from '#lib/schemas/submissions';
+	import { isPrimaryAvatarRequired } from '#lib/utils/questionnaireHelpers';
 
 	interface Props {
 		variant: SubmissionVariant;
@@ -147,7 +147,7 @@
 				<ul class="gq__existing-avatars">
 					{#each existingAvatarActions as av, idx (av.url + idx)}
 						<li class="gq__existing-avatar-card">
-							<img src={asset(av.url)} alt={av.label ?? 'Аватарка'} width="56" height="56" loading="lazy" class="gq__existing-thumb" />
+							<img src={staticAsset(av.url)} alt={av.label ?? 'Аватарка'} width="56" height="56" loading="lazy" class="gq__existing-thumb" />
 							<div class="gq__existing-meta">
 								<span class="gq__existing-title">{av.label ?? `Аватарка #${idx + 1}`}</span>
 								<div class="gq__choice-pills" role="group" aria-label="Дія для {av.label ?? `аватарки #${idx + 1}`}">

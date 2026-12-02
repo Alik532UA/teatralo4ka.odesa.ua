@@ -1,11 +1,11 @@
-import { CONTACT_IMPORT_ALIASES } from '$lib/data/contactImportAliases';
+import { CONTACT_IMPORT_ALIASES } from '#lib/data/contactImportAliases';
 import {
 	ALL_PEOPLE,
 	getPersonByKey,
 	type ContactEntityType,
 	type PersonEntry
-} from '$lib/data/personLookup';
-import type { GraduateContact } from '$lib/schemas/graduateContacts';
+} from '#lib/data/personLookup';
+import type { GraduateContact } from '#lib/schemas/graduateContacts';
 import { normalizePhoneNumber, normalizeTelegramHandle, parseContactText } from './contactLinks';
 
 export interface CsvContactDraft {

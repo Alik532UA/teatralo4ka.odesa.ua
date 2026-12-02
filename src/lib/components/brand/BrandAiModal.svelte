@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { asset } from '$app/paths';
-	import { locale } from 'svelte-i18n';
-	import { focusTrap } from '$lib/utils/focusTrap';
-	import type { BrandAiRemake } from '$lib/data/brandAiRemakes';
+		import { locale } from 'svelte-i18n';
+		import { staticAsset } from '#lib/utils/asset';
+	import { focusTrap } from '#lib/utils/focusTrap';
+	import type { BrandAiRemake } from '#lib/data/brandAiRemakes';
 	import { Download, X, ChevronLeft, ChevronRight } from 'lucide-svelte';
 
 	interface Props {
@@ -76,7 +76,7 @@
 		<div class="modal-body">
 			<div class="modal-preview" onwheel={handleWheel}>
 				<img
-					src={asset(item.src)}
+					src={staticAsset(item.src)}
 					alt={item.titleUk}
 					width="560"
 					height="560"
@@ -112,7 +112,7 @@
 
 				<div class="modal-actions">
 					<a
-						href={asset(item.src)}
+						href={staticAsset(item.src)}
 						download={`teatralo4ka-ai-${item.slug}.webp`}
 						class="download-btn"
 						data-testid={`${testIdPrefix}-modal-download`}

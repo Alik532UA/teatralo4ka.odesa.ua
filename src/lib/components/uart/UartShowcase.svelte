@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { locale } from 'svelte-i18n';
 	import { Calendar, ChevronRight } from 'lucide-svelte';
-	import { UART_REPERTOIRE_EVENTS } from '$lib/data/uartRepertoireEvents';
+	import { UART_REPERTOIRE_EVENTS } from '#lib/data/uartRepertoireEvents';
 	import UartEventCard from './UartEventCard.svelte';
 
 	const isEn = $derived($locale === 'en');

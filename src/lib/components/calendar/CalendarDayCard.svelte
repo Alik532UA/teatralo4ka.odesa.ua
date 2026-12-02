@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { CalendarDay } from '$lib/data/academicCalendar';
-	import { dayLabel, pick, VACATION_NAMES } from '$lib/data/calendarText';
-	import type { Locale } from '$lib/i18n/routing';
+	import type { CalendarDay } from '#lib/data/academicCalendar';
+	import { dayLabel, pick, VACATION_NAMES } from '#lib/data/calendarText';
+	import type { Locale } from '#lib/i18n/routing';
 	import { Calendar as CalendarIcon, Sparkles, X } from 'lucide-svelte';
 
 	interface Props {

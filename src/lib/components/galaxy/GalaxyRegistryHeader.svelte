@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import SearchField from '$lib/components/SearchField.svelte';
-	import MasterViewToggle, { type ViewOption } from '$lib/components/adults/MasterViewToggle.svelte';
+	import SearchField from '#lib/components/SearchField.svelte';
+	import MasterViewToggle, { type ViewOption } from '#lib/components/adults/MasterViewToggle.svelte';
 
 	/**
 	 * Шапка сторінки-переліку: назва, число, перемикач вигляду, пошук.

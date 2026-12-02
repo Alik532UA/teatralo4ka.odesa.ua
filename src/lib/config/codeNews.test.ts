@@ -217,7 +217,7 @@ describe('новини в коді', () => {
 	 * названа адреса існує в збірці. Забутий рядок він не бачить за визначенням.
 	 */
 	it('кожна новина з коду названа в переліку пререндера', () => {
-		const конфіг = readFileSync('svelte.config.js', 'utf8');
+		const конфіг = readFileSync('kit.config.js', 'utf8');
 		const bad = CODE_NEWS.filter((item) => !конфіг.includes(`'/news/${item.id}'`)).map(
 			(item) => item.id
 		);

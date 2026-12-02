@@ -5,12 +5,12 @@
 	import {
 		MAX_CONTACT_PHONES,
 		MAX_CONTACT_TELEGRAMS
-	} from '$lib/schemas/graduateContacts';
+	} from '#lib/schemas/graduateContacts';
 	import {
 		formatPhoneDisplay,
 		normalizePhoneNumber,
 		normalizeTelegramHandle
-	} from '$lib/utils/contactLinks';
+	} from '#lib/utils/contactLinks';
 
 	export interface PhoneRow {
 		id: number;
@@ -76,7 +76,7 @@
 							: $t('admin.contacts.formTgToggleDisableAria', { values: { index: idx + 1 } })}
 						data-testid={`admin-contact-phone-${idx}-tg-toggle-btn`}
 					>
-						<img src={asset('/social_media/social_media_telegram_se512.svg')} alt="" width="13" height="13" aria-hidden="true" class="cch__tg-icon" /><span aria-hidden="true">{row.hideTg ? '✕' : '?'}</span>
+						<img src={asset('social_media/social_media_telegram_se512.svg')} alt="" width="13" height="13" aria-hidden="true" class="cch__tg-icon" /><span aria-hidden="true">{row.hideTg ? '✕' : '?'}</span>
 					</button>
 					<button
 						type="button"

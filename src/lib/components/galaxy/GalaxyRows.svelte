@@ -1,7 +1,7 @@
 <script lang="ts">
-	import GraduateAvatarRow from '$lib/components/GraduateAvatarRow.svelte';
+	import GraduateAvatarRow from '#lib/components/GraduateAvatarRow.svelte';
 	import GalaxyMarks from './GalaxyMarks.svelte';
-	import CountryFlag from '$lib/components/icons/CountryFlag.svelte';
+	import CountryFlag from '#lib/components/icons/CountryFlag.svelte';
 	import GalaxyLineageBranch from './GalaxyLineageBranch.svelte';
 	import { groupByYear, type GalaxyRow } from './galaxyRow';
 

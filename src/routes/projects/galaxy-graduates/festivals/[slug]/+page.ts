@@ -1,15 +1,15 @@
 import { error, redirect } from '@sveltejs/kit';
-import { detailWords, joinDescription } from '$lib/config/seoDetail';
-import { FESTIVALS, getFestivalBySlug, festivalPath } from '$lib/data/festivals';
-import { loadFestivalDetails } from '$lib/data/festivalDetails';
-import { loadFestivalNews } from '$lib/data/newsBacklinks';
-import { localeFromPath, localizedPath } from '$lib/i18n/routing';
-import { RENAMED_FESTIVAL_SLUGS } from '$lib/config/renamedAddresses';
-import { LINKED_GRADUATES, rosterOrder, type GraduateIndexEntry } from '$lib/data/graduates';
-import { playsByIds } from '$lib/data/plays';
-import { EXPERTS, expertTitle } from '$lib/data/experts';
-import mastersIndex from '$lib/data/masters.index.json';
-import type { MasterIndexEntry } from '$lib/data/masters';
+import { detailWords, joinDescription } from '#lib/config/seoDetail';
+import { FESTIVALS, getFestivalBySlug, festivalPath } from '#lib/data/festivals';
+import { loadFestivalDetails } from '#lib/data/festivalDetails';
+import { loadFestivalNews } from '#lib/data/newsBacklinks';
+import { localeFromPath, localizedPath } from '#lib/i18n/routing';
+import { RENAMED_FESTIVAL_SLUGS } from '#lib/config/renamedAddresses';
+import { LINKED_GRADUATES, rosterOrder, type GraduateIndexEntry } from '#lib/data/graduates';
+import { playsByIds } from '#lib/data/plays';
+import { EXPERTS, expertTitle } from '#lib/data/experts';
+import mastersIndex from '#lib/data/masters.index.json';
+import type { MasterIndexEntry } from '#lib/data/masters';
 
 export const prerender = true;
 

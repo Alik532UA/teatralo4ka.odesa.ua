@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { asset } from '$app/paths';
+	import { staticAsset } from '#lib/utils/asset';
 	import { locale } from 'svelte-i18n';
 	import { Sparkles, Download, Archive } from 'lucide-svelte';
-	import { brandGridTheme } from '$lib/services/brandGridTheme.svelte';
-	import { MINI_ICONS } from '$lib/data/brandAssets';
+	import { brandGridTheme } from '#lib/services/brandGridTheme.svelte';
+	import { MINI_ICONS } from '#lib/data/brandAssets';
 
 	interface Props {
 		testIdPrefix?: string;
@@ -35,7 +36,7 @@
 		</div>
 
 		<a
-			href={asset('/miniIcon/teatralo4ka-mini-icons.zip')}
+			href={asset('miniIcon/teatralo4ka-mini-icons.zip')}
 			download="teatralo4ka-mini-icons.zip"
 			class="dl-zip-btn"
 			title={isEn ? 'Download all icons as ZIP' : 'Завантажити всі іконки архівом ZIP'}
@@ -51,7 +52,7 @@
 			<div class="particle-card" data-testid={`${testIdPrefix}-item-${icon.code}`}>
 				<div class="particle-visual" title={isEn ? icon.nameEn : icon.nameUk}>
 					<img
-						src={asset(icon.svgFile)}
+						src={staticAsset(icon.svgFile)}
 						alt={isEn ? icon.nameEn : icon.nameUk}
 						width="128"
 						height="128"
@@ -69,7 +70,7 @@
 
 				<div class="particle-actions">
 					<a
-						href={asset(icon.svgFile)}
+						href={staticAsset(icon.svgFile)}
 						download={`t4-mini-icon-${icon.code}.svg`}
 						class="pill-btn pill-btn--svg"
 						title={isEn ? `Download SVG #${icon.code}` : `Завантажити SVG #${icon.code}`}
@@ -79,7 +80,7 @@
 						<span>SVG</span>
 					</a>
 					<a
-						href={asset(icon.pngFile)}
+						href={staticAsset(icon.pngFile)}
 						download={`t4-mini-icon-${icon.code}.png`}
 						class="pill-btn pill-btn--png"
 						title={isEn ? `Download PNG #${icon.code}` : `Завантажити PNG #${icon.code}`}

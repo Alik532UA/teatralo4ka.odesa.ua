@@ -247,7 +247,7 @@ teatr_school@i.ua
 	it(
 		'індексує сторінку контактів з файлів на диску та знаходить її за ключами',
 		async () => {
-			const { pageEntries } = await import('$lib/services/searchIndex');
+			const { pageEntries } = await import('#lib/services/searchIndex');
 		const pages = pageEntries('uk');
 		const contacts = pages.find((p) => p.id === 'page:uk:contacts');
 		expect(contacts).toBeDefined();
@@ -366,7 +366,7 @@ describe('шар одруків вмикається не завжди', () => {
 
 describe('galaxyEntries: митці та друзі', () => {
 	it('індексує фахівців (Олег Стефан) з правильним посиланням на сторінку митця', async () => {
-		const { galaxyEntries } = await import('$lib/services/searchGalaxy');
+		const { galaxyEntries } = await import('#lib/services/searchGalaxy');
 		const entries = galaxyEntries();
 		const stefan = entries.find((e) => e.title === 'Олег Стефан');
 		expect(stefan).toBeDefined();
@@ -381,7 +381,7 @@ describe('galaxyEntries: митці та друзі', () => {
 	});
 
 	it('індексує фахівців (Римма Зюбіна) з правильним посиланням на сторінку митця', async () => {
-		const { galaxyEntries } = await import('$lib/services/searchGalaxy');
+		const { galaxyEntries } = await import('#lib/services/searchGalaxy');
 		const entries = galaxyEntries();
 		const ziubina = entries.find((e) => e.title === 'Римма Зюбіна');
 		expect(ziubina).toBeDefined();
@@ -396,7 +396,7 @@ describe('galaxyEntries: митці та друзі', () => {
 	});
 
 	it('індексує друзів без власної сторінки з посиланням на /friends/', async () => {
-		const { galaxyEntries } = await import('$lib/services/searchGalaxy');
+		const { galaxyEntries } = await import('#lib/services/searchGalaxy');
 		const entries = galaxyEntries();
 		const barskyi = entries.find((e) => e.title === 'Борис Барський');
 		expect(barskyi).toBeDefined();
@@ -409,7 +409,7 @@ describe('galaxyEntries: митці та друзі', () => {
 	});
 
 	it('індексує фестивалі з роком у назві та точною категорією festival', async () => {
-		const { galaxyEntries } = await import('$lib/services/searchGalaxy');
+		const { galaxyEntries } = await import('#lib/services/searchGalaxy');
 		const entries = galaxyEntries();
 		const mriiDim2012 = entries.find((e) => e.id === 'festival:mrii-dim-2012');
 		expect(mriiDim2012).toBeDefined();
@@ -423,7 +423,7 @@ describe('galaxyEntries: митці та друзі', () => {
 	});
 
 	it('повертає аватарки для викладачів, випускників з фото, фахівців, друзів і без дубля імені в тексті', async () => {
-		const { galaxyEntries } = await import('$lib/services/searchGalaxy');
+		const { galaxyEntries } = await import('#lib/services/searchGalaxy');
 		const entries = galaxyEntries();
 
 		const isachkina = entries.find((e) => e.id === 'master:tetiana-isachkina');
@@ -452,7 +452,7 @@ describe('galaxyEntries: митці та друзі', () => {
 	});
 
 	it('за запитом «ісач» у реальних даних першою йде викладачка, далі випускники, потім вистави', async () => {
-		const { galaxyEntries } = await import('$lib/services/searchGalaxy');
+		const { galaxyEntries } = await import('#lib/services/searchGalaxy');
 		const hits = searchEntries(galaxyEntries(), 'ісач');
 		expect(hits[0].id).toBe('master:tetiana-isachkina');
 		const firstGrad = hits.findIndex((h) => h.kind === 'graduate');
@@ -494,7 +494,7 @@ describe('highlightMatchParts', () => {
 	});
 
 	it('знаходить групи та назви з дефісами, навіть якщо шукають без дефіса («текіла» -> «Те-Кі-Ла»)', async () => {
-		const { galaxyEntries } = await import('$lib/services/searchGalaxy');
+		const { galaxyEntries } = await import('#lib/services/searchGalaxy');
 		const hits = searchEntries(galaxyEntries(), 'текіла');
 		expect(hits.some((h) => h.id === 'group:te-ki-la')).toBe(true);
 		expect(hits[0].title).toContain('Те-Кі-Ла');

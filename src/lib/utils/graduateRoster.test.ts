@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { effectiveRosterYear, layoutRoster, rowSizes, sortRoster } from './graduateRoster';
-import type { GraduateIndexEntry } from '$lib/data/graduates';
+import type { GraduateIndexEntry } from '#lib/data/graduates';
 
 const person = (
 	name: string,

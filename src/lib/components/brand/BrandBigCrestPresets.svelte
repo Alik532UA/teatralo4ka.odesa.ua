@@ -5,7 +5,7 @@
 		type CrestPreset,
 		CREST_PRESETS,
 		isPresetActive
-	} from '$lib/data/brandAssets/crestLayers';
+	} from '#lib/data/brandAssets/crestLayers';
 
 	interface Props {
 		config: CrestConfig;

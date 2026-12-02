@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { t, locale } from 'svelte-i18n';
-	import { localizedPath } from '$lib/i18n/routing';
-	import { theatrePath, type Theatre, type TheatreMember } from '$lib/data/theatres';
-	import CountryFlag from '$lib/components/icons/CountryFlag.svelte';
+	import { localizedPath } from '#lib/i18n/routing';
+	import { theatrePath, type Theatre, type TheatreMember } from '#lib/data/theatres';
+	import CountryFlag from '#lib/components/icons/CountryFlag.svelte';
 
 	interface Props {
 		theatres: { theatre: Theatre; member: TheatreMember }[];

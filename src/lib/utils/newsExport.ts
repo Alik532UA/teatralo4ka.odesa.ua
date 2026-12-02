@@ -1,4 +1,4 @@
-import type { StoredArticle } from '$lib/services/articles';
+import type { StoredArticle } from '#lib/services/articles';
 import { getDisplayDate, timestampToISO } from './articleDate';
 
 /**

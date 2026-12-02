@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { t, locale } from 'svelte-i18n';
 	import { Theater } from 'lucide-svelte';
-	import RichTextWithFlags from '$lib/components/RichTextWithFlags.svelte';
-	import PlayRowVideoButton from '$lib/components/PlayRowVideoButton.svelte';
-	import PlayRowGroups from '$lib/components/PlayRowGroups.svelte';
-	import { hasLink } from '$lib/utils/formatFlags';
-	import { localizedPath } from '$lib/i18n/routing';
-	import { getPlayById, playPath } from '$lib/data/plays';
-	import type { GraduatePlay } from '$lib/data/graduates';
-	import type { PlayRowGroup } from '$lib/data/playRowGroups';
+	import RichTextWithFlags from '#lib/components/RichTextWithFlags.svelte';
+	import PlayRowVideoButton from '#lib/components/PlayRowVideoButton.svelte';
+	import PlayRowGroups from '#lib/components/PlayRowGroups.svelte';
+	import { hasLink } from '#lib/utils/formatFlags';
+	import { localizedPath } from '#lib/i18n/routing';
+	import { getPlayById, playPath } from '#lib/data/plays';
+	import type { GraduatePlay } from '#lib/data/graduates';
+	import type { PlayRowGroup } from '#lib/data/playRowGroups';
 
 	/**
 	 * Один рядок переліку «Вистави та ролі» в анкеті — вистава або цілий вечір.

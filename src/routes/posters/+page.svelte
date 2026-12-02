@@ -3,10 +3,10 @@
 	import { locale, t } from 'svelte-i18n';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { replaceState } from '$app/navigation';
-	import { seo } from '$lib/services/seo.svelte';
-	import { fullscreen } from '$lib/services/fullscreen.svelte';
-	import { session } from '$lib/services/storage';
+	import { goto } from '$app/navigation';
+	import { seo } from '#lib/services/seo.svelte';
+	import { fullscreen } from '#lib/services/fullscreen.svelte';
+	import { session } from '#lib/services/storage';
 	import {
 		POSTERS_LIST,
 		POSTER_GROUPS,
@@ -15,23 +15,23 @@
 		DEFAULT_GALAXY_AWARD_THEME,
 		DEFAULT_UART_BOOKLET_THEME,
 		type PosterId
-	} from '$lib/data/posters';
-	import DanceStudioPoster from '$lib/components/posters/DanceStudioPoster.svelte';
-	import DefendersPoetryPoster from '$lib/components/posters/DefendersPoetryPoster.svelte';
-	import DigitalAnniversaryPoster from '$lib/components/posters/DigitalAnniversaryPoster.svelte';
-	import AnniversaryBookletPoster from '$lib/components/posters/AnniversaryBookletPoster.svelte';
-	import Anniversary30Poster from '$lib/components/posters/Anniversary30Poster.svelte';
-	import Anniversary30CharityPoster from '$lib/components/posters/Anniversary30CharityPoster.svelte';
-	import PosviataInvitationPoster from '$lib/components/posters/PosviataInvitationPoster.svelte';
-	import GalaxyAwardPoster from '$lib/components/posters/GalaxyAwardPoster.svelte';
-	import UartSecretsBookletPoster from '$lib/components/posters/UartSecretsBookletPoster.svelte';
-	import UartDosvidBookletPoster from '$lib/components/posters/UartDosvidBookletPoster.svelte';
-	import UartSecretsA1Poster from '$lib/components/posters/UartSecretsA1Poster.svelte';
-	import RepertoireNovemberA1Poster from '$lib/components/posters/RepertoireNovemberA1Poster.svelte';
-	import PosterThemePicker from '$lib/components/posters/PosterThemePicker.svelte';
-	import PosterExportMenu from '$lib/components/posters/PosterExportMenu.svelte';
-	import { ensureFontsReady } from '$lib/utils/fonts';
-	import { isTypingTarget } from '$lib/services/keyboard';
+	} from '#lib/data/posters';
+	import DanceStudioPoster from '#lib/components/posters/DanceStudioPoster.svelte';
+	import DefendersPoetryPoster from '#lib/components/posters/DefendersPoetryPoster.svelte';
+	import DigitalAnniversaryPoster from '#lib/components/posters/DigitalAnniversaryPoster.svelte';
+	import AnniversaryBookletPoster from '#lib/components/posters/AnniversaryBookletPoster.svelte';
+	import Anniversary30Poster from '#lib/components/posters/Anniversary30Poster.svelte';
+	import Anniversary30CharityPoster from '#lib/components/posters/Anniversary30CharityPoster.svelte';
+	import PosviataInvitationPoster from '#lib/components/posters/PosviataInvitationPoster.svelte';
+	import GalaxyAwardPoster from '#lib/components/posters/GalaxyAwardPoster.svelte';
+	import UartSecretsBookletPoster from '#lib/components/posters/UartSecretsBookletPoster.svelte';
+	import UartDosvidBookletPoster from '#lib/components/posters/UartDosvidBookletPoster.svelte';
+	import UartSecretsA1Poster from '#lib/components/posters/UartSecretsA1Poster.svelte';
+	import RepertoireNovemberA1Poster from '#lib/components/posters/RepertoireNovemberA1Poster.svelte';
+	import PosterThemePicker from '#lib/components/posters/PosterThemePicker.svelte';
+	import PosterExportMenu from '#lib/components/posters/PosterExportMenu.svelte';
+	import { ensureFontsReady } from '#lib/utils/fonts';
+	import { isTypingTarget } from '#lib/services/keyboard';
 	import { Printer, Expand, Shrink, Sparkles, LayoutList, Calendar } from 'lucide-svelte';
 
 	const lang = $derived($locale === 'en' ? 'en' : 'uk');
@@ -118,16 +118,14 @@
 			selectedTheme = DEFAULT_POSTER_THEME;
 			nextUrl.searchParams.set('theme', DEFAULT_POSTER_THEME);
 		}
-		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		replaceState(resolve('/posters') + nextUrl.search + nextUrl.hash, page.state);
+		goto(resolve('/posters') + nextUrl.search + nextUrl.hash, { state: page.state, shallow: true, replace: true });
 	}
 
 	function selectTheme(themeId: string) {
 		selectedTheme = themeId;
 		const nextUrl = new URL(window.location.href);
 		nextUrl.searchParams.set('theme', themeId);
-		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		replaceState(resolve('/posters') + nextUrl.search + nextUrl.hash, page.state);
+		goto(resolve('/posters') + nextUrl.search + nextUrl.hash, { state: page.state, shallow: true, replace: true });
 	}
 
 	function selectPrintMode(mode: 'digital' | 'paper') {
@@ -138,8 +136,7 @@
 		} else {
 			nextUrl.searchParams.delete('mode');
 		}
-		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		replaceState(resolve('/posters') + nextUrl.search + nextUrl.hash, page.state);
+		goto(resolve('/posters') + nextUrl.search + nextUrl.hash, { state: page.state, shallow: true, replace: true });
 	}
 
 	let printScope = $state<'current' | 'all-book'>('current');

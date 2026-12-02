@@ -4,8 +4,8 @@
 	import { t } from "svelte-i18n";
 	import { X } from "lucide-svelte";
 	import { SvelteSet } from "svelte/reactivity";
-	import { captureKeyboard } from "$lib/services/keyboard";
-	import { focusTrap } from "$lib/utils/focusTrap";
+	import { captureKeyboard } from "#lib/services/keyboard";
+	import { focusTrap } from "#lib/utils/focusTrap";
 	import {
 		TOTAL_ANTHEM_STEPS,
 		SCHOOL_ANTHEM_SEQUENCE,
@@ -14,7 +14,7 @@
 		getAnthemStepY,
 		getAnthemPauseY,
 		type AnthemStep
-	} from "$lib/data/pianoAnthem";
+	} from "#lib/data/pianoAnthem";
 
 	interface Props {
 		isOpen: boolean;

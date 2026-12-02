@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { UKRAINIAN_HOLIDAYS } from '$lib/config/ukrainianHolidays';
+import { UKRAINIAN_HOLIDAYS } from '#lib/config/ukrainianHolidays';
 import { ACADEMIC_YEARS, ACADEMIC_YEAR_IDS } from './academicYears';
 import {
 	buildAcademicCalendar,

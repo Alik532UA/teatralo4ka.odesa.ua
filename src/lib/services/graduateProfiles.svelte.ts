@@ -14,9 +14,9 @@
  * компонент. Правило `svelte/prefer-svelte-reactivity` ловить саме це.
  */
 import { SvelteMap } from 'svelte/reactivity';
-import { browser } from '$app/environment';
-import { errorLogger } from '$lib/services/errorLogger';
-import { completeProfile, graduateProfileJson, type GraduateProfile } from '$lib/data/graduates';
+import { browser } from '$app/env';
+import { errorLogger } from '#lib/services/errorLogger';
+import { completeProfile, graduateProfileJson, type GraduateProfile } from '#lib/data/graduates';
 
 const cache = new SvelteMap<string, GraduateProfile>();
 

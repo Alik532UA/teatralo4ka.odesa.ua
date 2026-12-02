@@ -1,24 +1,24 @@
 <script lang="ts">
-	import HeroSection from '$lib/components/HeroSection.svelte';
-	import DepartmentsSection from '$lib/components/DepartmentsSection.svelte';
-	import NewsSection from '$lib/components/NewsSection.svelte';
-	import ProjectsSection from '$lib/components/ProjectsSection.svelte';
-	import ErrorBoundary from '$lib/components/ErrorBoundary.svelte';
+	import HeroSection from '#lib/components/HeroSection.svelte';
+	import { staticAsset } from '#lib/utils/asset';
+	import DepartmentsSection from '#lib/components/DepartmentsSection.svelte';
+	import NewsSection from '#lib/components/NewsSection.svelte';
+	import ProjectsSection from '#lib/components/ProjectsSection.svelte';
+	import ErrorBoundary from '#lib/components/ErrorBoundary.svelte';
 	import { t, locale } from 'svelte-i18n';
 	import { onMount } from 'svelte';
-	import { asset } from '$app/paths';
-	import { browser } from '$app/environment';
-	import { getHomeSettings, getCachedHomeSettings, DEFAULT_BLOCKS, DEFAULT_NEWS_WIDGET_HOME, DEFAULT_NEWS_WIDGET_HOME_MOBILE, DEFAULT_PROJECTS_WIDGET_HOME, DEFAULT_PROJECTS_WIDGET_HOME_MOBILE, DEFAULT_GALLERY_WIDGET_HOME, DEFAULT_GALLERY_WIDGET_HOME_MOBILE, type BlockConfig, type NewsWidgetConfig, type ProjectsWidgetConfig, type GalleryWidgetConfig } from '$lib/services/settings';
-	import { getArticles, getAllProjects, getDisplayDate, mapArticleToWidgetItem, type Article } from '$lib/services/articles';
-	import { newsFeed } from '$lib/utils/newsFeed';
-	import { getCachedNewsOverrides, getNewsOverrides } from '$lib/services/newsOverrides';
-	import type { NewsOverrides } from '$lib/utils/newsOverrides';
-	import { getStaticProjects } from '$lib/config/static-projects';
-	import GalleryCarousel from '$lib/components/GalleryCarousel.svelte';
-	import PhotoLightbox from '$lib/components/PhotoLightbox.svelte';
-	import { activateOnKey } from '$lib/utils/activateOnKey';
-	import { imageSize, type LocalImage } from '$lib/config/localImages';
-	import { dismissSplash } from '$lib/utils/splash';
+		import { browser } from '$app/env';
+	import { getHomeSettings, getCachedHomeSettings, DEFAULT_BLOCKS, DEFAULT_NEWS_WIDGET_HOME, DEFAULT_NEWS_WIDGET_HOME_MOBILE, DEFAULT_PROJECTS_WIDGET_HOME, DEFAULT_PROJECTS_WIDGET_HOME_MOBILE, DEFAULT_GALLERY_WIDGET_HOME, DEFAULT_GALLERY_WIDGET_HOME_MOBILE, type BlockConfig, type NewsWidgetConfig, type ProjectsWidgetConfig, type GalleryWidgetConfig } from '#lib/services/settings';
+	import { getArticles, getAllProjects, getDisplayDate, mapArticleToWidgetItem, type Article } from '#lib/services/articles';
+	import { newsFeed } from '#lib/utils/newsFeed';
+	import { getCachedNewsOverrides, getNewsOverrides } from '#lib/services/newsOverrides';
+	import type { NewsOverrides } from '#lib/utils/newsOverrides';
+	import { getStaticProjects } from '#lib/config/static-projects';
+	import GalleryCarousel from '#lib/components/GalleryCarousel.svelte';
+	import PhotoLightbox from '#lib/components/PhotoLightbox.svelte';
+	import { activateOnKey } from '#lib/utils/activateOnKey';
+	import { imageSize, type LocalImage } from '#lib/config/localImages';
+	import { dismissSplash } from '#lib/utils/splash';
 
 	let isHomeGalleryLightboxOpen = $state(false);
 	let homeGalleryLightboxIndex = $state(0);
@@ -245,7 +245,7 @@
 	const galleryItems = $derived(
 		galleryFiles.map((file) => ({
 			file,
-			src: asset(file),
+			src: staticAsset(file),
 			alt: $t('gallery.items.default'),
 			title: $t('gallery.items.default')
 		}))

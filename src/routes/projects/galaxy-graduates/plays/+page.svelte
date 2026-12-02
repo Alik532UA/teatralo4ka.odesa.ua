@@ -8,19 +8,19 @@
 		List,
 		LayoutGrid
 	} from 'lucide-svelte';
-	import { localizedPath } from '$lib/i18n/routing';
-	import { PLAYS, playPath, type Play, matchesPlayQuery } from '$lib/data/plays';
-	import { playGroupNames } from '$lib/data/groups';
-	import { type ViewOption } from '$lib/components/adults/MasterViewToggle.svelte';
-	import GalaxyRows from '$lib/components/galaxy/GalaxyRows.svelte';
-	import GalaxyAddCard from '$lib/components/galaxy/GalaxyAddCard.svelte';
-	import GraduateCardOnPage from '$lib/components/GraduateCardOnPage.svelte';
-	import GalaxyScope from '$lib/components/galaxy/GalaxyScope.svelte';
-	import GalaxyPlaysTiles from '$lib/components/galaxy/GalaxyPlaysTiles.svelte';
-	import { groupByYear, type GalaxyRow } from '$lib/components/galaxy/galaxyRow';
-	import { createGalaxyView } from '$lib/services/galaxyViewMode.svelte';
-	import GalaxyBreadcrumb from '$lib/components/galaxy/GalaxyBreadcrumb.svelte';
-	import GalaxyRegistryHeader from '$lib/components/galaxy/GalaxyRegistryHeader.svelte';
+	import { localizedPath } from '#lib/i18n/routing';
+	import { PLAYS, playPath, type Play, matchesPlayQuery } from '#lib/data/plays';
+	import { playGroupNames } from '#lib/data/groups';
+	import { type ViewOption } from '#lib/components/adults/MasterViewToggle.svelte';
+	import GalaxyRows from '#lib/components/galaxy/GalaxyRows.svelte';
+	import GalaxyAddCard from '#lib/components/galaxy/GalaxyAddCard.svelte';
+	import GraduateCardOnPage from '#lib/components/GraduateCardOnPage.svelte';
+	import GalaxyScope from '#lib/components/galaxy/GalaxyScope.svelte';
+	import GalaxyPlaysTiles from '#lib/components/galaxy/GalaxyPlaysTiles.svelte';
+	import { groupByYear, type GalaxyRow } from '#lib/components/galaxy/galaxyRow';
+	import { createGalaxyView } from '#lib/services/galaxyViewMode.svelte';
+	import GalaxyBreadcrumb from '#lib/components/galaxy/GalaxyBreadcrumb.svelte';
+	import GalaxyRegistryHeader from '#lib/components/galaxy/GalaxyRegistryHeader.svelte';
 
 	/* Склад приходить із `+page.ts` — зріз лежить у `static/`, див. `playCast.ts`. */
 	let { data }: { data: { castIds: Record<string, string[]> } } = $props();

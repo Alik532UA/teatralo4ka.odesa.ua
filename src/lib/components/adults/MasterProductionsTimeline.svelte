@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
 	import { Trophy, Video } from 'lucide-svelte';
-	import { playPath, type Play } from '$lib/data/plays';
-	import { localizedPath } from '$lib/i18n/routing';
-	import { playGroupCaption } from '$lib/data/groups';
-	import GraduateAvatarRow from '$lib/components/GraduateAvatarRow.svelte';
+	import { playPath, type Play } from '#lib/data/plays';
+	import { localizedPath } from '#lib/i18n/routing';
+	import { playGroupCaption } from '#lib/data/groups';
+	import GraduateAvatarRow from '#lib/components/GraduateAvatarRow.svelte';
 
 	/**
 	 * Хронологія: вистави згруповані за роками.

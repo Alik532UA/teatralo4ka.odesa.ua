@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
 	import { Globe } from 'lucide-svelte';
-	import { getFestivalsByMaster } from '$lib/data/festivals';
-	import GraduateFestivals from '$lib/components/GraduateFestivals.svelte';
+	import { getFestivalsByMaster } from '#lib/data/festivals';
+	import GraduateFestivals from '#lib/components/GraduateFestivals.svelte';
 
 	/**
 	 * Фестивалі, на які їздив цей працівник.

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { QrStrings } from '$lib/data/qrStrings';
-	import { standMode, type ContactMode } from '$lib/services/standMode.svelte';
+	import type { QrStrings } from '#lib/data/qrStrings';
+	import { standMode, type ContactMode } from '#lib/services/standMode.svelte';
 
 	const MODE_OPTIONS: ContactMode[] = ['messengers', 'adaptive', 'qr'];
 

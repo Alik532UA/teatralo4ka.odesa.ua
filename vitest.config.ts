@@ -15,7 +15,7 @@ export default defineConfig({
 	// `firebase/config`, без якої тести падають з `auth/invalid-api-key` у CI,
 	// де секретів немає. Той плагін ще й вимагає повного середовища SvelteKit,
 	// якого юніт-тестам не потрібно.
-	plugins: [svelte({ hot: false })],
+	plugins: [svelte()],
 	test: {
 		globals: true,
 		/*
@@ -103,17 +103,17 @@ export default defineConfig({
 			// специфікатора, тож без нього від `../firebase/config` лишався хвіст
 			// `..` перед абсолютним шляхом — і резолв падав уже на заглушці.
 			find: /^.*\/firebase\/config$/,
-				replacement: path.resolve(__dirname, './vitest/stubs/firebase-config.ts')
+				replacement: path.resolve(import.meta.dirname, './vitest/stubs/firebase-config.ts')
 			},
 			// Модулі `$app/*` створює плагін SvelteKit під час збірки — у vitest їх
 			// немає, і імпорт падає ще на резолві. Заглушки відтворюють поведінку
 			// саме цього проєкту (зокрема `base: ''`); подробиці — у самих файлах.
-			{ find: '$app/paths', replacement: path.resolve(__dirname, './vitest/stubs/app-paths.ts') },
+			{ find: '$app/paths', replacement: path.resolve(import.meta.dirname, './vitest/stubs/app-paths.ts') },
 			{
-				find: '$app/environment',
-				replacement: path.resolve(__dirname, './vitest/stubs/app-environment.ts')
+				find: '$app/env',
+				replacement: path.resolve(import.meta.dirname, './vitest/stubs/app-environment.ts')
 			},
-			{ find: '$lib', replacement: path.resolve(__dirname, './src/lib') }
+			{ find: '#lib', replacement: path.resolve(import.meta.dirname, './src/lib') }
 		]
 	}
 });

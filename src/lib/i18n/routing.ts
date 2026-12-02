@@ -22,7 +22,13 @@
  * одне, а в sitemap інше.
  */
 
-import type { Pathname, ResolvedPathname } from '$app/types';
+import type { Path, ResolvedPathname } from '$app/types';
+
+/**
+ * Шлях маршруту з початковим `/` (формат `Pathname` у SvelteKit 2, виведений із
+ * `Path` SvelteKit 3, де шляхи окрім `/` не мають початкового слеша).
+ */
+export type Pathname = '/' | `/${Exclude<Path, '/'>}`;
 
 export const LOCALES = ['uk', 'en'] as const;
 export type Locale = (typeof LOCALES)[number];

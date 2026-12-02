@@ -1,20 +1,20 @@
 <script lang="ts">
 	import { t, locale } from 'svelte-i18n';
-	import { asset } from '$app/paths';
-	import { GraduationCap, Users, MapPin } from 'lucide-svelte';
-	import { localizedPath } from '$lib/i18n/routing';
-	import CountryFlag from '$lib/components/icons/CountryFlag.svelte';
-	import GroupPersonCard from '$lib/components/GroupPersonCard.svelte';
-	import GraduateCard from '$lib/components/GraduateCard.svelte';
-	import VerificationNoticeBanner from '$lib/components/VerificationNoticeBanner.svelte';
-	import EditContactButton from '$lib/components/EditContactButton.svelte';
+	import { staticAsset } from '#lib/utils/asset';
+		import { GraduationCap, Users, MapPin } from 'lucide-svelte';
+	import { localizedPath } from '#lib/i18n/routing';
+	import CountryFlag from '#lib/components/icons/CountryFlag.svelte';
+	import GroupPersonCard from '#lib/components/GroupPersonCard.svelte';
+	import GraduateCard from '#lib/components/GraduateCard.svelte';
+	import VerificationNoticeBanner from '#lib/components/VerificationNoticeBanner.svelte';
+	import EditContactButton from '#lib/components/EditContactButton.svelte';
 	import {
 		openGraduateModal,
 		graduateFromPageState,
 		closeGraduateModal
-	} from '$lib/services/graduateModal.svelte';
+	} from '#lib/services/graduateModal.svelte';
 	import type { PageData } from './$types';
-	import GalaxyBreadcrumb from '$lib/components/galaxy/GalaxyBreadcrumb.svelte';
+	import GalaxyBreadcrumb from '#lib/components/galaxy/GalaxyBreadcrumb.svelte';
 
 	let { data }: { data: PageData } = $props();
 
@@ -157,7 +157,7 @@
 
 				<div class="people-grid" data-testid="institution-students-list">
 					{#each ordered as { graduate, student }, idx (graduate.id)}
-						{@const photo = graduate.hasPhoto ? asset(`/graduates/${graduate.slug}-192.webp`) : null}
+						{@const photo = graduate.hasPhoto ? staticAsset(`graduates/${graduate.slug}-192.webp`) : null}
 						<GroupPersonCard
 							name={graduate.name}
 							{photo}

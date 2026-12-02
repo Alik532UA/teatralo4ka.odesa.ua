@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import config from '../svelte.config.js';
+import config from '../kit.config.js';
 import { LOCALES, localeFromPath, localeAlternates } from '../src/lib/i18n/routing';
 import { isRedirectPage } from '../src/lib/config/redirects';
 import { HIDDEN_ROUTES, isHiddenRoute } from '../src/lib/config/hiddenRoutes';
@@ -189,7 +189,7 @@ function normalize(p: string): string {
  * Порівняння регістрозалежне навмисно: саме цю помилку воно й ловить.
  */
 function checkPrerenderEntries(builtPaths: string[]) {
-	const entries: string[] = config.kit?.prerender?.entries ?? [];
+	const entries: string[] = config.prerender?.entries ?? [];
 	const built = new Set(builtPaths.map((p) => normalize(p === '' ? '/' : `/${p}`)));
 
 	const missing = entries.filter((e) => !built.has(normalize(e)));

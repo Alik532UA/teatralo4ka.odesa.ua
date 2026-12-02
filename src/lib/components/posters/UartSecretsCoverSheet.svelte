@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { asset } from '$app/paths';
-	import { UART_SECRETS_BOOKLET } from '$lib/data/uartSecretsBooklet';
+	import { staticAsset } from '#lib/utils/asset';
+	import { UART_SECRETS_BOOKLET } from '#lib/data/uartSecretsBooklet';
 
 	interface Props {
 		isEn?: boolean;
@@ -34,7 +35,7 @@
 	>
 		<div class="image-wrapper">
 			<img
-				src={asset(data.coverLeftImage)}
+				src={staticAsset(data.coverLeftImage)}
 				alt={isEn
 					? 'Back cover illustration with student portraits'
 					: 'Ілюстрація задньої обкладинки з портретами виконавиць'}
@@ -60,7 +61,7 @@
 		<!-- Фонове зображення лицьової частини з графічною назвою «ДУЖЕ БАГАТО SEKPETIB» -->
 		<div class="image-wrapper">
 			<img
-				src={asset(data.coverRightImage)}
+				src={staticAsset(data.coverRightImage)}
 				alt={isEn
 					? 'Front cover artwork with Too Many Secrets title'
 					: 'Художня назва вистави «Дуже багато SEкретів»'}
@@ -112,7 +113,7 @@
 				<div class="logos-upper-row">
 					<div class="logo-box logo-box--uart">
 						<img
-							src={asset('/posters/uart-logo-dark.webp')}
+							src={asset('posters/uart-logo-dark.webp')}
 							alt={isEn ? 'Educational Theatre UArt' : 'Навчальний театр «UArt»'}
 							class="partner-logo partner-logo--uart"
 							width="600" height="493" loading="eager" decoding="async"
@@ -129,7 +130,7 @@
 						aria-label={onToggleLogo ? (isEn ? 'Switch school logo variant' : 'Змінити варіант логотипу школи') : undefined}
 					>
 						<img
-							src={asset(
+							src={staticAsset(
 								schoolLogoVariant === 'logo2026'
 									? '/logo/svg/t4_logo_2026.svg'
 									: '/posters/teatralo4ka-crest-dark.svg'
@@ -148,7 +149,7 @@
 				<div class="logos-lower-row">
 					<div class="logo-box logo-box--pro-teatr">
 						<img
-							src={asset('/posters/pro-teatr-logo-dark.webp')}
+							src={asset('posters/pro-teatr-logo-dark.webp')}
 							alt={isEn ? 'NGO PRO.THEATRE' : 'ГО «PRO.ТЕАТР»'}
 							class="partner-logo partner-logo--pro-teatr"
 							width="800" height="89" loading="eager" decoding="async"

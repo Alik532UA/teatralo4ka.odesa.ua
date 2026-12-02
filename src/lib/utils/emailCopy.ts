@@ -1,6 +1,6 @@
 import { get } from 'svelte/store';
 import { t } from 'svelte-i18n';
-import { toast } from '$lib/controllers/toast.svelte';
+import { toast } from '#lib/controllers/toast.svelte';
 import { resolveMailtoClick } from './mailtoLink';
 
 /**

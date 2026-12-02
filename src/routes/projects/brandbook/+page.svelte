@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { t, locale } from 'svelte-i18n';
-	import { seo } from '$lib/services/seo.svelte';
+	import { seo } from '#lib/services/seo.svelte';
 	import { ArrowLeft, Palette } from 'lucide-svelte';
-	import BrandColors from '$lib/components/brand/BrandColors.svelte';
-	import BrandTypography from '$lib/components/brand/BrandTypography.svelte';
-	import BrandLogos from '$lib/components/brand/BrandLogos.svelte';
-	import BrandParticles from '$lib/components/brand/BrandParticles.svelte';
-	import BrandAiRemakes from '$lib/components/brand/BrandAiRemakes.svelte';
-	import BrandToc from '$lib/components/brand/BrandToc.svelte';
+	import BrandColors from '#lib/components/brand/BrandColors.svelte';
+	import BrandTypography from '#lib/components/brand/BrandTypography.svelte';
+	import BrandLogos from '#lib/components/brand/BrandLogos.svelte';
+	import BrandParticles from '#lib/components/brand/BrandParticles.svelte';
+	import BrandAiRemakes from '#lib/components/brand/BrandAiRemakes.svelte';
+	import BrandToc from '#lib/components/brand/BrandToc.svelte';
 
 	const isEn = $derived($locale === 'en');
 

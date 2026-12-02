@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { asset } from '$app/paths';
-	import { DANCE_STUDIO_POSTER, POSTER_THEMES, DEFAULT_POSTER_THEME } from '$lib/data/posters';
+	import { staticAsset } from '#lib/utils/asset';
+	import { DANCE_STUDIO_POSTER, POSTER_THEMES, DEFAULT_POSTER_THEME } from '#lib/data/posters';
 	import { CalendarDays, Clock, MapPin, UserCheck } from 'lucide-svelte';
 
 	interface Props {
@@ -47,7 +48,7 @@
 		<div class="corner-icons-layer" aria-hidden="true">
 			{#each CORNER_ICONS as icon, i (i)}
 				<img
-					src={asset(icon.file)}
+					src={staticAsset(icon.file)}
 					alt={isEn ? icon.nameEn : icon.nameUk}
 					width="68"
 					height="68"
@@ -64,7 +65,7 @@
 			<header class="poster-header">
 				<div class="emblem-wrap">
 					<img
-						src={asset('/logo/svg/t4_logo_IndividualParticles_MasksTwo_2026.svg')}
+						src={asset('logo/svg/t4_logo_IndividualParticles_MasksTwo_2026.svg')}
 						alt={isEn ? 'Odesa Theatre School Crest' : 'Герб Одеської театральної школи'}
 						width="260"
 						height="158"
@@ -89,7 +90,7 @@
 				<section class="card card--teacher" data-testid="dance-poster-teacher-card">
 					<div class="teacher-avatar-slot">
 						<img
-							src={asset(poster.teacher.photo)}
+							src={staticAsset(poster.teacher.photo)}
 							alt={isEn ? poster.teacher.nameEn : poster.teacher.nameUk}
 							width="720"
 							height="1080"
@@ -116,7 +117,7 @@
 
 					<div class="teacher-qr-slot" data-testid="dance-poster-teacher-qr-card">
 						<img
-							src={asset('/qr/tetiana-stohul-telegram-qr.svg')}
+							src={asset('qr/tetiana-stohul-telegram-qr.svg')}
 							alt={isEn ? 'Teacher Telegram QR' : 'Telegram QR-код викладача'}
 							width="1000"
 							height="1000"

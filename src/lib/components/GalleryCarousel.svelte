@@ -2,8 +2,8 @@
 	import { Play, Pause } from 'lucide-svelte';
 	import { onMount } from 'svelte';
 	import { t } from 'svelte-i18n';
-	import type { GalleryWidgetConfig } from '$lib/services/settings';
-	import PhotoLightbox from '$lib/components/PhotoLightbox.svelte';
+	import type { GalleryWidgetConfig } from '#lib/services/settings';
+	import PhotoLightbox from '#lib/components/PhotoLightbox.svelte';
 	import {
 		createDragState, createWheelState,
 		handleTouchStart as sharedTouchStart,
@@ -13,8 +13,8 @@
 		handleWheel as sharedWheel,
 		handleTransitionEnd as sharedTransitionEnd,
 		type DragState,
-	} from '$lib/utils/carouselInteraction';
-	import { isTypingTarget } from '$lib/services/keyboard';
+	} from '#lib/utils/carouselInteraction';
+	import { isTypingTarget } from '#lib/services/keyboard';
 
 	export interface GalleryItem {
 		src: string;

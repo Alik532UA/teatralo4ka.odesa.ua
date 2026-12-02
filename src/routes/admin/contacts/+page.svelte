@@ -15,28 +15,28 @@
 		Trash2
 	} from 'lucide-svelte';
 	import { t } from 'svelte-i18n';
-	import { authService } from '$lib/controllers/auth.svelte';
-	import { toast } from '$lib/controllers/toast.svelte';
-	import { resolvePersonByRef, type PersonCategory } from '$lib/data/personLookup';
-	import { ADMIN_CONTACTS_PAGE_SIZE } from '$lib/firebase/queryLimits';
-	import { localeFromPath, localizedPath } from '$lib/i18n/routing';
-	import type { GraduateContact } from '$lib/schemas/graduateContacts';
-	import { graduateContactsService } from '$lib/services/graduateContacts.svelte';
-	import { privateContactsVisibility } from '$lib/services/privateContactsVisibility.svelte';
-	import { canViewGraduateContacts } from '$lib/services/userProfile';
-	import { downloadGraduateContactsCsv } from '$lib/utils/graduateContactsCsv';
+	import { authService } from '#lib/controllers/auth.svelte';
+	import { toast } from '#lib/controllers/toast.svelte';
+	import { resolvePersonByRef, type PersonCategory } from '#lib/data/personLookup';
+	import { ADMIN_CONTACTS_PAGE_SIZE } from '#lib/firebase/queryLimits';
+	import { localeFromPath, localizedPath } from '#lib/i18n/routing';
+	import type { GraduateContact } from '#lib/schemas/graduateContacts';
+	import { graduateContactsService } from '#lib/services/graduateContacts.svelte';
+	import { privateContactsVisibility } from '#lib/services/privateContactsVisibility.svelte';
+	import { canViewGraduateContacts } from '#lib/services/userProfile';
+	import { downloadGraduateContactsCsv } from '#lib/utils/graduateContactsCsv';
 	import {
 		contactNeedsQuestionnaire,
 		filterAndSortContacts,
 		masterFilterOptions,
 		type ContactFilterMode,
 		type ContactSortMode
-	} from '$lib/utils/graduateContactsView';
-	import { personRoleBadge } from '$lib/utils/personLabels';
-	import ContactActionChips from '$lib/components/ContactActionChips.svelte';
-	import ContactEditForm from '$lib/components/admin/ContactEditForm.svelte';
-	import ContactsControls from '$lib/components/admin/ContactsControls.svelte';
-	import ContactsCsvImport from '$lib/components/admin/ContactsCsvImport.svelte';
+	} from '#lib/utils/graduateContactsView';
+	import { personRoleBadge } from '#lib/utils/personLabels';
+	import ContactActionChips from '#lib/components/ContactActionChips.svelte';
+	import ContactEditForm from '#lib/components/admin/ContactEditForm.svelte';
+	import ContactsControls from '#lib/components/admin/ContactsControls.svelte';
+	import ContactsCsvImport from '#lib/components/admin/ContactsCsvImport.svelte';
 
 	const PROJECT_ID = import.meta.env.VITE_PROJECT_ID || 'teatralo4ka';
 

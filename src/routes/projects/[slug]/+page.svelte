@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { getProjectPageBySlug } from '$lib/services/articles';
-	import DetailPage from '$lib/components/DetailPage.svelte';
+	import { getProjectPageBySlug } from '#lib/services/articles';
+	import DetailPage from '#lib/components/DetailPage.svelte';
 </script>
 
 {#key page.params.slug}

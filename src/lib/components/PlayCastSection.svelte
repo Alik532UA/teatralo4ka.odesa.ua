@@ -1,18 +1,18 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
 	import { Users } from 'lucide-svelte';
-	import GroupPersonCard from '$lib/components/GroupPersonCard.svelte';
-	import { DIRECT_GRADUATES, LINKED_GRADUATES, getGraduationYears, graduatePhoto } from '$lib/data/graduates';
-	import { createNameMatcher } from '$lib/utils/participantMatch';
-	import { MASTERS, masterProfilePath } from '$lib/data/masters';
+	import GroupPersonCard from '#lib/components/GroupPersonCard.svelte';
+	import { DIRECT_GRADUATES, LINKED_GRADUATES, getGraduationYears, graduatePhoto } from '#lib/data/graduates';
+	import { createNameMatcher } from '#lib/utils/participantMatch';
+	import { MASTERS, masterProfilePath } from '#lib/data/masters';
 	import { locale } from 'svelte-i18n';
-	import { openGraduateModal } from '$lib/services/graduateModal.svelte';
-	import type { CastMember } from '$lib/data/playCast';
-	import { byBilling, roleInItem, rolesLine } from '$lib/data/castRoles';
-	import type { CastRole } from '$lib/data/castRoles';
-	import type { GraduateIndexEntry } from '$lib/data/graduates';
-	import type { MasterIndexEntry } from '$lib/data/masters';
-	import type { PlayProgrammeItem } from '$lib/data/plays';
+	import { openGraduateModal } from '#lib/services/graduateModal.svelte';
+	import type { CastMember } from '#lib/data/playCast';
+	import { byBilling, roleInItem, rolesLine } from '#lib/data/castRoles';
+	import type { CastRole } from '#lib/data/castRoles';
+	import type { GraduateIndexEntry } from '#lib/data/graduates';
+	import type { MasterIndexEntry } from '#lib/data/masters';
+	import type { PlayProgrammeItem } from '#lib/data/plays';
 
 	/**
 	 * «Хто грав» — і все, що про людей цього показу відомо.

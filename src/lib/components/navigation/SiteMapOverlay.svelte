@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { locale, t } from 'svelte-i18n';
+	import { staticAsset } from '#lib/utils/asset';
 	import { X, Compass, Search } from 'lucide-svelte';
-	import { asset } from '$app/paths';
-	import { withLocale, type Locale } from '$lib/i18n/routing';
-	import { focusTrap } from '$lib/utils/focusTrap';
-	import { SITE_MAP_COLUMNS } from '$lib/config/siteMapStructure';
-	import { captureKeyboard, isTypingTarget } from '$lib/services/keyboard';
+		import { withLocale, type Locale } from '#lib/i18n/routing';
+	import { focusTrap } from '#lib/utils/focusTrap';
+	import { SITE_MAP_COLUMNS } from '#lib/config/siteMapStructure';
+	import { captureKeyboard, isTypingTarget } from '#lib/services/keyboard';
 	import SiteMapNewsCarousel from './SiteMapNewsCarousel.svelte';
 	import SiteMapTeachersBar from './SiteMapTeachersBar.svelte';
 	import SiteMapGraduatesBar from './SiteMapGraduatesBar.svelte';
@@ -148,7 +148,7 @@
 							{@const href = $t(`footer.${s.k}`)}
 							{#if href}
 								<a {href} class="sitemap-social-btn" target="_blank" rel="noopener noreferrer" aria-label={s.label} data-testid={`sitemap-${s.k}-link`}>
-									<img src={asset(s.icon)} alt="" width="18" height="18" />
+									<img src={staticAsset(s.icon)} alt="" width="18" height="18" />
 								</a>
 							{/if}
 						{/each}

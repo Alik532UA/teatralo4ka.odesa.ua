@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
 	import { ArrowUp } from 'lucide-svelte';
-	import { browser } from '$app/environment';
-	import { endless } from '$lib/controllers/endless.svelte';
+	import { browser } from '$app/env';
+	import { endless } from '#lib/controllers/endless.svelte';
 
 	/** Поріг появи: нижче нього кнопка зайва — до верху й так рукою подати. */
 	const SHOW_AFTER = 400;

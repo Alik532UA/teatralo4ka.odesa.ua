@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
+	import { staticAsset } from '#lib/utils/asset';
 	import QRCode from 'qrcode';
 	import { X } from 'lucide-svelte';
 	import { locale } from 'svelte-i18n';
-	import { asset } from '$app/paths';
-	import { ADMIN_CONTACTS } from '$lib/config/contacts';
-	import { getQrStrings } from '$lib/data/qrStrings';
-	import { buildQrTargetUrl } from '$lib/services/qrUrl';
-	import { standMode } from '$lib/services/standMode.svelte';
-	import { focusTrap } from '$lib/utils/focusTrap';
+		import { ADMIN_CONTACTS } from '#lib/config/contacts';
+	import { getQrStrings } from '#lib/data/qrStrings';
+	import { buildQrTargetUrl } from '#lib/services/qrUrl';
+	import { standMode } from '#lib/services/standMode.svelte';
+	import { focusTrap } from '#lib/utils/focusTrap';
 	import StandModeSegmented from './StandModeSegmented.svelte';
 
 	/** Тривалість утримання (мс) на QR-коді для відкриття/закриття прихованого меню режиму. */
@@ -136,7 +136,7 @@
 						data-testid="qr-modal-{contact.name.toLowerCase()}-link"
 					>
 						<img
-							src={asset(`/social_media/${contact.icon}`)}
+							src={staticAsset(`social_media/${contact.icon}`)}
 							alt={contact.name}
 							width="32"
 							height="32"

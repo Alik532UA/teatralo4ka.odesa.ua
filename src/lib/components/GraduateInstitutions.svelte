@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { t, locale } from 'svelte-i18n';
-	import { localizedPath } from '$lib/i18n/routing';
-	import { asset } from '$app/paths';
-	import { School } from 'lucide-svelte';
-	import { institutionPath, institutionsOfGraduate } from '$lib/data/institutions';
-	import { expertPath, getExpertBySlug, type Expert } from '$lib/data/experts';
-	import RichTextWithFlags from '$lib/components/RichTextWithFlags.svelte';
+	import { staticAsset } from '#lib/utils/asset';
+	import { localizedPath } from '#lib/i18n/routing';
+		import { School } from 'lucide-svelte';
+	import { institutionPath, institutionsOfGraduate } from '#lib/data/institutions';
+	import { expertPath, getExpertBySlug, type Expert } from '#lib/data/experts';
+	import RichTextWithFlags from '#lib/components/RichTextWithFlags.svelte';
 
 	interface Props {
 		/**
@@ -99,7 +99,7 @@
 							data-testid="{testIdPrefix}-master-link-{slug}"
 						><span class="master-badge">{#if expert?.photo}<img
 									class="master-badge__photo"
-									src={asset(expert.photo)}
+									src={staticAsset(expert.photo)}
 									width="22"
 									height="22"
 									alt=""
@@ -116,7 +116,7 @@
 							data-testid="{testIdPrefix}-master-link-{student.masterSlug}"
 						><span class="master-badge">{#if expert?.photo}<img
 									class="master-badge__photo"
-									src={asset(expert.photo)}
+									src={staticAsset(expert.photo)}
 									width="22"
 									height="22"
 									alt=""

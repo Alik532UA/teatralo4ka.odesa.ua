@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { storage } from './storage';
 
 export type ContactMode = 'messengers' | 'adaptive' | 'qr';

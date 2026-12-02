@@ -6,8 +6,8 @@ import {
 	graduatePageLabelKey,
 	graduatePageDefaultText
 } from './masterLabel';
-import { MASTERS, getMasterById } from '$lib/data/masters';
-import { GRADUATES } from '$lib/data/graduates';
+import { MASTERS, getMasterById } from '#lib/data/masters';
+import { GRADUATES } from '#lib/data/graduates';
 
 describe('підпис майстра курсу', () => {
 	it('стать визначається по батькові', () => {

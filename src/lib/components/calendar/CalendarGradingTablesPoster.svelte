@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { asset } from '$app/paths';
-	import { getCalendarThemeById } from '$lib/config/calendarThemes';
-	import { imageSize, type LocalImage } from '$lib/config/localImages';
-	import type { CalendarView } from '$lib/data/calendarView';
-	import type { Locale } from '$lib/i18n/routing';
+		import { getCalendarThemeById } from '#lib/config/calendarThemes';
+		import { staticAsset } from '#lib/utils/asset';
+	import { imageSize, type LocalImage } from '#lib/config/localImages';
+	import type { CalendarView } from '#lib/data/calendarView';
+	import type { Locale } from '#lib/i18n/routing';
 	import { Crown, Gift, PartyPopper, Sparkle, Sparkles, Star } from 'lucide-svelte';
 	import {
 		GRADING_TEXTS,
@@ -11,7 +11,7 @@
 		PERCENTAGE_GRADE_TABLE,
 		THREE_LESSONS_WEEK_TABLE,
 		TWO_LESSONS_WEEK_TABLE
-	} from '$lib/data/gradingTables';
+	} from '#lib/data/gradingTables';
 
 	/**
 	 * Плакат розрахунків для виставлення рейтингової оцінки.
@@ -118,7 +118,7 @@
 		<!-- Верхній шар: маски над 1-ю колонкою та плашка заголовка праворуч -->
 		<div class="masks-slot" data-testid="calendar-grading-masks-img">
 			<img
-				src={asset(MASKS)}
+				src={staticAsset(MASKS)}
 				alt={isEn ? 'Theatrical masks' : 'Театральні маски'}
 				class="masks-img"
 				width={masksSize.width}

@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { asset } from '$app/paths';
-	import { locale } from 'svelte-i18n';
+		import { locale } from 'svelte-i18n';
+		import { staticAsset } from '#lib/utils/asset';
 	import { Download } from 'lucide-svelte';
-	import { UART_THEATRE_ASSETS, PRO_TEATR_ASSETS } from '$lib/data/brandAssets';
-	import type { BrandAsset } from '$lib/data/brandAssets';
+	import { UART_THEATRE_ASSETS, PRO_TEATR_ASSETS } from '#lib/data/brandAssets';
+	import type { BrandAsset } from '#lib/data/brandAssets';
 
 	interface Props {
 		testIdPrefix?: string;
@@ -18,7 +18,7 @@
 	<div class="project-card" data-testid={`${testIdPrefix}-project-${item.id}-card`}>
 		<div class="project-preview" data-testid={`${testIdPrefix}-preview-${item.id}-panel`}>
 			<img
-				src={asset(item.previewUrl)}
+				src={staticAsset(item.previewUrl)}
 				alt={isEn ? item.nameEn : item.nameUk}
 				width="200"
 				height="200"
@@ -40,7 +40,7 @@
 			<div class="dl-buttons-row">
 				{#each item.downloads as dl (dl.file)}
 					<a
-						href={asset(dl.file)}
+						href={staticAsset(dl.file)}
 						download={dl.downloadName}
 						class="dl-btn"
 						data-testid={`${testIdPrefix}-dl-${item.id}-btn`}

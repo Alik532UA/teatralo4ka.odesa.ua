@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { toast, type ToastMessage } from '$lib/controllers/toast.svelte';
+	import { toast, type ToastMessage } from '#lib/controllers/toast.svelte';
 	import { CheckCircle2, AlertCircle, Info, X, Play, ExternalLink } from 'lucide-svelte';
-	import { parseVideoUrl } from '$lib/utils/videoEmbed';
+	import { parseVideoUrl } from '#lib/utils/videoEmbed';
 	import { fly, fade } from 'svelte/transition';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { t } from 'svelte-i18n';

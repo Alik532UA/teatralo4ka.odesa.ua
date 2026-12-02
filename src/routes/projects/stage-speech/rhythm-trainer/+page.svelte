@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { t, locale } from 'svelte-i18n';
-	import { seo } from '$lib/services/seo.svelte';
+	import { seo } from '#lib/services/seo.svelte';
 	import { ArrowLeft, Activity, Volume2, Sparkles } from 'lucide-svelte';
-	import SpeechMetronome from '$lib/components/speech/SpeechMetronome.svelte';
-	import SpeechStageNav from '$lib/components/speech/SpeechStageNav.svelte';
+	import SpeechMetronome from '#lib/components/speech/SpeechMetronome.svelte';
+	import SpeechStageNav from '#lib/components/speech/SpeechStageNav.svelte';
 
 	const isEn = $derived($locale === 'en');
 

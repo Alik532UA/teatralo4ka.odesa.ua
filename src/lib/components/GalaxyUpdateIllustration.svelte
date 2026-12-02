@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
+	import { staticAsset } from '#lib/utils/asset';
 	import type { Attachment } from 'svelte/attachments';
 	import { asset } from '$app/paths';
-	import { localizedPath, type Locale } from '$lib/i18n/routing';
+	import { localizedPath, type Locale } from '#lib/i18n/routing';
 	import GalaxyUpdateGallery from './GalaxyUpdateGallery.svelte';
 	import GalaxyUpdatePhotoStack from './GalaxyUpdatePhotoStack.svelte';
-	import type { Pathname } from '$app/types';
+	import type { Pathname } from '#lib/i18n/routing';
 
 	/**
 	 * Живі ілюстрації до пунктів вітального вікна.
@@ -240,7 +241,7 @@
 					data-testid="galaxy-update-teacher-link-{person.slug}"
 				>
 					<img
-						src={asset(`/masters/${person.slug}.webp`)}
+						src={staticAsset(`masters/${person.slug}.webp`)}
 						width="52"
 						height="52"
 						alt={person.name}
@@ -282,7 +283,7 @@
 				<img
 					class="social-demo__face"
 					class:social-demo__face--active={i === socialIndex}
-					src={asset(demo.face)}
+					src={staticAsset(demo.face)}
 					width="48"
 					height="48"
 					alt={demo.name}
@@ -303,7 +304,7 @@
 			data-testid="galaxy-update-youtube-link"
 		>
 			<img
-				src={asset('/social_media/social_media_youtube_se512.svg')}
+				src={asset('social_media/social_media_youtube_se512.svg')}
 				width="32"
 				height="32"
 				alt=""

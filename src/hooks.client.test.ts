@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { handleError } from './hooks.client';
-import { errorLogger } from '$lib/services/errorLogger';
+import { errorLogger } from '#lib/services/errorLogger';
 
 /**
  * `handleError` — остання сітка перед відвідувачем, і помилитися в ній можна
@@ -37,10 +37,9 @@ describe('handleError (клієнт)', () => {
 		const secret = "Cannot read properties of undefined (reading 'blocks')";
 
 		const result = await run({
+			kind: 'unknown',
 			error: new Error(secret),
-			event: evt('/news'),
-			status: 500,
-			message: 'Internal Error'
+			event: evt('/news')
 		});
 
 		expect(result?.message).toBeTruthy();
@@ -54,10 +53,9 @@ describe('handleError (клієнт)', () => {
 
 	it('записує помилку в логер і віддає той самий errorId', async () => {
 		const result = await run({
+			kind: 'unknown',
 			error: new Error('boom'),
-			event: evt('/projects'),
-			status: 500,
-			message: 'Internal Error'
+			event: evt('/projects')
 		});
 
 		const cache = errorLogger.getCache();
@@ -70,10 +68,9 @@ describe('handleError (клієнт)', () => {
 	it('не приймає рядок замість Error і не падає на ньому', async () => {
 		await expect(
 			run({
+				kind: 'unknown',
 				error: 'просто рядок',
-				event: evt('/'),
-				status: 500,
-				message: 'Internal Error'
+				event: evt('/')
 			})
 		).resolves.toBeDefined();
 
@@ -82,10 +79,9 @@ describe('handleError (клієнт)', () => {
 
 	it('404 не засмічує кеш помилок', async () => {
 		await run({
-			error: new Error('Not found'),
-			event: evt('/nope'),
-			status: 404,
-			message: 'Not Found'
+			kind: 'framework',
+			error: { status: 404, message: 'Not Found' },
+			event: evt('/nope')
 		});
 
 		expect(errorLogger.getCache()).toHaveLength(0);

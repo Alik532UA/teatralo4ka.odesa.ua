@@ -1,4 +1,4 @@
-import { getGraduationYears, type GraduateIndexEntry } from '$lib/data/graduates';
+import { getGraduationYears, type GraduateIndexEntry } from '#lib/data/graduates';
 
 /**
  * Чиста логіка переліку випускників: порядок і розкладка сітки.

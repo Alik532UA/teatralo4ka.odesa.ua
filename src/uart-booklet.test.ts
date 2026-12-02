@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { POSTERS_LIST, POSTER_GROUPS, POSTER_THEMES } from '$lib/data/posters';
-import { UART_SECRETS_BOOKLET, UART_BOOKLET_THEMES } from '$lib/data/uartSecretsBooklet';
-import { UART_DOSVID_BOOKLET } from '$lib/data/uartDosvidBooklet';
+import { POSTERS_LIST, POSTER_GROUPS, POSTER_THEMES } from '#lib/data/posters';
+import { UART_SECRETS_BOOKLET, UART_BOOKLET_THEMES } from '#lib/data/uartSecretsBooklet';
+import { UART_DOSVID_BOOKLET } from '#lib/data/uartDosvidBooklet';
 
 describe('UArt «Дуже багато SEкретів» буклет A4', () => {
 	it('зареєстрований у загальному реєстрі афіш школи POSTERS_LIST', () => {

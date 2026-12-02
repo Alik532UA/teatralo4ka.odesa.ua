@@ -6,7 +6,7 @@ import {
 	resolvePeriodRange,
 	type HistoryItem
 } from './submissionsHistory';
-import type { GraduateSubmission } from '$lib/schemas/submissions';
+import type { GraduateSubmission } from '#lib/schemas/submissions';
 
 const SAMPLE: HistoryItem[] = [
 	{

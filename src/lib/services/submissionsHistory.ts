@@ -1,5 +1,5 @@
 import { asset } from '$app/paths';
-import type { GraduateSubmission, SubmissionStatus } from '$lib/schemas/submissions';
+import type { GraduateSubmission, SubmissionStatus } from '#lib/schemas/submissions';
 import { formatSubmissionIsoDate } from './submissionFormatters';
 
 export type PeriodPreset = '30d' | 'thisMonth' | 'prevMonth' | '7d' | 'all' | 'custom';
@@ -44,7 +44,7 @@ const FIVE_MIN_MS = 5 * 60 * 1000;
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
 export async function fetchStaticSubmissionsHistory(): Promise<HistoryItem[]> {
-	const res = await fetch(asset('/galaxy/submissions-history.json'));
+	const res = await fetch(asset('galaxy/submissions-history.json'));
 	if (!res.ok) throw new Error(`Не вдалося завантажити історію (${res.status})`);
 	const rows = (await res.json()) as StaticHistoryRow[];
 	return rows.map((r) => ({

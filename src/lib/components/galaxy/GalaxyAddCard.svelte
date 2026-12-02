@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Plus } from 'lucide-svelte';
-	import EditContactButton from '$lib/components/EditContactButton.svelte';
+	import EditContactButton from '#lib/components/EditContactButton.svelte';
 
 	/**
 	 * Звернення «додай те, чого в архіві немає» — плиткою або рядком.

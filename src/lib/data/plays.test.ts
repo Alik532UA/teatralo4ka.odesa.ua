@@ -4,11 +4,11 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { PLAYS, getPlayById, playsByIds } from './plays';
 import { GRADUATES } from './graduates';
-import { createNameMatcher } from '$lib/utils/participantMatch';
+import { createNameMatcher } from '#lib/utils/participantMatch';
 import { GROUPS } from './groups';
 import { FESTIVALS } from './festivals';
-import { LOCAL_IMAGE_SIZES } from '$lib/config/localImages';
-import { parseVideoUrl } from '$lib/utils/videoEmbed';
+import { LOCAL_IMAGE_SIZES } from '#lib/config/localImages';
+import { parseVideoUrl } from '#lib/utils/videoEmbed';
 import mastersIndex from './masters.index.json';
 import type { MasterIndexEntry } from './masters';
 

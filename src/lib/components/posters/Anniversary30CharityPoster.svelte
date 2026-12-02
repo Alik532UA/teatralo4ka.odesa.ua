@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { asset } from "$app/paths";
+	import { staticAsset } from '#lib/utils/asset';
 	import {
 		ANNIVERSARY_30_CHARITY,
 		ANNIVERSARY_30_POSTER,
 		ANNIVERSARY_30_LEFT_PARTICLES,
 		ANNIVERSARY_30_RIGHT_PARTICLES,
-	} from "$lib/data/anniversary30";
-	import CountryFlag from "$lib/components/icons/CountryFlag.svelte";
+	} from "#lib/data/anniversary30";
+	import CountryFlag from "#lib/components/icons/CountryFlag.svelte";
 	import { Heart, ExternalLink, Copy, Check, QrCode } from "lucide-svelte";
 
 	interface Props {
@@ -60,7 +60,7 @@
 		<aside class="side-icons side-icons--left" aria-hidden="true">
 			{#each ANNIVERSARY_30_LEFT_PARTICLES as p, i (i)}
 				<img
-					src={asset(p.iconFile)}
+					src={staticAsset(p.iconFile)}
 					alt=""
 					width={p.size}
 					height={p.size}
@@ -76,7 +76,7 @@
 		<aside class="side-icons side-icons--right" aria-hidden="true">
 			{#each ANNIVERSARY_30_RIGHT_PARTICLES as p, i (i)}
 				<img
-					src={asset(p.iconFile)}
+					src={staticAsset(p.iconFile)}
 					alt=""
 					width={p.size}
 					height={p.size}
@@ -93,7 +93,7 @@
 			<header class="poster-header">
 				<div class="emblem-wrap">
 					<img
-						src={asset(
+						src={staticAsset(
 							"/logo/svg/t4_logo_IndividualParticles_MasksTwo_2026.svg",
 						)}
 						alt={isEn
@@ -157,7 +157,7 @@
 				<div class="qr-center-section">
 					<div class="qr-box">
 						<img
-							src={asset(charity.qrImage)}
+							src={staticAsset(charity.qrImage)}
 							alt={isEn
 								? "Monobank Jar QR Code"
 								: "QR-код Банки Монобанк"}

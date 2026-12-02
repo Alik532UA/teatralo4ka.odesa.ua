@@ -1,19 +1,19 @@
 <script lang="ts">
-	import { authService } from '$lib/controllers/auth.svelte';
-	import { toast } from '$lib/controllers/toast.svelte';
+	import { authService } from '#lib/controllers/auth.svelte';
+	import { toast } from '#lib/controllers/toast.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { ArrowLeft, Loader2, RefreshCw } from 'lucide-svelte';
-	import SubmissionDetail from '$lib/components/admin/SubmissionDetail.svelte';
-	import SubmissionsHistoryTab from '$lib/components/admin/SubmissionsHistoryTab.svelte';
+	import SubmissionDetail from '#lib/components/admin/SubmissionDetail.svelte';
+	import SubmissionsHistoryTab from '#lib/components/admin/SubmissionsHistoryTab.svelte';
 	import {
 		deleteSubmission,
 		formatSubmissionDate,
 		listSubmissionsPage,
 		updateSubmissionStatus
-	} from '$lib/services/submissions';
-	import { canManageSubmissions } from '$lib/services/userProfile';
-	import type { GraduateSubmission, SubmissionStatus } from '$lib/schemas/submissions';
+	} from '#lib/services/submissions';
+	import { canManageSubmissions } from '#lib/services/userProfile';
+	import type { GraduateSubmission, SubmissionStatus } from '#lib/schemas/submissions';
 
 	const PROJECT_ID = import.meta.env.VITE_PROJECT_ID || 'teatralo4ka';
 

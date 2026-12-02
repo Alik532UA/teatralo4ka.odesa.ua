@@ -1,27 +1,27 @@
 <script lang="ts">
-	import { authService } from '$lib/controllers/auth.svelte';
-	import { toast } from '$lib/controllers/toast.svelte';
+	import { authService } from '#lib/controllers/auth.svelte';
+	import { toast } from '#lib/controllers/toast.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { deleteArticle, fetchAllContent, addArticle, updateArticle } from '$lib/services/admin-articles';
-	import { logError } from '$lib/services/firebaseErrors';
-	import { getDisplayDate, type Article, type ContentType, type StoredArticle } from '$lib/services/articles';
-	import { ARTICLE_CATEGORIES, getCategoryLabel } from '$lib/config/categories';
+	import { deleteArticle, fetchAllContent, addArticle, updateArticle } from '#lib/services/admin-articles';
+	import { logError } from '#lib/services/firebaseErrors';
+	import { getDisplayDate, type Article, type ContentType, type StoredArticle } from '#lib/services/articles';
+	import { ARTICLE_CATEGORIES, getCategoryLabel } from '#lib/config/categories';
 	import { t, locale } from 'svelte-i18n';
 	import { get } from 'svelte/store';
 	import { Timestamp } from 'firebase/firestore';
 	import { ArrowLeft, Calendar, Eye, EyeOff, FileText, Folder, Globe, Paperclip, Plus, Search, SquarePen, Tag, Trash2 } from 'lucide-svelte';
 	import { SvelteSet } from 'svelte/reactivity';
-	import ContentRowCard from '$lib/components/admin/ContentRowCard.svelte';
-	import NewsExportBar from '$lib/components/admin/NewsExportBar.svelte';
-	import { contentRows, filterRows, rowTypeCounts, rowYears } from '$lib/utils/adminContentRows';
-	import { getNewsOverrides, saveNewsOverrides } from '$lib/services/newsOverrides';
-	import { withHidden, type NewsOverrides } from '$lib/utils/newsOverrides';
-	import { copyCodeNewsToDatabase } from '$lib/services/codeNewsCopy';
-	import { buildNewsExport, newsExportFileName } from '$lib/utils/newsExport';
-	import Select from '$lib/components/ui/Select.svelte';
-	import { getContentExcerpt } from '$lib/utils/renderContent';
-	import InputTools from '$lib/components/ui/InputTools.svelte';
+	import ContentRowCard from '#lib/components/admin/ContentRowCard.svelte';
+	import NewsExportBar from '#lib/components/admin/NewsExportBar.svelte';
+	import { contentRows, filterRows, rowTypeCounts, rowYears } from '#lib/utils/adminContentRows';
+	import { getNewsOverrides, saveNewsOverrides } from '#lib/services/newsOverrides';
+	import { withHidden, type NewsOverrides } from '#lib/utils/newsOverrides';
+	import { copyCodeNewsToDatabase } from '#lib/services/codeNewsCopy';
+	import { buildNewsExport, newsExportFileName } from '#lib/utils/newsExport';
+	import Select from '#lib/components/ui/Select.svelte';
+	import { getContentExcerpt } from '#lib/utils/renderContent';
+	import InputTools from '#lib/components/ui/InputTools.svelte';
 
 	let searchEl = $state<HTMLInputElement | null>(null);
 

@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { зібрати, картка, слугиНовин } from '../scripts/build-news-cards';
-import покажчик from '$lib/data/news-cards.data.json';
-import { CODE_NEWS } from '$lib/config/codeNews';
+import покажчик from '#lib/data/news-cards.data.json';
+import { CODE_NEWS } from '#lib/config/codeNews';
 
 /**
  * Згенерований покажчик карток мусить збігатися з markdown ЗАРАЗ.

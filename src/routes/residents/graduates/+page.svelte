@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { locale } from 'svelte-i18n';
-	import { seo } from '$lib/services/seo.svelte';
+	import { seo } from '#lib/services/seo.svelte';
 	import DOMPurify from 'isomorphic-dompurify';
-	import { DOMPURIFY_HTML_CONFIG } from '$lib/utils/markedConfig';
-	import type { PageContent } from '$lib/i18n/types';
-	import GraduateGalaxy from '$lib/components/GraduateGalaxy.svelte';
-	import ProsePeopleLinks from '$lib/components/ProsePeopleLinks.svelte';
-	import { openGraduateModal } from '$lib/services/graduateModal.svelte';
-	import type { GraduateIndexEntry } from '$lib/data/graduates';
-	import PhotoLightbox, { type LightboxImage } from '$lib/components/PhotoLightbox.svelte';
+	import { DOMPURIFY_HTML_CONFIG } from '#lib/utils/markedConfig';
+	import type { PageContent } from '#lib/i18n/types';
+	import GraduateGalaxy from '#lib/components/GraduateGalaxy.svelte';
+	import ProsePeopleLinks from '#lib/components/ProsePeopleLinks.svelte';
+	import { openGraduateModal } from '#lib/services/graduateModal.svelte';
+	import type { GraduateIndexEntry } from '#lib/data/graduates';
+	import PhotoLightbox, { type LightboxImage } from '#lib/components/PhotoLightbox.svelte';
 	import { onMount } from 'svelte';
 
 	let { data }: { data: { uk: PageContent | null; en: PageContent | null } } = $props();

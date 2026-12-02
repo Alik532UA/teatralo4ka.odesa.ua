@@ -1,4 +1,4 @@
-import { localeFromPath } from '$lib/i18n/routing';
+import { localeFromPath } from '#lib/i18n/routing';
 import type { PageLoad } from './$types';
 
 export const prerender = true;

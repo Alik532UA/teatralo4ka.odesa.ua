@@ -1,11 +1,11 @@
 <script lang="ts">
-	import ContentCard from '$lib/components/ContentCard.svelte';
-	import type { ContentCardItem } from '$lib/components/ContentCard.svelte';
+	import ContentCard from '#lib/components/ContentCard.svelte';
+	import type { ContentCardItem } from '#lib/components/ContentCard.svelte';
 	import { GalleryHorizontal, LayoutGrid, List, Play, Pause } from 'lucide-svelte';
-	import { browser } from '$app/environment';
-	import { storage } from '$lib/services/storage';
-	import { allControls } from '$lib/utils/contentWidgetControls';
-	import { isTypingTarget } from '$lib/services/keyboard';
+	import { browser } from '$app/env';
+	import { storage } from '#lib/services/storage';
+	import { allControls } from '#lib/utils/contentWidgetControls';
+	import { isTypingTarget } from '#lib/services/keyboard';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { t } from 'svelte-i18n';
@@ -19,7 +19,7 @@
 		handleTransitionEnd as sharedTransitionEnd,
 		tickCarouselProgress,
 		type DragState,
-	} from '$lib/utils/carouselInteraction';
+	} from '#lib/utils/carouselInteraction';
 
 	export type ContentViewMode = 'carousel' | 'grid' | 'list';
 

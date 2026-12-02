@@ -1,14 +1,14 @@
 <script lang="ts">
-	import ContentWidget from "$lib/components/ContentWidget.svelte";
-	import type { ContentWidgetConfig } from "$lib/components/ContentWidget.svelte";
-	import { browser } from "$app/environment";
+	import ContentWidget from "#lib/components/ContentWidget.svelte";
+	import type { ContentWidgetConfig } from "#lib/components/ContentWidget.svelte";
+	import { browser } from "$app/env";
 	import { onMount } from "svelte";
-	import { getArticles, getDisplayDate, mapArticleToWidgetItem, type Article } from "$lib/services/articles";
+	import { getArticles, getDisplayDate, mapArticleToWidgetItem, type Article } from "#lib/services/articles";
 	import { locale, t } from "svelte-i18n";
-	import { getNewsPageSettings, getCachedNewsPageSettings, newsToContentConfig, DEFAULT_NEWS_WIDGET_PAGE, DEFAULT_NEWS_WIDGET_PAGE_MOBILE, type NewsWidgetConfig } from "$lib/services/settings";
-	import { newsFeed } from "$lib/utils/newsFeed";
-	import { getCachedNewsOverrides, getNewsOverrides } from "$lib/services/newsOverrides";
-	import type { NewsOverrides } from "$lib/utils/newsOverrides";
+	import { getNewsPageSettings, getCachedNewsPageSettings, newsToContentConfig, DEFAULT_NEWS_WIDGET_PAGE, DEFAULT_NEWS_WIDGET_PAGE_MOBILE, type NewsWidgetConfig } from "#lib/services/settings";
+	import { newsFeed } from "#lib/utils/newsFeed";
+	import { getCachedNewsOverrides, getNewsOverrides } from "#lib/services/newsOverrides";
+	import type { NewsOverrides } from "#lib/utils/newsOverrides";
 
 	// ── SWR: instant from cache, then revalidate ──────────────────────────────────────────
 	const cachedNews = browser ? getCachedNewsPageSettings() : null;

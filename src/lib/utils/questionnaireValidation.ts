@@ -15,7 +15,7 @@ import {
 	SCHEMA_YEAR_MAX,
 	type GraduateSubmission,
 	type SubmissionVariant
-} from '$lib/schemas/submissions';
+} from '#lib/schemas/submissions';
 
 export interface QuestionnaireFormValidationInput {
 	variant: SubmissionVariant;

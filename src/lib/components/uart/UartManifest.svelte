@@ -11,7 +11,7 @@
 		<div class="uart-manifest__logo-card">
 			<div class="logo-wrapper">
 				<img
-					src={asset('/png/uart-logo.webp')}
+					src={asset('png/uart-logo.webp')}
 					alt={isEn ? '«UArt» Educational Theatre Logo' : 'Логотип Навчального театру «UArt»'}
 					class="uart-logo-img"
 					width="400"

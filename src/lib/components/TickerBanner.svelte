@@ -1,9 +1,10 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { staticAsset } from '#lib/utils/asset';
   import { slide } from 'svelte/transition';
   import { asset } from '$app/paths';
   import { t } from 'svelte-i18n';
-  import { imageSize, type LocalImage } from '$lib/config/localImages';
+  import { imageSize, type LocalImage } from '#lib/config/localImages';
 
   /**
    * Герб малюється на висоту 20 px, а ширину бере з власної пропорції. Без
@@ -82,7 +83,7 @@
   {#if enableSound}
     <audio 
       bind:this={audioElement} 
-      src={asset('/audio/metronome.m4a')} 
+      src={asset('audio/metronome.m4a')} 
       loop 
       preload="auto"
     ></audio>
@@ -93,7 +94,7 @@
     <div class="ticker-content">
       {#each { length: 4 } as _, i (i)}
         <div class="ticker-item">
-          <img src={asset(CREST)} alt={$t('ticker.coatOfArms')} width={crestSize.width} height={crestSize.height}>
+          <img src={staticAsset(CREST)} alt={$t('ticker.coatOfArms')} width={crestSize.width} height={crestSize.height}>
           <p>{$t('ticker.title')}</p>
         </div>
       {/each}
@@ -101,7 +102,7 @@
     <div class="ticker-content" aria-hidden="true">
       {#each { length: 4 } as _, i (i)}
         <div class="ticker-item">
-          <img src={asset(CREST)} alt={$t('ticker.coatOfArms')} width={crestSize.width} height={crestSize.height}>
+          <img src={staticAsset(CREST)} alt={$t('ticker.coatOfArms')} width={crestSize.width} height={crestSize.height}>
           <p>{$t('ticker.title')}</p>
         </div>
       {/each}

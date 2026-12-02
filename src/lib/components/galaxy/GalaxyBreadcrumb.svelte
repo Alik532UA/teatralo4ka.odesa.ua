@@ -3,7 +3,7 @@
 	import { t } from 'svelte-i18n';
 	import { page } from '$app/state';
 	import type { ResolvedPathname } from '$app/types';
-	import { samePage, trail } from '$lib/services/trail.svelte';
+	import { samePage, trail } from '#lib/services/trail.svelte';
 
 	interface Props {
 		/**

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
-	import { allGraduatePhotos } from '$lib/data/graduates';
+	import { allGraduatePhotos } from '#lib/data/graduates';
 
 	/**
 	 * Стопка світлин — ілюстрація до пункту «кілька фотографій замість однієї».

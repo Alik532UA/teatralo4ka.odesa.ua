@@ -2,17 +2,19 @@
 	import { onMount } from "svelte";
 	import { WavesEngine } from "./engine/WavesEngine";
 
+	interface Props {
+		theme?: "light" | "dark";
+		color?: string;
+		active?: boolean;
+	}
+
 	let {
 		theme = "light",
 		color = "#0071e3",
 		// Невидимий шар не малює: до 2026-08-16 усі чотири рушії крутили
 		// requestAnimationFrame завжди, зокрема коли фон вибрано «немає».
 		active = true
-	} = $props<{
-		theme?: "light" | "dark";
-		color?: string;
-		active?: boolean;
-	}>();
+	}: Props = $props();
 
 	let canvas: HTMLCanvasElement;
 	let engine: WavesEngine;

@@ -1,20 +1,20 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { asset } from '$app/paths';
+	import { staticAsset } from '#lib/utils/asset';
 	import { page } from '$app/state';
 	import { locale, t } from 'svelte-i18n';
 	import DOMPurify from 'isomorphic-dompurify';
-	import { getArticleById } from '$lib/services/articles';
-	import { seo } from '$lib/services/seo.svelte';
-	import { getCategoryLabel } from '$lib/config/categories';
-	import { DOMPURIFY_HTML_CONFIG } from '$lib/utils/markedConfig';
-	import type { ArticleMediaItem } from '$lib/utils/articleMedia';
-	import ArticleView from '$lib/components/ArticleView.svelte';
-	import DetailPage from '$lib/components/DetailPage.svelte';
-	import ProsePeopleLinks from '$lib/components/ProsePeopleLinks.svelte';
-	import { browser } from '$app/environment';
-	import { getCachedNewsOverrides } from '$lib/services/newsOverrides';
-	import { replacementFor } from '$lib/utils/newsOverrides';
+	import { getArticleById } from '#lib/services/articles';
+	import { seo } from '#lib/services/seo.svelte';
+	import { getCategoryLabel } from '#lib/config/categories';
+	import { DOMPURIFY_HTML_CONFIG } from '#lib/utils/markedConfig';
+	import type { ArticleMediaItem } from '#lib/utils/articleMedia';
+	import ArticleView from '#lib/components/ArticleView.svelte';
+	import DetailPage from '#lib/components/DetailPage.svelte';
+	import ProsePeopleLinks from '#lib/components/ProsePeopleLinks.svelte';
+	import { browser } from '$app/env';
+	import { getCachedNewsOverrides } from '#lib/services/newsOverrides';
+	import { replacementFor } from '#lib/utils/newsOverrides';
 
 	let { data } = $props();
 
@@ -65,14 +65,14 @@
 	/**
 	 * Медіа новини: знімки й записи одним переліком, у порядку з реєстру.
 	 *
-	 * `asset()` — лише знімкам: їхні шляхи від кореня `static/`, і без нього
+	 * `staticAsset()` — лише знімкам: їхні шляхи від кореня `static/`, і без нього
 	 * адреса ламається на прев'ю з базовим шляхом. Посилання на запис зовнішнє,
 	 * і трогати його не можна.
 	 */
 	const медіа = $derived<ArticleMediaItem[]>(
 		(data.media ?? []).map((елемент) =>
 			елемент.kind === 'photo'
-				? { ...елемент, url: asset(елемент.url as `/${string}`) }
+				? { ...елемент, url: staticAsset(елемент.url as `/${string}`) }
 				: { ...елемент }
 		)
 	);

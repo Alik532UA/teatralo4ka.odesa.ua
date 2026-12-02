@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { staticAsset } from '#lib/utils/asset';
 	import { asset } from '$app/paths';
 	import { locale } from 'svelte-i18n';
 	import { QrCode } from 'lucide-svelte';
-	import { ADMIN_CONTACTS } from '$lib/config/contacts';
-	import { getQrStrings } from '$lib/data/qrStrings';
-	import { standMode } from '$lib/services/standMode.svelte';
+	import { ADMIN_CONTACTS } from '#lib/config/contacts';
+	import { getQrStrings } from '#lib/data/qrStrings';
+	import { standMode } from '#lib/services/standMode.svelte';
 
 	/**
 	 * Вміст віконця «напиши мені»: аватар адміністратора, підпис і чотири
@@ -115,7 +116,7 @@
 
 {#snippet greetingContent()}
 	<img
-		src={asset('/graduates/alik-zapolnov-96.webp')}
+		src={asset('graduates/alik-zapolnov-96.webp')}
 		alt="Алік Запольнов"
 		width="28"
 		height="28"
@@ -160,7 +161,7 @@
 			}}
 			data-testid="{testIdPrefix}-link-{contact.name.toLowerCase()}"
 		>
-			<img src={asset(`/social_media/${contact.icon}`)} alt={contact.name} width="28" height="28" />
+			<img src={staticAsset(`social_media/${contact.icon}`)} alt={contact.name} width="28" height="28" />
 		</a>
 	{/each}
 	<button

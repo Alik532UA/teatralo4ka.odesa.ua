@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { asset, resolve } from '$app/paths';
 	import { locale, t } from 'svelte-i18n';
-	import { seo } from '$lib/services/seo.svelte';
-	import { ANNIVERSARY_30_POSTER } from '$lib/data/anniversary30';
-	import Anniversary30CharityCard from '$lib/components/posters/anniversary-30/Anniversary30CharityCard.svelte';
+	import { seo } from '#lib/services/seo.svelte';
+	import { ANNIVERSARY_30_POSTER } from '#lib/data/anniversary30';
+	import Anniversary30CharityCard from '#lib/components/posters/anniversary-30/Anniversary30CharityCard.svelte';
 	import {
 		Sparkles,
 		Calendar,
@@ -70,7 +70,7 @@
 
 		<header class="anniversary-hero">
 			<img
-				src={asset('/logo/svg/t4_logo_IndividualParticles_MasksTwo_2026.svg')}
+				src={asset('logo/svg/t4_logo_IndividualParticles_MasksTwo_2026.svg')}
 				alt={isEn ? 'Odesa Theatre School Crest' : 'Герб Одеської театральної школи'}
 				width="180"
 				height="109"

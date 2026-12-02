@@ -11,15 +11,15 @@
 	 * Компонент нічого не малює сам: тост уже вміє таймер, прогрес-бар, паузу на
 	 * наведенні й кнопку закриття. Другий такий механізм розійшовся б із першим.
 	 */
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { locale } from 'svelte-i18n';
-	import { toast, type ToastCard } from '$lib/controllers/toast.svelte';
-	import { getCachedHotNewsSettings, getHotNewsSettings } from '$lib/services/settings';
-	import { getArticleById, mapArticleToWidgetItem } from '$lib/services/articles';
-	import { session, storage } from '$lib/services/storage';
-	import { errorLogger } from '$lib/services/errorLogger';
+	import { toast, type ToastCard } from '#lib/controllers/toast.svelte';
+	import { getCachedHotNewsSettings, getHotNewsSettings } from '#lib/services/settings';
+	import { getArticleById, mapArticleToWidgetItem } from '#lib/services/articles';
+	import { session, storage } from '#lib/services/storage';
+	import { errorLogger } from '#lib/services/errorLogger';
 	import {
 		DEFAULT_HOT_NEWS,
 		seenKey,
@@ -27,7 +27,7 @@
 		visibleLimit,
 		type HotNewsConfig,
 		type HotNewsItem
-	} from '$lib/utils/hotNews';
+	} from '#lib/utils/hotNews';
 
 	const SEEN_KEY = 'hotNewsSeen';
 

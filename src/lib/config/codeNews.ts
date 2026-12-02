@@ -1,11 +1,11 @@
-import { asset } from '$app/paths';
+import { staticAsset } from '#lib/utils/asset';
 import {
 	coverOf,
 	type ArticleMediaItem,
 	type MediaLayout,
 	type MediaShape
-} from '$lib/utils/articleMedia';
-import type { ContentCardItem } from '$lib/components/ContentCard.svelte';
+} from '#lib/utils/articleMedia';
+import type { ContentCardItem } from '#lib/components/ContentCard.svelte';
 /*
  * КАРТКИ беруть свої п'ять полів із згенерованого покажчика, а не з markdown.
  *
@@ -18,7 +18,7 @@ import type { ContentCardItem } from '$lib/components/ContentCard.svelte';
  * Повний текст лишився там, де його справді читають: на сторінці новини
  * (`news/[id]/+page.ts`) і в пошуку по сайту.
  */
-import карткиНовин from '$lib/data/news-cards.data.json';
+import карткиНовин from '#lib/data/news-cards.data.json';
 
 /** Форма запису покажчика — та сама, що пише `scripts/build-news-cards.ts`. */
 interface NewsCardMeta {
@@ -30,7 +30,7 @@ interface NewsCardMeta {
 }
 
 const NEWS_CARD_META = карткиНовин as Record<'uk' | 'en', Record<string, NewsCardMeta>>;
-import { getCategoryLabel } from '$lib/config/categories';
+import { getCategoryLabel } from '#lib/config/categories';
 
 /**
  * Новини, які живуть У КОДІ, а не в базі.
@@ -787,7 +787,7 @@ export function codeNewsCards(lang: 'uk' | 'en'): ContentCardItem[] {
 			   починатися записом, і тоді картка лишилася б без зображення. */
 			coverUrl: (() => {
 				const знімок = coverOf(item.media);
-				return знімок ? asset(знімок.url as `/${string}`) : '';
+				return знімок ? staticAsset(знімок.url as `/${string}`) : '';
 			})(),
 			/*
 			 * ЗАПИС — у картку переліку, а не лише на сторінку.

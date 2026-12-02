@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
+	import { staticAsset } from '#lib/utils/asset';
 	import { tick } from 'svelte';
 	import { Loader2 } from 'lucide-svelte';
-	import { asset } from '$app/paths';
-	import { computeYearGridLayout, splitYearsIntoRows } from '$lib/utils/yearGridLayout';
-	import { computeAvatarGridSize } from '$lib/utils/avatarGridLayout';
-	import { animateYearPickAndAvatars, prefersReducedMotion } from '$lib/utils/questionnaireAnimations';
+		import { computeYearGridLayout, splitYearsIntoRows } from '#lib/utils/yearGridLayout';
+	import { computeAvatarGridSize } from '#lib/utils/avatarGridLayout';
+	import { animateYearPickAndAvatars, prefersReducedMotion } from '#lib/utils/questionnaireAnimations';
 	import QuestionnaireYearPicker from './QuestionnaireYearPicker.svelte';
-	import type { GraduateIndexEntry } from '$lib/data/graduates';
-	import type { SubmissionVariant } from '$lib/schemas/submissions';
+	import type { GraduateIndexEntry } from '#lib/data/graduates';
+	import type { SubmissionVariant } from '#lib/schemas/submissions';
 
 	interface Props {
 		variant: SubmissionVariant;
@@ -201,7 +201,7 @@
 							data-testid="gq-person-{person.id}-btn"
 						>
 							{#if person.hasPhoto}
-								<img src={asset(`/graduates/${person.slug}-96.webp`)} alt="" width="52" height="52" loading="lazy" class="gq__person-avatar" />
+								<img src={staticAsset(`graduates/${person.slug}-96.webp`)} alt="" width="52" height="52" loading="lazy" class="gq__person-avatar" />
 							{:else}
 								<span class="gq__person-initials" aria-hidden="true">{initials(person.name)}</span>
 							{/if}

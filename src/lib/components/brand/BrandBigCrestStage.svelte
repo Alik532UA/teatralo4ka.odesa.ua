@@ -3,7 +3,7 @@
 	import {
 		type CrestConfig,
 		getCrestSvgString
-	} from '$lib/data/brandAssets/crestLayers';
+	} from '#lib/data/brandAssets/crestLayers';
 
 	interface Props {
 		config: CrestConfig;

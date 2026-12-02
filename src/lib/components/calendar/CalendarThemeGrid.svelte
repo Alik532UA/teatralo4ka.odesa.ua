@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { asset } from '$app/paths';
-	import { CALENDAR_THEMES } from '$lib/config/calendarThemes';
-	import { imageSize } from '$lib/config/localImages';
-	import type { Locale } from '$lib/i18n/routing';
+		import { CALENDAR_THEMES } from '#lib/config/calendarThemes';
+		import { staticAsset } from '#lib/utils/asset';
+	import { imageSize } from '#lib/config/localImages';
+	import type { Locale } from '#lib/i18n/routing';
 
 	/**
 	 * Мініатюри фонів плаката — кнопки-перемикачі з `aria-pressed`.
@@ -42,7 +42,7 @@
 			data-testid={`calendar-theme-${theme.id}-btn`}
 		>
 			<img
-				src={asset(theme.bgUrl)}
+				src={staticAsset(theme.bgUrl)}
 				alt=""
 				class="theme-thumb-img"
 				loading="lazy"

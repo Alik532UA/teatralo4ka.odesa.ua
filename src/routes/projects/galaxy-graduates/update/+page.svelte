@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { t, locale } from 'svelte-i18n';
 	import { ArrowRight } from 'lucide-svelte';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { goto } from '$app/navigation';
-	import { localizedPath } from '$lib/i18n/routing';
+	import { localizedPath } from '#lib/i18n/routing';
 
 	/**
 	 * Адреса заради ПРЕВ'Ю: вигляд лишається той самий — вікно над галактикою.
@@ -44,7 +44,7 @@
 	);
 
 	$effect(() => {
-		if (browser) goto(target, { replaceState: true });
+		if (browser) goto(target, { replace: true });
 	});
 </script>
 

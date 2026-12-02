@@ -1,5 +1,5 @@
 import type { PageLoad } from './$types';
-import { GRADUATES, GRADUATION_YEARS } from '$lib/data/graduates';
+import { GRADUATES, GRADUATION_YEARS } from '#lib/data/graduates';
 
 /**
  * До 2026-08-16 тут стояв `redirect(301, 'https://sites.google.com/view/ats-ua')`,

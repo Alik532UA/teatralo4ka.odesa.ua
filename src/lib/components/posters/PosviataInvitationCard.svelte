@@ -3,7 +3,7 @@
 		formatGreeting,
 		type InvitationStudent,
 		type PosviataSlotTime
-	} from '$lib/data/posviataInvitations';
+	} from '#lib/data/posviataInvitations';
 	import PosviataMiniIcons from './PosviataMiniIcons.svelte';
 
 	interface Props {

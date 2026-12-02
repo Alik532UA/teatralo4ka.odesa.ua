@@ -1,6 +1,6 @@
-import { matchesQuery } from '$lib/utils/searchQuery';
+import { matchesQuery } from '#lib/utils/searchQuery';
 import institutionsData from './institutions.data.json';
-import type { Pathname } from '$app/types';
+import type { Pathname } from '#lib/i18n/routing';
 import type { VerificationStatusProp } from './groups';
 
 /**

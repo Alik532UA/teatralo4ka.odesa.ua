@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { POSTERS_LIST, POSTER_GROUPS, POSTER_THEMES } from '$lib/data/posters';
+import { POSTERS_LIST, POSTER_GROUPS, POSTER_THEMES } from '#lib/data/posters';
 import {
 	ANNIVERSARY_30_POSTER,
 	ANNIVERSARY_30_EVENTS,
 	ANNIVERSARY_30_CHARITY
-} from '$lib/data/anniversary30';
-import { LOCAL_IMAGE_SIZES } from '$lib/config/localImages';
+} from '#lib/data/anniversary30';
+import { LOCAL_IMAGE_SIZES } from '#lib/config/localImages';
 
 describe('Афіша «30-річчя Одеської театральної школи»', () => {
 	it('зареєстрована в загальному реєстрі POSTERS_LIST на першій позиції', () => {

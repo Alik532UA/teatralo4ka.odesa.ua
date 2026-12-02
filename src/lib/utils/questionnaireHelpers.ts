@@ -1,5 +1,5 @@
-import { GRADUATES, STUDENTS, getGraduationYears, type GraduateIndexEntry } from '$lib/data/graduates';
-import { MASTERS } from '$lib/data/masters';
+import { GRADUATES, STUDENTS, getGraduationYears, type GraduateIndexEntry } from '#lib/data/graduates';
+import { MASTERS } from '#lib/data/masters';
 import type {
 	GraduateSubmission,
 	SubmissionDepartment,
@@ -9,7 +9,7 @@ import type {
 	SubmissionSocialEntry,
 	SubmissionTeacherEntry,
 	SubmissionVariant
-} from '$lib/schemas/submissions';
+} from '#lib/schemas/submissions';
 
 export {
 	suggestGroups,

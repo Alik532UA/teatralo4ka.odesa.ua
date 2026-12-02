@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
+	import { staticAsset } from '#lib/utils/asset';
 	import { asset } from '$app/paths';
 	import { Plus } from 'lucide-svelte';
-	import { mastersByMentions, pluralKey } from '$lib/data/masters';
+	import { mastersByMentions, pluralKey } from '#lib/data/masters';
 
 	/**
 	 * Демонстрація до пункту «Порядок викладачів залежить від ваших анкет».
@@ -153,7 +154,7 @@
 
 			<span class="tip__ask">
 				<img
-					src={asset('/graduates/alik-zapolnov-96.webp')}
+					src={asset('graduates/alik-zapolnov-96.webp')}
 					alt="Алік Запольнов"
 					width="28"
 					height="28"
@@ -174,7 +175,7 @@
 							data-testid="{idPrefix}-link-{contact.name.toLowerCase()}"
 						>
 							<img
-								src={asset(`/social_media/${contact.icon}`)}
+								src={staticAsset(`social_media/${contact.icon}`)}
 								alt={contact.name}
 								width="24"
 								height="24"

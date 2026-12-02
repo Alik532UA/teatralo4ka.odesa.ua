@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { GripVertical, Palette, X } from 'lucide-svelte';
-	import { themeLab } from '$lib/services/themeLab.svelte';
-	import { createWindowDrag } from '$lib/utils/windowDrag.svelte';
+	import { themeLab } from '#lib/services/themeLab.svelte';
+	import { createWindowDrag } from '#lib/utils/windowDrag.svelte';
 
 	/**
 	 * ЗГОРНУТА ЛАБОРАТОРІЯ — те, що видно, коли вікна немає.

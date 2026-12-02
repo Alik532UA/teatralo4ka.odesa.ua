@@ -86,7 +86,7 @@ describe('порядок перебору має одне джерело', () =>
 	it.each(CONSUMERS)('%s бере порядок із config/themes', (file) => {
 		const source = readFileSync(join(ROOT, file), 'utf8');
 		expect(source, 'модуль не імпортує спільний порядок').toMatch(
-			/from ['"]\$lib\/config\/themes['"]/
+			/from ['"]#lib\/config\/themes['"]/
 		);
 	});
 

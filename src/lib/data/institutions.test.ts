@@ -8,9 +8,9 @@ import {
 	institutionSize,
 	institutionsOfGraduate
 } from './institutions';
-import { EXPERTS } from '$lib/data/experts';
-import graduatesIndex from '$lib/data/graduates.index.json';
-import type { GraduateIndexEntry } from '$lib/data/graduates';
+import { EXPERTS } from '#lib/data/experts';
+import graduatesIndex from '#lib/data/graduates.index.json';
+import type { GraduateIndexEntry } from '#lib/data/graduates';
 
 /**
  * Цілісність реєстру навчальних закладів.

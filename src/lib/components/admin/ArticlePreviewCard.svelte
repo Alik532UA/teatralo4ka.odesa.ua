@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { renderContent } from '$lib/utils/renderContent';
+	import { renderContent } from '#lib/utils/renderContent';
 	import { t } from 'svelte-i18n';
 	import { Eye, EyeOff, Globe, LayoutPanelTop } from 'lucide-svelte';
-	import type { ContentFormat } from '$lib/services/articles';
+	import type { ContentFormat } from '#lib/services/articles';
 
 	/**
 	 * Попередній перегляд статті.

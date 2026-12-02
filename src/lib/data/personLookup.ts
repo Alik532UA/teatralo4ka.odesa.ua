@@ -1,8 +1,8 @@
-import { asset } from '$app/paths';
-import type { Pathname } from '$app/types';
-import type { Visibility } from '$lib/config/visibility';
-import { CONTACT_ENTITY_TYPES, type ContactEntityType } from '$lib/schemas/graduateContacts';
-import { matchesQuery } from '$lib/utils/searchQuery';
+import type { Pathname } from '#lib/i18n/routing';
+import { staticAsset } from '#lib/utils/asset';
+import type { Visibility } from '#lib/config/visibility';
+import { CONTACT_ENTITY_TYPES, type ContactEntityType } from '#lib/schemas/graduateContacts';
+import { matchesQuery } from '#lib/utils/searchQuery';
 import { EXPERTS, expertPath, type Expert } from './experts';
 import { FRIENDS, FRIENDS_DIR, type Friend } from './friends';
 import { ALL_GRADUATES } from './graduateLookup';
@@ -193,7 +193,7 @@ function buildRegistry(): {
 			graduationYear: null,
 			roleTitle: linkedFriend ? linkedFriend.role.uk : latestTitle,
 			city: e.city,
-			avatarUrl: e.photo ? asset(e.photo) : linkedFriend ? asset(`${FRIENDS_DIR}/${linkedFriend.slug}-480.webp`) : undefined,
+			avatarUrl: e.photo ? staticAsset(e.photo) : linkedFriend ? staticAsset(`${FRIENDS_DIR}/${linkedFriend.slug}-480.webp`) : undefined,
 			profilePath: expertPath(e.slug),
 			categories,
 			searchFields: [
@@ -221,7 +221,7 @@ function buildRegistry(): {
 			nameEn: f.nameEn,
 			graduationYear: null,
 			roleTitle: f.role.uk,
-			avatarUrl: asset(`${FRIENDS_DIR}/${f.slug}-480.webp`),
+			avatarUrl: staticAsset(`${FRIENDS_DIR}/${f.slug}-480.webp`),
 			profilePath: '/projects/galaxy-graduates/friends' as Pathname,
 			categories: ['friend'],
 			searchFields: [f.name, f.nameEn, f.slug, f.role.uk, f.role.en]

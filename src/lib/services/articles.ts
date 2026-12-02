@@ -1,7 +1,7 @@
 import type { QueryConstraint, Timestamp, FieldValue } from "firebase/firestore";
 import { firestore } from "../firebase/lazy";
 import { ArticleSchema } from "../schemas";
-import type { ArticleMediaItem, MediaLayout, MediaShape } from "$lib/utils/articleMedia";
+import type { ArticleMediaItem, MediaLayout, MediaShape } from "#lib/utils/articleMedia";
 import type { ArticleCategory } from "../config/categories";
 import { getCategoryLabel } from "../config/categories";
 import { getContentExcerpt } from "../utils/renderContent";

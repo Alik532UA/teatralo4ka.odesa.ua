@@ -1,19 +1,19 @@
 <script lang="ts">
 	import { locale, t } from 'svelte-i18n';
-	import { base, resolve } from '$app/paths';
-	import { seo } from '$lib/services/seo.svelte';
+	import { resolve } from '$app/paths';
+	import { seo } from '#lib/services/seo.svelte';
 	import DOMPurify from 'isomorphic-dompurify';
-	import { DOMPURIFY_HTML_CONFIG } from '$lib/utils/markedConfig';
-	import type { PageContent } from '$lib/i18n/types';
+	import { DOMPURIFY_HTML_CONFIG } from '#lib/utils/markedConfig';
+	import type { PageContent } from '#lib/i18n/types';
 
 	import { onMount, type Snippet } from 'svelte';
-	import PhotoLightbox, { type LightboxImage } from '$lib/components/PhotoLightbox.svelte';
-	import PageToc from '$lib/components/PageToc.svelte';
+	import PhotoLightbox, { type LightboxImage } from '#lib/components/PhotoLightbox.svelte';
+	import PageToc from '#lib/components/PageToc.svelte';
 
 	interface Props {
 		data: { uk: PageContent | null; en: PageContent | null };
 		testPrefix?: string;
-		/** Optional back navigation link (e.g. `${base}/projects`) */
+		/** Optional back navigation link (e.g. `resolve('/projects')`) */
 		backHref?: string;
 		/** Optional back navigation label (e.g. "Всі проєкти") */
 		backLabel?: string;
@@ -72,11 +72,7 @@
 	 * десятки, і зміст потрібен лише довгим.
 	 */
 	let showToc = $derived(content?.metadata?.toc === true);
-	let coverUrl = $derived.by(() => {
-		const raw = content?.metadata?.coverUrl;
-		if (!raw) return '';
-		return raw.startsWith(base) ? raw : `${base}${raw}`;
-	});
+	let coverUrl = $derived(content?.metadata?.coverUrl ?? '');
 
 	$effect(() => {
 		if (content?.metadata?.seo) {

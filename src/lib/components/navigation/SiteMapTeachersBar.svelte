@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
 	import { ChevronLeft, ChevronRight, Play, Pause } from 'lucide-svelte';
-	import { withLocale, type Locale } from '$lib/i18n/routing';
-	import { getListedMasters, mastersByMentions, masterSection, type MasterSection, type Master } from '$lib/data/masters';
+	import { withLocale, type Locale } from '#lib/i18n/routing';
+	import { getListedMasters, mastersByMentions, masterSection, type MasterSection, type Master } from '#lib/data/masters';
 	import SiteMapPersonTip from './SiteMapPersonTip.svelte';
 
 	interface Props {

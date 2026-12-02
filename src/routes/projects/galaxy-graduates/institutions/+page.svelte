@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { t, locale } from 'svelte-i18n';
 	import { Users, MapPin } from 'lucide-svelte';
-	import { localizedPath } from '$lib/i18n/routing';
-	import { INSTITUTIONS, institutionPath, institutionSize, matchesInstitutionQuery } from '$lib/data/institutions';
-	import CountryFlag from '$lib/components/icons/CountryFlag.svelte';
-	import GraduateAvatarRow from '$lib/components/GraduateAvatarRow.svelte';
-	import GalaxyAddCard from '$lib/components/galaxy/GalaxyAddCard.svelte';
-	import GalaxyBreadcrumb from '$lib/components/galaxy/GalaxyBreadcrumb.svelte';
-	import GalaxyRegistry from '$lib/components/galaxy/GalaxyRegistry.svelte';
-	import type { GalaxyRow } from '$lib/components/galaxy/galaxyRow';
+	import { localizedPath } from '#lib/i18n/routing';
+	import { INSTITUTIONS, institutionPath, institutionSize, matchesInstitutionQuery } from '#lib/data/institutions';
+	import CountryFlag from '#lib/components/icons/CountryFlag.svelte';
+	import GraduateAvatarRow from '#lib/components/GraduateAvatarRow.svelte';
+	import GalaxyAddCard from '#lib/components/galaxy/GalaxyAddCard.svelte';
+	import GalaxyBreadcrumb from '#lib/components/galaxy/GalaxyBreadcrumb.svelte';
+	import GalaxyRegistry from '#lib/components/galaxy/GalaxyRegistry.svelte';
+	import type { GalaxyRow } from '#lib/components/galaxy/galaxyRow';
 
 	const isEn = $derived($locale === 'en');
 	const currentLang = $derived<'uk' | 'en'>(isEn ? 'en' : 'uk');

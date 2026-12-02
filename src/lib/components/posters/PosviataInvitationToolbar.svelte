@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { PosviataSlotTime } from '$lib/data/posviataInvitations';
+	import type { PosviataSlotTime } from '#lib/data/posviataInvitations';
 	import { Clock, Layers, FileText, Image, Palette, Printer, Calendar } from 'lucide-svelte';
 
 	export type InvitationMode = 'named' | 'template' | 'cover-color' | 'cover-bw' | 'duplex';

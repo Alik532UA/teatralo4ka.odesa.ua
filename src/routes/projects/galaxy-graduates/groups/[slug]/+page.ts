@@ -1,15 +1,15 @@
 import { error, redirect } from '@sveltejs/kit';
 import { GROUPS, getGroupBySlug,
 	playIdsOfGroup
-} from '$lib/data/groups';
-import { lineageOf } from '$lib/data/groupLineage';
-import { detailWords, joinDescription } from '$lib/config/seoDetail';
-import { localeFromPath, localizedPath } from '$lib/i18n/routing';
-import { RENAMED_GROUP_SLUGS } from '$lib/config/renamedAddresses';
-import { LINKED_GRADUATES, type GraduateIndexEntry } from '$lib/data/graduates';
-import mastersIndex from '$lib/data/masters.index.json';
-import { playsByIds } from '$lib/data/plays';
-import type { MasterIndexEntry } from '$lib/data/masters';
+} from '#lib/data/groups';
+import { lineageOf } from '#lib/data/groupLineage';
+import { detailWords, joinDescription } from '#lib/config/seoDetail';
+import { localeFromPath, localizedPath } from '#lib/i18n/routing';
+import { RENAMED_GROUP_SLUGS } from '#lib/config/renamedAddresses';
+import { LINKED_GRADUATES, type GraduateIndexEntry } from '#lib/data/graduates';
+import mastersIndex from '#lib/data/masters.index.json';
+import { playsByIds } from '#lib/data/plays';
+import type { MasterIndexEntry } from '#lib/data/masters';
 
 export const prerender = true;
 

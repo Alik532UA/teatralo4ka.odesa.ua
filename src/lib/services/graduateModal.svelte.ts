@@ -1,12 +1,12 @@
-import { pushState } from '$app/navigation';
+import { goto } from '$app/navigation';
 import { page } from '$app/state';
 import {
 	LINKED_GRADUATES,
 	graduateAddress,
 	graduateProfilePath,
 	type GraduateIndexEntry
-} from '$lib/data/graduates';
-import { localeFromPath, localizedPath } from '$lib/i18n/routing';
+} from '#lib/data/graduates';
+import { localeFromPath, localizedPath } from '#lib/i18n/routing';
 
 /**
  * Відкриття картки випускника через АДРЕСУ, а не через локальний прапорець.
@@ -49,7 +49,7 @@ export function openGraduateModal(graduate: GraduateIndexEntry): void {
 		graduateProfilePath(graduateAddress(graduate)),
 		localeFromPath(page.url.pathname)
 	);
-	pushState(href, { graduateAddress: graduateAddress(graduate) });
+	goto(href, { state: { graduateAddress: graduateAddress(graduate) }, shallow: true });
 }
 
 /**

@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { asset } from '$app/paths';
-	import { ChevronLeft, ChevronRight } from 'lucide-svelte';
+		import { ChevronLeft, ChevronRight } from 'lucide-svelte';
+		import { staticAsset } from '#lib/utils/asset';
 	import { t } from 'svelte-i18n';
-	import { imageSize, type LocalImage } from '$lib/config/localImages';
-	import { galleryGestures } from '$lib/utils/galleryGestures';
-	import { tickCarouselProgress } from '$lib/utils/carouselInteraction';
-	import PhotoLightbox, { type LightboxImage } from '$lib/components/PhotoLightbox.svelte';
+	import { imageSize, type LocalImage } from '#lib/config/localImages';
+	import { galleryGestures } from '#lib/utils/galleryGestures';
+	import { tickCarouselProgress } from '#lib/utils/carouselInteraction';
+	import PhotoLightbox, { type LightboxImage } from '#lib/components/PhotoLightbox.svelte';
 
 	interface Props {
 		/** Шляхи знімків. Порожній список — банера немає. */
@@ -200,7 +200,7 @@
 	}
 
 	const lightboxImages = $derived<LightboxImage[]>(
-		photos.map((photo) => ({ src: asset(photo), alt: title, title }))
+		photos.map((photo) => ({ src: staticAsset(photo), alt: title, title }))
 	);
 
 	const gestures = $derived({
@@ -262,7 +262,7 @@
 						aria-hidden={активний !== i}
 					>
 						<img
-							src={asset(photo)}
+							src={staticAsset(photo)}
 							alt={title}
 							class="banner__img"
 							class:is-active={активний === i}

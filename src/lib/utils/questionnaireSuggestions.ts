@@ -1,11 +1,11 @@
-import { GROUPS } from '$lib/data/groups';
-import { MASTERS } from '$lib/data/masters';
-import { PLAYS } from '$lib/data/plays';
+import { GROUPS } from '#lib/data/groups';
+import { MASTERS } from '#lib/data/masters';
+import { PLAYS } from '#lib/data/plays';
 import type {
 	SubmissionDepartment,
 	SubmissionMasterEntry,
 	SubmissionVariant
-} from '$lib/schemas/submissions';
+} from '#lib/schemas/submissions';
 
 const NON_TEACHING_CATEGORIES = new Set(['it', 'support']);
 

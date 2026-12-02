@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { asset } from '$app/paths';
-	import { DEFENDERS_HEARTS_POSTER, POSTER_THEMES, DEFAULT_DEFENDERS_THEME } from '$lib/data/posters';
+	import { staticAsset } from '#lib/utils/asset';
+	import { DEFENDERS_HEARTS_POSTER, POSTER_THEMES, DEFAULT_DEFENDERS_THEME } from '#lib/data/posters';
 
 	interface Props {
 		isEn?: boolean;
@@ -47,7 +48,7 @@
 		<!-- Художній фон: або синє небо заходу сонця, або арт із захисниками -->
 		{#if isArtBg}
 			<img
-				src={asset(currentBgImage)}
+				src={staticAsset(currentBgImage)}
 				alt=""
 				width="768"
 				height="1376"
@@ -63,7 +64,7 @@
 		<div class="corner-icons-layer" aria-hidden="true">
 			{#each CORNER_ICONS as icon, i (i)}
 				<img
-					src={asset(icon.file)}
+					src={staticAsset(icon.file)}
 					alt={isEn ? icon.nameEn : icon.nameUk}
 					width="68"
 					height="68"
@@ -80,7 +81,7 @@
 			<header class="poster-header">
 				<div class="emblem-wrap">
 					<img
-						src={asset(isArtBg ? '/brand/big-emblem/svg/big-emblem-2025-color-white-text.svg' : '/brand/big-emblem/svg/big-emblem-2025-color-color-hands-text.svg')}
+						src={staticAsset(isArtBg ? '/brand/big-emblem/svg/big-emblem-2025-color-white-text.svg' : '/brand/big-emblem/svg/big-emblem-2025-color-color-hands-text.svg')}
 						alt={isEn ? 'Odesa Theatre School Official Crest' : 'Офіційний герб Одеської театральної школи'}
 						width="450"
 						height="260"
@@ -93,7 +94,7 @@
 				<!-- Живописний банер дат ОДРАЗУ ПІСЛЯ ЛОГО за вимогами користувача -->
 				<div class="top-schedule-wrap" data-testid="defenders-poster-banner">
 					<img
-						src={asset('/posters/defenders-brush-banner.svg')}
+						src={asset('posters/defenders-brush-banner.svg')}
 						alt=""
 						width="600"
 						height="170"
@@ -157,7 +158,7 @@
 				<!-- Живописний акцентний штрих кольорів прапора під назвою -->
 				<div class="title-brush-accent" aria-hidden="true">
 					<img
-						src={asset('/posters/defenders-flag-brush.svg')}
+						src={asset('posters/defenders-flag-brush.svg')}
 						alt=""
 						width="240"
 						height="14"
@@ -175,7 +176,7 @@
 				<section class="hero-art-section" data-testid="defenders-poster-section">
 					<div class="hero-art-frame">
 						<img
-							src={asset(poster.heroImage)}
+							src={staticAsset(poster.heroImage)}
 							alt={isEn
 								? 'Poetic composition illustration'
 								: 'Ілюстрація поетичної композиції'}

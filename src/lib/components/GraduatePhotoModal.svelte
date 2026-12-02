@@ -2,8 +2,8 @@
 	import { t } from 'svelte-i18n';
 	import { fade, fly } from 'svelte/transition';
 	import { X, Camera, Plus } from 'lucide-svelte';
-	import { focusTrap } from '$lib/utils/focusTrap';
-	import { browser } from '$app/environment';
+	import { focusTrap } from '#lib/utils/focusTrap';
+	import { browser } from '$app/env';
 	import ContactMenuBody from './ContactMenuBody.svelte';
 
 	interface Props {

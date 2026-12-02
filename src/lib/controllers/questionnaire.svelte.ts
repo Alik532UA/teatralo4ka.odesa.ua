@@ -1,23 +1,23 @@
 import { ZodError } from 'zod';
 import { toast } from './toast.svelte';
-import type { GraduateIndexEntry } from '$lib/data/graduates';
+import type { GraduateIndexEntry } from '#lib/data/graduates';
 import type {
 	GraduateSubmission, SubmissionDepartment, SubmissionExistingAvatarDecision,
 	SubmissionMasterEntry, SubmissionPlayEntry, SubmissionSocialEntry,
 	SubmissionTeacherEntry, SubmissionVariant
-} from '$lib/schemas/submissions';
+} from '#lib/schemas/submissions';
 import {
 	extractNameFromRawText, formatSubmissionAsText, submitQuestionnaire
-} from '$lib/services/submissions';
+} from '#lib/services/submissions';
 import {
 	buildSubmissionPayload, getPeopleByVariant, isStepReadyForNext,
 	parseDraftJson, validateStep, validateStructuredForm
-} from '$lib/utils/questionnaireHelpers';
+} from '#lib/utils/questionnaireHelpers';
 import {
 	buildExistingAvatarDecisions, extractIndexPrefill, loadPersonProfilePrefill
-} from '$lib/utils/questionnairePrefill';
-import type { QuestionnaireMode } from '$lib/components/questionnaire/QuestionnaireModeTabs.svelte';
-import type { StepNum } from '$lib/components/questionnaire/QuestionnaireStepper.svelte';
+} from '#lib/utils/questionnairePrefill';
+import type { QuestionnaireMode } from '#lib/components/questionnaire/QuestionnaireModeTabs.svelte';
+import type { StepNum } from '#lib/components/questionnaire/QuestionnaireStepper.svelte';
 
 const STR_DRAFT_FIELDS = [
 	'name', 'nickname', 'contact', 'instagram', 'facebook', 'youtube',

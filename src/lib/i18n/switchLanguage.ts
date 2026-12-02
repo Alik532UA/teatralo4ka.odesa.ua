@@ -1,5 +1,5 @@
 import { goto } from '$app/navigation';
-import { ui } from '$lib/controllers/ui.svelte';
+import { ui } from '#lib/controllers/ui.svelte';
 import { LOCALES, isLocale, localeFromPath, withLocale } from './routing';
 
 /**

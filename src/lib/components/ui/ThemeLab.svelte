@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
 	import { Check, Copy, GripVertical, Redo2, RotateCcw, Undo2, X } from 'lucide-svelte';
-	import { ui } from '$lib/controllers/ui.svelte';
-	import { captureKeyboard } from '$lib/services/keyboard';
-	import { currentColor, LAB_TOKENS, themeLab } from '$lib/services/themeLab.svelte';
+	import { ui } from '#lib/controllers/ui.svelte';
+	import { captureKeyboard } from '#lib/services/keyboard';
+	import { currentColor, LAB_TOKENS, themeLab } from '#lib/services/themeLab.svelte';
 	import ThemeLabFields from './ThemeLabFields.svelte';
 	import ThemeLabPresets from './ThemeLabPresets.svelte';
 	import ThemeLabThemes from './ThemeLabThemes.svelte';
-	import { labPresets } from '$lib/services/themeLabPresets.svelte';
+	import { labPresets } from '#lib/services/themeLabPresets.svelte';
 	import ThemeLabMini from './ThemeLabMini.svelte';
-	import { createWindowDrag } from '$lib/utils/windowDrag.svelte';
+	import { createWindowDrag } from '#lib/utils/windowDrag.svelte';
 
 	/**
 	 * Панель лабораторії кольорів. Навіщо вона взагалі — у докблоці

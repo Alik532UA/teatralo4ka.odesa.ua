@@ -1,13 +1,13 @@
-import { asset } from '$app/paths';
 import type { ResolvedPathname } from '$app/types';
-import { localizedPath, type Locale } from '$lib/i18n/routing';
-import { isMasterLinked, isMasterListed } from '$lib/config/mastersVisibility';
-import type { Visibility } from '$lib/config/visibility';
+import { staticAsset } from '#lib/utils/asset';
+import { localizedPath, type Locale } from '#lib/i18n/routing';
+import { isMasterLinked, isMasterListed } from '#lib/config/mastersVisibility';
+import type { Visibility } from '#lib/config/visibility';
 import { LINKED_GRADUATES, type Department, type GraduateIndexEntry } from './graduates';
 import { linkedMasterId } from './dualRole';
 import type { VerificationStatusProp } from './groups';
 import mastersIndexData from './masters.index.json';
-import { matchesQuery } from '$lib/utils/searchQuery';
+import { matchesQuery } from '#lib/utils/searchQuery';
 
 /**
  * Життєвий цикл людини в школі. Про ЛЮДИНУ, а не про розділ сайту.
@@ -320,8 +320,8 @@ const MASTERS_JSON = mastersIndexData satisfies readonly MasterEntryJson[];
 
 export const MASTERS: Master[] = (MASTERS_JSON as MasterIndexEntry[]).map((m) => ({
 	...m,
-	photo: m.photo ? asset(m.photo) : undefined,
-	portrait: m.portrait ? asset(m.portrait) : undefined
+	photo: m.photo ? staticAsset(m.photo) : undefined,
+	portrait: m.portrait ? staticAsset(m.portrait) : undefined
 }));
 
 const MASTERS_BY_ID = new Map<string, Master>(MASTERS.map((m) => [m.id, m]));
@@ -460,7 +460,7 @@ export function masterProfilePath(slug: string, lang: Locale = 'uk'): ResolvedPa
 }
 
 export function masterProfileJson(slug: string): string {
-	return asset(`/masters/profiles/${encodeURIComponent(slug)}.json`);
+	return staticAsset(`masters/profiles/${encodeURIComponent(slug)}.json`);
 }
 
 /**

@@ -4,14 +4,14 @@
 	import HeaderSettingsPanel from "./HeaderSettingsPanel.svelte";
 	import SettingsIcon from "./icons/SettingsIcon.svelte";
 	import { Menu, X, Search } from "lucide-svelte";
-	import { focusTrap } from "$lib/utils/focusTrap";
-	import { customScroll } from "$lib/utils/customScroll";
+	import { focusTrap } from "#lib/utils/focusTrap";
+	import { customScroll } from "#lib/utils/customScroll";
 	import SearchOverlay from "./SearchOverlay.svelte";
 	import { fly, fade } from "svelte/transition";
 	import { cubicInOut } from "svelte/easing";
-	import { ui } from "$lib/controllers/ui.svelte";
-	import { changeLanguage } from "$lib/i18n/switchLanguage";
-	import { withLocale, type Locale } from "$lib/i18n/routing";
+	import { ui } from "#lib/controllers/ui.svelte";
+	import { changeLanguage } from "#lib/i18n/switchLanguage";
+	import { withLocale, type Locale } from "#lib/i18n/routing";
 	import { t, locale } from "svelte-i18n";
 	import { page } from "$app/state";
 	import {
@@ -21,16 +21,16 @@
 		resolvedHref,
 		withOverflowGroup,
 		type NavItem,
-	} from "$lib/utils/navigation";
+	} from "#lib/utils/navigation";
 	import {
 		getHeaderSettings,
 		getCachedHeaderSettings,
 		DEFAULT_HEADER_SETTINGS,
 		type HeaderSettings,
-	} from "$lib/services/settings";
-	import { browser } from "$app/environment";
+	} from "#lib/services/settings";
+	import { browser } from "$app/env";
 	import { onMount, untrack } from "svelte";
-	import { replaceState } from "$app/navigation";
+	import { goto } from "$app/navigation";
 
 	let scrolled = $state(false);
 	let settingsOpen = $state(false);
@@ -51,7 +51,7 @@
 
 	function syncMenuUrl(isOpen: boolean, isSettings: boolean) {
 		if (!browser) return;
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		const current = url.searchParams.get("menu");
 		const target = isOpen ? (isSettings ? "settings" : "open") : null;
 		if (current !== target) {
@@ -60,7 +60,7 @@
 			} else {
 				url.searchParams.delete("menu");
 			}
-			replaceState(url.pathname + url.search + url.hash, {});
+			goto(url.pathname + url.search + url.hash, { state: {}, shallow: true, replace: true });
 		}
 	}
 

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { asset } from '$app/paths';
+	import { staticAsset } from '#lib/utils/asset';
 	import { Heart } from 'lucide-svelte';
 
 	interface Props {
@@ -33,7 +34,7 @@
 		<aside class="side-icons side-icons--left" aria-hidden="true">
 			{#each LEFT_ICONS as icon, i (i)}
 				<img
-					src={asset(icon.file)}
+					src={staticAsset(icon.file)}
 					alt={isEn ? icon.nameEn : icon.nameUk}
 					width="48"
 					height="48"
@@ -48,7 +49,7 @@
 		<aside class="side-icons side-icons--right" aria-hidden="true">
 			{#each RIGHT_ICONS as icon, i (i)}
 				<img
-					src={asset(icon.file)}
+					src={staticAsset(icon.file)}
 					alt={isEn ? icon.nameEn : icon.nameUk}
 					width="48"
 					height="48"
@@ -65,7 +66,7 @@
 			<header class="poster-header">
 				<div class="emblem-wrap">
 					<img
-						src={asset('/logo/svg/t4_logo_IndividualParticles_MasksTwo_2026.svg')}
+						src={asset('logo/svg/t4_logo_IndividualParticles_MasksTwo_2026.svg')}
 						alt={isEn ? 'Theatre School Crest' : 'Герб Одеської театральної школи'}
 						width="160"
 						height="97"

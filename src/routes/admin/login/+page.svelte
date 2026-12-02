@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { signInWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/auth';
-	import { auth } from '$lib/firebase/config';
+	import { auth } from '#lib/firebase/config';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { authService } from '$lib/controllers/auth.svelte';
+	import { authService } from '#lib/controllers/auth.svelte';
 	import { t } from 'svelte-i18n';
 	import { Mail } from 'lucide-svelte';
-	import PasswordInput from '$lib/components/ui/PasswordInput.svelte';
-	import InputTools from '$lib/components/ui/InputTools.svelte';
+	import PasswordInput from '#lib/components/ui/PasswordInput.svelte';
+	import InputTools from '#lib/components/ui/InputTools.svelte';
 
 	let emailEl = $state<HTMLInputElement | null>(null);
 

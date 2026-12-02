@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Plus, Trash2 } from 'lucide-svelte';
-	import type { SubmissionSocialEntry } from '$lib/schemas/submissions';
+	import type { SubmissionSocialEntry } from '#lib/schemas/submissions';
 
 	interface Props {
 		extraSocials: SubmissionSocialEntry[];

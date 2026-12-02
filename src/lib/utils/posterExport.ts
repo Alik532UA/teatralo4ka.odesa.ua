@@ -1,5 +1,5 @@
-import { ensureFontsReady } from '$lib/utils/fonts';
-import { POSTER_THEMES, DEFAULT_POSTER_THEME, type PosterId } from '$lib/data/posters';
+import { ensureFontsReady } from '#lib/utils/fonts';
+import { POSTER_THEMES, DEFAULT_POSTER_THEME, type PosterId } from '#lib/data/posters';
 
 export type PosterExportFormat = 'pdf' | 'png' | 'jpg' | 'webp';
 

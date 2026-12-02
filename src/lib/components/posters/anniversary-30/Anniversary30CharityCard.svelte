@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { asset } from '$app/paths';
-	import { ANNIVERSARY_30_CHARITY } from '$lib/data/anniversary30';
-	import { focusTrap } from '$lib/utils/focusTrap';
-	import CountryFlag from '$lib/components/icons/CountryFlag.svelte';
+		import { ANNIVERSARY_30_CHARITY } from '#lib/data/anniversary30';
+		import { staticAsset } from '#lib/utils/asset';
+	import { focusTrap } from '#lib/utils/focusTrap';
+	import CountryFlag from '#lib/components/icons/CountryFlag.svelte';
 	import { Heart, Copy, Check, ExternalLink, X } from 'lucide-svelte';
 
 	interface Props {
@@ -121,7 +121,7 @@
 			data-testid="enlarge-qr-btn"
 		>
 			<img
-				src={asset(charity.qrImage)}
+				src={staticAsset(charity.qrImage)}
 				alt={isEn ? 'Monobank Jar QR code for 14th ORB' : 'QR-код для поповнення Банки на пікапи для 14 ОРБ'}
 				width="2109"
 				height="2109"
@@ -155,7 +155,7 @@
 				<X size={20} aria-hidden="true" />
 			</button>
 			<img
-				src={asset(charity.qrImage)}
+				src={staticAsset(charity.qrImage)}
 				alt={isEn ? 'Monobank Jar QR code for 14th ORB' : 'QR-код для поповнення Банки на пікапи для 14 ОРБ'}
 				width="2109"
 				height="2109"

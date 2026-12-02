@@ -5,9 +5,9 @@
  * будує сайт, а не переписується руками. Список, скопійований у тест, розходиться
  * з реальністю на першій же новій сторінці, і тест тихо перестає її покривати.
  */
-import config from '../svelte.config.js';
+import config from '../kit.config.js';
 
-const entries = config.kit?.prerender?.entries ?? [];
+const entries = config.prerender?.entries ?? [];
 
 /**
  * Сторінки, які самі відправляють користувача на чужий сайт (meta refresh).

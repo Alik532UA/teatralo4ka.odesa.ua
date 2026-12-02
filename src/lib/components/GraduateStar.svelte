@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { getGraduationYears, graduatePhoto, graduatePhotoSrcset, allGraduatePhotos, type GraduateIndexEntry } from '$lib/data/graduates';
-	import { портретУЧерзі } from '$lib/services/imageQueue';
-	import { запуститиЦикл } from '$lib/utils/photoCycle';
+	import { getGraduationYears, graduatePhoto, graduatePhotoSrcset, allGraduatePhotos, type GraduateIndexEntry } from '#lib/data/graduates';
+	import { портретУЧерзі } from '#lib/services/imageQueue';
+	import { запуститиЦикл } from '#lib/utils/photoCycle';
 	import { untrack } from 'svelte';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 
 	interface Props {
 		graduate: GraduateIndexEntry;

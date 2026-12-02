@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { asset } from '$app/paths';
-	import { locale } from 'svelte-i18n';
+		import { locale } from 'svelte-i18n';
+		import { staticAsset } from '#lib/utils/asset';
 	import { Download } from 'lucide-svelte';
-	import { EMBLEM_VARIANTS } from '$lib/data/brandAssets';
+	import { EMBLEM_VARIANTS } from '#lib/data/brandAssets';
 
 	interface Props {
 		testIdPrefix?: string;
@@ -27,7 +27,7 @@
 			<div class="emblem-card" data-testid={`${testIdPrefix}-item-${item.id}`}>
 				<div class="preview-stage">
 					<img
-						src={asset(item.previewUrl)}
+						src={staticAsset(item.previewUrl)}
 						alt={isEn ? item.nameEn : item.nameUk}
 						width="800"
 						height="484"
@@ -52,7 +52,7 @@
 					<div class="dl-buttons-row">
 						{#each item.downloads as dl (dl.file)}
 							<a
-								href={asset(dl.file)}
+								href={staticAsset(dl.file)}
 								download={dl.downloadName}
 								class="dl-btn"
 								class:dl-btn--svg={dl.format === 'SVG'}

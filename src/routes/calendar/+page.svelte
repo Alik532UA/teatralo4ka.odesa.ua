@@ -2,24 +2,24 @@
 	import { onMount } from 'svelte';
 	import { locale } from 'svelte-i18n';
 	import { page } from '$app/state';
-	import { replaceState } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { Expand, Shrink } from 'lucide-svelte';
-	import { ACADEMIC_YEAR_IDS, type AcademicYearId } from '$lib/data/academicYears';
-	import { buildAcademicCalendar } from '$lib/data/academicCalendar';
-	import { yearRangeLabel } from '$lib/data/calendarText';
+	import { ACADEMIC_YEAR_IDS, type AcademicYearId } from '#lib/data/academicYears';
+	import { buildAcademicCalendar } from '#lib/data/academicCalendar';
+	import { yearRangeLabel } from '#lib/data/calendarText';
 	import {
 		DEFAULT_VIEW,
 		calendarHref,
 		parseCalendarView,
 		type CalendarTab,
 		type CalendarView
-	} from '$lib/data/calendarView';
-	import type { Locale } from '$lib/i18n/routing';
-	import { fullscreen } from '$lib/services/fullscreen.svelte';
-	import CalendarPoster from '$lib/components/calendar/CalendarPoster.svelte';
-	import CalendarGradingTablesPoster from '$lib/components/calendar/CalendarGradingTablesPoster.svelte';
-	import CalendarDayCard from '$lib/components/calendar/CalendarDayCard.svelte';
-	import CalendarThemePicker from '$lib/components/calendar/CalendarThemePicker.svelte';
+	} from '#lib/data/calendarView';
+	import type { Locale } from '#lib/i18n/routing';
+	import { fullscreen } from '#lib/services/fullscreen.svelte';
+	import CalendarPoster from '#lib/components/calendar/CalendarPoster.svelte';
+	import CalendarGradingTablesPoster from '#lib/components/calendar/CalendarGradingTablesPoster.svelte';
+	import CalendarDayCard from '#lib/components/calendar/CalendarDayCard.svelte';
+	import CalendarThemePicker from '#lib/components/calendar/CalendarThemePicker.svelte';
 
 	const lang = $derived<Locale>($locale === 'en' ? 'en' : 'uk');
 	const isEn = $derived(lang === 'en');
@@ -50,7 +50,7 @@
 		view = { ...view, ...patch };
 		// Чужі параметри (`?debug=1`, мітки реклами) лишаються як були.
 		const foreign = new URLSearchParams(window.location.search);
-		replaceState(calendarHref(view, lang, foreign), page.state);
+		goto(calendarHref(view, lang, foreign), { state: page.state, shallow: true, replace: true });
 	}
 
 	/** Посилання року: звичайний клік міняє плакат на місці, решта — як у посилання. */

@@ -5,14 +5,14 @@
 		SubmissionMasterEntry,
 		SubmissionTeacherEntry,
 		SubmissionVariant
-	} from '$lib/schemas/submissions';
+	} from '#lib/schemas/submissions';
 	import {
 		getMasterAvatar,
 		suggestGroups,
 		suggestMasters,
 		suggestTeachers
-	} from '$lib/utils/questionnaireHelpers';
-	import { attachAdaptiveChipLimit } from '$lib/utils/adaptiveChipLimit';
+	} from '#lib/utils/questionnaireHelpers';
+	import { attachAdaptiveChipLimit } from '#lib/utils/adaptiveChipLimit';
 
 	interface Props {
 		variant: SubmissionVariant;

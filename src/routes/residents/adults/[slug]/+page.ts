@@ -1,5 +1,5 @@
 import { error, redirect } from '@sveltejs/kit';
-import { asset } from '$app/paths';
+import { staticAsset } from '#lib/utils/asset';
 import {
 	getMasterBySlug,
 	getGraduatesByMaster,
@@ -8,15 +8,15 @@ import {
 	masterProfilePath,
 	MASTERS,
 	type MasterProfile
-} from '$lib/data/masters';
-import { getGroupsByMaster } from '$lib/data/groups';
-import { linkedGraduateId } from '$lib/data/dualRole';
-import { LINKED_GRADUATES } from '$lib/data/graduates';
-import { castIdsOf, loadPlayCast } from '$lib/data/playCast';
-import { loadPersonNews, masterNewsKey } from '$lib/data/newsBacklinks';
-import { localeFromPath } from '$lib/i18n/routing';
-import { RENAMED_MASTER_SLUGS } from '$lib/config/renamedAddresses';
-import { getProjectsByMaster } from '$lib/config/static-projects';
+} from '#lib/data/masters';
+import { getGroupsByMaster } from '#lib/data/groups';
+import { linkedGraduateId } from '#lib/data/dualRole';
+import { LINKED_GRADUATES } from '#lib/data/graduates';
+import { castIdsOf, loadPlayCast } from '#lib/data/playCast';
+import { loadPersonNews, masterNewsKey } from '#lib/data/newsBacklinks';
+import { localeFromPath } from '#lib/i18n/routing';
+import { RENAMED_MASTER_SLUGS } from '#lib/config/renamedAddresses';
+import { getProjectsByMaster } from '#lib/config/static-projects';
 import type { PageLoad, EntryGenerator } from './$types';
 
 export const prerender = true;
@@ -52,7 +52,7 @@ export const load: PageLoad = async ({ params, fetch, url }) => {
 			const json = await response.json();
 			profile = {
 				...json,
-				photo: json.photo ? asset(json.photo) : undefined
+				photo: json.photo ? staticAsset(json.photo) : undefined
 			};
 		}
 	} catch {

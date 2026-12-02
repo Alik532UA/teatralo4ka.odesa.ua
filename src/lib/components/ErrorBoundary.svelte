@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { t } from 'svelte-i18n';
-	import { errorLogger } from '$lib/services/errorLogger';
+	import { errorLogger } from '#lib/services/errorLogger';
 
 	let { children }: { children: Snippet } = $props();
 

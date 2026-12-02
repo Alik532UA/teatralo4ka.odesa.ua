@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { POSTERS_LIST, POSTER_GROUPS, POSTER_THEMES } from '$lib/data/posters';
-import { ANNIVERSARY_BOOKLET_DATA } from '$lib/data/anniversaryBooklet';
+import { POSTERS_LIST, POSTER_GROUPS, POSTER_THEMES } from '#lib/data/posters';
+import { ANNIVERSARY_BOOKLET_DATA } from '#lib/data/anniversaryBooklet';
 
 describe('Ювілейний буклет «ДНК — ДТШ» до 30-річчя школи (12 сторінок)', () => {
 	it('зареєстрований у загальному реєстрі афіш школи POSTERS_LIST', () => {

@@ -1,5 +1,5 @@
-import type { Pathname } from '$app/types';
-import { matchesQuery } from '$lib/utils/searchQuery';
+import type { Pathname } from '#lib/i18n/routing';
+import { matchesQuery } from '#lib/utils/searchQuery';
 import type { VerificationStatusProp } from './groups';
 import festivalsData from './festivals.data.json';
 

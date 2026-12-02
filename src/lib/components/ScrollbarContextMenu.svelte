@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { scrollbar } from '$lib/controllers/scrollbar.svelte';
-	import { endless } from '$lib/controllers/endless.svelte';
-	import { ui, type ScrollbarMode } from '$lib/controllers/ui.svelte';
-	import { SCROLLBAR_MODES } from '$lib/config/scrollbarModes';
+	import { scrollbar } from '#lib/controllers/scrollbar.svelte';
+	import { endless } from '#lib/controllers/endless.svelte';
+	import { ui, type ScrollbarMode } from '#lib/controllers/ui.svelte';
+	import { SCROLLBAR_MODES } from '#lib/config/scrollbarModes';
 	import { t } from 'svelte-i18n';
 
 	/**

@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { Check, FileSpreadsheet, Upload, X } from 'lucide-svelte';
 	import { t } from 'svelte-i18n';
-	import { getPersonByKey, type PersonEntry } from '$lib/data/personLookup';
-	import { parseGraduateContactsCsv, type CsvContactDraft } from '$lib/utils/graduateContactsCsv';
-	import { graduateContactsService } from '$lib/services/graduateContacts.svelte';
-	import { toast } from '$lib/controllers/toast.svelte';
+	import { getPersonByKey, type PersonEntry } from '#lib/data/personLookup';
+	import { parseGraduateContactsCsv, type CsvContactDraft } from '#lib/utils/graduateContactsCsv';
+	import { graduateContactsService } from '#lib/services/graduateContacts.svelte';
+	import { toast } from '#lib/controllers/toast.svelte';
 	import PersonPicker from './PersonPicker.svelte';
 
 	interface Props {

@@ -1,5 +1,5 @@
-import { loadPageWithMetadata } from '$lib/i18n/loader';
-import { localeFromPath } from '$lib/i18n/routing';
+import { loadPageWithMetadata } from '#lib/i18n/loader';
+import { localeFromPath } from '#lib/i18n/routing';
 import type { PageLoad } from './$types';
 
 export const prerender = true;

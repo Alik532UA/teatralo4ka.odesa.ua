@@ -1,19 +1,19 @@
 <script lang="ts">
 	import { t } from "svelte-i18n";
 	import { onMount } from "svelte";
-	import { browser } from "$app/environment";
+	import { browser } from "$app/env";
 	import { page } from "$app/state";
 	import { goto } from "$app/navigation";
 	import { X } from "lucide-svelte";
-	import GraduateProfileView from "$lib/components/GraduateProfileView.svelte";
-	import EditContactButton from "$lib/components/EditContactButton.svelte";
-	import GraduateGalaxy from "$lib/components/GraduateGalaxy.svelte";
-	import { localeFromPath, localizedPath } from "$lib/i18n/routing";
+	import GraduateProfileView from "#lib/components/GraduateProfileView.svelte";
+	import EditContactButton from "#lib/components/EditContactButton.svelte";
+	import GraduateGalaxy from "#lib/components/GraduateGalaxy.svelte";
+	import { localeFromPath, localizedPath } from "#lib/i18n/routing";
 	import {
 		graduateProfilePath,
 		type GraduateIndexEntry,
 		graduateAddress,
-	} from "$lib/data/graduates";
+	} from "#lib/data/graduates";
 
 	let { data } = $props();
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { groupByYear } from './galaxyRow';
-import { GALAXY_VIEWS, isGalaxyView } from '$lib/services/galaxyViewMode.svelte';
+import { GALAXY_VIEWS, isGalaxyView } from '#lib/services/galaxyViewMode.svelte';
 
 /**
  * Групування за роками — те, на чому стоїть режим «хронологія» на трьох

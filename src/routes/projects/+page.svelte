@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { t, locale } from "svelte-i18n";
-	import { browser } from "$app/environment";
+	import { browser } from "$app/env";
 	import { onMount } from "svelte";
-	import { seo } from "$lib/services/seo.svelte";
-	import { getAllProjects, mapArticleToWidgetItem, type Article } from "$lib/services/articles";
-	import { getProjectsPageSettings, getCachedProjectsPageSettings, projectsToContentConfig, DEFAULT_PROJECTS_WIDGET_PAGE, DEFAULT_PROJECTS_WIDGET_PAGE_MOBILE, type ProjectsWidgetConfig } from "$lib/services/settings";
-	import ContentWidget from "$lib/components/ContentWidget.svelte";
-	import type { ContentWidgetConfig } from "$lib/components/ContentWidget.svelte";
-	import { getStaticProjects } from "$lib/config/static-projects";
+	import { seo } from "#lib/services/seo.svelte";
+	import { getAllProjects, mapArticleToWidgetItem, type Article } from "#lib/services/articles";
+	import { getProjectsPageSettings, getCachedProjectsPageSettings, projectsToContentConfig, DEFAULT_PROJECTS_WIDGET_PAGE, DEFAULT_PROJECTS_WIDGET_PAGE_MOBILE, type ProjectsWidgetConfig } from "#lib/services/settings";
+	import ContentWidget from "#lib/components/ContentWidget.svelte";
+	import type { ContentWidgetConfig } from "#lib/components/ContentWidget.svelte";
+	import { getStaticProjects } from "#lib/config/static-projects";
 
 	// ── SWR: instant from cache, then revalidate ──────────────────────────────
 	const cachedProjects = browser ? getCachedProjectsPageSettings() : null;

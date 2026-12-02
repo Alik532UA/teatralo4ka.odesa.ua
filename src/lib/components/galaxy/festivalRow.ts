@@ -1,7 +1,7 @@
 import { Users, Theater } from 'lucide-svelte';
-import type { Festival } from '$lib/data/festivals';
-import { festivalPath, latestYear, showsCountryName } from '$lib/data/festivals';
-import { localizedPath } from '$lib/i18n/routing';
+import type { Festival } from '#lib/data/festivals';
+import { festivalPath, latestYear, showsCountryName } from '#lib/data/festivals';
+import { localizedPath } from '#lib/i18n/routing';
 import type { GalaxyRow } from './galaxyRow';
 
 /**

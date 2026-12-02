@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { UART_SECRETS_BOOKLET, UART_BOOKLET_THEMES } from '$lib/data/uartSecretsBooklet';
+	import { UART_SECRETS_BOOKLET, UART_BOOKLET_THEMES } from '#lib/data/uartSecretsBooklet';
 	import { Clock, Calendar } from 'lucide-svelte';
 
 	interface Props {

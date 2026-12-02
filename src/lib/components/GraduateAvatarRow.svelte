@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { locale } from 'svelte-i18n';
-	import { asset } from '$app/paths';
-	import { localizedPath } from '$lib/i18n/routing';
-	import { containingBlockOffset } from '$lib/utils/dropdownPlace';
+	import { staticAsset } from '#lib/utils/asset';
+		import { localizedPath } from '#lib/i18n/routing';
+	import { containingBlockOffset } from '#lib/utils/dropdownPlace';
 	import {
 		LINKED_GRADUATES,
 		graduateAddress,
 		graduateProfilePath,
 		type GraduateIndexEntry
-	} from '$lib/data/graduates';
-	import { openGraduateModal } from '$lib/services/graduateModal.svelte';
+	} from '#lib/data/graduates';
+	import { openGraduateModal } from '#lib/services/graduateModal.svelte';
 
 	/**
 	 * Рядок мініатюр випускників — по СПИСКУ ключів, а не по одній сутності.
@@ -384,7 +384,7 @@
 		data-testid="{testIdPrefix}-list"
 	>
 		{#each people as mate (mate.id)}
-			{@const photo = mate.hasPhoto ? asset(`/graduates/${mate.slug}-96.webp`) : null}
+			{@const photo = mate.hasPhoto ? staticAsset(`graduates/${mate.slug}-96.webp`) : null}
 			<li class="mates__cell">
 				<!--
 					Посилання тепер у КОЖНОГО: сторінка є в усіх 530, а не лише в тих 90,

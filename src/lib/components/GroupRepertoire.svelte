@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
 	import { Theater } from 'lucide-svelte';
-	import GroupPlaysTimeline from '$lib/components/GroupPlaysTimeline.svelte';
-	import type { Play } from '$lib/data/plays';
+	import GroupPlaysTimeline from '#lib/components/GroupPlaysTimeline.svelte';
+	import type { Play } from '#lib/data/plays';
 
 	interface Props {
 		/** Спільні вистави — або весь репертуар, якщо група не з двох частин. */

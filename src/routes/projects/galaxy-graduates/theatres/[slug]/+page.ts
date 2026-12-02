@@ -1,10 +1,10 @@
 import { error } from '@sveltejs/kit';
-import { detailWords, joinDescription } from '$lib/config/seoDetail';
-import { THEATRES, getTheatreBySlug, theatreSize } from '$lib/data/theatres';
-import { localeFromPath } from '$lib/i18n/routing';
-import { LINKED_GRADUATES, type GraduateIndexEntry } from '$lib/data/graduates';
-import mastersIndex from '$lib/data/masters.index.json';
-import type { TheatreMember } from '$lib/data/theatres';
+import { detailWords, joinDescription } from '#lib/config/seoDetail';
+import { THEATRES, getTheatreBySlug, theatreSize } from '#lib/data/theatres';
+import { localeFromPath } from '#lib/i18n/routing';
+import { LINKED_GRADUATES, type GraduateIndexEntry } from '#lib/data/graduates';
+import mastersIndex from '#lib/data/masters.index.json';
+import type { TheatreMember } from '#lib/data/theatres';
 
 export const prerender = true;
 

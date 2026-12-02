@@ -1,17 +1,17 @@
 <script lang="ts">
+	import { staticAsset } from '#lib/utils/asset';
 	import {
 		AtSign, Calendar, Globe, GraduationCap, Loader2, Mic,
 		Music, Palette, Phone, Search, Theater, User, Video
 	} from 'lucide-svelte';
-	import { asset } from '$app/paths';
-	import { tick } from 'svelte';
+		import { tick } from 'svelte';
 	import { slide } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
-	import { prefersReducedMotion } from '$lib/utils/questionnaireAnimations';
+	import { prefersReducedMotion } from '#lib/utils/questionnaireAnimations';
 	import QuestionnaireExtraSocials from './QuestionnaireExtraSocials.svelte';
-	import type { GraduateIndexEntry } from '$lib/data/graduates';
-	import { getEnrollmentYearError, getNicknameError, suggestNickname } from '$lib/utils/questionnaireHelpers';
-	import type { SubmissionDepartment, SubmissionSocialEntry, SubmissionVariant } from '$lib/schemas/submissions';
+	import type { GraduateIndexEntry } from '#lib/data/graduates';
+	import { getEnrollmentYearError, getNicknameError, suggestNickname } from '#lib/utils/questionnaireHelpers';
+	import type { SubmissionDepartment, SubmissionSocialEntry, SubmissionVariant } from '#lib/schemas/submissions';
 
 	interface Props {
 		variant: SubmissionVariant;
@@ -182,7 +182,7 @@
 								{#each matchedPeople as person (person.id)}
 									<button type="button" class="gq__person-dot" aria-label={person.name} data-tooltip={person.name} onclick={() => { onPickPerson(person); studentLookupOpen = false; }} data-testid="gq-person-{person.id}-btn">
 										{#if person.hasPhoto}
-											<img src={asset(`/graduates/${person.slug}-96.webp`)} alt="" width="52" height="52" loading="lazy" class="gq__person-avatar" />
+											<img src={staticAsset(`graduates/${person.slug}-96.webp`)} alt="" width="52" height="52" loading="lazy" class="gq__person-avatar" />
 										{:else}
 											<span class="gq__person-initials" aria-hidden="true">{initials(person.name)}</span>
 										{/if}

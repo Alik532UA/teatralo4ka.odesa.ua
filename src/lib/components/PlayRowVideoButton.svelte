@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
 	import { Play as PlayIcon } from 'lucide-svelte';
-	import VideoModal from '$lib/components/VideoModal.svelte';
-	import { getPlayById } from '$lib/data/plays';
-	import { parseVideoUrl } from '$lib/utils/videoEmbed';
+	import VideoModal from '#lib/components/VideoModal.svelte';
+	import { getPlayById } from '#lib/data/plays';
+	import { parseVideoUrl } from '#lib/utils/videoEmbed';
 
 	/**
 	 * Кнопка запису в рядку вистави анкети — маленька, кругла, одразу за назвою.

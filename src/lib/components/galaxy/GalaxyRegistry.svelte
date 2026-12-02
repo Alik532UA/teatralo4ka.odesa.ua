@@ -2,12 +2,12 @@
 	import { t } from 'svelte-i18n';
 	import { untrack, type Snippet } from 'svelte';
 	import { CalendarRange, List, LayoutGrid } from 'lucide-svelte';
-	import GalaxyRegistryHeader from '$lib/components/galaxy/GalaxyRegistryHeader.svelte';
-	import type { ViewOption } from '$lib/components/adults/MasterViewToggle.svelte';
-	import GalaxyRows from '$lib/components/galaxy/GalaxyRows.svelte';
-	import GraduateCardOnPage from '$lib/components/GraduateCardOnPage.svelte';
-	import type { GalaxyRow } from '$lib/components/galaxy/galaxyRow';
-	import { createGalaxyView, type GalaxyView } from '$lib/services/galaxyViewMode.svelte';
+	import GalaxyRegistryHeader from '#lib/components/galaxy/GalaxyRegistryHeader.svelte';
+	import type { ViewOption } from '#lib/components/adults/MasterViewToggle.svelte';
+	import GalaxyRows from '#lib/components/galaxy/GalaxyRows.svelte';
+	import GraduateCardOnPage from '#lib/components/GraduateCardOnPage.svelte';
+	import type { GalaxyRow } from '#lib/components/galaxy/galaxyRow';
+	import { createGalaxyView, type GalaxyView } from '#lib/services/galaxyViewMode.svelte';
 
 	/**
 	 * Сторінка-перелік галактики: пошук, три режими показу, обличчя, картка на місці.
