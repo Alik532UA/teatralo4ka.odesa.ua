@@ -2850,7 +2850,7 @@
 		],
 		"code": "daria-dias-valdes-isachkina",
 		"playCount": 12,
-		"profileSize": 2947,
+		"profileSize": 3694,
 		"teachers": [
 			{
 				"id": "samuil-imas",
@@ -2892,6 +2892,18 @@
 				"id": "vira-koval",
 				"subjects": [
 					"Рисунок"
+				]
+			},
+			{
+				"id": "iryna-ulianenko",
+				"subjects": [
+					"Індивідуальна сценічна мова"
+				]
+			},
+			{
+				"id": "svitlana-ryskina",
+				"subjects": [
+					"Індивідуальна сценічна мова"
 				]
 			}
 		]
