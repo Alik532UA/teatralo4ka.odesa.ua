@@ -2,28 +2,24 @@ name: Deploy All Schools
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
+  pull_request:
+  workflow_dispatch:
 
-# CI-CD-AND-TOOLS-v8 § 1.3 + AI-AGENT-PITFALLS-v8 § 1.4.
+# CI-CD-AND-TOOLS-v10 § 1.12.1 + AI-AGENT-PITFALLS-v9 § 1.4.
 #
-# `cancel-in-progress: false` — не оптимізація, а умова того, щоб гейти взагалі
-# виконувалися. Пуш пачкою комітів при `true` скасовує всі проміжні прогони й
-# лишає останній; прогін, який УПЕРШЕ виконав би щойно доданий крок, не
-# завершується ніколи. Саме так у двох сусідніх проєктах гейт `data-testid` був
-# червоний від народження, і помітили це лише за кілька днів.
-#
-# Друга причина — сам деплой: `actions/deploy-pages` не терпить двох одночасних
-# розгортань на один сайт, і без групи вони збиваються одне об одне.
+# Група окрема для кожної гілки (`${{ github.workflow }}-${{ github.ref }}`),
+# щоб прогін PR чи `dev` не витісняв деплой `main`; `cancel-in-progress: false` —
+# щоб проміжний пуш не скасовував щойно доданий гейт.
 concurrency:
-  group: pages
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  # Правила доступу Firestore — над емулятором (CLOUD-DATABASE-v8, CDB-RULES-GATE).
+  # Правила доступу Firestore — над емулятором (CLOUD-DATABASE-v9, CDB-RULES-GATE).
   #
-  # Окремий job, а не крок у деплої: емулятор вимагає Java й не потребує збірки,
-  # тож розгортання на нього не чекає. Той самий job стоїть у `gates.yml` — там
-  # він ловить розходження до `main`, тут страхує пряме злиття.
+  # Окремий job, а не крок у `build`: емулятор вимагає Java й не потребує збірки,
+  # тож 20 секунд встановлення JDK не лежать на шляху решти гейтів.
   rules:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -31,17 +27,19 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version-file: .nvmrc
 
       # Емулятор Firestore — java-процес. Без цього кроку `emulators:exec` падає
       # з «java not found», і виглядає це як зламані правила.
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: '21'
 
       # Причина відпечатку — у `scripts/deps-hash.mjs`, і вона коротко така:
       # `hashFiles('package-lock.json')` тут не працює НІКОЛИ, бо pre-commit
@@ -58,33 +56,17 @@ jobs:
           restore-keys: npm-${{ runner.os }}-
 
       - name: Install dependencies
+        id: install
         run: npm ci --prefer-offline --no-audit --fund=false
 
       - name: Перевірка правил доступу
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run check:rules
 
-  # ПРАВИЛА ВИКЛАДАЮТЬСЯ В БОЙОВУ БАЗУ — доти це був ручний крок.
-  #
-  # Job `rules` вище лише ПЕРЕВІРЯЄ їх на емуляторі: 29 випадків, і всі зелені
-  # незалежно від того, що приймає `promo-web-hub`. Тобто «гейт зелений» і
-  # «база захищена» — два різні твердження, і між ними стояла тільки людина,
-  # яка не забуде запустити `npm run deploy:rules`
-  # (CLOUD-DATABASE-v9 § 2.3, `CDB-RULES-IN-REPO`).
-  #
-  # Ризик тут вищий за середній, і саме тому автоматизація доречна: правила
-  # цього репозиторію описують шляхи ВСІХ шкіл проєкту, бо проєкт Firebase
-  # один на всі сайти. Розходження файлу з базою означає не «одна сторінка
-  # зламалась», а «межа доступу не та, яку читали в рев'ю».
-  #
-  # Індекси їдуть тим самим кроком: емулятор їх не перевіряє взагалі, а
-  # Firestore без індексу відмовляє лише в продакшні — тобто запит, зелений
-  # локально, падає в людей (§ 2.4, `CDB-INDEXES-IN-REPO`).
-  #
-  # Без секрету `FIREBASE_SERVICE_ACCOUNT` крок ПРОПУСКАЄТЬСЯ з попередженням,
-  # а не валить деплой: сайт має лишатися розгортаним і тому, хто форкнув
-  # репозиторій без доступу до бази.
+  # ПРАВИЛА ВИКЛАДАЮТЬСЯ В БОЙОВУ БАЗУ лише з `main` і не на PR.
   publish-rules:
     needs: rules
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -95,25 +77,19 @@ jobs:
       SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: .nvmrc
 
       - name: Секрета немає — правила лишаються як є
         if: ${{ env.SERVICE_ACCOUNT == '' }}
         run: |
           echo "::warning title=Правила не викладені::Немає секрету FIREBASE_SERVICE_ACCOUNT, тож у базі лишилися старі правила. Викладіть їх руками: npm run deploy:rules."
 
-      # КЛЮЧ СЕРВІСНОГО АКАУНТА ЖИВЕ РІВНО ОДИН КРОК.
-      #
-      # Прибирає його `trap … EXIT`, а не `rm` наприкінці, і різниця не
-      # стилістична: `deploy` падає саме тоді, коли правила не приймаються, —
-      # тобто найімовірніше, — і рядок із `rm` тоді не виконається взагалі
-      # (CI-CD-AND-TOOLS-v9 § 2, `CI-SECRET-EPHEMERAL`).
-      #
-      # `umask 077` перед записом: типові права на файл у раннері дають
-      # читання всім.
+      # КЛЮЧ СЕРВІСНОГО АКАУНТА ЖИВЕ РІВНО ОДИН КРОК (`CI-SECRET-EPHEMERAL`).
       - name: Викласти правила й індекси
         if: ${{ env.SERVICE_ACCOUNT != '' }}
         run: |
@@ -122,9 +98,7 @@ jobs:
           GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" npx --yes firebase-tools@15 deploy \
             --only firestore:rules,firestore:indexes --non-interactive
 
-      # ЩО ЗЕЛЕНИЙ КРОК ВИЩЕ НЕ ДОВОДИТЬ: лише те, що команда не впала. Чи
-      # лежить у базі файл із git — відповідає тільки читання з бази
-      # (CLOUD-DATABASE-v9 § 2.3, `CDB-RULES-READBACK`).
+      # Читання фактично чинних правил із бази (`CDB-RULES-READBACK`).
       - name: У базі справді те, що в git
         if: ${{ env.SERVICE_ACCOUNT != '' }}
         run: |
@@ -133,17 +107,11 @@ jobs:
           GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" \
             node scripts/verify-deployed-rules.mjs
 
-  build-and-deploy:
-    # ПРАВИЛА ПЕРШІ, сайт другий. Нові правила сумісні зі старим кодом, старі з
-    # новим — ні: зворотний порядок дає вікно, у якому свіжий код уже пише
-    # поле, про яке правило ще не знає, і запис відкидається цілком.
-    needs: publish-rules
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: read
-      pages: write
-      id-token: write
     strategy:
       matrix:
         # Для майбутнього розширення можна винести список у JSON
@@ -154,32 +122,13 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      # DEPENDENCIES-v8 § 2.3 — версія збігається з `engines.node` і `.nvmrc`;
-      # інваріант `src/dependencies.test.ts` тримає всі три разом.
-      #
-      # Було 20. Node 20 вийшов з підтримки 2026-04-30, тобто оновлень безпеки
-      # для нього більше немає, а локальна розробка йде на 25 — раннер лишався
-      # єдиним місцем, де код виконує EOL-рантайм. Vite 7 вимагає
-      # `^20.19 || >=22.12`, тож 22 — найближчий чинний LTS.
       - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version-file: .nvmrc
 
-      # ЧОМУ КЕШ ТУТ СВІЙ, А НЕ `cache: "npm"` У setup-node
-      #
-      # Вбудований кеш беріг ключ від УСЬОГО `package-lock.json`, а
-      # `.husky/pre-commit` кличе `bump-version`, який піднімає в ньому `version`
-      # на КОЖЕН коміт. Тобто ключ був новий завжди, і в журналі кожного job
-      # стояло `npm cache is not found` — кеш не влучав ані разу за весь час.
-      #
-      # Доки реєстр npm швидкий, це невидимо: 647 пакетів за 14 с (замір, прогін
-      # 33772902182). 2026-09-04 реєстр деградував, і той самий крок дав 5 хв
-      # 02 с у деплої (прогін 33862103373), 7 хв 03 с у глибоких перевірках і
-      # 4 хв 09 с у гейтах — прямо в часі до публікації.
-      #
-      # Подробиці, чому саме відпечаток, а не один `restore-keys`, — у
-      # `scripts/deps-hash.mjs`.
       - name: Відпечаток залежностей
         id: deps
         run: echo "hash=$(node scripts/deps-hash.mjs)" >> "$GITHUB_OUTPUT"
@@ -191,79 +140,55 @@ jobs:
           key: npm-${{ runner.os }}-${{ steps.deps.outputs.hash }}
           restore-keys: npm-${{ runner.os }}-
 
-      # `--prefer-offline` — щоб теплий `~/.npm` справді використовувався: без
-      # нього npm однаково питає реєстр про кожен пакет. `--no-audit` знімає ще
-      # один похід у реєстр із install — аудит має власний крок у
-      # `deep-checks.yml`, і саджати його всередину install означало б завалити
-      # публікацію від чужого 503 (це вже сталося 2026-09-04).
       - name: Install dependencies
+        id: install
         run: npm ci --prefer-offline --no-audit --fund=false
-      # --- Гейти якості (CODE-QUALITY-v8 § 6, CI-CD-AND-TOOLS-v8 § 1.6) ---
-      # Без цих трьох кроків пайплайн був install -> build -> deploy: 57 тестів
-      # існували в репозиторії і не виконувалися жодного разу.
+
+      # --- Незалежні гейти якості (CI-CD-AND-TOOLS-v10 § 1.8) ---
       - name: Types and Svelte check
+        if: ${{ steps.install.outcome == 'success' }}
         run: npm run check
 
       - name: Lint
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run lint
 
+      - name: Check test discovery
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run check:tests
+
       - name: Unit tests
-        if: ${{ !cancelled() }}
-        run: npm test
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run test:unit
+
+      # Скриптом, а не `npm audit` напряму: розрізняє вразливості (код 1)
+      # і тимчасову недоступність реєстру npm (попередження й код 0).
+      - name: Audit dependencies
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run audit:ci
 
       - name: Validate static content
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run validate-content
 
       - name: Build for school
         id: build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         env:
           VITE_SCHOOL_ID: ${{ matrix.school }}
-          # НЕ секрет — і саме тому тут значення, а не `secrets.`.
-          #
-          # Це ключ РОЗДІЛУ ДАНИХ у спільній базі (`projects/<id>/articles`), а
-          # не доступ до неї: він їде відкритим у кожному запиті Firestore і вже
-          # стоїть текстом у шести місцях коду як запасне значення.
-          #
-          # Секрет тут коштував МОВЧАЗНОЇ поломки. Заміряно 17 вересня 2026 за
-          # трейсом прогону 35155407812: збірка питала
-          # `projects/teatralo4ka.odesa.ua/articles`, де опублікованих статей 0,
-          # тоді як усі новини з адмінки лежать у `projects/teatralo4ka/articles`,
-          # де їх 3. Тобто в секреті лежав домен сайту замість ключа розділу —
-          # і новини з адмінки не з'являлися ні в прогоні, ні на ЖИВОМУ сайті.
-          # Сторінка це ковтала: `Promise.allSettled` лишав перелік із самими
-          # новинами з коду, тобто несправність виглядала як «новин просто немає».
+          # НЕ секрет — ключ розділу даних у спільній базі (`projects/<id>/articles`).
           VITE_PROJECT_ID: teatralo4ka
-          # Бюджет розміру ЗВІТУЄ, але не валить випуск: розбір — у докблоці
-          # `scripts/check-bundle-budget.ts` біля `BUDGET_SOFT`. Жорстко те саме
-          # число перевіряє `deep-checks.yml` одразу після деплою.
+          # Бюджет розміру звітує на релізному шляху; жорстко міряється окремо.
           BUDGET_SOFT: '1'
         run: npm run build
 
-      # CI-CD-AND-TOOLS-v8 § 1.5 — єдина машинна перевірка правила «артефакт
-      # збірки не комітиться» (VERSIONING-v8 § 1.4). Типова жертва —
-      # `static/app-version.json` із моментом збірки: після кожного локального
-      # білда дерево брудне, і ця зміна раз по раз їде в чужі коміти.
+      # CI-CD-AND-TOOLS-v10 § 1.5 — перевірка «артефакт збірки не комітиться».
       - name: Збірка не змінює відстежувані файли
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: git diff --exit-code
 
-      # Після build і ДО deploy: E2E перевіряє саме `build/`, тож запускати їх
-      # раніше нема на чому, а пізніше — вже пізно. `npx playwright test`, а не
-      # `npm run test:e2e`: збірка щойно була, збирати вдруге незащо.
-      #
-      # Ключ — той самий відпечаток, що й для npm, і з тієї самої причини: ключ
-      # `hashFiles('package-lock.json')` мінявся щокоміту, тож у журналі стояло
-      # `Cache not found`, а в кінці — `Cache saved` на 268 МБ. Тобто браузери
-      # качалися заново кожного разу, а сховище кешу (межа 10 ГБ) забивалося
-      # копіями того самого.
-      #
-      # `restore-keys` тут безпечний, хоч і може підняти кеш під ІНШУ версію
-      # Playwright: наступний `playwright install` доганяє чого бракує, а зайве
-      # просто лежить на диску раннера.
       - name: Cache Playwright browsers
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
@@ -271,46 +196,15 @@ jobs:
           restore-keys: pw-${{ runner.os }}-
 
       - name: Install Playwright browsers
-        if: ${{ !cancelled() }}
+        id: browsers
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npx playwright install --with-deps chromium
 
-      # КРИТИЧНИЙ набір, а не весь: повне E2E коштувало 13,4 хв (замір, прогін
-      # #151) і переїхало в `deep-checks.yml`, який іде паралельно й деплой не
-      # блокує. Тут лишилося те, що відповідає на питання «чи сайт узагалі
-      # цілий»: сторінки віддають вміст, canonical на власний домен, sitemap не
-      # бреше, перенаправлення працюють, CSP не блокує власні скрипти. Заміряно
-      # локально: 64 с проти 5,6 хв за повний набір обома проєктами.
-      #
-      # Лише `chromium`: мобільний проєкт подвоює час, а те, що він ловить
-      # (цілі дотику, переповнення екрана), — саме подробиці, які тепер живуть у
-      # глибокому прогоні.
+      # Критичний набір E2E над зібраним `build/` (повний — у `deep-checks.yml`).
       - name: E2E — критичний набір
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
         run: npx playwright test smoke redirects csp-static --project=chromium
 
-      # Звіт зберігається ЗАВЖДИ, а не лише на падінні, і причина конкретна.
-      #
-      # У CI стоїть `retries: 2`, тож тест, який упав з першої спроби й пройшов
-      # з другої, лишає крок ЗЕЛЕНИМ — `if: failure()` не спрацьовував, і звіт
-      # ішов у смітник разом із трейсом. Заміряно на прогоні #151: два flaky в
-      # `touch-targets.spec.ts` (`/` і `/contacts`), у повідомленні видно лише
-      # обрізаний перелік видів, а трейс невдалої спроби `trace:
-      # 'on-first-retry'` зібрав і викинув. Причину довелося виводити з коду
-      # замість того, щоб прочитати.
-      #
-      # `!cancelled()`, а не `always()`: скасований прогін не має чого
-      # вивантажувати, а сам крок затримував би скасування. Це вже ідіома цього
-      # файлу — так само стоять `Lint` і `Unit tests` вище.
-      #
-      # `if-no-files-found: ignore` обов'язковий саме через це послаблення: крок
-      # тепер виконується й тоді, коли впав `npm run check`, тобто до Playwright
-      # черга не дійшла й теки немає. Типове `warn` дало б жовту примітку на
-      # порожньому місці — той самий шум, проти якого це й зроблено.
-      #
-      # Ім'я з `matrix.school`: `upload-artifact` v4+ падає на другому артефакті
-      # з тим самим ім'ям у прогоні. Сьогодні школа одна, але матриця стоїть
-      # саме для розширення, і зі спільним ім'ям друга школа зламала б деплой
-      # обох — причому лише тоді, коли її додадуть.
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
@@ -320,18 +214,30 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v6
-
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
           path: './build'
+          include-hidden-files: true
 
+  deploy:
+    # ПРАВИЛА ПЕРШІ, сайт другий: публікація чекає на обидва job'и.
+    needs: [build, publish-rules]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       # Після вивантаження великого архіву (180+ МБ) API GitHub Actions потребує
       # кількох секунд для індексації артефакту в переліку runs/artifacts.
-      # Без затримки deploy-pages звертається до API через 300 мс і кидає
-      # помилку «No artifacts named "github-pages" were found».
       - name: Затримка для індексації артефакту Pages
         run: sleep 15
 

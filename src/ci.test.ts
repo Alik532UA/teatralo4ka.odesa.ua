@@ -132,7 +132,7 @@ describe('CI', () => {
 	 * тестовий крок в іншому — це не покриття PR, а два різні прогони. Тому
 	 * обидві ознаки шукаються в межах ОДНОГО файлу.
 	 *
-	 * Зворотний експеримент (§ 1.1): прибрати `pull_request` із `gates.yml` —
+	 * Зворотний експеримент (§ 1.1): прибрати `pull_request` із `deploy.yml` —
 	 * перевірка мусить стати червоною.
 	 */
 	it('гейти виконуються на pull_request (§ 6.1)', () => {
@@ -757,7 +757,6 @@ describe('рантайм дій CI (CI-CD-AND-TOOLS-v9, CI-ACTION-RUNTIME)', () 
 		'actions/setup-java': { v5: 'runs.using: node24 (перевірено 2026-09-10)' },
 		'actions/cache': { v6: 'runs.using: node24 (перевірено 2026-09-10)' },
 		'actions/upload-artifact': { v7: 'runs.using: node24 (перевірено 2026-09-10)' },
-		'actions/configure-pages': { v6: 'runs.using: node24 (перевірено 2026-09-10)' },
 		// Composite ховає рантайм у діях, які кличе сам: усередині
 		// `actions/upload-artifact` 7.0.0, тобто той самий node24.
 		'actions/upload-pages-artifact': { v5: 'composite → upload-artifact 7.0.0 (2026-09-10)' },

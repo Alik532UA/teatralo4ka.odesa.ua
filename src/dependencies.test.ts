@@ -23,9 +23,9 @@ const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as {
 	devDependencies?: Record<string, string>;
 };
 
-/** Найбільший мажор із діапазону виду `>=22.12.0`; null, якщо форма інша. */
+/** Найбільший мажор із діапазону виду `>=24` або `>=24.0.0`; null, якщо форма інша. */
 function majorOfRange(range: string): number | null {
-	const m = /^>=\s*(\d+)\./.exec(range.trim());
+	const m = /^>=\s*(\d+)(?:\.|$)/.exec(range.trim());
 	return m ? Number(m[1]) : null;
 }
 
@@ -77,22 +77,25 @@ describe('залежності', () => {
 		expect(nvmrcMajor, `.nvmrc не містить номера версії`).not.toBeNaN();
 
 		const workflows = readdirSync('.github/workflows').filter((f) => /\.ya?ml$/.test(f));
-		const ciMajors = workflows
-			.flatMap((f) => [
-				...readFileSync(`.github/workflows/${f}`, 'utf8').matchAll(
-					/node-version:\s*["']?v?(\d+)/g
-				)
-			])
-			.map((m) => Number(m[1]));
-		expect(ciMajors.length, 'у workflow не знайдено node-version — перевірка мертва').toBeGreaterThan(
+		const workflowTexts = workflows.map((f) => ({
+			file: f,
+			text: readFileSync(`.github/workflows/${f}`, 'utf8')
+		}));
+		const hardcoded = workflowTexts
+			.flatMap(({ file, text }) =>
+				[...text.matchAll(/node-version:\s*["']?v?(\d+)/g)].map((m) => `${file}: ${m[1]}`)
+			);
+		expect(
+			hardcoded,
+			`у workflow захардкоджено node-version замість node-version-file: .nvmrc:\n${hardcoded.join('\n')}`
+		).toEqual([]);
+
+		const usesNvmrc = workflowTexts.filter(({ text }) =>
+			/node-version-file:\s*["']?\.nvmrc["']?/.test(text)
+		);
+		expect(usesNvmrc.length, 'у workflow не знайдено node-version-file: .nvmrc — перевірка мертва').toBeGreaterThan(
 			0
 		);
-
-		const mismatch = ciMajors.filter((v) => v !== nvmrcMajor);
-		expect(
-			mismatch,
-			`node-version у CI (${mismatch.join(', ')}) розходиться з .nvmrc (${nvmrcMajor})`
-		).toEqual([]);
 		expect(nvmrcMajor, `.nvmrc ${nvmrcMajor} не задовольняє engines.node "${engines}"`).toBe(
 			enginesMajor
 		);

@@ -313,12 +313,12 @@ describe('правила доїжджають до бази', () => {
 		).toContain('firestore:indexes');
 	});
 
-	it('викладання йде ПЕРЕД збіркою', () => {
+	it('викладання йде ПЕРЕД публікацією', () => {
 		expect(
 			workflow,
-			'build-and-deploy більше не чекає на publish-rules: нові правила сумісні зі старим ' +
+			'deploy більше не чекає на publish-rules: нові правила сумісні зі старим ' +
 				'кодом, старі з новим — ні, тож порядок тут не стильовий'
-		).toContain('needs: publish-rules');
+		).toMatch(/needs:\s*(?:\[[^\]]*\bpublish-rules\b[^\]]*\]|publish-rules)/);
 	});
 
 	/*

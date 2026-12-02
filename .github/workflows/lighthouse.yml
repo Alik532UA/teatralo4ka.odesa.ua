@@ -73,12 +73,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
 
-      # Версія збігається з `engines.node`, `.nvmrc` і сусідніми воркфлоу —
-      # інваріант `src/dependencies.test.ts` тримає їх разом.
+      # Версія збігається з `engines.node` і `.nvmrc` — єдине джерело.
       - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version-file: .nvmrc
 
       - name: Відпечаток залежностей
         id: deps

@@ -11,6 +11,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     # Групування залежностей за доменними зонами (2026-11-10).
     #
