@@ -1,0 +1,97 @@
+{
+	"id": "oleksandra-bebeshko",
+	"slug": "oleksandra-bebeshko",
+	"code": "oleksandra-bebeshko",
+	"name": "Олександра Бебешко",
+	"graduationYear": 2024,
+	"graduationYears": [
+		2023,
+		2024
+	],
+	"enrollmentYears": [
+		2022
+	],
+	"departments": [
+		"intensive",
+		"theatre"
+	],
+	"hasPhoto": true,
+	"plays": [
+		{
+			"year": 2023,
+			"text": "Етюди",
+			"playId": "pokaz-etiudiv-2023"
+		},
+		{
+			"year": 2024,
+			"text": "«Аліса», Аліса 4",
+			"playId": "alisa-2024",
+			"role": "Аліса 4"
+		}
+	],
+	"bio": [
+		"Театралка надихнула мене продовжити навчатися на акторку, тому зараз я вже на 4 курсі і вчуся (майже на акторку) на ведучу. Особливо не шукаю поки що ніяких проєктів чи вистав, не ходжу на кастинги, але можливо колись прийде натхнення."
+	],
+	"socials": [
+		{
+			"network": "instagram",
+			"url": "https://www.instagram.com/s.a.s.h_aaaa"
+		}
+	],
+	"festivals": [],
+	"masters": [
+		{
+			"id": "fedir-tkach"
+		}
+	],
+	"teachers": [
+		{
+			"id": "fedir-tkach",
+			"subjects": [
+				"Акторська майстерність"
+			]
+		},
+		{
+			"id": "yevheniia-bondar",
+			"subjects": [
+				"Вокал"
+			]
+		},
+		{
+			"id": "hanna-nikolaieva",
+			"subjects": [
+				"Вокал"
+			]
+		},
+		{
+			"id": "andrii-klymenko",
+			"subjects": [
+				"Музичний керівник"
+			]
+		},
+		{
+			"id": "tetiana-stohul",
+			"subjects": [
+				"Хореографія"
+			]
+		},
+		{
+			"id": "yevheniia-osadcha",
+			"subjects": [
+				"Грим"
+			]
+		},
+		{
+			"id": "pavlo-prymak",
+			"subjects": [
+				"Сценічний рух"
+			]
+		},
+		{
+			"id": "olena-tkach",
+			"subjects": [
+				"Аудіотеатр"
+			]
+		}
+	]
+}

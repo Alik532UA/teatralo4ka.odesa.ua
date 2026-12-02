@@ -82,7 +82,8 @@
 		"status": "active",
 		"subjects": [
 			"Аудіотеатр",
-			"Історія театру"
+			"Історія театру",
+			"Театроетика"
 		],
 		"photo": "/masters/olena-tkach.webp",
 		"category": "administration",
@@ -411,7 +412,8 @@
 		],
 		"status": "active",
 		"subjects": [
-			"Сольфеджіо"
+			"Сольфеджіо",
+			"Вокал"
 		],
 		"category": "vocalists",
 		"roleTitle": "художня керівниця музичного театру, професорка, докторка мистецтвознавства, заслужена діячка мистецтв України",
@@ -624,7 +626,8 @@
 		"category": "musicians",
 		"roleTitle": "викладач гітари",
 		"subjects": [
-			"Гітара"
+			"Гітара",
+			"Музичний керівник"
 		],
 		"portrait": "/masters/portraits/andrii-klymenko.webp",
 		"photo": "/masters/andrii-klymenko.webp",
@@ -1070,7 +1073,8 @@
 		"roleTitle": "викладачка хореографії першої категорії",
 		"portrait": "/masters/portraits/tetiana-stohul.webp",
 		"subjects": [
-			"Танець"
+			"Танець",
+			"Хореографія"
 		],
 		"verificationStatus": "possible_errors"
 	},

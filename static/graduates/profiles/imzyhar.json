@@ -1,0 +1,94 @@
+{
+	"id": "mariia-zyhar",
+	"slug": "mariia-zyhar",
+	"code": "imzyhar",
+	"name": "Марія Зигарь",
+	"graduationYear": 2022,
+	"enrollmentYears": [
+		2014
+	],
+	"departments": [
+		"theatre"
+	],
+	"hasPhoto": true,
+	"plays": [
+		{
+			"year": 2017,
+			"text": "«Казка про втрачений час»",
+			"playId": "skazka-o-poteriannom-vremeny-2017"
+		},
+		{
+			"year": 2018,
+			"text": "«Поліанна»",
+			"playId": "polianna-2018"
+		},
+		{
+			"year": 2019,
+			"text": "«Бременські музиканти»",
+			"playId": "bremens-ki-muzykanty-2019"
+		},
+		{
+			"year": 2020,
+			"text": "Уривки з класики"
+		},
+		{
+			"year": 2022,
+			"text": "«Монологи про війну»",
+			"playId": "monolohy-pro-viinu-2022"
+		},
+		{
+			"year": 2023,
+			"text": "Посвята в Мистецтво, «Ken & Barbi team», Barbie friend painter",
+			"playId": "posviata-2023",
+			"role": "Barbie friend painter",
+			"fromRegistry": true
+		}
+	],
+	"bio": [
+		"Після випуску з Театралочки було зрозуміло, що я хочу продовжувати свій професійний творчий шлях. Наразі я знову випускниця, але вже з вищою акторською освітою від Лондонського коледжу драми та театру Rose Bruford College."
+	],
+	"socials": [
+		{
+			"network": "instagram",
+			"url": "https://www.instagram.com/imzyhar"
+		}
+	],
+	"festivals": [],
+	"masters": [
+		{
+			"id": "iryna-kulbaba"
+		},
+		{
+			"id": "ivan-voloshyn"
+		},
+		{
+			"id": "hanna-serebriannikova"
+		}
+	],
+	"teachers": [
+		{
+			"id": "iryna-ovcharenko",
+			"subjects": [
+				"Вокал"
+			]
+		},
+		{
+			"id": "iryna-kulbaba",
+			"subjects": [
+				"Акторська майстерність"
+			]
+		},
+		{
+			"id": "hanna-serebriannikova",
+			"subjects": [
+				"Акторська майстерність"
+			]
+		},
+		{
+			"id": "vira-yemtsova-datsiuk",
+			"subjects": [
+				"Сценічна мова"
+			]
+		}
+	]
+}

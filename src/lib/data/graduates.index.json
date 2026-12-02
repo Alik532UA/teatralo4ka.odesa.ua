@@ -1646,11 +1646,89 @@
 		"departments": [
 			"theatre"
 		],
+		"hasPhoto": true,
+		"enrollmentYears": [
+			2022
+		],
 		"masters": [
 			{
 				"id": "svitlana-ryskina"
 			}
-		]
+		],
+		"teachers": [
+			{
+				"id": "pavlo-prymak",
+				"subjects": [
+					"Сценічний рух"
+				]
+			},
+			{
+				"id": "olena-tkach",
+				"subjects": [
+					"Аудіотеатр",
+					"Театроетика"
+				]
+			},
+			{
+				"id": "natalia-bakina",
+				"subjects": [
+					"Вокал"
+				]
+			},
+			{
+				"id": "hanna-nikolaieva",
+				"subjects": [
+					"Вокал"
+				]
+			},
+			{
+				"id": "tetiana-stohul",
+				"subjects": [
+					"Танець"
+				]
+			},
+			{
+				"id": "yevheniia-osadcha",
+				"subjects": [
+					"Індивідуальна сценічна мова",
+					"Грим"
+				]
+			},
+			{
+				"id": "svitlana-ryskina",
+				"subjects": [
+					"Акторська майстерність",
+					"Індивідуальна сценічна мова"
+				]
+			},
+			{
+				"id": "iryna-ovcharenko",
+				"subjects": [
+					"Вокал"
+				]
+			},
+			{
+				"id": "vladyslav-mykhailiuk",
+				"subjects": [
+					"Сценічна мова"
+				]
+			},
+			{
+				"id": "olena-prorok",
+				"subjects": [
+					"Фортепіано"
+				]
+			},
+			{
+				"id": "olena-konnikova",
+				"subjects": [
+					"Історія театру"
+				]
+			}
+		],
+		"playCount": 5,
+		"code": "anastasiia_gaftkovych",
+		"profileSize": 2696
 	},
 	{
 		"id": "andranik-davtian",
@@ -4862,12 +4940,61 @@
 		"departments": [
 			"theatre"
 		],
+		"hasPhoto": true,
+		"photoCount": 2,
+		"enrollmentYears": [
+			2020
+		],
 		"masters": [
 			{
 				"id": "fedir-tkach"
 			}
 		],
-		"profileSize": 744,
+		"teachers": [
+			{
+				"id": "svitlana-vitiuk",
+				"subjects": [
+					"Сценічна мова"
+				]
+			},
+			{
+				"id": "svitlana-ryskina",
+				"subjects": [
+					"Сценічна мова"
+				]
+			},
+			{
+				"id": "svitlana-pruba",
+				"subjects": [
+					"Вокал"
+				]
+			},
+			{
+				"id": "pavlo-prymak",
+				"subjects": [
+					"Сценічний рух"
+				]
+			},
+			{
+				"id": "andrii-romanko",
+				"subjects": [
+					"Сценічний рух"
+				]
+			},
+			{
+				"id": "natalia-dombrovska",
+				"subjects": [
+					"Хореографія"
+				]
+			},
+			{
+				"id": "olena-tkach",
+				"subjects": [
+					"Аудіотеатр"
+				]
+			}
+		],
+		"profileSize": 1666,
 		"playCount": 3
 	},
 	{
@@ -6976,8 +7103,13 @@
 		"departments": [
 			"theatre"
 		],
-		"profileSize": 571,
-		"playCount": 1,
+		"hasPhoto": true,
+		"enrollmentYears": [
+			2014
+		],
+		"code": "imzyhar",
+		"profileSize": 2052,
+		"playCount": 6,
 		"masters": [
 			{
 				"id": "iryna-kulbaba"
@@ -6987,6 +7119,32 @@
 			},
 			{
 				"id": "hanna-serebriannikova"
+			}
+		],
+		"teachers": [
+			{
+				"id": "iryna-ovcharenko",
+				"subjects": [
+					"Вокал"
+				]
+			},
+			{
+				"id": "iryna-kulbaba",
+				"subjects": [
+					"Акторська майстерність"
+				]
+			},
+			{
+				"id": "hanna-serebriannikova",
+				"subjects": [
+					"Акторська майстерність"
+				]
+			},
+			{
+				"id": "vira-yemtsova-datsiuk",
+				"subjects": [
+					"Сценічна мова"
+				]
 			}
 		]
 	},
@@ -8111,15 +8269,76 @@
 		"id": "oleksandra-bebeshko",
 		"slug": "oleksandra-bebeshko",
 		"name": "Олександра Бебешко",
-		"graduationYear": 2023,
+		"graduationYear": 2024,
+		"graduationYears": [
+			2023,
+			2024
+		],
 		"departments": [
-			"intensive"
+			"intensive",
+			"theatre"
+		],
+		"hasPhoto": true,
+		"enrollmentYears": [
+			2022
 		],
 		"masters": [
 			{
 				"id": "fedir-tkach"
 			}
-		]
+		],
+		"teachers": [
+			{
+				"id": "fedir-tkach",
+				"subjects": [
+					"Акторська майстерність"
+				]
+			},
+			{
+				"id": "yevheniia-bondar",
+				"subjects": [
+					"Вокал"
+				]
+			},
+			{
+				"id": "hanna-nikolaieva",
+				"subjects": [
+					"Вокал"
+				]
+			},
+			{
+				"id": "andrii-klymenko",
+				"subjects": [
+					"Музичний керівник"
+				]
+			},
+			{
+				"id": "tetiana-stohul",
+				"subjects": [
+					"Хореографія"
+				]
+			},
+			{
+				"id": "yevheniia-osadcha",
+				"subjects": [
+					"Грим"
+				]
+			},
+			{
+				"id": "pavlo-prymak",
+				"subjects": [
+					"Сценічний рух"
+				]
+			},
+			{
+				"id": "olena-tkach",
+				"subjects": [
+					"Аудіотеатр"
+				]
+			}
+		],
+		"profileSize": 1857,
+		"playCount": 2
 	},
 	{
 		"id": "oleksandra-berezutska",

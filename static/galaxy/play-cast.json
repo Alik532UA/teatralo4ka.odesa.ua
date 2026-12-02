@@ -49,6 +49,10 @@
 	],
 	"alisa-2024": [
 		{
+			"graduateId": "oleksandra-bebeshko",
+			"role": "Аліса 4"
+		},
+		{
 			"graduateId": "pavlo-maksymov",
 			"role": "Дивак, Білий Лицар, Комар, Шалам-Балам",
 			"fromRegistry": true
@@ -196,6 +200,11 @@
 		},
 		{
 			"graduateId": "myroslava-tkach"
+		}
+	],
+	"bremens-ki-muzykanty-2019": [
+		{
+			"graduateId": "mariia-zyhar"
 		}
 	],
 	"bremenski-muzykanty-2017": [
@@ -438,6 +447,10 @@
 		}
 	],
 	"dim-bernardy-alby-2026": [
+		{
+			"graduateId": "anastasiya-haftkovych",
+			"role": "Ангустіас"
+		},
 		{
 			"graduateId": "diana-domanska",
 			"role": "Бернарда Альба"
@@ -702,6 +715,9 @@
 	],
 	"etiudy-2023": [
 		{
+			"graduateId": "anastasiya-haftkovych"
+		},
+		{
 			"graduateId": "sofia-chernova"
 		},
 		{
@@ -762,6 +778,12 @@
 	"geist-2022": [
 		{
 			"graduateId": "erika-chichasova"
+		}
+	],
+	"hanchirkova-lialka-2024": [
+		{
+			"graduateId": "anastasiya-haftkovych",
+			"role": "Марселла"
 		}
 	],
 	"henzel-ta-hretel-2017": [
@@ -1502,6 +1524,11 @@
 			"fromRegistry": true
 		}
 	],
+	"monolohy-pro-viinu-2022": [
+		{
+			"graduateId": "mariia-zyhar"
+		}
+	],
 	"mukha-tsokotukha-2008": [
 		{
 			"graduateId": "yevheniia-burian",
@@ -1626,6 +1653,12 @@
 		{
 			"graduateId": "yuliia-khlopotna",
 			"fromRegistry": true
+		}
+	],
+	"natashkiny-mrii-2024": [
+		{
+			"graduateId": "anastasiya-haftkovych",
+			"role": "Наташка"
 		}
 	],
 	"natovp-samotnikh-2011": [
@@ -2054,6 +2087,9 @@
 			"fromRegistry": true
 		},
 		{
+			"graduateId": "oleksandra-bebeshko"
+		},
+		{
 			"graduateId": "sofiia-skuratovych",
 			"fromRegistry": true
 		},
@@ -2171,6 +2207,11 @@
 		{
 			"graduateId": "daria-dias-valdes-isachkina",
 			"role": "Маша"
+		}
+	],
+	"polianna-2018": [
+		{
+			"graduateId": "mariia-zyhar"
 		}
 	],
 	"posviata-2013": [
@@ -2400,6 +2441,7 @@
 		},
 		{
 			"graduateId": "kateryna-kurchenko",
+			"role": "Лєра",
 			"fromRegistry": true
 		},
 		{
@@ -2594,6 +2636,11 @@
 	"skazka-o-mushke-kotoraia-liubyla-rabotat-2009": [
 		{
 			"graduateId": "alla-khaiut"
+		}
+	],
+	"skazka-o-poteriannom-vremeny-2017": [
+		{
+			"graduateId": "mariia-zyhar"
 		}
 	],
 	"skazky-pushkyna-2004": [
@@ -3929,6 +3976,10 @@
 		}
 	],
 	"uryvky-z-klasyky-2025-feieriia": [
+		{
+			"graduateId": "anastasiya-haftkovych",
+			"role": "циганка («Відьма»), леді Мілфорд («Підступність і кохання»), Ксеня («Будка»)"
+		},
 		{
 			"graduateId": "diana-domanska",
 			"role": "циганка («Відьма»), місіс Пірс («Пігмаліон»)"

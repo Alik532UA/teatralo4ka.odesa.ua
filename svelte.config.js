@@ -334,6 +334,8 @@ const PUBLIC_ENTRIES = [
 	'/projects/galaxy-graduates/mariia-beluhina',
 	'/projects/galaxy-graduates/mila-adamyan',
 	'/projects/galaxy-graduates/pavlo-maksymov',
+	'/projects/galaxy-graduates/anastasiya-haftkovych',
+	'/projects/galaxy-graduates/mariia-zyhar',
 	'/projects/galaxy-graduates/yevheniia-burian',
 	'/projects/galaxy-graduates/yuliana-tymonova',
 	'/projects/galaxy-graduates/zlata-stoyanova'

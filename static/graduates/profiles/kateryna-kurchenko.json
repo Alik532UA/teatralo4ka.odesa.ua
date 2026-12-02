@@ -4,9 +4,14 @@
 	"code": "kateryna-kurchenko",
 	"name": "Катерина Курченко",
 	"graduationYear": 2023,
+	"enrollmentYears": [
+		2020
+	],
 	"departments": [
 		"theatre"
 	],
+	"hasPhoto": true,
+	"photoCount": 2,
 	"plays": [
 		{
 			"year": 2021,
@@ -22,17 +27,71 @@
 		},
 		{
 			"year": 2023,
-			"text": "«Рецепти виживання»",
+			"text": "«Рецепти виживання», Лєра",
 			"playId": "retsepty-vyzhyvannia-2023",
+			"role": "Лєра",
 			"fromRegistry": true
 		}
 	],
 	"bio": [],
-	"socials": [],
+	"socials": [
+		{
+			"network": "facebook",
+			"url": "https://www.facebook.com/share/1H5r6DL4jQ/?mibextid=wwXIfr"
+		},
+		{
+			"network": "instagram",
+			"url": "https://www.instagram.com/kkatteryna"
+		}
+	],
 	"festivals": [],
 	"masters": [
 		{
 			"id": "fedir-tkach"
+		}
+	],
+	"teachers": [
+		{
+			"id": "svitlana-vitiuk",
+			"subjects": [
+				"Сценічна мова"
+			]
+		},
+		{
+			"id": "svitlana-ryskina",
+			"subjects": [
+				"Сценічна мова"
+			]
+		},
+		{
+			"id": "svitlana-pruba",
+			"subjects": [
+				"Вокал"
+			]
+		},
+		{
+			"id": "pavlo-prymak",
+			"subjects": [
+				"Сценічний рух"
+			]
+		},
+		{
+			"id": "andrii-romanko",
+			"subjects": [
+				"Сценічний рух"
+			]
+		},
+		{
+			"id": "natalia-dombrovska",
+			"subjects": [
+				"Хореографія"
+			]
+		},
+		{
+			"id": "olena-tkach",
+			"subjects": [
+				"Аудіотеатр"
+			]
 		}
 	]
 }

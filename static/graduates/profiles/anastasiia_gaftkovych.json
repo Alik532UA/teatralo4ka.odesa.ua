@@ -1,0 +1,131 @@
+{
+	"id": "anastasiya-haftkovych",
+	"slug": "anastasiya-haftkovych",
+	"code": "anastasiia_gaftkovych",
+	"name": "Анастасія Гафткович",
+	"graduationYear": 2026,
+	"enrollmentYears": [
+		2022
+	],
+	"departments": [
+		"theatre"
+	],
+	"hasPhoto": true,
+	"plays": [
+		{
+			"year": 2023,
+			"text": "Етюди",
+			"playId": "etiudy-2023"
+		},
+		{
+			"year": 2024,
+			"text": "«Ганчіркова лялька», Марселла",
+			"playId": "hanchirkova-lialka-2024",
+			"role": "Марселла"
+		},
+		{
+			"year": 2024,
+			"text": "«Наташкіни мрії», Наташка",
+			"playId": "natashkiny-mrii-2024",
+			"role": "Наташка"
+		},
+		{
+			"year": 2025,
+			"text": "«Уривки з класики» («Відьма» — циганка; «Підступність і кохання» — леді Мілфорд; «Будка» — Ксеня)",
+			"playId": "uryvky-z-klasyky-2025-feieriia",
+			"role": "циганка («Відьма»), леді Мілфорд («Підступність і кохання»), Ксеня («Будка»)"
+		},
+		{
+			"year": 2026,
+			"text": "«Дім Бернарди Альби», Ангустіас",
+			"playId": "dim-bernardy-alby-2026",
+			"role": "Ангустіас"
+		}
+	],
+	"bio": [
+		"Волонтерка, майже прогресивна молодь України та студентка ОНЕУ."
+	],
+	"socials": [
+		{
+			"network": "facebook",
+			"url": "https://www.facebook.com/share/19BhnNRp6B/?mibextid=wwXIfr"
+		}
+	],
+	"festivals": [],
+	"masters": [
+		{
+			"id": "svitlana-ryskina"
+		}
+	],
+	"teachers": [
+		{
+			"id": "pavlo-prymak",
+			"subjects": [
+				"Сценічний рух"
+			]
+		},
+		{
+			"id": "olena-tkach",
+			"subjects": [
+				"Аудіотеатр",
+				"Театроетика"
+			]
+		},
+		{
+			"id": "natalia-bakina",
+			"subjects": [
+				"Вокал"
+			]
+		},
+		{
+			"id": "hanna-nikolaieva",
+			"subjects": [
+				"Вокал"
+			]
+		},
+		{
+			"id": "tetiana-stohul",
+			"subjects": [
+				"Танець"
+			]
+		},
+		{
+			"id": "yevheniia-osadcha",
+			"subjects": [
+				"Індивідуальна сценічна мова",
+				"Грим"
+			]
+		},
+		{
+			"id": "svitlana-ryskina",
+			"subjects": [
+				"Акторська майстерність",
+				"Індивідуальна сценічна мова"
+			]
+		},
+		{
+			"id": "iryna-ovcharenko",
+			"subjects": [
+				"Вокал"
+			]
+		},
+		{
+			"id": "vladyslav-mykhailiuk",
+			"subjects": [
+				"Сценічна мова"
+			]
+		},
+		{
+			"id": "olena-prorok",
+			"subjects": [
+				"Фортепіано"
+			]
+		},
+		{
+			"id": "olena-konnikova",
+			"subjects": [
+				"Історія театру"
+			]
+		}
+	]
+}

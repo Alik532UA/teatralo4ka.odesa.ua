@@ -2113,9 +2113,12 @@
 			}
 		],
 		"graduationYears": [
-			2016
+			2016,
+			2022
 		],
-		"memberIds": [],
+		"memberIds": [
+			"mariia-zyhar"
+		],
 		"playIds": [
 			"fedoryno-hore-2016"
 		],
