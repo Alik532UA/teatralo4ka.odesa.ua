@@ -25,7 +25,7 @@ import { розмірБайтів, формат } from './image-header';
  *    новина в коді не має від нього залежати.
  * 2. Пишеться markdown двома мовами (`src/lib/i18n/pages/{uk,en}/news-<id>.md`).
  * 3. Дописуються `LOCAL_IMAGE_SIZES`, `SEARCHABLE_PAGES`, `PUBLIC_ENTRIES` у
- *    `svelte.config.js` і сам запис у `CODE_NEWS`.
+ *    `kit.config.js` і сам запис у `CODE_NEWS`.
  *
  * ## Чого скрипт НЕ робить
  *

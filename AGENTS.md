@@ -46,10 +46,10 @@
 | Школа, а не «студія» | Заклад офіційно є Одеською театральною школою («Театрало4ка»). Називати сам заклад «студією» заборонено. Студії можуть існувати лише як внутрішні дитячі творчі групи чи гуртки («хореографічна студія», «студії та групи»), але сам заклад — виключно ШКОЛА |
 | `svelte/no-navigation-without-resolve` | шість файлів винесені в окремий блок `files:` конфіга з причинами. Точковий `eslint-disable-next-line` між атрибутами тега **ламає компіляцію** — HTML-коментар там недопустимий |
 | Інлайн-скрипти в `app.html` | лишається лише тема (інакше миготіння); її хеш рахується зі збірки. `perf` і `splash` винесені у `static/`, бо `csp.mode: 'auto'` хешує тільки власні скрипти SvelteKit |
-| `vitest.config.ts` бере `svelte()`, а не `sveltekit()` | `sveltekit()` додає власні аліаси `$app/*` і `$lib`, які перекривають заглушку `firebase/config`, без якої тести падають у CI без секретів |
+| `vitest.config.ts` бере `svelte({ configFile: false })`, а не `sveltekit()` | `sveltekit()` вимагає повного середовища SvelteKit й додає свої аліаси замість підміни `firebase/config`, без якої тести падають у CI без секретів; проєктні модулі імпортуються через `#lib/*` (`package.json` `imports`) |
 | Компонентних тестів немає | плагін дає лише компіляцію рун. Монтувати `.svelte` нічим — не пиши тестів, що рендерять компоненти (AI-AGENT-PITFALLS-v9 § 1.3) |
 | Версію піднімає ГАЧОК, а не людина | `.husky/pre-commit` жене `npm run bump-version` перед кожним комітом, а `prepare` ставить гачки на `npm install`. Тобто окремий бамп руками дає СТРИБОК на дві версії. Гачок можна не отримати — свіжий клон до `npm install`, `--no-verify`, чужий `core.hooksPath` — і тоді бамп справді ручний, тому `static/app-version.json` однаково тримає `src/version.test.ts`: цей файл тягне браузер відвідувача, і розходження з `package.json` або гасить оновлення, або жене всіх на неіснуючу версію |
-| CI має ТРИ workflow, і вони перевіряють різне | `deploy.yml` (PR, `dev` і `main`) — гейти (`rules`, `check`, `lint`, `check:tests`, `test:unit`, `audit:ci`, `validate-content`), збірка, чистота дерева та критичний набір E2E (`smoke`, `redirects`, `csp-static` на chromium); `publish-rules` та `deploy` виконуються лише на `main` (і не на `pull_request`). `deep-checks.yml` (`workflow_run` ПІСЛЯ успішного деплою, не блокує) — `audit`, повне E2E обома проєктами. `lighthouse.yml` (`workflow_run` після `deep-checks.yml`) — Lighthouse |
+| CI має ЧОТИРИ workflow, і вони перевіряють різне | `deploy.yml` (PR, `dev` і `main`) — гейти (`rules`, `check`, `lint`, `check:tests`, `test:unit`, `validate-content`), збірка, чистота дерева та критичний набір E2E (`smoke`, `redirects`, `csp-static` на chromium); `publish-rules` та `deploy` виконуються лише на `main` (і не на `pull_request`). `deps-audit.yml` (PR/push у `package*.json`, щотижня та вручну) — `audit:ci`. `deep-checks.yml` (`workflow_run` ПІСЛЯ успішного деплою, не блокує) — `build`, повне E2E обома проєктами. `lighthouse.yml` (`workflow_run` після `deep-checks.yml`) — Lighthouse |
 | Гейти збірки живуть у `prebuild`/`postbuild`, а не у плагіні Vite | плагін `smart-static-build-tools` прибрано 2026-08-16: його `catch` знижував падіння sitemap до попередження, і `vite build` виходив із кодом 0. Нові перевірки над `build/` додаються в `postbuild` — там їхній код виходу доходить до `npm run build` |
 | Ключ кешу CI — `node scripts/deps-hash.mjs`, а НЕ `hashFiles('package-lock.json')` | `.husky/pre-commit` кличе `bump-version`, який піднімає `version` у lock-файлі на кожен коміт, тож будь-який ключ від цілого файлу — і вбудований `cache: "npm"` у `setup-node` — не влучає НІКОЛИ. Заміряно 2026-09-04: `npm cache is not found` у кожному job, три різні ключі на `main` за півтори години, `npm ci` 5 хв 02 с / 7 хв 03 с / 4 хв 09 с у трьох прогонах проти 14 с добою раніше. Дефект був невидимий, доки реєстр npm швидкий. Тримає `src/ci.test.ts`; він же вимагає `restore-keys` у кожного `actions/cache` |
 | Заходи школи — `Play.kind`, а не окремий реєстр | `posviata` («Посвята в Мистецтво») і `new-year` («Новий рік») мають окремі розділи в переліку вистав. Посвяту готують ВИПУСКНИКИ різних років і груп (титри «Енеїди» 2022: випуски 2005, 2012, 2018, 2018, 2020, 2022), тому «У репертуарі груп» для неї — брехня: `plays/[id]/+page.ts` віддає для неї порожні переліки груп, а гейт у `plays.test.ts` не дає ключу Посвяти повернутися в `playIds` групи (він там був — «Енеїда» в «Шевчужках», «Театральне королівство» в «Олівцях»). Новорічний показ навпаки — його ставить курс, що випускається, тож репертуар для нього правда. `kind` типізовано широко (`PlayKindProp`), бо літеральний союз не виводиться з JSON, — описку ловить гейт. Роль виконавця живе в рядку АНКЕТИ, а не в реєстрі вистав, тож склад Посвяти вноситься анкетами; `fromRegistry: true` при цьому вимагає, щоб ім'я стояло в `participants` самої вистави (гейт `play-cast.test.ts`) — прапорець не можна поставити з нічого. І окремо: правило «в основі складу немає тих, хто випустився» на `posviata` не діє — там усі випустилися за задумом |
@@ -77,7 +77,7 @@
 |---|---|
 | `writable()`, `readable()`, `derived()` зі `svelte/store` | `$state` / `$derived` у класі-контролері |
 | `import { page } from '$app/stores'` | `$app/state` |
-| `localStorage.getItem(...)` напряму | `storage` із `$lib/services/storage` |
+| `localStorage.getItem(...)` напряму | `storage` із `#lib/services/storage` |
 | `{@html}` над даними з Firestore без санітизації | `isomorphic-dompurify`, і `eslint-disable-next-line` із причиною поруч |
 | `${base}/шлях` для посилань | `resolve('/шлях')` з `$app/paths` |
 | `${base}/images/x.svg` для файлів | `asset('/images/x.svg')` |
@@ -85,7 +85,7 @@
 | `any` | конкретний тип, `unknown` або дженерик |
 | `console.log` у коді застосунку | `errorLogger.logError()` / `.logWarning()` / `.logInfo()`. Правило `error`; у `scripts/` і конфігах воно вимкнене — там `console` і є виводом |
 | Голий `Set` / `Map` як реактивний стан | `SvelteSet` / `SvelteMap` зі `svelte/reactivity` |
-| `width`/`height` числом поруч із тегом для СВОГО файлу | `imageSize('/шлях')` із `$lib/config/localImages` — числа там звіряються із заголовками файлів на диску |
+| `width`/`height` числом поруч із тегом для СВОГО файлу | `imageSize('/шлях')` із `#lib/config/localImages` — числа там звіряються із заголовками файлів на диску |
 | Виводити склад вистави з групи (`memberIds` × `playIds`) | Читати `playId` в анкетах: склад авторський і поштучний. Пояснення й заміри — у докблоці `src/lib/data/plays.ts` |
 
 Кожен рядок цієї таблиці, крім останнього, — правило ESLint. Вимкнути правило
@@ -257,18 +257,23 @@
 коду, хоч потрібний рядок був закомічений.
 
 ```
-npm run check:rules     # 31 перевірка на емуляторі, без мережі
+npm run check:rules     # 56 перевірок на емуляторі, без мережі
 npm run deploy:rules    # розгорнути на promo-web-hub
 npm run firebase:whoami # перевірити, під ким CLI
 ```
 
 `firebase` глобально не встановлений і не має бути: `firebase-tools` тягне
-`superstatic`, який на Node 25 валить `npm install` цілком через
-`engine-strict`. Тому все йде через обгортку `scripts/firebase-cli.mjs` —
+`superstatic`, який на новіших версіях Node (вище 22) валить `npm install`
+цілком через `engine-strict`. Тому все йде через обгортку `scripts/firebase-cli.mjs` —
 розбір у її докблоці. Просто `firebase deploy` у терміналі не спрацює.
 
 **Проєкт спільний.** `promo-web-hub` обслуговує кілька шкільних сайтів, тож
 деплой правил чіпає їх усі. Спершу `check:rules`, потім деплой.
+
+## Анкети (submissions) і приватні контакти (graduateContacts)
+
+- **Анкети (`GraduateQuestionnaire` / `/admin/submissions`):** форма подачі анкети випускника або учня (`submissions` у Firestore), перегляд і модерація в адмінці (`SubmissionDetail`, `SubmissionsHistoryTab`) — повністю локалізована (`uk`/`en`) через `svelte-i18n` (`src/lib/i18n/locales/*.json`).
+- **Приватні контакти (`/admin/contacts`, `graduateContacts` у Firestore):** захищений каталог телефонів/Telegram із CSV-імпортом/експортом (`graduateContactsCsv.ts` захищає всі комірки формул, включно з ідентифікаторами та номерами) і суворою валідацією елементів списків у `firebase/firestore.rules`.
 
 ## Команди перевірки та збірки
 
