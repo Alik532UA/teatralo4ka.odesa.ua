@@ -443,6 +443,49 @@ test.describe('зациклена головна', () => {
 			expect(Math.abs(seam.copy!.depth - seam.band!.depth)).toBeLessThanOrEqual(2);
 		});
 
+		test('новини у хвостовому розгоні синхронізовані при перетині верхнього шва', async ({ page }) => {
+			await gotoReady(page, '/');
+			await settled(page);
+
+			const nextBtn = page.getByTestId('news-widget-next-btn');
+			if ((await nextBtn.count()) > 0) {
+				await nextBtn.click();
+				await page.waitForTimeout(800);
+			}
+
+			// Перехід вгору через верхній край (без попереднього проміжного скролу)
+			await probe(page, 'start', 80);
+
+			const syncState = await page.evaluate(() => {
+				const dotIndex = (root: Element | null) => {
+					const dots = [...(root?.querySelectorAll('.f-dot') ?? [])];
+					return dots.findIndex((d) => d.classList.contains('active'));
+				};
+				const trackTx = (root: Element | null) => {
+					const track = root?.querySelector('.focus-track');
+					if (!track) return null;
+					const m = new DOMMatrixReadOnly(getComputedStyle(track).transform);
+					return Math.round(m.m41);
+				};
+				const news = document.querySelector('[data-testid="news-section-container"]');
+				const tail = document.querySelector('[data-testid="endless-tail-container"]');
+				const copyNews = tail?.querySelector('.news') ?? null;
+				return {
+					liveDot: dotIndex(news),
+					copyDot: dotIndex(copyNews),
+					liveTx: trackTx(news),
+					copyTx: trackTx(copyNews)
+				};
+			});
+
+			expect(syncState.liveDot).toBeGreaterThanOrEqual(0);
+			expect(syncState.copyDot, 'активна крапка новин у розгоні розійшлася з живою секцією').toBe(
+				syncState.liveDot
+			);
+			expect(syncState.copyTx).not.toBeNull();
+			expect(Math.abs(syncState.copyTx! - syncState.liveTx!)).toBeLessThanOrEqual(4);
+		});
+
 		test('копія не приносить дублікатів testid та id', async ({ page }) => {
 			await gotoReady(page, '/');
 			await settled(page);

@@ -15,6 +15,7 @@
 		type DragState,
 	} from '#lib/utils/carouselInteraction';
 	import { isTypingTarget } from '#lib/services/keyboard';
+	import { observeInViewport } from '#lib/utils/viewportPause';
 
 	export interface GalleryItem {
 		src: string;
@@ -47,6 +48,7 @@
 	let isFocusWithin = $state(false);
 	const isEngaged = $derived(isHovered || isFocusWithin);
 	let mounted = $state(false);
+	let inView = $state(true);
 
 	let currentIndex = $state(0);
 	let isTransitioning = $state(true);
@@ -121,7 +123,7 @@
 	function autoNext() { next(true); }
 
 	$effect(() => {
-		if (!mounted || !autoplay || isEngaged || infiniteItems.length <= 1) return;
+		if (!mounted || !autoplay || isEngaged || !inView || infiniteItems.length <= 1) return;
 		const ms = (config.autoplayInterval || 5) * 1000;
 		const id = setInterval(autoNext, ms);
 		return () => clearInterval(id);
@@ -143,24 +145,12 @@
 		setAutoplayOverride: (v: boolean) => { autoplayOverride = v; },
 	};
 
-	function onTouchStart(e: TouchEvent | MouseEvent) {
-		drag = sharedTouchStart(e, drag, handlers);
-	}
-	function onTouchMove(e: TouchEvent | MouseEvent) {
-		drag = sharedTouchMove(e, drag, handlers);
-	}
-	function onTouchEnd() {
-		drag = sharedTouchEnd(drag, handlers);
-	}
-	function onClickCapture(e: MouseEvent) {
-		sharedClickCapture(e, drag);
-	}
-	function onWheel(e: WheelEvent) {
-		wheelState = sharedWheel(e, wheelState, handlers);
-	}
-	function onTransitionEnd(e: TransitionEvent) {
-		sharedTransitionEnd(e, handlers, (v) => { isTransitioning = v; });
-	}
+	const onTouchStart = (e: TouchEvent | MouseEvent) => { drag = sharedTouchStart(e, drag, handlers); };
+	const onTouchMove = (e: TouchEvent | MouseEvent) => { drag = sharedTouchMove(e, drag, handlers); };
+	const onTouchEnd = () => { drag = sharedTouchEnd(drag, handlers); };
+	const onClickCapture = (e: MouseEvent) => sharedClickCapture(e, drag);
+	const onWheel = (e: WheelEvent) => { wheelState = sharedWheel(e, wheelState, handlers); };
+	const onTransitionEnd = (e: TransitionEvent) => sharedTransitionEnd(e, handlers, (v) => { isTransitioning = v; });
 
 	const activeDot = $derived(items.length > 0 ? ((currentIndex % items.length) + items.length) % items.length : 0);
 	const translateX = $derived(`calc(-${currentIndex * 100}% + ${drag.isDragging ? drag.dragOffset : 0}px)`);
@@ -197,6 +187,7 @@
 <div
 	class="gc-root"
 	data-testid={testIdPrefix}
+	{@attach observeInViewport((v) => (inView = v))}
 	role="region"
 	aria-roledescription="carousel"
 	aria-label={resolvedAriaLabel}

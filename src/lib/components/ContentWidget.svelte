@@ -9,6 +9,7 @@
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { t } from 'svelte-i18n';
+	import { observeInViewport } from '#lib/utils/viewportPause';
 	import {
 		createDragState, createWheelState,
 		handleTouchStart as sharedTouchStart,
@@ -96,6 +97,7 @@
 	const isEngaged = $derived(isHovered || isFocusWithin);
 	let mounted = $state(false);
 	let isMobile = $state(false);
+	let inView = $state(true);
 
 	// ── Carousel state ────────────────────────────────────────────────────────
 	// Dynamic buffer for seamless infinite loop to handle rapid clicking
@@ -244,6 +246,7 @@
 			currentProgress = 0;
 			return;
 		}
+		if (!inView) return;
 
 		let rafId: number;
 		let lastTime = performance.now();
@@ -356,7 +359,7 @@
 	{/if}
 {/snippet}
 
-<div class="cw-root" data-testid="{testIdPrefix}-container">
+<div class="cw-root" data-testid="{testIdPrefix}-container" {@attach observeInViewport((v) => (inView = v))}>
 	<!-- Controls row -->
 	<div class="cw-controls" data-testid="{testIdPrefix}-toolbar">
 		{#if title}

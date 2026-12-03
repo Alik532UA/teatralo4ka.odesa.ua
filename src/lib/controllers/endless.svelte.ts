@@ -1,6 +1,7 @@
 import { browser } from '$app/env';
 import { untrack } from 'svelte';
 import { MediaQuery } from 'svelte/reactivity';
+import { cloneEndlessBand, hasRunningTransition, isCosmeticBandMutation } from '#lib/utils/endlessSync';
 import { ui } from './ui.svelte';
 
 /**
@@ -88,6 +89,7 @@ class EndlessState {
 	#hosts: Record<Side, HTMLElement | null> = { head: null, tail: null };
 	#stale: Record<Side, boolean> = { head: true, tail: true };
 	#refreshedAt = 0;
+	#refreshTimer: ReturnType<typeof setTimeout> | null = null;
 	#resize: ResizeObserver | null = null;
 	#mutations: MutationObserver | null = null;
 
@@ -249,8 +251,10 @@ class EndlessState {
 		 * вікна. Інакше кожен перегорнутий слайд каруселі клонував би півтори
 		 * тисячі вузлів просто під рукою в читача.
 		 */
-		this.#mutations = new MutationObserver(() => {
+		this.#mutations = new MutationObserver((records) => {
+			if (records.every(isCosmeticBandMutation)) return;
 			this.#stale = { head: true, tail: true };
+			this.#scheduleRefresh();
 		});
 		this.#mutations.observe(band, {
 			subtree: true,
@@ -268,6 +272,10 @@ class EndlessState {
 		window.removeEventListener('scroll', this.#onScroll);
 		window.removeEventListener('resize', this.#onResize);
 		window.removeEventListener('keydown', this.#onKey);
+		if (this.#refreshTimer) {
+			clearTimeout(this.#refreshTimer);
+			this.#refreshTimer = null;
+		}
 		this.#resize?.disconnect();
 		this.#mutations?.disconnect();
 		this.#resize = null;
@@ -321,29 +329,23 @@ class EndlessState {
 		const band = this.#band;
 		if (!host || !band) return;
 
-		const copy = band.cloneNode(true) as HTMLElement;
-		copy.removeAttribute('data-endless-band');
-		for (const el of copy.querySelectorAll('[id], [data-testid], [tabindex]')) {
-			el.removeAttribute('id');
-			el.removeAttribute('data-testid');
-			el.removeAttribute('tabindex');
-		}
-
-		copy.style.position = 'absolute';
-		copy.style.left = '0';
-		copy.style.right = '0';
-		copy.style.top = side === 'head' ? `${this.runwayHeight - this.bandHeight}px` : '0';
-
-		/*
-		 * Пряма правка DOM повз Svelte — і це той самий виняток, що в
-		 * `Minimap.buildClone()`: контейнер у розмітці порожній, Svelte
-		 * усередині нього нічим не керує, а вміст є копією, яку шаблоном не
-		 * виразити. Придушення `svelte/no-dom-manipulating` тут не стоїть
-		 * навмисно: правило працює лише в `.svelte`, і директива в цьому файлі
-		 * була б «невикористаним придушенням», тобто новим боргом ESLint.
-		 */
-		host.replaceChildren(copy);
+		host.replaceChildren(
+			cloneEndlessBand(band, side === 'head' ? this.runwayHeight - this.bandHeight : 0)
+		);
 		this.#stale[side] = false;
+	}
+
+	#scheduleRefresh(delayMs = REFRESH_MS) {
+		if (this.#refreshTimer) clearTimeout(this.#refreshTimer);
+		this.#refreshTimer = setTimeout(() => {
+			this.#refreshTimer = null;
+			if (!this.active) return;
+			this.#refresh(true);
+			if (this.#band && hasRunningTransition(this.#band)) {
+				this.#stale = { head: true, tail: true };
+				this.#scheduleRefresh(REFRESH_MS);
+			}
+		}, delayMs);
 	}
 
 	/** Розгін ЗА межами вікна — тільки такий можна переробляти без миготіння. */
@@ -395,14 +397,21 @@ class EndlessState {
 			const freshHeight = this.bandHeight;
 			if (freshHeight > 0) {
 				if (y >= freshTop + freshHeight) {
-					this.#go(y - freshHeight);
+					this.#go(freshTop + ((y - freshTop) % freshHeight));
 					// Одразу після стрибка ОБИДВА розгони за межами вікна — найкраща
 					// мить, щоб забрати в копії свіжий стан живої смуги.
 					this.#refresh(true);
 					return;
 				}
 				if (y < freshTop) {
-					this.#go(y + freshHeight);
+					// Оновлюємо `tail` ДО стрибка, поки він поза екраном: інакше після
+					// `#go` він миттєво в'їде в кадр, і `#offscreen('tail') === false`
+					// лишить на шві прострочений слайд новин.
+					if (this.#band && (this.#stale.tail || hasRunningTransition(this.#band))) {
+						this.#fill('tail');
+					}
+					const wrapped = (((y - freshTop) % freshHeight) + freshHeight) % freshHeight;
+					this.#go(freshTop + wrapped);
 					this.#refresh(true);
 					return;
 				}
@@ -474,6 +483,7 @@ class EndlessState {
 			this.#measure();
 			this.#go(this.bandTop + Math.min(Math.max(lap, 0), Math.max(this.bandHeight - 1, 0)));
 		}
+		this.#refresh(true);
 	};
 }
 

@@ -18,6 +18,7 @@
 	import PhotoLightbox from '#lib/components/PhotoLightbox.svelte';
 	import { activateOnKey } from '#lib/utils/activateOnKey';
 	import { imageSize, type LocalImage } from '#lib/config/localImages';
+	import { endless } from '#lib/controllers/endless.svelte';
 	import { dismissSplash } from '#lib/utils/splash';
 
 	let isHomeGalleryLightboxOpen = $state(false);
@@ -37,36 +38,26 @@
 		return [...source].sort((a, b) => a.order - b.order);
 	}
 
-	function pickNewsWidget(desktop?: NewsWidgetConfig, mobile?: NewsWidgetConfig): NewsWidgetConfig {
-		if (isMobile) return mobile ?? { ...DEFAULT_NEWS_WIDGET_HOME_MOBILE };
-		return desktop ?? { ...DEFAULT_NEWS_WIDGET_HOME };
-	}
-
-	function pickProjectsWidget(desktop?: ProjectsWidgetConfig, mobile?: ProjectsWidgetConfig): ProjectsWidgetConfig {
-		if (isMobile) return mobile ?? { ...DEFAULT_PROJECTS_WIDGET_HOME_MOBILE };
-		return desktop ?? { ...DEFAULT_PROJECTS_WIDGET_HOME };
-	}
-
-	function pickGalleryWidget(desktop?: GalleryWidgetConfig, mobile?: GalleryWidgetConfig): GalleryWidgetConfig {
-		if (isMobile) return mobile ?? { ...DEFAULT_GALLERY_WIDGET_HOME_MOBILE };
-		return desktop ?? { ...DEFAULT_GALLERY_WIDGET_HOME };
+	function pickWidget<T>(desktop: T | undefined, mobile: T | undefined, defDesktop: T, defMobile: T): T {
+		if (isMobile) return mobile ?? { ...defMobile };
+		return desktop ?? { ...defDesktop };
 	}
 
 	let blocks = $state<BlockConfig[]>(pickBlocks(cachedHome?.blocks, cachedHome?.mobileBlocks));
 
 	// News data — loaded in parallel, NOT sequentially after blocksReady
 	let rawNewsArticles = $state<Article[]>([]);
-	let newsWidgetConfig = $state<NewsWidgetConfig>(pickNewsWidget(cachedHome?.newsWidget, cachedHome?.mobileNewsWidget));
+	let newsWidgetConfig = $state<NewsWidgetConfig>(pickWidget(cachedHome?.newsWidget, cachedHome?.mobileNewsWidget, DEFAULT_NEWS_WIDGET_HOME, DEFAULT_NEWS_WIDGET_HOME_MOBILE));
 	let newsReady = $state(false);
 	let newsError = $state(false);
 
 	// Projects data — loaded in parallel
 	let rawProjectArticles = $state<Article[]>([]);
-	let projectsWidgetConfig = $state<ProjectsWidgetConfig>(pickProjectsWidget(cachedHome?.projectsWidget, cachedHome?.mobileProjectsWidget));
+	let projectsWidgetConfig = $state<ProjectsWidgetConfig>(pickWidget(cachedHome?.projectsWidget, cachedHome?.mobileProjectsWidget, DEFAULT_PROJECTS_WIDGET_HOME, DEFAULT_PROJECTS_WIDGET_HOME_MOBILE));
 	let projectsReady = $state(false);
 	let projectsError = $state(false);
 
-	let galleryWidgetConfig = $state<GalleryWidgetConfig>(pickGalleryWidget(cachedHome?.galleryWidget, cachedHome?.mobileGalleryWidget));
+	let galleryWidgetConfig = $state<GalleryWidgetConfig>(pickWidget(cachedHome?.galleryWidget, cachedHome?.mobileGalleryWidget, DEFAULT_GALLERY_WIDGET_HOME, DEFAULT_GALLERY_WIDGET_HOME_MOBILE));
 
 	// Reactive locale for widget re-mapping
 	const activeLang = $derived((($locale as string) || 'uk') as 'uk' | 'en');
@@ -144,9 +135,9 @@
 				perf('+page.svelte: getHomeSettings resolved');
 				if (settings) {
 					blocks = pickBlocks(settings.blocks, settings.mobileBlocks);
-					newsWidgetConfig = pickNewsWidget(settings.newsWidget, settings.mobileNewsWidget);
-					projectsWidgetConfig = pickProjectsWidget(settings.projectsWidget, settings.mobileProjectsWidget);
-					galleryWidgetConfig = pickGalleryWidget(settings.galleryWidget, settings.mobileGalleryWidget);
+					newsWidgetConfig = pickWidget(settings.newsWidget, settings.mobileNewsWidget, DEFAULT_NEWS_WIDGET_HOME, DEFAULT_NEWS_WIDGET_HOME_MOBILE);
+					projectsWidgetConfig = pickWidget(settings.projectsWidget, settings.mobileProjectsWidget, DEFAULT_PROJECTS_WIDGET_HOME, DEFAULT_PROJECTS_WIDGET_HOME_MOBILE);
+					galleryWidgetConfig = pickWidget(settings.galleryWidget, settings.mobileGalleryWidget, DEFAULT_GALLERY_WIDGET_HOME, DEFAULT_GALLERY_WIDGET_HOME_MOBILE);
 				}
 			})
 			.catch((e) => { perf('+page.svelte: getHomeSettings ERROR: ' + e?.message); });
@@ -209,6 +200,8 @@
 	 * виривався з документа посеред анімації. Тепер обидві сторінки кличуть одну
 	 * функцію, а вона сама себе захищає від повторного виклику.
 	 */
+
+	$effect(() => { if (endless.active) showDepartments = true; });
 
 	// Lazy-load Departments via IntersectionObserver — reactive to departmentsRef
 	$effect(() => {

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from "svelte-i18n";
 	import { staticAsset } from '#lib/utils/asset';
-		import { onMount } from "svelte";
+	import { observeInViewport } from '#lib/utils/viewportPause';
 	import { MapPinned, Phone, Mail } from "@lucide/svelte";
 	import { ui } from "#lib/controllers/ui.svelte";
 	import { standMode } from "#lib/services/standMode.svelte";
@@ -32,6 +32,7 @@
 	let currentImageIndex = $state(0);
 	let isLightboxOpen = $state(false);
 	let lightboxIndex = $state(0);
+	let inView = $state(true);
 
 	const lightboxImages = $derived<LightboxImage[]>(
 		heroPhotos.map((photo) => ({
@@ -46,18 +47,16 @@
 		isLightboxOpen = true;
 	}
 
-	onMount(() => {
+	$effect(() => {
+		if (!inView || isLightboxOpen) return;
 		const interval = setInterval(() => {
-			if (!isLightboxOpen) {
-				currentImageIndex = (currentImageIndex + 1) % heroPhotos.length;
-			}
+			currentImageIndex = (currentImageIndex + 1) % heroPhotos.length;
 		}, 10000);
-
 		return () => clearInterval(interval);
 	});
 </script>
 
-<section class="hero" id="hero-section" aria-label={$t('hero.section')} data-testid="hero-section-container">
+<section class="hero" id="hero-section" aria-label={$t('hero.section')} {@attach observeInViewport((v) => (inView = v))} data-testid="hero-section-container">
 	<div class="hero__content container" data-testid="hero-content-section">
 		<!-- 1. Social Links (Left) -->
 		<div class="hero__social" data-testid="hero-social-links-menu">

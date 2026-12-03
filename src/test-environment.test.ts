@@ -74,6 +74,7 @@ const З_JSDOM: Record<string, string> = {
 	'src/lib/services/standMode.test.ts': 'перевіряє window.matchMedia та innerWidth у isMobileOrTouchDevice',
 	'src/lib/services/version.test.ts': 'дросель читає navigator.onLine і адресу вкладки',
 	'src/lib/utils/customScroll.test.ts': 'створює елементи оверлею і знімає з них слухачів',
+	'src/lib/utils/endlessSync.test.ts': 'перевіряє cloneNode, getComputedStyle і MutationRecord у живому DOM',
 	'src/lib/utils/focusTrap.test.ts': 'фокусовані елементи в справжньому дереві',
 	'src/lib/utils/installImageReveal.test.ts': 'предикат дивиться на живий img і його предків',
 	'src/lib/utils/mailtoLink.test.ts': 'справжня подія кліку та її ланцюжок предків',
