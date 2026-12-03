@@ -94,7 +94,7 @@
 		"vitest": "^4.1.12"
 	},
 	"dependencies": {
-		"@opentelemetry/api": "^1.9.1",
+		"@opentelemetry/api": "^1.10.0",
 		"@tiptap/core": "^3.22.2",
 		"@tiptap/extension-code-block-lowlight": "^3.22.2",
 		"@tiptap/extension-horizontal-rule": "^3.22.2",
