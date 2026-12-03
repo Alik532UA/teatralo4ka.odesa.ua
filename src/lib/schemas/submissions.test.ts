@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { addMessages, init } from 'svelte-i18n';
+import uk from '#lib/i18n/locales/uk.json';
 import { GraduateSubmissionSchema } from './submissions';
+
+addMessages('uk', uk);
+init({ fallbackLocale: 'uk', initialLocale: 'uk' });
 import { canManageSubmissions } from '#lib/services/userProfile';
 import {
 	extractNameFromRawText,

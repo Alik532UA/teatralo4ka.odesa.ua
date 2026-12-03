@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from 'svelte-i18n';
 	import { browser } from '$app/env';
 	import { staticAsset } from '#lib/utils/asset';
 	import { tick } from 'svelte';
@@ -155,11 +156,11 @@
 
 <p class="gq__intro" data-testid="gq-step-1-intro-text">
 	{#if variant === 'student'}
-		<span class="gq__phrase">Учень Одеської Театральної Школи?</span>
-		<span class="gq__phrase">Обери рік вступу!</span>
+		<span class="gq__phrase">{$t('questionnaire.basicsStudentQ')}</span>
+		<span class="gq__phrase">{$t('questionnaire.basicsStudentPrompt')}</span>
 	{:else}
-		<span class="gq__phrase">Випускник ДТШ/МТШ/ОТШ?</span>
-		<span class="gq__phrase">Обери рік випуску!</span>
+		<span class="gq__phrase">{$t('questionnaire.basicsGradQ')}</span>
+		<span class="gq__phrase">{$t('questionnaire.basicsGradPrompt')}</span>
 	{/if}
 </p>
 
@@ -177,11 +178,11 @@
 				id="gq-person-search"
 				type="search"
 				bind:value={personQuery}
-				placeholder="Пошук за прізвищем або іменем"
+				placeholder={$t('questionnaire.basicsSearchPlaceholder')}
 				class="gq__input"
 			/>
 			{#if loadingProfile}
-				<p class="gq__muted"><Loader2 size={14} class="spinner" aria-hidden="true" /> Підвантажуємо вашу анкету…</p>
+				<p class="gq__muted"><Loader2 size={14} class="spinner" aria-hidden="true" /> {$t('questionnaire.loadingProfile')}</p>
 			{/if}
 			{#if matchedPeople.length > 0}
 				<div
@@ -209,11 +210,11 @@
 					{/each}
 				</div>
 			{:else}
-				<p class="gq__muted">За цим роком/запитом нікого не знайдено — додайте себе вручну.</p>
+				<p class="gq__muted">{$t('questionnaire.basicsNoMatch')}</p>
 			{/if}
 			{#if existingGraduateId && onClearPerson}
 				<button type="button" class="gq__link-btn" onclick={onClearPerson} data-testid="gq-clear-person-btn">
-					Скинути вибір профілю й заповнити як нового
+					{$t('questionnaire.resetPickedProfile')}
 				</button>
 			{/if}
 		</div>
@@ -224,7 +225,7 @@
 				style="--yg-cols:{gridLayout.cols};--yg-font:{gridLayout.fontPx}px;--yg-pady:{gridLayout.padY}px;--yg-gap:{gridLayout.gapPx}px;"
 				{@attach attachAdaptiveYearGrid}
 				role="radiogroup"
-				aria-label="Роки на вибір"
+				aria-label={$t('questionnaire.basicsYearsGridAria')}
 				data-testid="gq-year-list"
 			>
 				{#each heroYearRows as row, rIdx (rIdx)}

@@ -1,4 +1,5 @@
 <script lang="ts">
+		import { t } from 'svelte-i18n';
 		import { ADMIN_CONTACTS } from '#lib/config/contacts';
 		import { staticAsset } from '#lib/utils/asset';
 
@@ -13,7 +14,7 @@
 	let { mode, onSelectMode, onOpenMessenger }: Props = $props();
 </script>
 
-<div class="gq__modes" role="tablist" aria-label="Режим заповнення">
+<div class="gq__modes" role="tablist" aria-label={$t('questionnaire.modeTabAria')}>
 	<button
 		type="button"
 		role="tab"
@@ -23,7 +24,7 @@
 		onclick={() => onSelectMode('step')}
 		data-testid="gq-mode-step-tab"
 	>
-		Поетапно
+		{$t('questionnaire.modeStep')}
 	</button>
 	<button
 		type="button"
@@ -34,7 +35,7 @@
 		onclick={() => onSelectMode('full')}
 		data-testid="gq-mode-full-tab"
 	>
-		Усі поля
+		{$t('questionnaire.modeFull')}
 	</button>
 	<button
 		type="button"
@@ -50,6 +51,6 @@
 				<img src={staticAsset(`social_media/${mc.icon}`)} alt="" width="15" height="15" />
 			{/each}
 		</span>
-		<span>У месенджер</span>
+		<span>{$t('questionnaire.modeMessenger')}</span>
 	</button>
 </div>

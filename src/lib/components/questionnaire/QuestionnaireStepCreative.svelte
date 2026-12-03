@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from 'svelte-i18n';
 	import { GraduationCap, Plus, Trash2, UserCheck, Users, X } from '@lucide/svelte';
 	import type {
 		SubmissionDepartment,
@@ -45,9 +46,9 @@
 	let teacherQuery = $state('');
 
 	const pendingWarning = $derived.by(() => {
-		if (groupQuery.trim()) return 'У полі групи залишився недоданий текст — натисніть «Додати» (або Enter) чи очистіть поле.';
-		if (masterQuery.trim()) return 'У полі майстра курсу залишився недоданий текст — натисніть «Додати» (або Enter) чи очистіть поле.';
-		if (teacherQuery.trim()) return 'У полі викладача залишився недоданий текст — натисніть «Додати» (або Enter) чи очистіть поле.';
+		if (groupQuery.trim()) return $t('questionnaire.creativePendingGroup');
+		if (masterQuery.trim()) return $t('questionnaire.creativePendingMaster');
+		if (teacherQuery.trim()) return $t('questionnaire.creativePendingTeacher');
 		return null;
 	});
 
@@ -58,14 +59,14 @@
 
 	const schoolLabel = $derived(
 		variant === 'student'
-			? 'ОТШ'
+			? $t('questionnaire.schoolOtsh')
 			: activeYear === null
-				? 'ДТШ/МТШ/ОТШ'
+				? $t('questionnaire.schoolAll')
 				: activeYear <= 2010
-					? 'ДТШ'
+					? $t('questionnaire.schoolDtsh')
 					: activeYear <= 2019
-						? 'МТШ'
-						: 'ОТШ'
+						? $t('questionnaire.schoolMtsh')
+						: $t('questionnaire.schoolOtsh')
 	);
 
 	const isMasterSelected = (name: string) =>
@@ -150,7 +151,7 @@
 	<div class="gq__col-stack">
 		<div class="gq__subblock">
 			<div class="gq__subblock-head">
-				<label for="gq-group-input"><Users size={15} aria-hidden="true" /><span><span class="gq__phrase">Група</span> <span class="gq__phrase">(назва, не номер)</span></span></label>
+				<label for="gq-group-input"><Users size={15} aria-hidden="true" /><span><span class="gq__phrase">{$t('questionnaire.groupLabel1')}</span> <span class="gq__phrase">{$t('questionnaire.groupLabel2')}</span></span></label>
 				{#if groups.length > 0}<span class="gq__badge-count">{groups.length}</span>{/if}
 			</div>
 			{#if groups.length > 0}
@@ -158,18 +159,18 @@
 					{#each groups as grp, i (grp)}
 						<span class="gq__tag">
 							<span>{grp}</span>
-							<button type="button" aria-label="Прибрати групу {grp}" onclick={() => onGroupsChange(groups.filter((_, idx) => idx !== i))} data-testid="gq-group-remove-{i}-btn"><X size={13} aria-hidden="true" /></button>
+							<button type="button" aria-label={$t('questionnaire.groupRemoveAria', { values: { name: grp } })} onclick={() => onGroupsChange(groups.filter((_, idx) => idx !== i))} data-testid="gq-group-remove-{i}-btn"><X size={13} aria-hidden="true" /></button>
 						</span>
 					{/each}
 				</div>
 			{/if}
 			<div class="gq__add-row">
-				<input id="gq-group-input" type="search" bind:value={groupQuery} placeholder="Пошук або власна назва групи" class="gq__input" onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), addGroup(groupQuery))} />
+				<input id="gq-group-input" type="search" bind:value={groupQuery} placeholder={$t('questionnaire.groupPlaceholder')} class="gq__input" onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), addGroup(groupQuery))} />
 				<button type="button" class="gq__btn gq__btn--outline" disabled={!groupQuery.trim()} onclick={() => addGroup(groupQuery)} data-testid="gq-group-add-btn">
-					<Plus size={16} aria-hidden="true" /><span>Додати</span>
+					<Plus size={16} aria-hidden="true" /><span>{$t('questionnaire.addBtn')}</span>
 				</button>
 			</div>
-			{#if groupQuery.trim()}<small class="gq__hint">Натисніть «Додати» або Enter, щоб додати групу до анкети</small>{/if}
+			{#if groupQuery.trim()}<small class="gq__hint">{$t('questionnaire.groupHint')}</small>{/if}
 			{#if groupSuggestions.length > 0}
 				<div
 					class="gq__chips gq__chips--compact"
@@ -186,7 +187,7 @@
 
 		<div class="gq__subblock">
 			<div class="gq__subblock-head">
-				<label for="gq-master-input"><GraduationCap size={15} aria-hidden="true" /><span>Майстер курсу ({schoolLabel})</span></label>
+				<label for="gq-master-input"><GraduationCap size={15} aria-hidden="true" /><span>{$t('questionnaire.masterLabel', { values: { school: schoolLabel } })}</span></label>
 				{#if masters.length > 0}<span class="gq__badge-count">{masters.length}</span>{/if}
 			</div>
 			{#if masters.length > 0}
@@ -195,18 +196,18 @@
 						<span class="gq__tag">
 							{@render miniAvatar(mst.id, mst.name)}
 							<span>{mst.name}</span>
-							<button type="button" aria-label="Прибрати майстра {mst.name}" onclick={() => onMastersChange(masters.filter((_, idx) => idx !== i))} data-testid="gq-master-remove-{i}-btn"><X size={13} aria-hidden="true" /></button>
+							<button type="button" aria-label={$t('questionnaire.masterRemoveAria', { values: { name: mst.name } })} onclick={() => onMastersChange(masters.filter((_, idx) => idx !== i))} data-testid="gq-master-remove-{i}-btn"><X size={13} aria-hidden="true" /></button>
 						</span>
 					{/each}
 				</div>
 			{/if}
 			<div class="gq__add-row">
-				<input id="gq-master-input" type="search" bind:value={masterQuery} placeholder="Пошук або ПІБ майстра" class="gq__input" onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), addMaster({ name: masterQuery }))} />
+				<input id="gq-master-input" type="search" bind:value={masterQuery} placeholder={$t('questionnaire.masterPlaceholder')} class="gq__input" onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), addMaster({ name: masterQuery }))} />
 				<button type="button" class="gq__btn gq__btn--outline" disabled={!masterQuery.trim()} onclick={() => addMaster({ name: masterQuery })} data-testid="gq-master-add-btn">
-					<Plus size={16} aria-hidden="true" /><span>Додати</span>
+					<Plus size={16} aria-hidden="true" /><span>{$t('questionnaire.addBtn')}</span>
 				</button>
 			</div>
-			{#if masterQuery.trim()}<small class="gq__hint">Натисніть «Додати» або Enter, щоб додати майстра до анкети</small>{/if}
+			{#if masterQuery.trim()}<small class="gq__hint">{$t('questionnaire.masterHint')}</small>{/if}
 			{#if (masters.length === 0 || masterQuery.trim().length > 0) && masterSuggestions.length > 0}
 				<div
 					class="gq__chips gq__chips--compact"
@@ -233,7 +234,7 @@
 
 	<div class="gq__subblock">
 		<div class="gq__subblock-head">
-			<label for="gq-teacher-input"><UserCheck size={15} aria-hidden="true" /><span>Викладачі та предмети</span></label>
+			<label for="gq-teacher-input"><UserCheck size={15} aria-hidden="true" /><span>{$t('questionnaire.teacherLabel')}</span></label>
 			{#if teachers.length > 0}<span class="gq__badge-count">{teachers.length}</span>{/if}
 		</div>
 		{#if teachers.length > 0}
@@ -244,19 +245,19 @@
 							{@render miniAvatar(tc.id, tc.name)}
 							<span class="gq__item-title">{tc.name}</span>
 						</span>
-						<button type="button" class="gq__del" aria-label="Видалити викладача" onclick={() => onTeachersChange(teachers.filter((_, idx) => idx !== i))} data-testid="gq-teacher-remove-{i}-btn"><Trash2 size={14} aria-hidden="true" /></button>
-						<input type="text" value={tc.subject ?? ''} oninput={(e) => updateTeacherSubject(i, e.currentTarget.value)} placeholder="Предмет (напр. вокал, танець, сценічна мова)" aria-label="Предмет викладача {tc.name}" class="gq__input gq__inline-input" />
+						<button type="button" class="gq__del" aria-label={$t('questionnaire.teacherRemoveAria')} onclick={() => onTeachersChange(teachers.filter((_, idx) => idx !== i))} data-testid="gq-teacher-remove-{i}-btn"><Trash2 size={14} aria-hidden="true" /></button>
+						<input type="text" value={tc.subject ?? ''} oninput={(e) => updateTeacherSubject(i, e.currentTarget.value)} placeholder={$t('questionnaire.teacherSubjectPlaceholder')} aria-label={$t('questionnaire.teacherSubjectAria', { values: { name: tc.name } })} class="gq__input gq__inline-input" />
 					</li>
 				{/each}
 			</ul>
 		{/if}
 		<div class="gq__add-row">
-			<input id="gq-teacher-input" type="search" bind:value={teacherQuery} placeholder="Пошук або ПІБ викладача" class="gq__input" onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), addTeacher({ name: teacherQuery }))} />
+			<input id="gq-teacher-input" type="search" bind:value={teacherQuery} placeholder={$t('questionnaire.teacherPlaceholder')} class="gq__input" onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), addTeacher({ name: teacherQuery }))} />
 			<button type="button" class="gq__btn gq__btn--outline" disabled={!teacherQuery.trim()} onclick={() => addTeacher({ name: teacherQuery })} data-testid="gq-teacher-add-btn">
-				<Plus size={16} aria-hidden="true" /><span>Додати</span>
+				<Plus size={16} aria-hidden="true" /><span>{$t('questionnaire.addBtn')}</span>
 			</button>
 		</div>
-		{#if teacherQuery.trim()}<small class="gq__hint">Натисніть «Додати» або Enter, щоб додати викладача до анкети</small>{/if}
+		{#if teacherQuery.trim()}<small class="gq__hint">{$t('questionnaire.teacherHint')}</small>{/if}
 		{#if teacherSuggestions.length > 0}
 			<div
 				class="gq__chips gq__chips--compact"

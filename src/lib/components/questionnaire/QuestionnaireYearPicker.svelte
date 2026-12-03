@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from 'svelte-i18n';
 	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
 
 	interface Props {
@@ -189,7 +190,7 @@
 	{@attach attachWheelSwitch}
 	{@attach attachAdaptiveNeighbors}
 	role="group"
-	aria-label="Перемикач року"
+	aria-label={$t('questionnaire.yearPickerAria')}
 >
 	<div bind:this={leftSideEl} class="gq__hero-side gq__hero-side--left">
 		{#each visiblePrevNeighbors as y (y)}
@@ -201,7 +202,7 @@
 		bind:this={prevBtnEl}
 		type="button"
 		class="gq__hero-arrow"
-		aria-label="Попередній рік"
+		aria-label={$t('questionnaire.yearPrevAria')}
 		disabled={activeIndex === 0}
 		onclick={() => stepYear(-1)}
 		data-testid="gq-year-prev-btn"
@@ -213,18 +214,18 @@
 		bind:this={heroBtnEl}
 		type="button"
 		class="gq__hero-year"
-		title="Повернутися до таблиці всіх років"
+		title={$t('questionnaire.yearAllTitle')}
 		onclick={() => onSelectYear(null)}
 		data-testid="gq-hero-year-btn"
 	>
-		<span class="gq__hero-year-num">{activeYear ?? 'Усі'}</span>
+		<span class="gq__hero-year-num">{activeYear ?? $t('questionnaire.yearAllLabel')}</span>
 	</button>
 
 	<button
 		bind:this={nextBtnEl}
 		type="button"
 		class="gq__hero-arrow"
-		aria-label="Наступний рік"
+		aria-label={$t('questionnaire.yearNextAria')}
 		disabled={activeIndex === ascYears.length - 1}
 		onclick={() => stepYear(1)}
 		data-testid="gq-year-next-btn"

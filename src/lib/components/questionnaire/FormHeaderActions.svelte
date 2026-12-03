@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from 'svelte-i18n';
 	import { X, ExternalLink, HelpCircle, Info } from '@lucide/svelte';
 
 	interface Props {
@@ -22,7 +23,7 @@
 		<button
 			type="button"
 			class="form-modal__action-btn"
-			aria-label="Підказка щодо заповнення анкети"
+			aria-label={$t('questionnaire.headerInfoAria')}
 			aria-expanded={activePopover === 'info'}
 			onclick={() => togglePopover('info')}
 			data-testid="graduate-form-info-btn"
@@ -30,7 +31,7 @@
 			<Info size={18} aria-hidden="true" />
 		</button>
 		<div class="form-modal__help-popover" class:is-open={activePopover === 'info'} role="tooltip">
-			<p>Чим більше полів заповнено, тим швидше заявка буде оброблена модератором.</p>
+			<p>{$t('questionnaire.headerInfoText')}</p>
 		</div>
 	</div>
 
@@ -38,7 +39,7 @@
 		<button
 			type="button"
 			class="form-modal__action-btn"
-			aria-label="Проблеми з формою? Резервна Google-форма"
+			aria-label={$t('questionnaire.headerFallbackAria')}
 			aria-expanded={activePopover === 'fallback'}
 			onclick={() => togglePopover('fallback')}
 			data-testid="graduate-form-help-btn"
@@ -46,10 +47,10 @@
 			<HelpCircle size={18} aria-hidden="true" />
 		</button>
 		<div class="form-modal__help-popover" class:is-open={activePopover === 'fallback'} role="tooltip">
-			<p>Проблеми з формою?</p>
+			<p>{$t('questionnaire.headerFallbackTitle')}</p>
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 			<a href={fallbackUrl} target="_blank" rel="noopener noreferrer" data-testid="gq-fallback-google-link">
-				Відкрити резервну Google-форму <ExternalLink size={12} aria-hidden="true" />
+				{$t('questionnaire.headerFallbackLink')} <ExternalLink size={12} aria-hidden="true" />
 			</a>
 		</div>
 	</div>

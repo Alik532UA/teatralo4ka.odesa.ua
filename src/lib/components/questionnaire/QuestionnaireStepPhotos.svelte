@@ -1,4 +1,5 @@
 <script lang="ts">
+		import { t } from 'svelte-i18n';
 		import { slide } from 'svelte/transition';
 		import { staticAsset } from '#lib/utils/asset';
 	import { Camera, ImagePlus, Images, Plus, Trash2 } from '@lucide/svelte';
@@ -36,11 +37,11 @@
 	let galleryInput = $state('');
 	let messengerPulseKey = $state(0);
 
-	const ACTION_LABELS: ReadonlyArray<readonly [ExistingAvatarAction, string]> = [
-		['keep', 'Залишаємо'],
-		['replace', 'Змінюємо'],
-		['remove', 'Прибираємо']
-	];
+	const ACTION_LABELS: ReadonlyArray<readonly [ExistingAvatarAction, string]> = $derived([
+		['keep', $t('questionnaire.photosActionKeep')],
+		['replace', $t('questionnaire.photosActionReplace')],
+		['remove', $t('questionnaire.photosActionRemove')]
+	]);
 
 	const primaryMissing = $derived(
 		isPrimaryAvatarRequired({
@@ -118,14 +119,14 @@
 
 <section class="gq__card gq__two-col" data-testid="gq-step-3-section">
 	<div class="gq__photo-notice">
-		<strong>Чому тут посилання замість завантаження файлів?</strong>
+		<strong>{$t('questionnaire.photosWhyTitle')}</strong>
 		<p class="gq__muted">
-			Сайт не має можливості приймати файли чи зображення напряму з міркувань безпеки та через вартість зберігання. Ви можете:
+			{$t('questionnaire.photosWhyIntro')}
 		</p>
 		<ul class="gq__photo-options">
-			<li>надіслати фотографії адміністратору у будь-який зручний месенджер;</li>
-			<li>завантажити фото на Google Диск, в Instagram, Facebook тощо й вставити посилання;</li>
-			<li>завантажити на будь-кий безкоштовний фотохостинг (наприклад, Postimages, ImgBB) й вставити посилання.</li>
+			<li>{$t('questionnaire.photosWhyOpt1')}</li>
+			<li>{$t('questionnaire.photosWhyOpt2')}</li>
+			<li>{$t('questionnaire.photosWhyOpt3')}</li>
 		</ul>
 		<div class="gq__photo-messengers">
 			<ContactMenuBody
@@ -142,15 +143,15 @@
 			<div class="gq__field" data-testid="gq-existing-avatars-list">
 				<span class="gq__label">
 					<Camera size={15} aria-hidden="true" />
-					<span>{existingAvatarActions.length === 1 ? 'Аватарка зараз на сайті' : 'Аватарки зараз на сайті'}</span>
+					<span>{existingAvatarActions.length === 1 ? $t('questionnaire.photosCurrentOne') : $t('questionnaire.photosCurrentMany')}</span>
 				</span>
 				<ul class="gq__existing-avatars">
 					{#each existingAvatarActions as av, idx (av.url + idx)}
 						<li class="gq__existing-avatar-card">
-							<img src={staticAsset(av.url)} alt={av.label ?? 'Аватарка'} width="56" height="56" loading="lazy" class="gq__existing-thumb" />
+							<img src={staticAsset(av.url)} alt={av.label ?? $t('questionnaire.photosAvatarAlt')} width="56" height="56" loading="lazy" class="gq__existing-thumb" />
 							<div class="gq__existing-meta">
-								<span class="gq__existing-title">{av.label ?? `Аватарка #${idx + 1}`}</span>
-								<div class="gq__choice-pills" role="group" aria-label="Дія для {av.label ?? `аватарки #${idx + 1}`}">
+								<span class="gq__existing-title">{av.label ?? $t('questionnaire.photosAvatarNum', { values: { num: idx + 1 } })}</span>
+								<div class="gq__choice-pills" role="group" aria-label={$t('questionnaire.photosActionAria', { values: { label: av.label ?? $t('questionnaire.photosAvatarNum', { values: { num: idx + 1 } }) } })}>
 									{#each ACTION_LABELS as [act, lbl] (act)}
 										<button
 											type="button"
@@ -170,7 +171,7 @@
 										maxlength="500"
 										value={av.replacementUrl ?? ''}
 										oninput={(e) => setExistingReplacementUrl(idx, e.currentTarget.value)}
-										placeholder="Посилання на нову аватарку"
+										placeholder={$t('questionnaire.photosReplacePlaceholder')}
 										class="gq__input gq__inline-input"
 										class:is-required-empty={!av.replacementUrl?.trim() && !avatarViaMessenger}
 									/>
@@ -185,10 +186,10 @@
 		<div class="gq__field">
 		<label for="gq-photo">
 			<Camera size={15} aria-hidden="true" />
-			<span>{existingAvatarActions.some((a) => a.isPrimary && a.action === 'keep') ? 'Нова основна аватарка (опціонально)' : 'Основна аватарка'}</span>
+			<span>{existingAvatarActions.some((a) => a.isPrimary && a.action === 'keep') ? $t('questionnaire.photosPrimaryOptional') : $t('questionnaire.photosPrimaryRequired')}</span>
 		</label>
 		{#if variant === 'graduate'}
-			<small class="gq__hint"><span class="gq__phrase">Фото бажано кольорове</span> <span class="gq__phrase">та без рук біля обличчя</span></small>
+			<small class="gq__hint"><span class="gq__phrase">{$t('questionnaire.photosHintPhrase1')}</span> <span class="gq__phrase">{$t('questionnaire.photosHintPhrase2')}</span></small>
 		{/if}
 		<input
 			id="gq-photo"
@@ -197,7 +198,7 @@
 			bind:value={photoUrl}
 			oninput={() => { if (photoUrl.trim()) markPrimaryReplaceIfNeeded(); }}
 			disabled={avatarViaMessenger}
-			placeholder="Посилання на фото (Google Диск, Instagram або фотохостинг)"
+			placeholder={$t('questionnaire.photosUrlPlaceholder')}
 			class="gq__input"
 			class:is-required-empty={primaryMissing}
 			data-testid="gq-photo-input"
@@ -211,7 +212,7 @@
 				data-testid="gq-photo-messenger-checkbox"
 			/>
 			<span class="switch-slider"></span>
-			<span class="switch-text"><span class="gq__phrase">Надішлю основну аватарку</span> <span class="gq__phrase">особисто в месенджер</span></span>
+			<span class="switch-text"><span class="gq__phrase">{$t('questionnaire.photosViaMsgPhrase1')}</span> <span class="gq__phrase">{$t('questionnaire.photosViaMsgPhrase2')}</span></span>
 		</label>
 		{#if avatarViaMessenger}
 			<div
@@ -219,7 +220,7 @@
 				transition:slide={{ duration: 200 }}
 				data-testid="gq-photo-inline-messengers-panel"
 			>
-				<span class="gq__muted">Надішліть фото у зручний месенджер:</span>
+				<span class="gq__muted">{$t('questionnaire.photosSendMessengerPrompt')}</span>
 				<ContactMenuBody
 					testIdPrefix="gq-photo-inline-contact"
 					size="strip"
@@ -231,7 +232,7 @@
 	</div>
 
 	<div class="gq__field">
-		<label for="gq-extra-avatar"><ImagePlus size={15} aria-hidden="true" /><span><span class="gq__phrase">Додаткові аватарки</span> <span class="gq__phrase">(опціонально)</span></span></label>
+		<label for="gq-extra-avatar"><ImagePlus size={15} aria-hidden="true" /><span><span class="gq__phrase">{$t('questionnaire.photosExtraLabel')}</span> <span class="gq__phrase">{$t('questionnaire.photosExtraOpt')}</span></span></label>
 		<div class="gq__add-row">
 			<input
 				id="gq-extra-avatar"
@@ -239,7 +240,7 @@
 				maxlength="500"
 				bind:value={extraAvatarInput}
 				disabled={extraAvatars.length >= MAX_EXTRA_AVATARS}
-				placeholder="Посилання на додаткову аватарку"
+				placeholder={$t('questionnaire.photosExtraPlaceholder')}
 				class="gq__input"
 				onblur={() => commitLinksOnBlur(extraAvatarInput, addExtraAvatars)}
 				onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), addExtraAvatars())}
@@ -251,7 +252,7 @@
 				onclick={addExtraAvatars}
 				data-testid="gq-add-extra-avatar-btn"
 			>
-				<Plus size={16} aria-hidden="true" /><span>Додати</span>
+				<Plus size={16} aria-hidden="true" /><span>{$t('questionnaire.addBtn')}</span>
 			</button>
 		</div>
 		{#if extraAvatars.length > 0}
@@ -259,7 +260,7 @@
 				{#each extraAvatars as url, i (`${url}:${i}`)}
 					<li>
 						<span class="gq__url-text">{url}</span>
-						<button type="button" class="gq__del" onclick={() => (extraAvatars = extraAvatars.filter((_, idx) => idx !== i))} aria-label="Видалити аватарку" data-testid="gq-extra-avatar-del-{i}-btn">
+						<button type="button" class="gq__del" onclick={() => (extraAvatars = extraAvatars.filter((_, idx) => idx !== i))} aria-label={$t('questionnaire.photosExtraDelAria')} data-testid="gq-extra-avatar-del-{i}-btn">
 							<Trash2 size={14} aria-hidden="true" />
 						</button>
 					</li>
@@ -269,14 +270,14 @@
 	</div>
 
 	<div class="gq__field">
-		<label for="gq-gallery-input"><Images size={15} aria-hidden="true" /><span><span class="gq__phrase">Галерея фотографій</span> <span class="gq__phrase">(опціонально — фото з вистав, репетицій, випуску)</span></span></label>
+		<label for="gq-gallery-input"><Images size={15} aria-hidden="true" /><span><span class="gq__phrase">{$t('questionnaire.photosGalleryLabel')}</span> <span class="gq__phrase">{$t('questionnaire.photosGalleryOpt')}</span></span></label>
 		<div class="gq__add-row gq__add-row--top">
 			<textarea
 				id="gq-gallery-input"
 				bind:value={galleryInput}
 				rows="2"
 				disabled={galleryPhotos.length >= MAX_GALLERY_PHOTOS}
-				placeholder="Посилання на альбом/папку або список посилань (кожне з нового рядка)"
+				placeholder={$t('questionnaire.photosGalleryPlaceholder')}
 				class="gq__input"
 				onblur={() => commitLinksOnBlur(galleryInput, addGalleryPhotos)}
 			></textarea>
@@ -287,7 +288,7 @@
 				onclick={addGalleryPhotos}
 				data-testid="gq-add-gallery-btn"
 			>
-				<Plus size={16} aria-hidden="true" /><span>Додати</span>
+				<Plus size={16} aria-hidden="true" /><span>{$t('questionnaire.addBtn')}</span>
 			</button>
 		</div>
 		{#if galleryPhotos.length > 0}
@@ -295,7 +296,7 @@
 				{#each galleryPhotos as url, i (`${url}:${i}`)}
 					<li>
 						<span class="gq__url-text">{url}</span>
-						<button type="button" class="gq__del" onclick={() => (galleryPhotos = galleryPhotos.filter((_, idx) => idx !== i))} aria-label="Видалити фото з галереї" data-testid="gq-gallery-del-{i}-btn">
+						<button type="button" class="gq__del" onclick={() => (galleryPhotos = galleryPhotos.filter((_, idx) => idx !== i))} aria-label={$t('questionnaire.photosGalleryDelAria')} data-testid="gq-gallery-del-{i}-btn">
 							<Trash2 size={14} aria-hidden="true" />
 						</button>
 					</li>

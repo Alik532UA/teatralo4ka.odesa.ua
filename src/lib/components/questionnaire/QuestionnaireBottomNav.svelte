@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from 'svelte-i18n';
 	import { ArrowLeft, ArrowRight, ExternalLink, Loader2, Sparkles } from '@lucide/svelte';
 
 	type StepNum = 1 | 2 | 3 | 4 | 5 | 6;
@@ -42,7 +43,7 @@
 				onclick={() => onStepChange(Math.max(minStep, step - 1) as StepNum)}
 				data-testid="gq-prev-step-btn"
 			>
-				<ArrowLeft size={16} aria-hidden="true" /><span>Назад</span>
+				<ArrowLeft size={16} aria-hidden="true" /><span>{$t('questionnaire.navBack')}</span>
 			</button>
 			{#if step === 1}
 				<button
@@ -51,7 +52,7 @@
 					onclick={onStartNewPerson}
 					data-testid="gq-skip-year-btn"
 				>
-					{activeYear === null ? 'Заповнити без вибору року' : 'Мене немає в списку / заповнити вручну'}
+					{activeYear === null ? $t('questionnaire.navStartNoYear') : $t('questionnaire.navStartManual')}
 				</button>
 			{/if}
 		{/if}
@@ -62,7 +63,7 @@
 				onclick={() => onStepChange(Math.min(6, step + 1) as StepNum)}
 				data-testid="gq-next-step-btn"
 			>
-				<span>Далі</span><ArrowRight size={16} aria-hidden="true" />
+				<span>{$t('questionnaire.navNext')}</span><ArrowRight size={16} aria-hidden="true" />
 			</button>
 		{:else}
 			<button
@@ -73,9 +74,9 @@
 				data-testid="gq-submit-btn"
 			>
 				{#if submitting}
-					<Loader2 size={16} class="spinner" aria-hidden="true" /><span>Надсилаємо…</span>
+					<Loader2 size={16} class="spinner" aria-hidden="true" /><span>{$t('questionnaire.navSubmitting')}</span>
 				{:else}
-					<Sparkles size={16} aria-hidden="true" /><span>Надіслати анкету</span>
+					<Sparkles size={16} aria-hidden="true" /><span>{$t('questionnaire.navSubmit')}</span>
 				{/if}
 			</button>
 		{/if}
@@ -84,10 +85,10 @@
 	{#if showFooterNote}
 		<div class="gq__footer">
 			<p class="gq__muted">
-				Чим більше полів заповнено, тим швидше заявка буде оброблена модератором. Проблеми з формою?
+				{$t('questionnaire.navFooterNote')}
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 				<a href={fallbackFormUrl} target="_blank" rel="noopener noreferrer" data-testid="gq-fallback-google-link">
-					Відкрити резервну Google-форму <ExternalLink size={12} aria-hidden="true" />
+					{$t('questionnaire.headerFallbackLink')} <ExternalLink size={12} aria-hidden="true" />
 				</a>
 			</p>
 		</div>

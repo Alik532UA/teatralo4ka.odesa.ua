@@ -1,3 +1,5 @@
+import { get } from 'svelte/store';
+import { t } from 'svelte-i18n';
 import {
 	ENROLLMENT_YEAR_MIN,
 	GRADUATION_YEAR_MIN,
@@ -58,6 +60,9 @@ export type ValidationPayload = Pick<
 	| 'galleryPhotos'
 > & { existingHasPhoto?: boolean };
 
+const msg = (k: string, values?: Record<string, string | number>) =>
+	get(t)(`questionnaire.val.${k}`, values ? { values } : undefined);
+
 export function getEnrollmentYearError(
 	variant: SubmissionVariant,
 	enrollmentYear: number | null | undefined,
@@ -65,26 +70,26 @@ export function getEnrollmentYearError(
 ): string | null {
 	if (enrollmentYear == null) return null;
 	if (!Number.isInteger(enrollmentYear)) {
-		return 'Рік вступу має бути цілим числом.';
+		return msg('enrollInt');
 	}
 	const maxYear = new Date().getFullYear();
 	if (enrollmentYear > maxYear) {
-		return `Рік вступу не може перевищувати ${maxYear}.`;
+		return msg('enrollMax', { maxYear });
 	}
 	if (variant === 'graduate' && graduationYear != null) {
 		if (enrollmentYear >= graduationYear) {
-			return `Рік вступу має бути меншим за рік випуску (${graduationYear}).`;
+			return msg('enrollBeforeGrad', { gradYear: graduationYear });
 		}
 		if (graduationYear - enrollmentYear > MAX_ENROLLMENT_SPAN) {
-			return `Рік вступу має бути не раніше ніж за ${MAX_ENROLLMENT_SPAN} років до випуску (з ${graduationYear - MAX_ENROLLMENT_SPAN}).`;
+			return msg('enrollSpan', { span: MAX_ENROLLMENT_SPAN, minGradYear: graduationYear - MAX_ENROLLMENT_SPAN });
 		}
 		return null;
 	}
 	const minYear = maxYear - MAX_ENROLLMENT_SPAN;
 	if (enrollmentYear < (variant === 'student' ? minYear : ENROLLMENT_YEAR_MIN)) {
 		return variant === 'student'
-			? `Рік вступу має бути не раніше ніж ${minYear}.`
-			: `Рік вступу має бути не раніше ${ENROLLMENT_YEAR_MIN} року.`;
+			? msg('enrollStudentMin', { minYear })
+			: msg('enrollMin', { minYear: ENROLLMENT_YEAR_MIN });
 	}
 	return null;
 }
@@ -93,7 +98,7 @@ export function getNicknameError(nickname: string | undefined): string | null {
 	const clean = (nickname ?? '').trim().replace(/^[/ @]+/, '');
 	if (!clean) return null;
 	if (!/^[a-z0-9_-]{2,80}$/.test(clean)) {
-		return 'Nickname має містити лише малі латинські літери, цифри, "-" або "_" (від 2 до 80 символів).';
+		return msg('nicknameFormat');
 	}
 	return null;
 }
@@ -112,19 +117,19 @@ export function validateStep(
 	if (step === 2) {
 		const trimmedName = data.name.trim();
 		if (trimmedName.length < 2) {
-			return { message: "Вкажіть ім'я та прізвище (щонайменше 2 символи).", step: 2 };
+			return { message: msg('nameMin'), step: 2 };
 		}
 		if (trimmedName.length > 160) {
-			return { message: "Ім'я та прізвище не може перевищувати 160 символів.", step: 2 };
+			return { message: msg('nameMax'), step: 2 };
 		}
 		if (data.departments.length === 0) {
-			return { message: 'Оберіть хоча б одне відділення.', step: 2 };
+			return { message: msg('deptRequired'), step: 2 };
 		}
 		if (
 			data.departments.includes('vocal') &&
 			(data.variant === 'student' || (data.graduationYear != null && data.graduationYear > 2006))
 		) {
-			return { message: 'Вокальне відділення діяло лише до 2006 року випуску.', step: 2 };
+			return { message: msg('vocalLimit'), step: 2 };
 		}
 		const maxGradYear = new Date().getFullYear() + 1;
 		if (
@@ -134,14 +139,14 @@ export function validateStep(
 				data.graduationYear < GRADUATION_YEAR_MIN ||
 				data.graduationYear > maxGradYear)
 		) {
-			return { message: `Вкажіть коректний рік випуску (${GRADUATION_YEAR_MIN}–${maxGradYear}).`, step: 2 };
+			return { message: msg('gradYearRange', { minYear: GRADUATION_YEAR_MIN, maxYear: maxGradYear }), step: 2 };
 		}
 		const nickErr = getNicknameError(data.nickname);
 		if (nickErr) return { message: nickErr, step: 2 };
 		const enrollErr = getEnrollmentYearError(data.variant, data.enrollmentYear, data.graduationYear);
 		if (enrollErr) return { message: enrollErr, step: 2 };
 		if ((data.contact?.trim().length ?? 0) > 120) {
-			return { message: 'Контакт (телефон або Telegram) не може перевищувати 120 символів.', step: 2 };
+			return { message: msg('contactMax'), step: 2 };
 		}
 		for (const [label, val] of [
 			['Instagram', data.instagram],
@@ -149,46 +154,40 @@ export function validateStep(
 			['YouTube', data.youtube]
 		] as const) {
 			if ((val?.trim().length ?? 0) > MAX_URL_LENGTH) {
-				return { message: `Посилання ${label} не може перевищувати ${MAX_URL_LENGTH} символів.`, step: 2 };
+				return { message: msg('socialUrlMax', { label, max: MAX_URL_LENGTH }), step: 2 };
 			}
 		}
 		if ((data.extraSocials?.length ?? 0) > MAX_EXTRA_SOCIALS) {
-			return { message: `Можна додати щонайбільше ${MAX_EXTRA_SOCIALS} додаткових соцмереж.`, step: 2 };
+			return { message: msg('extraSocialsCount', { max: MAX_EXTRA_SOCIALS }), step: 2 };
 		}
 		const badExtraSocial = data.extraSocials?.find(
 			(s) => s.network.trim().length > 60 || s.url.trim().length > MAX_URL_LENGTH
 		);
 		if (badExtraSocial) {
-			return { message: `Назва додаткової соцмережі до 60 символів, посилання — до ${MAX_URL_LENGTH}.`, step: 2 };
+			return { message: msg('extraSocialsFields', { max: MAX_URL_LENGTH }), step: 2 };
 		}
 	}
 	if (step === 3) {
 		if (isPrimaryAvatarRequired(data)) {
-			return {
-				message: 'Додайте посилання на основну аватарку або позначте, що надішлете її у месенджер.',
-				step: 3
-			};
+			return { message: msg('avatarRequired'), step: 3 };
 		}
 		if ((data.photoUrl?.trim().length ?? 0) > MAX_URL_LENGTH) {
-			return { message: `Посилання на основну аватарку не може перевищувати ${MAX_URL_LENGTH} символів.`, step: 3 };
+			return { message: msg('avatarMax', { max: MAX_URL_LENGTH }), step: 3 };
 		}
 		const missingExtraReplacement = data.existingAvatarActions?.some(
 			(a) => !a.isPrimary && a.action === 'replace' && !a.replacementUrl?.trim() && !data.avatarViaMessenger
 		);
 		if (missingExtraReplacement) {
-			return {
-				message: 'Вкажіть посилання для заміни додаткової аватарки або позначте відправку в месенджер.',
-				step: 3
-			};
+			return { message: msg('replaceUrlRequired'), step: 3 };
 		}
 		if (data.existingAvatarActions?.some((a) => (a.replacementUrl?.trim().length ?? 0) > MAX_URL_LENGTH)) {
-			return { message: `Посилання для заміни аватарки не може перевищувати ${MAX_URL_LENGTH} символів.`, step: 3 };
+			return { message: msg('replaceUrlMax', { max: MAX_URL_LENGTH }), step: 3 };
 		}
 		if ((data.extraAvatars?.length ?? 0) > MAX_EXTRA_AVATARS || data.extraAvatars?.some((u) => u.trim().length > MAX_URL_LENGTH)) {
-			return { message: `Додаткові аватарки: щонайбільше ${MAX_EXTRA_AVATARS} посилань по ${MAX_URL_LENGTH} символів кожне.`, step: 3 };
+			return { message: msg('extraAvatarsMax', { max: MAX_EXTRA_AVATARS, maxUrl: MAX_URL_LENGTH }), step: 3 };
 		}
 		if ((data.galleryPhotos?.length ?? 0) > MAX_GALLERY_PHOTOS || data.galleryPhotos?.some((u) => u.trim().length > MAX_URL_LENGTH)) {
-			return { message: `Галерея фото: щонайбільше ${MAX_GALLERY_PHOTOS} посилання по ${MAX_URL_LENGTH} символів кожне.`, step: 3 };
+			return { message: msg('galleryMax', { max: MAX_GALLERY_PHOTOS, maxUrl: MAX_URL_LENGTH }), step: 3 };
 		}
 	}
 	return null;
@@ -206,40 +205,40 @@ export function validateStructuredForm(
 	if (!fullInput) return null;
 
 	if ((fullInput.groups?.length ?? 0) > MAX_GROUPS || fullInput.groups?.some((g) => g.trim().length > 160)) {
-		return { message: `Можна додати щонайбільше ${MAX_GROUPS} груп (назва до 160 символів).`, step: 4 };
+		return { message: msg('groupsMax', { max: MAX_GROUPS }), step: 4 };
 	}
 	if ((fullInput.masters?.length ?? 0) > MAX_MASTERS || fullInput.masters?.some((m) => m.name.trim().length > 160)) {
-		return { message: `Можна додати щонайбільше ${MAX_MASTERS} майстрів курсу (до 160 символів).`, step: 4 };
+		return { message: msg('mastersMax', { max: MAX_MASTERS }), step: 4 };
 	}
 	if (
 		(fullInput.teachers?.length ?? 0) > MAX_TEACHERS ||
 		fullInput.teachers?.some((t) => t.name.trim().length > 160 || (t.subject?.trim().length ?? 0) > 160)
 	) {
-		return { message: `Можна додати щонайбільше ${MAX_TEACHERS} викладачів (імʼя та предмет до 160 символів).`, step: 4 };
+		return { message: msg('teachersMax', { max: MAX_TEACHERS }), step: 4 };
 	}
 	if (
 		(fullInput.plays?.length ?? 0) > MAX_PLAYS ||
 		fullInput.plays?.some((p) => p.title.trim().length > 240 || (p.role?.trim().length ?? 0) > 240)
 	) {
-		return { message: `Можна додати щонайбільше ${MAX_PLAYS} вистав (назва та роль до 240 символів).`, step: 5 };
+		return { message: msg('playsMax', { max: MAX_PLAYS }), step: 5 };
 	}
 	const badPlayYear = fullInput.plays?.find(
 		(p) => p.year != null && (!Number.isInteger(p.year) || p.year < PLAY_YEAR_MIN || p.year > SCHEMA_YEAR_MAX)
 	);
 	if (badPlayYear) {
-		return { message: `Рік вистави «${badPlayYear.title}» має бути в межах ${PLAY_YEAR_MIN}–${SCHEMA_YEAR_MAX}.`, step: 5 };
+		return { message: msg('playYearRange', { title: badPlayYear.title, minYear: PLAY_YEAR_MIN, maxYear: SCHEMA_YEAR_MAX }), step: 5 };
 	}
 	if ((fullInput.playsRaw?.trim().length ?? 0) > 4000) {
-		return { message: 'Текстовий список вистав не може перевищувати 4000 символів.', step: 5 };
+		return { message: msg('playsRawMax'), step: 5 };
 	}
 	if ((fullInput.bio?.trim().length ?? 0) > 4000) {
-		return { message: 'Поле «Про себе» не може перевищувати 4000 символів.', step: 6 };
+		return { message: msg('bioMax'), step: 6 };
 	}
 	if ((fullInput.extra?.trim().length ?? 0) > 3000) {
-		return { message: 'Поле «Додатково» не може перевищувати 3000 символів.', step: 6 };
+		return { message: msg('extraMax'), step: 6 };
 	}
 	if ((fullInput.applicantNote?.trim().length ?? 0) > MAX_APPLICANT_NOTE_LENGTH) {
-		return { message: `Поле «Примітка для модератора» не може перевищувати ${MAX_APPLICANT_NOTE_LENGTH} символів.`, step: 6 };
+		return { message: msg('applicantNoteMax', { max: MAX_APPLICANT_NOTE_LENGTH }), step: 6 };
 	}
 	return null;
 }

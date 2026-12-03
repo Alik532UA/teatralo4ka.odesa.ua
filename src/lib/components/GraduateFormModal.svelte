@@ -44,7 +44,7 @@
 	const modalTitle = $derived(
 		$t(TITLE_KEYS[variant], {
 			default:
-				variant === "student" ? "Анкета учня" : "Анкета випускника",
+				variant === "student" ? $t("questionnaire.modalStudentTitle") : $t("questionnaire.modalGraduateTitle"),
 		}),
 	);
 
@@ -138,7 +138,7 @@
 				{standalonePath}
 				fallbackUrl={FALLBACK_URL}
 				openInNewTabLabel={$t("galaxy.openInNewTab", {
-					default: "Відкрити на окремій сторінці",
+					default: $t("questionnaire.openStandalone"),
 				})}
 				closeLabel={$t("common.close")}
 				{onclose}

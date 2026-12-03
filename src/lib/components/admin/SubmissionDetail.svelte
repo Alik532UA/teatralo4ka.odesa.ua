@@ -1,8 +1,8 @@
 <script lang="ts">
+	import { t } from 'svelte-i18n';
 	import { CheckCircle2, Copy, ExternalLink, Trash2, XCircle } from '@lucide/svelte';
 	import SubmissionContactChips from '#lib/components/admin/SubmissionContactChips.svelte';
 	import {
-		SUBMISSION_DEPARTMENT_LABELS,
 		formatSubmissionAsProfileJson,
 		formatSubmissionAsText,
 		formatSubmissionDate
@@ -26,11 +26,11 @@
 		onNoteChange, onSetStatus, onRemove, onCopy
 	}: Props = $props();
 
-	const STATUS_LABELS: Record<SubmissionStatus, string> = {
-		new: 'Нова',
-		approved: 'Оброблено',
-		rejected: 'Відхилено'
-	};
+	const STATUS_LABELS: Record<SubmissionStatus, string> = $derived({
+		new: $t('admin.submissions.statusNew'),
+		approved: $t('admin.submissions.statusApproved'),
+		rejected: $t('admin.submissions.statusRejected')
+	});
 	const createdLabel = $derived(formatSubmissionDate(selected.createdAt));
 </script>
 
@@ -49,12 +49,12 @@
 			<h2>{selected.name}</h2>
 			<p class="subs-detail__sub">
 				<span class="badge badge--{selected.status}">{STATUS_LABELS[selected.status]}</span>
-				· {selected.variant === 'student' ? 'Учень (Планета Творчості)' : 'Випускник (Галактика)'}
+				· {selected.variant === 'student' ? $t('admin.submissions.detailVariantStudent') : $t('admin.submissions.detailVariantGraduate')}
 				{#if selected.mode === 'text'}
-					· Текстова анкета
+					· {$t('admin.submissions.detailTextForm')}
 				{/if}
 				{#if selected.existingGraduateId}
-					· Доповнення до <code>{selected.existingGraduateId}</code>
+					· {$t('admin.submissions.detailUpdateFor')} <code>{selected.existingGraduateId}</code>
 				{/if}
 				{#if createdLabel}
 					· {createdLabel}
@@ -62,11 +62,11 @@
 			</p>
 		</div>
 		<div class="subs-detail__actions">
-			<button type="button" class="btn btn-outline btn-sm" onclick={() => onCopy(formatSubmissionAsProfileJson(selected), 'JSON профілю скопійовано!')}>
-				<Copy size={15} aria-hidden="true" /><span>Копіювати JSON</span>
+			<button type="button" class="btn btn-outline btn-sm" onclick={() => onCopy(formatSubmissionAsProfileJson(selected), $t('admin.submissions.copyJsonSuccess'))}>
+				<Copy size={15} aria-hidden="true" /><span>{$t('admin.submissions.copyJson')}</span>
 			</button>
-			<button type="button" class="btn btn-outline btn-sm" onclick={() => onCopy(formatSubmissionAsText(selected), 'Текст анкети скопійовано!')}>
-				<Copy size={15} aria-hidden="true" /><span>Копіювати текст</span>
+			<button type="button" class="btn btn-outline btn-sm" onclick={() => onCopy(formatSubmissionAsText(selected), $t('admin.submissions.copyTextSuccess'))}>
+				<Copy size={15} aria-hidden="true" /><span>{$t('admin.submissions.copyText')}</span>
 			</button>
 		</div>
 	</header>
@@ -76,15 +76,15 @@
 	{/if}
 
 	<dl class="subs-fields">
-		<dt>Відділення</dt>
-		<dd>{selected.departments.map((d) => SUBMISSION_DEPARTMENT_LABELS[d] ?? d).join(', ')}</dd>
+		<dt>{$t('admin.submissions.fieldDepartments')}</dt>
+		<dd>{selected.departments.map((d) => $t(`admin.submissions.dept.${d}`)).join(', ')}</dd>
 
 		{#if selected.graduationYear}
-			<dt>Рік випуску</dt>
+			<dt>{$t('admin.submissions.fieldGradYear')}</dt>
 			<dd>{selected.graduationYear}</dd>
 		{/if}
 		{#if selected.enrollmentYear}
-			<dt>Рік вступу</dt>
+			<dt>{$t('admin.submissions.fieldEnrollYear')}</dt>
 			<dd>{selected.enrollmentYear}</dd>
 		{/if}
 		{#if selected.nickname}
@@ -98,7 +98,7 @@
 			{/if}
 		{/each}
 		{#if selected.contact}
-			<dt>Телефон / Telegram</dt>
+			<dt>{$t('admin.submissions.fieldContact')}</dt>
 			<dd>
 				<SubmissionContactChips
 					contact={selected.contact}
@@ -109,7 +109,7 @@
 			</dd>
 		{/if}
 		{#if selected.extraSocials?.length}
-			<dt>Інші соцмережі</dt>
+			<dt>{$t('admin.submissions.fieldExtraSocials')}</dt>
 			<dd>
 				<ul>
 					{#each selected.extraSocials as s, i (`${s.network}:${s.url}:${i}`)}
@@ -119,13 +119,13 @@
 			</dd>
 		{/if}
 		{#if selected.existingAvatarActions?.length}
-			<dt>Існуючі аватарки</dt>
+			<dt>{$t('admin.submissions.fieldExistingAvatars')}</dt>
 			<dd>
 				<ul>
 					{#each selected.existingAvatarActions as av, i (`${av.url}:${i}`)}
 						<li>
 							<strong>{av.label ?? av.url}:</strong>
-							{av.action === 'keep' ? 'залишаємо' : av.action === 'replace' ? 'змінюємо' : 'прибираємо'}
+							{av.action === 'keep' ? $t('admin.submissions.actionKeep') : av.action === 'replace' ? $t('admin.submissions.actionReplace') : $t('admin.submissions.actionRemove')}
 							{#if av.replacementUrl}
 								→ {@render externalLinkOrText(av.replacementUrl, 12)}
 							{/if}
@@ -135,17 +135,17 @@
 			</dd>
 		{/if}
 		{#if selected.photoUrl || selected.avatarViaMessenger}
-			<dt>Аватарка</dt>
+			<dt>{$t('admin.submissions.fieldAvatar')}</dt>
 			<dd>
 				{#if selected.photoUrl}
 					{@render externalLinkOrText(selected.photoUrl, 13)}
 				{/if}
 				{#if selected.avatarViaMessenger}
-					<span>{selected.photoUrl ? ' · ' : ''}Надішле особисто в месенджер</span>
+					<span>{selected.photoUrl ? ' · ' : ''}{$t('admin.submissions.willSendMessenger')}</span>
 				{/if}
 			</dd>
 		{/if}
-		{#each [['Додаткові аватарки', selected.extraAvatars], ['Галерея', selected.galleryPhotos]] as const as [label, items] (label)}
+		{#each [[$t('admin.submissions.fieldExtraAvatars'), selected.extraAvatars], [$t('admin.submissions.fieldGallery'), selected.galleryPhotos]] as const as [label, items] (label)}
 			{#if items?.length}
 				<dt>{label} ({items.length})</dt>
 				<dd>
@@ -160,15 +160,15 @@
 			{/if}
 		{/each}
 		{#if selected.extraPhotoUrl}
-			<dt>Додаткове фото</dt>
+			<dt>{$t('admin.submissions.fieldLegacyPhoto')}</dt>
 			<dd>{selected.extraPhotoUrl}</dd>
 		{/if}
 		{#if selected.groups?.length}
-			<dt>Групи</dt>
+			<dt>{$t('admin.submissions.fieldGroups')}</dt>
 			<dd>{selected.groups.join(', ')}</dd>
 		{/if}
 		{#if selected.masters?.length}
-			<dt>Майстер курсу</dt>
+			<dt>{$t('admin.submissions.fieldMasters')}</dt>
 			<dd>
 				{#each selected.masters as m, i (`${m.id ?? m.name}:${i}`)}
 					{i > 0 ? ', ' : ''}{m.name}{#if m.id}<code class="subs-id">{m.id}</code>{/if}
@@ -176,7 +176,7 @@
 			</dd>
 		{/if}
 		{#if selected.teachers?.length}
-			<dt>Викладачі</dt>
+			<dt>{$t('admin.submissions.fieldTeachers')}</dt>
 			<dd>
 				<ul>
 					{#each selected.teachers as t, i (`${t.name}:${t.subject ?? ''}:${i}`)}
@@ -186,7 +186,7 @@
 			</dd>
 		{/if}
 		{#if selected.plays?.length || selected.playsRaw}
-			<dt>Вистави та ролі</dt>
+			<dt>{$t('admin.submissions.fieldPlays')}</dt>
 			<dd>
 				{#if selected.plays?.length}
 					<ul>
@@ -200,7 +200,7 @@
 				{/if}
 			</dd>
 		{/if}
-		{#each [['Про себе', selected.bio], ['Додатково', selected.extra], ['Примітка для модератора', selected.applicantNote], ['Текстова анкета', selected.rawText]] as const as [lbl, txt] (lbl)}
+		{#each [[$t('admin.submissions.fieldBio'), selected.bio], [$t('admin.submissions.fieldExtra'), selected.extra], [$t('admin.submissions.fieldApplicantNote'), selected.applicantNote], [$t('admin.submissions.fieldRawText'), selected.rawText]] as const as [lbl, txt] (lbl)}
 			{#if txt}
 				<dt>{lbl}</dt>
 				<dd><pre class="subs-pre">{txt}</pre></dd>
@@ -210,18 +210,18 @@
 
 	<div class="subs-moderation">
 		<label class="subs-note-label">
-			Нотатка модератора
-			<textarea value={noteDraft} maxlength="1000" oninput={(e) => onNoteChange(e.currentTarget.value)} rows="2" placeholder="Коментар щодо обробки..."></textarea>
+			{$t('admin.submissions.modNoteLabel')}
+			<textarea value={noteDraft} maxlength="1000" oninput={(e) => onNoteChange(e.currentTarget.value)} rows="2" placeholder={$t('admin.submissions.modNotePlaceholder')}></textarea>
 		</label>
 		<div class="subs-moderation__btns">
 			<button type="button" class="btn btn-primary btn-sm" disabled={busyId === selected.id} onclick={() => onSetStatus(selected, 'approved')}>
-				<CheckCircle2 size={16} aria-hidden="true" /><span>Позначити обробленою</span>
+				<CheckCircle2 size={16} aria-hidden="true" /><span>{$t('admin.submissions.btnApprove')}</span>
 			</button>
 			<button type="button" class="btn btn-outline btn-sm" disabled={busyId === selected.id} onclick={() => onSetStatus(selected, 'rejected')}>
-				<XCircle size={16} aria-hidden="true" /><span>Відхилити</span>
+				<XCircle size={16} aria-hidden="true" /><span>{$t('admin.submissions.btnReject')}</span>
 			</button>
 			<button type="button" class="btn btn-outline btn-sm btn-danger" disabled={busyId === selected.id} onclick={() => onRemove(selected)}>
-				<Trash2 size={16} aria-hidden="true" /><span>Видалити</span>
+				<Trash2 size={16} aria-hidden="true" /><span>{$t('admin.submissions.btnDelete')}</span>
 			</button>
 		</div>
 	</div>

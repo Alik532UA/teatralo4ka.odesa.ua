@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from 'svelte-i18n';
 	import { Copy, Loader2, Sparkles } from '@lucide/svelte';
 	import ContactMenuBody from '../ContactMenuBody.svelte';
 
@@ -16,14 +17,14 @@
 		onSubmitText
 	}: Props = $props();
 
-	const MESSENGER_HINT = 'Привіт!) Щоб надіслати анкету\n— напиши мені';
+	const MESSENGER_HINT = $derived($t('questionnaire.messengerHint'));
 </script>
 
 <section class="gq__card gq__two-col gq__messenger-panel" data-testid="gq-messenger-panel">
 	<div class="gq__messenger-head">
-		<h3>Заповнення у месенджері або текстом</h3>
+		<h3>{$t('questionnaire.messengerHeading')}</h3>
 		<p class="gq__muted">
-			Шаблон анкети вже скопійовано в буфер обміну. Ви можете вставити його у повідомлення адміністратору через зручний месенджер або відредагувати праворуч й надіслати прямо на сайт — модератор сам усе опрацює.
+			{$t('questionnaire.messengerDesc')}
 		</p>
 		<div class="gq__messenger-contact">
 			<ContactMenuBody
@@ -34,14 +35,14 @@
 			/>
 			<button type="button" class="gq__btn gq__btn--outline" onclick={onCopyAgain} data-testid="gq-copy-text">
 				<Copy size={16} aria-hidden="true" />
-				<span>Скопіювати шаблон ще раз</span>
+				<span>{$t('questionnaire.messengerCopyAgain')}</span>
 			</button>
 		</div>
 	</div>
 
 	<div class="gq__messenger-editor">
 		<div class="gq__field">
-			<label for="gq-raw-text">Або дозаповніть тут у текстовому вигляді та надішліть на сайт:</label>
+			<label for="gq-raw-text">{$t('questionnaire.messengerRawLabel')}</label>
 			<textarea
 				id="gq-raw-text"
 				maxlength="12000"
@@ -62,10 +63,10 @@
 			>
 				{#if submitting}
 					<Loader2 size={16} class="spinner" aria-hidden="true" />
-					<span>Надсилаємо…</span>
+					<span>{$t('questionnaire.navSubmitting')}</span>
 				{:else}
 					<Sparkles size={16} aria-hidden="true" />
-					<span>Надіслати текстом на сайт</span>
+					<span>{$t('questionnaire.messengerSendText')}</span>
 				{/if}
 			</button>
 		</div>

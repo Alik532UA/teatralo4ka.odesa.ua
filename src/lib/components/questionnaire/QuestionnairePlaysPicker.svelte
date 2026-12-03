@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from 'svelte-i18n';
 	import { Plus, Theater, Trash2 } from '@lucide/svelte';
 	import type {
 		SubmissionMasterEntry,
@@ -37,7 +38,7 @@
 
 	const pendingWarning = $derived.by(() => {
 		if (playQuery.trim() || playRoleDraft.trim()) {
-			return 'У полі вистави залишився недоданий текст — натисніть «Додати» (або Enter) чи очистіть поля вводу.';
+			return $t('questionnaire.playsPending');
 		}
 		return null;
 	});
@@ -66,8 +67,8 @@
 	);
 	const rawPlaceholder = $derived(
 		playSuggestions[0]
-			? `${playSuggestions[0].year} — ${playSuggestions[0].title}, роль`
-			: '2014 — «Що їм Гекуба?», Гамлет'
+			? $t('questionnaire.playsRoleExample', { values: { year: playSuggestions[0].year, title: playSuggestions[0].title } })
+			: $t('questionnaire.playsDefaultExample')
 	);
 
 	function addPlay(title: string, year: number | null, playId?: string) {
@@ -101,7 +102,7 @@
 <section class="gq__card gq__two-col gq__two-col--even gq__two-col--fill" data-testid="gq-step-5-section">
 	<div class="gq__subblock">
 		<div class="gq__subblock-head">
-			<label for="gq-play-input"><Theater size={15} aria-hidden="true" /><span><span class="gq__phrase">Додати виставу</span> <span class="gq__phrase">з бази або вручну</span></span></label>
+			<label for="gq-play-input"><Theater size={15} aria-hidden="true" /><span><span class="gq__phrase">{$t('questionnaire.playsLabel1')}</span> <span class="gq__phrase">{$t('questionnaire.playsLabel2')}</span></span></label>
 		</div>
 
 		<div class="gq__play-builder">
@@ -109,18 +110,18 @@
 				id="gq-play-input"
 				type="search"
 				bind:value={playQuery}
-				placeholder="Пошук або назва вистави"
+				placeholder={$t('questionnaire.playsTitlePlaceholder')}
 				class="gq__input gq__play-title-input"
 				onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), addPlay(playQuery, playYearDraft))}
 			/>
-			<input type="number" min="1992" max={currentYear} bind:value={playYearDraft} placeholder={yearPlaceholder} aria-label="Рік вистави" class="gq__input gq__input--yr" data-testid="gq-play-year-input" />
-			<input type="text" bind:value={playRoleDraft} placeholder="Роль (опц.)" class="gq__input gq__play-role-input" />
+			<input type="number" min="1992" max={currentYear} bind:value={playYearDraft} placeholder={yearPlaceholder} aria-label={$t('questionnaire.playsYearAria')} class="gq__input gq__input--yr" data-testid="gq-play-year-input" />
+			<input type="text" bind:value={playRoleDraft} placeholder={$t('questionnaire.playsRolePlaceholder')} class="gq__input gq__play-role-input" />
 			<button type="button" class="gq__btn gq__btn--outline" disabled={!playQuery.trim()} onclick={() => addPlay(playQuery, playYearDraft)} data-testid="gq-play-add-btn">
 				<Plus size={16} aria-hidden="true" />
-				<span>Додати</span>
+				<span>{$t('questionnaire.addBtn')}</span>
 			</button>
 		</div>
-		{#if playQuery.trim()}<small class="gq__hint">Натисніть «Додати» або Enter, щоб додати виставу до анкети</small>{/if}
+		{#if playQuery.trim()}<small class="gq__hint">{$t('questionnaire.playsHint')}</small>{/if}
 
 		{#if playSuggestions.length > 0}
 			<div
@@ -137,7 +138,7 @@
 		{/if}
 
 		<div class="gq__field">
-			<label for="gq-plays-raw"><span class="gq__phrase">Список вистав текстом</span> <span class="gq__phrase">(якщо простіше)</span></label>
+			<label for="gq-plays-raw"><span class="gq__phrase">{$t('questionnaire.playsRawLabel1')}</span> <span class="gq__phrase">{$t('questionnaire.playsRawLabel2')}</span></label>
 			<textarea
 				id="gq-plays-raw"
 				bind:value={playsRaw}
@@ -150,7 +151,7 @@
 
 	<div class="gq__subblock">
 		<div class="gq__subblock-head">
-			<span class="gq__label"><Theater size={15} aria-hidden="true" /><span>Обрані вистави та ролі</span></span>
+			<span class="gq__label"><Theater size={15} aria-hidden="true" /><span>{$t('questionnaire.playsSelectedLabel')}</span></span>
 			{#if plays.length > 0}<span class="gq__badge-count">{plays.length}</span>{/if}
 		</div>
 
@@ -159,22 +160,22 @@
 				{#each plays as pl, i (pl.title + (pl.year ?? '') + i)}
 					<li class="gq__editable-item">
 						<span class="gq__item-title">{pl.year ? `${pl.year} — ` : ''}{pl.title}</span>
-						<button type="button" class="gq__del" aria-label="Видалити виставу" onclick={() => onPlaysChange(plays.filter((_, idx) => idx !== i))} data-testid="gq-play-remove-{i}-btn">
+						<button type="button" class="gq__del" aria-label={$t('questionnaire.playsRemoveAria')} onclick={() => onPlaysChange(plays.filter((_, idx) => idx !== i))} data-testid="gq-play-remove-{i}-btn">
 							<Trash2 size={14} aria-hidden="true" />
 						</button>
 						<input
 							type="text"
 							value={pl.role ?? ''}
 							oninput={(e) => updatePlayRole(i, e.currentTarget.value)}
-							placeholder="Ваша роль"
-							aria-label="Роль у виставі {pl.title}"
+							placeholder={$t('questionnaire.playsYourRolePlaceholder')}
+							aria-label={$t('questionnaire.playsRoleAria', { values: { title: pl.title } })}
 							class="gq__input gq__inline-input"
 						/>
 					</li>
 				{/each}
 			</ul>
 		{:else}
-			<p class="gq__muted">Натисніть на виставу з бази ліворуч або додайте свою — вона зʼявиться тут, де одразу можна вписати роль.</p>
+			<p class="gq__muted">{$t('questionnaire.playsEmptyHint')}</p>
 		{/if}
 	</div>
 </section>

@@ -1,7 +1,16 @@
 <script lang="ts">
+	import { t } from 'svelte-i18n';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { ArrowUpDown, Copy, ExternalLink } from '@lucide/svelte';
+	const PERIOD_KEYS: Record<PeriodPreset, string> = {
+		'30d': 'admin.submissions.histPeriod30d',
+		thisMonth: 'admin.submissions.histPeriodThisMonth',
+		prevMonth: 'admin.submissions.histPeriodPrevMonth',
+		'7d': 'admin.submissions.histPeriod7d',
+		all: 'admin.submissions.histPeriodAll',
+		custom: 'admin.submissions.histPeriodCustom'
+	};
 	import type { GraduateSubmission } from '#lib/schemas/submissions';
 	import {
 		HISTORY_PERIOD_PRESETS,
@@ -44,7 +53,7 @@
 		try {
 			staticItems = await fetchStaticSubmissionsHistory();
 		} catch (e) {
-			loadError = e instanceof Error ? e.message : 'Не вдалося завантажити історію анкет.';
+			loadError = e instanceof Error ? e.message : $t('admin.submissions.histErrLoad');
 		} finally {
 			loading = false;
 		}
@@ -75,7 +84,7 @@
 	{/if}
 
 	<div class="hist-controls">
-		<div class="hist-pills" role="group" aria-label="Період звіту">
+		<div class="hist-pills" role="group" aria-label={$t('admin.submissions.histPeriodAria')}>
 			{#each HISTORY_PERIOD_PRESETS as p (p.id)}
 				<button
 					type="button"
@@ -84,21 +93,21 @@
 					onclick={() => (preset = p.id)}
 					data-testid="hist-preset-{p.id}-btn"
 				>
-					{p.label}
+					{$t(PERIOD_KEYS[p.id])}
 				</button>
 			{/each}
 		</div>
 
 		{#if preset === 'custom'}
 			<div class="hist-dates">
-				<label>Від <input type="date" bind:value={customFrom} data-testid="hist-from-input" /></label>
-				<label>До <input type="date" bind:value={customTo} data-testid="hist-to-input" /></label>
+				<label>{$t('admin.submissions.histFrom')} <input type="date" bind:value={customFrom} data-testid="hist-from-input" /></label>
+				<label>{$t('admin.submissions.histTo')} <input type="date" bind:value={customTo} data-testid="hist-to-input" /></label>
 			</div>
 		{/if}
 
 		<div class="hist-bar">
-			<div class="hist-pills" role="group" aria-label="Тип анкети">
-				{#each [['all', 'Усі'], ['graduate', 'Випускники'], ['student', 'Учні (Планета)']] as const as [key, label] (key)}
+			<div class="hist-pills" role="group" aria-label={$t('admin.submissions.histVariantAria')}>
+				{#each [['all', $t('admin.submissions.histVarAll')], ['graduate', $t('admin.submissions.histVarGraduate')], ['student', $t('admin.submissions.histVarStudent')]] as const as [key, label] (key)}
 					<button
 						type="button"
 						class="hist-pill"
@@ -113,11 +122,11 @@
 			<div class="hist-toggles">
 				<label class="hist-check">
 					<input type="checkbox" bind:checked={uniquePeople} />
-					<span>Без дублів (1 на людину)</span>
+					<span>{$t('admin.submissions.histUniquePeople')}</span>
 				</label>
 				<label class="hist-check">
 					<input type="checkbox" bind:checked={includeRejected} />
-					<span>Показувати відхилені</span>
+					<span>{$t('admin.submissions.histShowRejected')}</span>
 				</label>
 				<button
 					type="button"
@@ -126,7 +135,7 @@
 					data-testid="hist-sort-btn"
 				>
 					<ArrowUpDown size={14} aria-hidden="true" />
-					<span>{order === 'desc' ? 'Спочатку нові' : 'Спочатку старі'}</span>
+					<span>{order === 'desc' ? $t('admin.submissions.histOrderDesc') : $t('admin.submissions.histOrderAsc')}</span>
 				</button>
 				{#if hasMoreLive}
 					<button
@@ -135,7 +144,7 @@
 						disabled={loadingMoreLive}
 						onclick={onLoadMoreLive}
 					>
-						{loadingMoreLive ? 'Довантаження…' : 'Довантажити з Firestore'}
+						{loadingMoreLive ? $t('admin.submissions.histLoadingMore') : $t('admin.submissions.histLoadMoreFirestore')}
 					</button>
 				{/if}
 			</div>
@@ -145,54 +154,54 @@
 	<div class="hist-summary">
 		<div class="hist-summary__head">
 			<div>
-				<h2>Хронологія заповнення анкет</h2>
-				<p class="hist-summary__period">{range.label}</p>
+				<h2>{$t('admin.submissions.histHeading')}</h2>
+				<p class="hist-summary__period">{preset === 'custom' ? range.label : $t(PERIOD_KEYS[preset])}</p>
 			</div>
 			<button
 				type="button"
 				class="btn btn-primary btn-sm"
 				disabled={rows.length === 0}
-				onclick={() => onCopy(formatHistoryReportText(rows, range.label), 'Звіт скопійовано')}
+				onclick={() => onCopy(formatHistoryReportText(rows, range.label), $t('admin.submissions.histCopySuccess'))}
 				data-testid="hist-copy-report-btn"
 			>
 				<Copy size={15} aria-hidden="true" />
-				<span>Скопіювати звіт текстом</span>
+				<span>{$t('admin.submissions.histCopyReport')}</span>
 			</button>
 		</div>
 
 		<div class="hist-stats">
 			<div class="hist-stat">
 				<strong>{rows.length}</strong>
-				<span>Заповнень</span>
+				<span>{$t('admin.submissions.histStatTotal')}</span>
 			</div>
 			<div class="hist-stat">
 				<strong>{uniqueCount}</strong>
-				<span>Унікальних людей</span>
+				<span>{$t('admin.submissions.histStatUnique')}</span>
 			</div>
 			<div class="hist-stat">
 				<strong>{gradsCount}</strong>
-				<span>Випускників</span>
+				<span>{$t('admin.submissions.histStatGraduates')}</span>
 			</div>
 			<div class="hist-stat">
 				<strong>{studentsCount}</strong>
-				<span>Учнів (Планета)</span>
+				<span>{$t('admin.submissions.histStatStudents')}</span>
 			</div>
 		</div>
 
 		{#if loading}
-			<p class="hist-note">Завантаження архіву…</p>
+			<p class="hist-note">{$t('admin.submissions.histLoadingArchive')}</p>
 		{:else if rows.length === 0}
-			<p class="hist-note">За обраний період анкет немає.</p>
+			<p class="hist-note">{$t('admin.submissions.histEmpty')}</p>
 		{:else}
 			<div class="hist-table-wrap">
 				<table class="hist-table" data-testid="hist-results-list">
 					<thead>
 						<tr>
 							<th>#</th>
-							<th>Дата і час</th>
-							<th>Ім’я Прізвище</th>
-							<th>Роль / випуск</th>
-							<th>Джерело</th>
+							<th>{$t('admin.submissions.histColDate')}</th>
+							<th>{$t('admin.submissions.histColName')}</th>
+							<th>{$t('admin.submissions.histColRole')}</th>
+							<th>{$t('admin.submissions.histColSource')}</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -215,10 +224,10 @@
 										{row.name}
 									{/if}
 								</td>
-								<td>{row.variant === 'student' ? 'Планета Творчості' : `Випуск ${row.graduationYear ?? '—'}`}</td>
+								<td>{row.variant === 'student' ? $t('admin.submissions.planetLabel') : $t('admin.submissions.gradYearTag', { values: { year: row.graduationYear ?? '—' } })}</td>
 								<td>
 									<span class="hist-src" class:is-site={row.source === 'site'}>
-										{row.source === 'site' ? 'Сайт' : 'Google Forms'}
+										{row.source === 'site' ? $t('admin.submissions.histSourceSite') : 'Google Forms'}
 									</span>
 								</td>
 							</tr>

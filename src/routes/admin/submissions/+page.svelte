@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from 'svelte-i18n';
 	import { authService } from '#lib/controllers/auth.svelte';
 	import { toast } from '#lib/controllers/toast.svelte';
 	import { goto } from '$app/navigation';
@@ -53,7 +54,7 @@
 			syncedNoteId = current?.id ?? null;
 			noteDraft = current?.moderatorNote ?? '';
 		} catch (e) {
-			errorMsg = e instanceof Error ? e.message : 'Не вдалося завантажити заявки.';
+			errorMsg = e instanceof Error ? e.message : $t('admin.submissions.errLoad');
 		} finally {
 			loading = false;
 		}
@@ -70,7 +71,7 @@
 			nextCursor = page.nextCursor;
 			hasMore = page.hasMore;
 		} catch (e) {
-			errorMsg = e instanceof Error ? e.message : 'Не вдалося довантажити заявки.';
+			errorMsg = e instanceof Error ? e.message : $t('admin.submissions.errLoadMore');
 		} finally {
 			loadingMore = false;
 		}
@@ -122,7 +123,7 @@
 				x.id === item.id ? { ...x, status, moderatorNote: trimmedNote } : x
 			);
 		} catch (e) {
-			errorMsg = e instanceof Error ? e.message : 'Помилка оновлення статусу.';
+			errorMsg = e instanceof Error ? e.message : $t('admin.submissions.errStatus');
 		} finally {
 			busyId = null;
 		}
@@ -130,7 +131,7 @@
 
 	async function remove(item: GraduateSubmission) {
 		if (!item.id) return;
-		if (!(await toast.confirm(`Видалити заявку «${item.name}»?`))) return;
+		if (!(await toast.confirm($t('admin.submissions.confirmDelete', { values: { name: item.name } })))) return;
 		busyId = item.id;
 		try {
 			await deleteSubmission(item.id);
@@ -141,7 +142,7 @@
 				noteDraft = nextList[0]?.moderatorNote ?? '';
 			}
 		} catch (e) {
-			errorMsg = e instanceof Error ? e.message : 'Помилка видалення.';
+			errorMsg = e instanceof Error ? e.message : $t('admin.submissions.errDelete');
 		} finally {
 			busyId = null;
 		}
@@ -156,15 +157,15 @@
 				if (copiedMsg === label) copiedMsg = '';
 			}, 2500);
 		} catch {
-			errorMsg = 'Не вдалося скопіювати в буфер обміну.';
+			errorMsg = $t('admin.submissions.errCopy');
 		}
 	}
 
-	const STATUS_LABELS: Record<SubmissionStatus, string> = {
-		new: 'Нова',
-		approved: 'Оброблено',
-		rejected: 'Відхилено'
-	};
+	const STATUS_LABELS: Record<SubmissionStatus, string> = $derived({
+		new: $t('admin.submissions.statusNew'),
+		approved: $t('admin.submissions.statusApproved'),
+		rejected: $t('admin.submissions.statusRejected')
+	});
 </script>
 
 <section class="subs-page container" data-testid="admin-submissions-section">
@@ -172,27 +173,27 @@
 		<div class="subs-header__left">
 			<a href={resolve('/admin')} class="btn btn-outline btn-sm">
 				<ArrowLeft size={16} aria-hidden="true" />
-				<span>Назад в адмінку</span>
+				<span>{$t('admin.submissions.backToAdmin')}</span>
 			</a>
-			<h1>Анкети випускників та учнів</h1>
+			<h1>{$t('admin.submissions.title')}</h1>
 		</div>
 		<button type="button" class="btn btn-outline" onclick={load} disabled={loading}>
 			<RefreshCw size={16} aria-hidden="true" />
-			<span>Оновити</span>
+			<span>{$t('admin.submissions.refresh')}</span>
 		</button>
 	</div>
 
 	{#if authService.loading}
-		<p>Перевірка доступу…</p>
+		<p>{$t('admin.submissions.checkingAccess')}</p>
 	{:else if !canManage}
-		<p class="subs-error">У вас немає прав для перегляду заявок.</p>
+		<p class="subs-error">{$t('admin.submissions.noPermission')}</p>
 	{:else}
-		<div class="subs-tabs" role="tablist" aria-label="Режим перегляду">
+		<div class="subs-tabs" role="tablist" aria-label={$t('admin.submissions.viewModeAria')}>
 			<button type="button" role="tab" aria-selected={viewTab === 'queue'} class="filter-pill" class:is-active={viewTab === 'queue'} onclick={() => (viewTab = 'queue')} data-testid="admin-subs-queue-tab-btn">
-				Черга заявок
+				{$t('admin.submissions.tabQueue')}
 			</button>
 			<button type="button" role="tab" aria-selected={viewTab === 'history'} class="filter-pill" class:is-active={viewTab === 'history'} onclick={() => (viewTab = 'history')} data-testid="admin-subs-history-tab-btn">
-				Хронологія та звіт
+				{$t('admin.submissions.tabHistory')}
 			</button>
 		</div>
 
@@ -205,14 +206,14 @@
 				onCopy={copyText}
 			/>
 		{:else}
-			<div class="subs-filters" role="tablist" aria-label="Фільтр заявок">
+			<div class="subs-filters" role="tablist" aria-label={$t('admin.submissions.filterAria')}>
 			{#each [
-				['all', 'Усі'],
-				['new', 'Нові'],
-				['graduate', 'Випускники'],
-				['student', 'Учні (Планета)'],
-				['approved', 'Оброблені'],
-				['rejected', 'Відхилені']
+				['all', $t('admin.submissions.filterAll')],
+				['new', $t('admin.submissions.filterNew')],
+				['graduate', $t('admin.submissions.filterGraduate')],
+				['student', $t('admin.submissions.filterStudent')],
+				['approved', $t('admin.submissions.filterApproved')],
+				['rejected', $t('admin.submissions.filterRejected')]
 			] as const as [key, label] (key)}
 				{@const count = items.filter((item) => matchesFilter(item, key)).length}
 				<button
@@ -236,13 +237,13 @@
 		{#if loading}
 			<div class="subs-loading">
 				<Loader2 size={24} class="spinner" aria-hidden="true" />
-				<span>Завантаження заявок…</span>
+				<span>{$t('admin.submissions.loading')}</span>
 			</div>
 		{:else if filtered.length === 0}
-			<p class="subs-empty">Заявок за цим фільтром поки немає.</p>
+			<p class="subs-empty">{$t('admin.submissions.empty')}</p>
 		{:else}
 			<div class="subs-layout">
-				<aside class="subs-list" aria-label="Список анкет">
+				<aside class="subs-list" aria-label={$t('admin.submissions.listAria')}>
 					{#each filtered as item (item.id)}
 						<button
 							type="button"
@@ -255,7 +256,7 @@
 								<span class="badge badge--{item.status}">{STATUS_LABELS[item.status]}</span>
 							</div>
 							<div class="subs-item__meta">
-								<span>{item.variant === 'student' ? 'Планета Творчості' : `Випуск ${item.graduationYear ?? '—'}`}</span>
+								<span>{item.variant === 'student' ? $t('admin.submissions.planetLabel') : $t('admin.submissions.gradYearTag', { values: { year: item.graduationYear ?? '—' } })}</span>
 								{#if item.nickname}
 									<span>/{item.nickname}</span>
 								{/if}
@@ -272,7 +273,7 @@
 							disabled={loadingMore}
 							onclick={loadMore}
 						>
-							{loadingMore ? 'Завантаження…' : 'Завантажити ще'}
+							{loadingMore ? $t('admin.submissions.loadingShort') : $t('admin.submissions.loadMore')}
 						</button>
 					{/if}
 				</aside>

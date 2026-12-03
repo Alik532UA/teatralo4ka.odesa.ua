@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from 'svelte-i18n';
 	import { browser } from '$app/env';
 	import { onDestroy } from 'svelte';
 	import { cubicOut } from 'svelte/easing';
@@ -91,19 +92,19 @@
 	const STEP_LABELS: ReadonlyArray<readonly [StepNum, string]> = $derived(
 		variant === 'student'
 			? [
-					[2, '1. Контакти'],
-					[3, '2. Фото'],
-					[4, '3. Група'],
-					[5, '4. Вистави'],
-					[6, '5. Про себе']
+					[2, $t('questionnaire.stepsStudent.step2')],
+					[3, $t('questionnaire.stepsStudent.step3')],
+					[4, $t('questionnaire.stepsStudent.step4')],
+					[5, $t('questionnaire.stepsStudent.step5')],
+					[6, $t('questionnaire.stepsStudent.step6')]
 				]
 			: [
-					[1, '1. Випуск'],
-					[2, '2. Контакти'],
-					[3, '3. Фото'],
-					[4, '4. Група'],
-					[5, '5. Вистави'],
-					[6, '6. Про себе']
+					[1, $t('questionnaire.stepsGraduate.step1')],
+					[2, $t('questionnaire.stepsGraduate.step2')],
+					[3, $t('questionnaire.stepsGraduate.step3')],
+					[4, $t('questionnaire.stepsGraduate.step4')],
+					[5, $t('questionnaire.stepsGraduate.step5')],
+					[6, $t('questionnaire.stepsGraduate.step6')]
 				]
 	);
 

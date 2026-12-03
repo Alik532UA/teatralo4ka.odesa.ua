@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from 'svelte-i18n';
 	import { Plus, Trash2 } from '@lucide/svelte';
 	import type { SubmissionSocialEntry } from '#lib/schemas/submissions';
 
@@ -36,16 +37,16 @@
 			data-testid="gq-add-social-toggle"
 		>
 			<Plus size={16} aria-hidden="true" />
-			<span>Додати іншу соцмережу</span>
+			<span>{$t('questionnaire.extraSocialsToggle')}</span>
 		</button>
 	{:else}
-		<span class="gq__label">Інші соцмережі (TikTok, LinkedIn, Threads тощо)</span>
+		<span class="gq__label">{$t('questionnaire.extraSocialsLabel')}</span>
 		<div class="gq__play-builder" onfocusout={handleBuilderFocusOut}>
 			<input
 				type="text"
 				maxlength="60"
 				bind:value={networkDraft}
-				placeholder="Назва (напр. TikTok)"
+				placeholder={$t('questionnaire.extraSocialsNetworkPlaceholder')}
 				class="gq__input"
 				data-testid="gq-extra-social-network-input"
 			/>
@@ -53,7 +54,7 @@
 				type="text"
 				maxlength="500"
 				bind:value={urlDraft}
-				placeholder="Посилання або @username"
+				placeholder={$t('questionnaire.extraSocialsUrlPlaceholder')}
 				class="gq__input"
 				onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), addSocial())}
 				data-testid="gq-extra-social-url-input"
@@ -66,11 +67,11 @@
 				data-testid="gq-extra-social-add-btn"
 			>
 				<Plus size={16} aria-hidden="true" />
-				<span>Додати</span>
+				<span>{$t('questionnaire.addBtn')}</span>
 			</button>
 		</div>
 		{#if Boolean(networkDraft.trim()) !== Boolean(urlDraft.trim())}
-			<small class="gq__hint">Заповніть обидва поля та натисніть «Додати»</small>
+			<small class="gq__hint">{$t('questionnaire.extraSocialsHint')}</small>
 		{/if}
 	{/if}
 
@@ -82,7 +83,7 @@
 					<button
 						type="button"
 						class="gq__del"
-						aria-label="Видалити соцмережу {item.network}"
+						aria-label={$t('questionnaire.extraSocialsDelAria', { values: { network: item.network } })}
 						onclick={() => (extraSocials = extraSocials.filter((_, idx) => idx !== i))}
 						data-testid="gq-extra-social-del-{i}-btn"
 					>

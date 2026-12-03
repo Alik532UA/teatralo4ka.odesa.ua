@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from 'svelte-i18n';
 	import { staticAsset } from '#lib/utils/asset';
 	import {
 		AtSign, Calendar, Globe, GraduationCap, Loader2, Mic,
@@ -95,29 +96,29 @@
 	const initials = (fullName: string) =>
 		fullName.split(/\s+/).slice(0, 2).map((w) => w[0] ?? '').join('').toUpperCase();
 
-	const DEPARTMENT_OPTIONS: Array<{
+	const DEPARTMENT_OPTIONS = $derived<Array<{
 		id: SubmissionDepartment;
 		label: string;
 		graduateOnly?: boolean;
-	}> = [
-		{ id: 'theatre', label: 'Театральне' },
-		{ id: 'art', label: 'Художнє' },
-		{ id: 'music', label: 'Музичне' },
-		{ id: 'vocal', label: 'Вокальне (до 2006 року)', graduateOnly: true }
-	];
+	}>>([
+		{ id: 'theatre', label: $t('questionnaire.deptTheatre') },
+		{ id: 'art', label: $t('questionnaire.deptArt') },
+		{ id: 'music', label: $t('questionnaire.deptMusic') },
+		{ id: 'vocal', label: $t('questionnaire.deptVocal'), graduateOnly: true }
+	]);
 
 	const currentYear = new Date().getFullYear();
 	const enrollPlaceholder = $derived(
 		variant === 'graduate' && settledGradYear
-			? `наприклад: ${Math.max(1981, settledGradYear - 6)}`
-			: `наприклад: ${variant === 'student' ? currentYear - 2 : currentYear - 6}`
+			? $t('questionnaire.examplePrefix', { values: { val: Math.max(1981, settledGradYear - 6) } })
+			: $t('questionnaire.examplePrefix', { values: { val: variant === 'student' ? currentYear - 2 : currentYear - 6 } })
 	);
 	const enrollMin = $derived(
 		variant === 'graduate' && settledGradYear
 			? settledGradYear - 15
 			: variant === 'student' ? currentYear - 15 : 1981
 	);
-	const nickPlaceholder = $derived(`наприклад: ${suggestNickname(name)}`);
+	const nickPlaceholder = $derived($t('questionnaire.examplePrefix', { values: { val: suggestNickname(name) } }));
 	const enrollError = $derived(
 		enrollFocused && enrollmentYear !== null && enrollmentYear < 1000
 			? null
@@ -149,32 +150,32 @@
 		<div class="gq__student-lookup" data-testid="gq-student-lookup-panel">
 			{#if existingGraduateId}
 				<div class="gq__student-lookup-bar">
-					<span class="gq__muted">Підтягнуто дані картки: <strong>{name || existingGraduateId}</strong></span>
+					<span class="gq__muted">{$t('questionnaire.contactsPrefilledPrefix')} <strong>{name || existingGraduateId}</strong></span>
 					{#if onClearPerson}
 						<button type="button" class="gq__link-btn" onclick={() => { onClearPerson(); studentLookupOpen = false; }} data-testid="gq-clear-person-btn">
-							Скинути вибір і заповнити як нового
+							{$t('questionnaire.contactsResetPicked')}
 						</button>
 					{/if}
 				</div>
 			{:else if !studentLookupOpen}
 				<button type="button" class="gq__link-btn gq__lookup-toggle" onclick={() => (studentLookupOpen = true)} data-testid="gq-student-lookup-btn">
 					<Search size={14} aria-hidden="true" />
-					<span><span class="gq__phrase">Вже є картка на «Планеті Творчості»?</span> <span class="gq__phrase">Знайти себе за іменем</span></span>
+					<span><span class="gq__phrase">{$t('questionnaire.contactsPlanetBanner1')}</span> <span class="gq__phrase">{$t('questionnaire.contactsPlanetBanner2')}</span></span>
 				</button>
 			{:else}
 				<div class="gq__field">
 					<div class="gq__split-head">
 						<label for="gq-student-search">
 							<Search size={14} aria-hidden="true" />
-							<span><span class="gq__phrase">Пошук існуючої картки учня</span> <span class="gq__phrase">(необовʼязково)</span></span>
+							<span><span class="gq__phrase">{$t('questionnaire.contactsStudentSearchTitle')}</span> <span class="gq__phrase">{$t('questionnaire.contactsOptional')}</span></span>
 						</label>
 						<button type="button" class="gq__link-btn" onclick={() => { studentLookupOpen = false; personQuery = ''; }} data-testid="gq-student-lookup-hide-btn">
-							Сховати
+							{$t('questionnaire.hideBtn')}
 						</button>
 					</div>
-					<input id="gq-student-search" type="search" bind:value={personQuery} placeholder="Введіть прізвище або імʼя" class="gq__input" data-testid="gq-student-search-input" />
+					<input id="gq-student-search" type="search" bind:value={personQuery} placeholder={$t('questionnaire.contactsStudentSearchPlaceholder')} class="gq__input" data-testid="gq-student-search-input" />
 					{#if loadingProfile}
-						<p class="gq__muted"><Loader2 size={14} class="spinner" aria-hidden="true" /> Підвантажуємо вашу анкету…</p>
+						<p class="gq__muted"><Loader2 size={14} class="spinner" aria-hidden="true" /> {$t('questionnaire.loadingProfile')}</p>
 					{/if}
 					{#if personQuery.trim()}
 						{#if matchedPeople.length > 0}
@@ -190,7 +191,7 @@
 								{/each}
 							</div>
 						{:else}
-							<p class="gq__muted">Збігів не знайдено — просто заповніть анкету нижче.</p>
+							<p class="gq__muted">{$t('questionnaire.contactsStudentNoMatch')}</p>
 						{/if}
 					{/if}
 				</div>
@@ -200,18 +201,18 @@
 
 	<div class="gq__grid-2">
 		<div class="gq__field">
-			<label for="gq-name"><User size={15} aria-hidden="true" /><span>Імʼя Прізвище</span></label>
-			<input id="gq-name" type="text" maxlength="160" bind:value={name} required placeholder="Якщо зміна прізвища — пиши два" class="gq__input" class:is-required-empty={nameMissing} data-testid="gq-name-input" />
+			<label for="gq-name"><User size={15} aria-hidden="true" /><span>{$t('questionnaire.nameLabel')}</span></label>
+			<input id="gq-name" type="text" maxlength="160" bind:value={name} required placeholder={$t('questionnaire.namePlaceholder')} class="gq__input" class:is-required-empty={nameMissing} data-testid="gq-name-input" />
 		</div>
 		<div class="gq__field">
-			<label for="gq-nick"><AtSign size={15} aria-hidden="true" /><span><span class="gq__phrase">Nickname</span> <span class="gq__phrase gq__label-hint">(малі латинські літери для /nickname)</span></span></label>
+			<label for="gq-nick"><AtSign size={15} aria-hidden="true" /><span><span class="gq__phrase">{$t('questionnaire.nickLabel')}</span> <span class="gq__phrase gq__label-hint">{$t('questionnaire.nickHint')}</span></span></label>
 			<input id="gq-nick" type="text" maxlength="80" value={nickname} oninput={handleNicknameInput} placeholder={nickPlaceholder} class="gq__input" aria-invalid={Boolean(nicknameError)} data-testid="gq-nick-input" />
 			{#if nicknameError}<small class="gq__field-error" role="alert" transition:slide={{ duration: errDuration, easing: cubicOut }}>{nicknameError}</small>{/if}
 		</div>
 	</div>
 
 	<div class="gq__field">
-		<span class="gq__label">Відділення</span>
+		<span class="gq__label">{$t('questionnaire.departmentsLabel')}</span>
 		<div class="gq__depts" class:is-required-empty={departments.length === 0}>
 			{#each DEPARTMENT_OPTIONS.filter((d) => !d.graduateOnly || showVocalDept) as dept (dept.id)}
 				<button type="button" class="gq__dept-btn" class:is-selected={departments.includes(dept.id)} onclick={() => onToggleDept(dept.id)} data-testid="gq-dept-{dept.id}-btn">
@@ -229,12 +230,12 @@
 	<div class="gq__grid-2">
 		{#if variant === 'graduate'}
 			<div class="gq__field">
-				<label for="gq-grad-year"><GraduationCap size={15} aria-hidden="true" /><span>Рік випуску</span></label>
+				<label for="gq-grad-year"><GraduationCap size={15} aria-hidden="true" /><span>{$t('questionnaire.gradYearLabel')}</span></label>
 				<input id="gq-grad-year" type="number" min="1996" max={currentYear + 1} bind:value={graduationYear} onfocus={() => (gradYearFocused = true)} onblur={() => (gradYearFocused = false)} class="gq__input" class:is-required-empty={gradYearMissing} data-testid="gq-grad-year-input" />
 			</div>
 		{/if}
 		<div class="gq__field">
-			<label for="gq-enroll-year"><Calendar size={15} aria-hidden="true" /><span>Рік вступу</span></label>
+			<label for="gq-enroll-year"><Calendar size={15} aria-hidden="true" /><span>{$t('questionnaire.enrollYearLabel')}</span></label>
 			<input
 				id="gq-enroll-year"
 				type="number"
@@ -268,8 +269,8 @@
 			<input id="gq-yt" type="text" maxlength="500" bind:value={youtube} placeholder="https://www.youtube.com/..." class="gq__input" />
 		</div>
 		<div class="gq__field">
-			<label for="gq-contact"><Phone size={15} aria-hidden="true" /><span>Телефон або Telegram</span></label>
-			<input id="gq-contact" type="text" maxlength="120" bind:value={contact} placeholder="Щоб повідомити, коли сторінка буде готова" class="gq__input" />
+			<label for="gq-contact"><Phone size={15} aria-hidden="true" /><span>{$t('questionnaire.contactLabel')}</span></label>
+			<input id="gq-contact" type="text" maxlength="120" bind:value={contact} placeholder={$t('questionnaire.contactPlaceholder')} class="gq__input" />
 		</div>
 	</div>
 

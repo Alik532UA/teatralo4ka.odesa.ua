@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from 'svelte-i18n';
 	export type StepNum = 1 | 2 | 3 | 4 | 5 | 6;
 
 	interface Props {
@@ -31,7 +32,7 @@
 	bind:this={containerEl}
 	class="gq__stepper"
 	style="--gq-steps:{labels.length}"
-	aria-label="Прогрес заповнення"
+	aria-label={$t('questionnaire.stepperAria')}
 >
 	{#each labels as [num, label] (num)}
 		<button

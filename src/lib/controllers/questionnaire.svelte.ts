@@ -1,3 +1,5 @@
+import { get } from 'svelte/store';
+import { t } from 'svelte-i18n';
 import { ZodError } from 'zod';
 import { toast } from './toast.svelte';
 import type { GraduateIndexEntry } from '#lib/data/graduates';
@@ -190,9 +192,9 @@ export class QuestionnaireForm {
 	async copyTemplate(text: string) {
 		try {
 			await navigator.clipboard.writeText(text);
-			toast.success('Шаблон анкети скопійовано в буфер обміну!');
+			toast.success(get(t)('questionnaire.ctrlTemplateCopied'));
 		} catch {
-			this.showError('Не вдалося скопіювати автоматично — скопіюйте текст з поля нижче.');
+			this.showError(get(t)('questionnaire.ctrlTemplateCopyFailed'));
 		}
 	}
 
@@ -226,9 +228,9 @@ export class QuestionnaireForm {
 			onSuccess();
 		} catch (e) {
 			if (e instanceof ZodError) {
-				this.showError(e.issues[0]?.message || 'Перевірте коректність заповнених полів анкети.');
+				this.showError(e.issues[0]?.message || get(t)('questionnaire.ctrlCheckFields'));
 			} else {
-				this.showError(e instanceof Error ? e.message : 'Не вдалося надіслати анкету.');
+				this.showError(e instanceof Error ? e.message : get(t)('questionnaire.ctrlSubmitFailed'));
 			}
 		} finally {
 			this.submitting = false;
@@ -239,11 +241,11 @@ export class QuestionnaireForm {
 		this.errorMsg = '';
 		const cleanText = this.rawText.trim();
 		if (cleanText.length < 10) {
-			this.showError('Заповніть текст анкети перед відправкою.');
+			this.showError(get(t)('questionnaire.ctrlTextEmpty'));
 			return;
 		}
 		if (cleanText.length > 12000) {
-			this.showError('Текст анкети не може перевищувати 12000 символів.');
+			this.showError(get(t)('questionnaire.ctrlTextTooLong'));
 			return;
 		}
 		await this.sendPayload({
