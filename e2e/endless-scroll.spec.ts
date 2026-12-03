@@ -260,10 +260,14 @@ test.describe('зациклена головна', () => {
 			const lastScreen = g.bandTop + g.bandHeight - g.viewport;
 
 			await page.keyboard.press('End');
-			expect(await settleScroll(page), 'End не дав кінця кола').toBe(lastScreen);
+			await expect
+				.poll(async () => (await geometry(page)).scrollY, { timeout: 10_000 })
+				.toBe(lastScreen);
 
 			await page.keyboard.press('Home');
-			expect(await settleScroll(page), 'Home не дав верху кола').toBe(g.bandTop);
+			await expect
+				.poll(async () => (await geometry(page)).scrollY, { timeout: 10_000 })
+				.toBe(g.bandTop);
 		});
 
 		/**
@@ -450,40 +454,48 @@ test.describe('зациклена головна', () => {
 			const nextBtn = page.getByTestId('news-widget-next-btn');
 			if ((await nextBtn.count()) > 0) {
 				await nextBtn.click();
-				await page.waitForTimeout(800);
+				// Перевіряємо ПОСЕРЕД 0.7с CSS-переходу, без зупинки й до його завершення
+				await page.waitForTimeout(150);
 			}
 
-			// Перехід вгору через верхній край (без попереднього проміжного скролу)
+			// Перехід вгору через верхній край прямо під час руху каруселі
 			await probe(page, 'start', 80);
 
-			const syncState = await page.evaluate(() => {
-				const dotIndex = (root: Element | null) => {
-					const dots = [...(root?.querySelectorAll('.f-dot') ?? [])];
-					return dots.findIndex((d) => d.classList.contains('active'));
-				};
-				const trackTx = (root: Element | null) => {
-					const track = root?.querySelector('.focus-track');
-					if (!track) return null;
-					const m = new DOMMatrixReadOnly(getComputedStyle(track).transform);
-					return Math.round(m.m41);
-				};
-				const news = document.querySelector('[data-testid="news-section-container"]');
-				const tail = document.querySelector('[data-testid="endless-tail-container"]');
-				const copyNews = tail?.querySelector('.news') ?? null;
-				return {
-					liveDot: dotIndex(news),
-					copyDot: dotIndex(copyNews),
-					liveTx: trackTx(news),
-					copyTx: trackTx(copyNews)
-				};
-			});
+			const readSync = () =>
+				page.evaluate(() => {
+					const dotIndex = (root: Element | null) => {
+						const dots = [...(root?.querySelectorAll('.f-dot') ?? [])];
+						return dots.findIndex((d) => d.classList.contains('active'));
+					};
+					const trackTx = (root: Element | null) => {
+						const track = root?.querySelector('.focus-track');
+						if (!track) return null;
+						const m = new DOMMatrixReadOnly(getComputedStyle(track).transform);
+						return Math.round(m.m41);
+					};
+					const news = document.querySelector('[data-testid="news-section-container"]');
+					const tail = document.querySelector('[data-testid="endless-tail-container"]');
+					const copyNews = tail?.querySelector('.news') ?? null;
+					return {
+						liveDot: dotIndex(news),
+						copyDot: dotIndex(copyNews),
+						liveTx: trackTx(news),
+						copyTx: trackTx(copyNews)
+					};
+				});
 
-			expect(syncState.liveDot).toBeGreaterThanOrEqual(0);
-			expect(syncState.copyDot, 'активна крапка новин у розгоні розійшлася з живою секцією').toBe(
-				syncState.liveDot
+			const mid = await readSync();
+			expect(mid.liveDot).toBeGreaterThanOrEqual(0);
+			expect(mid.copyDot, 'активна крапка новин у розгоні розійшлася з живою секцією').toBe(
+				mid.liveDot
 			);
-			expect(syncState.copyTx).not.toBeNull();
-			expect(Math.abs(syncState.copyTx! - syncState.liveTx!)).toBeLessThanOrEqual(4);
+			expect(mid.copyTx).not.toBeNull();
+			expect(Math.abs(mid.copyTx! - mid.liveTx!)).toBeLessThanOrEqual(8);
+
+			// Поки ми на шві, перехід завершується — копія має доїхати разом із живою смугою
+			await page.waitForTimeout(800);
+			const settledSync = await readSync();
+			expect(Math.abs(settledSync.copyTx! - settledSync.liveTx!)).toBeLessThanOrEqual(4);
 		});
 
 		test('копія не приносить дублікатів testid та id', async ({ page }) => {

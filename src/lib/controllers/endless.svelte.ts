@@ -1,7 +1,13 @@
 import { browser } from '$app/env';
 import { untrack } from 'svelte';
 import { MediaQuery } from 'svelte/reactivity';
-import { cloneEndlessBand, hasRunningTransition, isCosmeticBandMutation } from '#lib/utils/endlessSync';
+import {
+	cloneEndlessBand,
+	hasRunningTransition,
+	isCosmeticBandMutation,
+	isVisualOnlyMutation,
+	syncRunwayState
+} from '#lib/utils/endlessSync';
 import { ui } from './ui.svelte';
 
 /**
@@ -87,9 +93,11 @@ type Side = 'head' | 'tail';
 class EndlessState {
 	#band: HTMLElement | null = null;
 	#hosts: Record<Side, HTMLElement | null> = { head: null, tail: null };
-	#stale: Record<Side, boolean> = { head: true, tail: true };
+	#structStale: Record<Side, boolean> = { head: true, tail: true };
+	#visualStale: Record<Side, boolean> = { head: false, tail: false };
 	#refreshedAt = 0;
 	#refreshTimer: ReturnType<typeof setTimeout> | null = null;
+	#syncRaf: number | null = null;
 	#resize: ResizeObserver | null = null;
 	#mutations: MutationObserver | null = null;
 
@@ -252,8 +260,21 @@ class EndlessState {
 		 * тисячі вузлів просто під рукою в читача.
 		 */
 		this.#mutations = new MutationObserver((records) => {
-			if (records.every(isCosmeticBandMutation)) return;
-			this.#stale = { head: true, tail: true };
+			if (records.every(isCosmeticBandMutation)) {
+				this.#visualStale = { head: true, tail: true };
+				if (!this.#offscreen('head') || !this.#offscreen('tail')) {
+					this.#syncSide('head');
+					this.#syncSide('tail');
+				}
+				return;
+			}
+			if (records.every(isVisualOnlyMutation)) {
+				this.#visualStale = { head: true, tail: true };
+				this.#ensureSyncLoop();
+				return;
+			}
+			this.#structStale = { head: true, tail: true };
+			this.#visualStale = { head: true, tail: true };
 			this.#scheduleRefresh();
 		});
 		this.#mutations.observe(band, {
@@ -276,6 +297,10 @@ class EndlessState {
 			clearTimeout(this.#refreshTimer);
 			this.#refreshTimer = null;
 		}
+		if (this.#syncRaf !== null) {
+			cancelAnimationFrame(this.#syncRaf);
+			this.#syncRaf = null;
+		}
 		this.#resize?.disconnect();
 		this.#mutations?.disconnect();
 		this.#resize = null;
@@ -291,7 +316,8 @@ class EndlessState {
 
 		this.#hosts = { head: null, tail: null };
 		this.#band = null;
-		this.#stale = { head: true, tail: true };
+		this.#structStale = { head: true, tail: true };
+		this.#visualStale = { head: false, tail: false };
 	}
 
 	#measure() {
@@ -332,7 +358,43 @@ class EndlessState {
 		host.replaceChildren(
 			cloneEndlessBand(band, side === 'head' ? this.runwayHeight - this.bandHeight : 0)
 		);
-		this.#stale[side] = false;
+		this.#structStale[side] = false;
+		this.#visualStale[side] = false;
+	}
+
+	#syncSide(side: Side) {
+		const host = this.#hosts[side];
+		const band = this.#band;
+		if (!host || !band) return;
+		if (!host.firstElementChild) {
+			if (this.#offscreen(side)) this.#fill(side);
+			return;
+		}
+		if (syncRunwayState(band, host)) {
+			this.#visualStale[side] = false;
+		} else {
+			this.#structStale[side] = true;
+			if (this.#offscreen(side)) this.#fill(side);
+		}
+	}
+
+	#ensureSyncLoop() {
+		if (!browser || this.#syncRaf !== null) return;
+		const tick = () => {
+			this.#syncRaf = null;
+			if (!this.active || !this.#band) return;
+			for (const side of ['head', 'tail'] as Side[]) {
+				if (this.#structStale[side] && this.#offscreen(side)) {
+					this.#fill(side);
+				} else if (this.#visualStale[side] || !this.#offscreen(side)) {
+					this.#syncSide(side);
+				}
+			}
+			if (hasRunningTransition(this.#band)) {
+				this.#syncRaf = requestAnimationFrame(tick);
+			}
+		};
+		this.#syncRaf = requestAnimationFrame(tick);
 	}
 
 	#scheduleRefresh(delayMs = REFRESH_MS) {
@@ -342,8 +404,7 @@ class EndlessState {
 			if (!this.active) return;
 			this.#refresh(true);
 			if (this.#band && hasRunningTransition(this.#band)) {
-				this.#stale = { head: true, tail: true };
-				this.#scheduleRefresh(REFRESH_MS);
+				this.#ensureSyncLoop();
 			}
 		}, delayMs);
 	}
@@ -361,16 +422,14 @@ class EndlessState {
 		if (!force && now - this.#refreshedAt < REFRESH_MS) return;
 		this.#refreshedAt = now;
 		for (const side of ['head', 'tail'] as Side[]) {
-			/*
-			 * Видимий розгін не перебудовуємо НІКОЛИ, навіть на `force`.
-			 *
-			 * Вставка копії запускає в ній CSS-анімації з нуля, тож перебудова
-			 * під рукою в читача — це видима поява героя посеред прокрутки.
-			 * Після перестановки ВГОРУ нижній розгін якраз лишається в кадрі, і
-			 * перша редакція оновлювала його саме там.
-			 */
-			if (!this.#offscreen(side)) continue;
-			if (force || this.#stale[side]) this.#fill(side);
+			if (!this.#offscreen(side)) {
+				if (this.#visualStale[side] || (this.#band && hasRunningTransition(this.#band))) {
+					this.#syncSide(side);
+				}
+				continue;
+			}
+			if (force || this.#structStale[side]) this.#fill(side);
+			else if (this.#visualStale[side]) this.#syncSide(side);
 		}
 	}
 
@@ -405,17 +464,23 @@ class EndlessState {
 				}
 				if (y < freshTop) {
 					// Оновлюємо `tail` ДО стрибка, поки він поза екраном: інакше після
-					// `#go` він миттєво в'їде в кадр, і `#offscreen('tail') === false`
-					// лишить на шві прострочений слайд новин.
-					if (this.#band && (this.#stale.tail || hasRunningTransition(this.#band))) {
-						this.#fill('tail');
+					// `#go` він миттєво в'їде в кадр.
+					if (this.#band) {
+						if (this.#structStale.tail) this.#fill('tail');
+						else this.#syncSide('tail');
 					}
 					const wrapped = (((y - freshTop) % freshHeight) + freshHeight) % freshHeight;
 					this.#go(freshTop + wrapped);
+					if (this.#band && hasRunningTransition(this.#band)) {
+						this.#ensureSyncLoop();
+					}
 					this.#refresh(true);
 					return;
 				}
 			}
+		}
+		if (this.#band && hasRunningTransition(this.#band)) {
+			this.#ensureSyncLoop();
 		}
 		this.#refresh(false);
 	};
@@ -456,6 +521,7 @@ class EndlessState {
 		}
 
 		e.preventDefault();
+		this.#measure();
 		window.scrollTo({
 			top: this.bandTop + (e.key === 'Home' ? 0 : this.lastScreen),
 			behavior: 'smooth'
@@ -477,7 +543,7 @@ class EndlessState {
 
 		this.#measure();
 		this.#dress();
-		this.#stale = { head: true, tail: true };
+		this.#structStale = { head: true, tail: true };
 
 		if (lap >= 0) {
 			this.#measure();
