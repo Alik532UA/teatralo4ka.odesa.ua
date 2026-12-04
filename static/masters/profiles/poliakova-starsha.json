@@ -1,7 +1,7 @@
 {
 	"id": "poliakova-starsha",
 	"slug": "poliakova-starsha",
-	"fullName": "Полякова Лариса Данілова",
+	"fullName": "Полякова Лариса Данилівна",
 	"displayName": "Лариса ПОЛЯКОВА",
 	"category": "choreographers",
 	"status": "former",
@@ -13,6 +13,7 @@
 	"displayNameEn": "Larysa POLIAKOVA",
 	"fullNameEn": "Larysa Poliakova",
 	"subjects": [
-		"Хореографія"
+		"Хореографія",
+		"Танець"
 	]
 }

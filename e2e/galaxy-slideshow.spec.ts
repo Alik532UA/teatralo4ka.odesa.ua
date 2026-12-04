@@ -124,15 +124,34 @@ test.describe('слайдшоу випускників', () => {
 	});
 
 	test('слайд міняється двічі підряд, а історія не забивається', async ({ page }) => {
+		test.setTimeout(45_000);
 		await gotoReady(page, ГАЛАКТИКА);
 		await openStageMenu(page);
 		await page.getByTestId('galaxy-slideshow-btn').click();
 		await expect(page.getByTestId('galaxy-card-modal')).toBeVisible();
 
+		const панель = page.getByTestId('galaxy-slideshow-settings-panel');
+		const заголовок = page.getByTestId('galaxy-card-title');
+		await expect(панель).toBeVisible();
+		await expect(заголовок).toBeVisible();
+
+		/*
+		 * Перша зміна перевіряється на типовій витримці, без торкання повзунка.
+		 * Інакше тест міг би пропустити дефект, коли цикл запускається лише
+		 * після редагування налаштувань.
+		 */
+		const першийЗаголовок = await заголовок.innerText();
+		const першаАдреса = page.url();
+		await expect
+			.poll(() => заголовок.innerText(), { timeout: 15_000 })
+			.not.toBe(першийЗаголовок);
+		await expect(page).not.toHaveURL(першаАдреса);
+		await expect(панель).toBeVisible();
+
 		/*
 		 * Витримка й зміна — на мінімум: сім секунд на слайд перетворили б цю
-		 * перевірку на найдовшу в прогоні. Міряється те, що слайд МІНЯЄТЬСЯ сам,
-		 * а не конкретне число секунд — числа стережуть межі в самому сервісі.
+		 * частину перевірки на найдовшу в прогоні. Після перевірки типової
+		 * витримки міряємо ще дві зміни підряд на мінімумі.
 		 */
 		await page.getByTestId('galaxy-slideshow-seconds-input').fill('2');
 		await page.getByTestId('galaxy-slideshow-fade-input').fill('200');
@@ -147,15 +166,15 @@ test.describe('слайдшоу випускників', () => {
 		 * таймер ніхто не заводив. Одна зміна цього не відрізняє від справжнього
 		 * показу; дві — відрізняють.
 		 */
-		const адреси = [page.url()];
-		await expect(async () => {
-			const тепер = page.url();
-			if (тепер !== адреси[адреси.length - 1]) адреси.push(тепер);
-			expect(
-				адреси.length,
-				`адреса змінилася ${адреси.length - 1} раз(и) — показ мусить іти далі, а не спинятися на першому слайді`
-			).toBeGreaterThanOrEqual(3);
-		}).toPass({ timeout: 25_000 });
+		for (let i = 0; i < 2; i++) {
+			const попереднійЗаголовок = await заголовок.innerText();
+			const попередняАдреса = page.url();
+			await expect
+				.poll(() => заголовок.innerText(), { timeout: 15_000 })
+				.not.toBe(попереднійЗаголовок);
+			await expect(page).not.toHaveURL(попередняАдреса);
+			await expect(панель).toBeVisible();
+		}
 
 		/*
 		 * Історія: перший слайд кладе запис, решта його заміняє. Тож один

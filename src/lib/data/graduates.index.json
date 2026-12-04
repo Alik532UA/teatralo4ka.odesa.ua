@@ -702,9 +702,29 @@
 				"id": "fedir-tkach"
 			}
 		],
+		"teachers": [
+			{
+				"id": "iryna-kaplia",
+				"subjects": [
+					"Вокал"
+				]
+			},
+			{
+				"id": "poliakova-starsha",
+				"subjects": [
+					"Танець"
+				]
+			},
+			{
+				"id": "samuil-imas",
+				"subjects": [
+					"Риторика та поетика"
+				]
+			}
+		],
 		"playCount": 7,
 		"code": "alla-kolesnyk",
-		"profileSize": 1744
+		"profileSize": 2013
 	},
 	{
 		"id": "alona-kozlova",
@@ -816,7 +836,7 @@
 		],
 		"playCount": 11,
 		"code": "anastasiia-chalchynska",
-		"profileSize": 3704,
+		"profileSize": 3709,
 		"teachers": [
 			{
 				"id": "samuil-imas",
@@ -3113,7 +3133,7 @@
 		],
 		"playCount": 3,
 		"code": "daria-kristiian",
-		"profileSize": 1569
+		"profileSize": 1587
 	},
 	{
 		"id": "daria-kristiian-2",
@@ -7732,7 +7752,7 @@
 		],
 		"playCount": 15,
 		"code": "nadiia-rybakova",
-		"profileSize": 3487,
+		"profileSize": 3489,
 		"teachers": [
 			{
 				"id": "fedir-tkach",
@@ -9731,7 +9751,7 @@
 		],
 		"playCount": 4,
 		"code": "Sofia-Chernova",
-		"profileSize": 1388
+		"profileSize": 1386
 	},
 	{
 		"id": "sofiia-alieksieieva",
@@ -10947,7 +10967,7 @@
 		],
 		"playCount": 9,
 		"code": "viktoriia-dolhozhyv",
-		"profileSize": 2717,
+		"profileSize": 2719,
 		"teachers": [
 			{
 				"id": "samuil-imas",

@@ -1239,7 +1239,7 @@
 		"id": "iryna-kaplia",
 		"slug": "iryna-kaplia",
 		"displayName": "Ірина КАПЛЯ",
-		"fullName": "Капля Ірина",
+		"fullName": "Капля Ірина Миколаївна",
 		"displayNameEn": "Iryna KAPLIA",
 		"fullNameEn": "Iryna Kaplia",
 		"departments": [
@@ -2557,7 +2557,7 @@
 	{
 		"id": "poliakova-starsha",
 		"slug": "poliakova-starsha",
-		"fullName": "Полякова Лариса Данілова",
+		"fullName": "Полякова Лариса Данилівна",
 		"displayName": "Лариса ПОЛЯКОВА",
 		"category": "choreographers",
 		"status": "former",
@@ -2569,7 +2569,8 @@
 		"displayNameEn": "Larysa POLIAKOVA",
 		"fullNameEn": "Larysa Poliakova",
 		"subjects": [
-			"Хореографія"
+			"Хореографія",
+			"Танець"
 		],
 		"verificationStatus": "possible_errors"
 	},

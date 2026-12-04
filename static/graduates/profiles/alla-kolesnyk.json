@@ -23,6 +23,26 @@
 			"id": "fedir-tkach"
 		}
 	],
+	"teachers": [
+		{
+			"id": "iryna-kaplia",
+			"subjects": [
+				"Вокал"
+			]
+		},
+		{
+			"id": "poliakova-starsha",
+			"subjects": [
+				"Танець"
+			]
+		},
+		{
+			"id": "samuil-imas",
+			"subjects": [
+				"Риторика та поетика"
+			]
+		}
+	],
 	"socials": [
 		{
 			"network": "facebook",
@@ -56,7 +76,7 @@
 		},
 		{
 			"year": 2007,
-			"text": "«Жіночий стіл у Охотничому залі»",
+			"text": "«Жіночий стіл у Мисливській залі»",
 			"playId": "zhenskyi-stol-v-okhotnychem-zale-2007"
 		},
 		{
@@ -71,7 +91,7 @@
 		}
 	],
 	"bio": [
-		"Училась на воспитателя",
+		"Вчилась на вихователя",
 		"Працюю помічником бухгалтера в IT-компанії))"
 	],
 	"festivals": [],
