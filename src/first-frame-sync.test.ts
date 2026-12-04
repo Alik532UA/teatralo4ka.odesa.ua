@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { STORAGE_PREFIX } from './lib/config/storage';
 import { SCROLLBAR_MODE_IDS } from './lib/config/scrollbarModes';
 
 /**
@@ -29,6 +28,8 @@ import { SCROLLBAR_MODE_IDS } from './lib/config/scrollbarModes';
  */
 
 const APP_HTML = readFileSync('src/app.html', 'utf8');
+const LAYOUT = readFileSync('src/routes/+layout.svelte', 'utf8');
+const FIRST_FRAME = readFileSync('src/lib/components/FirstFrameMetadata.svelte', 'utf8');
 const SCROLLBAR = readFileSync('src/lib/controllers/scrollbar.svelte.ts', 'utf8');
 const UI = readFileSync('src/lib/controllers/ui.svelte.ts', 'utf8');
 
@@ -62,28 +63,31 @@ describe('перший кадр: app.html проти контролерів', ()
 		expect(mediaQueries(APP_HTML).length).toBeGreaterThanOrEqual(2);
 	});
 
-	it('ключі сховища в app.html побудовані з поточного STORAGE_PREFIX', () => {
-		// Інлайн-скрипт не може імпортувати константу — він виконується до
-		// будь-якого модуля. Тому ключ у ньому вписаний рядком, і при
-		// перейменуванні префікса він мовчки перестане щось знаходити.
-		const keys = [...APP_HTML.matchAll(/localStorage\.getItem\(\s*['"]([^'"]+)['"]/g)].map(
-			(m) => m[1]
+	it('перший кадр читає ключі, згенеровані з конфігурації префікса', () => {
+		expect(LAYOUT).toContain('<HeaderSection /><FirstFrameMetadata />');
+		expect(FIRST_FRAME).toContain(
+			'<meta name="theme-first-frame" content={getStorageKey(\'theme\')} />'
 		);
-		expect(keys.length, 'у app.html не знайдено читання сховища — перевірка мертва').toBeGreaterThan(
-			0
+		expect(FIRST_FRAME).toContain(
+			'<meta name="scrollbar-first-frame" content={getStorageKey(\'scrollbarMode\')} />'
 		);
-		for (const key of keys) {
-			expect(key, `ключ «${key}» не має префікса «${STORAGE_PREFIX}»`).toMatch(
-				new RegExp(`^${STORAGE_PREFIX}`)
-			);
-		}
+		expect(FIRST_FRAME).toContain(
+			'<meta name="scrollbar-default-first-frame" content={getStorageKey(\'scrollbarModeDefault\')} />'
+		);
+		expect(FIRST_FRAME).toContain(
+			'<meta name="home-settings-first-frame" content={getStorageKey(\'homeSettings\')} />'
+		);
+		expect(APP_HTML).toContain("readStorage('theme-first-frame')");
+		expect(APP_HTML).not.toMatch(/localStorage\.getItem\(\s*['"]teatralo4ka_/);
 	});
 
 	it('типовий режим смуги в app.html збігається з контролером', () => {
 		// `|| 'custom'` наприкінці ланцюжка в app.html і початкове значення
 		// `scrollbarMode` в ui. Розійшовшись, вони дають видимий стрибок: перший
 		// кадр малює одну смугу, гідрація — іншу.
-		const htmlDefault = APP_HTML.match(/getItem\([^)]*scrollbarModeDefault[^)]*\)\s*\|\|\s*'([^']+)'/)?.[1];
+		const htmlDefault = APP_HTML.match(
+			/readStorage\('scrollbar-default-first-frame'\)\s*\|\|\s*'([^']+)'/
+		)?.[1];
 		const uiDefault = UI.match(/scrollbarMode\s*=\s*\$state<ScrollbarMode>\('([^']+)'\)/)?.[1];
 
 		expect(htmlDefault, 'в app.html не знайдено типового режиму — перевірка мертва').toBeTruthy();

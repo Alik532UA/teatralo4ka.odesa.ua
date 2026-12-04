@@ -274,27 +274,28 @@ export default ts.config(
 	},
 
 	/**
-	 * STORAGE-NAMESPACE-v9, Крок 3: прямий доступ до Web Storage заборонений.
+	 * STORAGE-NAMESPACE-v10 § 4: прямий доступ заборонений у коді застосунку.
 	 *
 	 * Origin спільний із сусідніми проєктами, тож ключ без префікса — це не
 	 * дрібниця, а чужі дані. Доти заборона трималася лише на рядку в AGENTS.md,
 	 * і три проєкти з восьми вже її порушували, чого не помітив ніхто.
 	 *
-	 * Правил два, і друге не зайве: `no-restricted-globals` НЕ ловить
-	 * `window.localStorage`. Канон у Кроці 3 наводить лише його — а саме ця
-	 * форма й трапилася в DigitalWorkshop, тричі поспіль.
+	 * Перевіряються голі глобали й доступ через `window`, `globalThis` та `self`.
 	 */
 	{
+		files: ['src/**/*.{js,ts,svelte}'],
 		rules: {
 			'no-restricted-globals': [
 				'error',
-				{ name: 'localStorage', message: 'STORAGE-NAMESPACE-v9: лише через фасад storage.' },
-				{ name: 'sessionStorage', message: 'STORAGE-NAMESPACE-v9: лише через фасад storage.' }
+				{ name: 'localStorage', message: 'STORAGE-NAMESPACE-v10: лише через фасад storage.' },
+				{ name: 'sessionStorage', message: 'STORAGE-NAMESPACE-v10: лише через фасад storage.' }
 			],
 			'no-restricted-properties': [
 				'error',
-				{ object: 'window', property: 'localStorage', message: 'STORAGE-NAMESPACE-v9: лише через фасад storage.' },
-				{ object: 'window', property: 'sessionStorage', message: 'STORAGE-NAMESPACE-v9: лише через фасад storage.' }
+				...['window', 'globalThis', 'self'].flatMap((object) => [
+					{ object, property: 'localStorage', message: 'STORAGE-NAMESPACE-v10: лише через фасад storage.' },
+					{ object, property: 'sessionStorage', message: 'STORAGE-NAMESPACE-v10: лише через фасад storage.' }
+				])
 			]
 		}
 	},
@@ -311,6 +312,10 @@ export default ts.config(
 			'src/lib/services/storage/**',
 			'src/lib/config/storage.ts',
 			'**/storageMigration.ts',
+			'**/*.test.ts',
+			'**/*.spec.ts',
+			'**/*.test.js',
+			'**/*.spec.js',
 			'**/storage.test.ts',
 			'**/storage.spec.ts',
 			'tests/**',

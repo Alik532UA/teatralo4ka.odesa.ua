@@ -33,7 +33,10 @@ const КЕШ = 'newsOverrides';
 /** Збережене в браузері — щоб перший кадр уже знав про приховані новини. */
 export function getCachedNewsOverrides(): NewsOverrides | null {
 	try {
-		return storage.getJSON<NewsOverrides>(КЕШ) ?? null;
+		return storage.getJSON<NewsOverrides>(
+			КЕШ,
+			(value): value is NewsOverrides => NewsOverridesSchema.safeParse(value).success
+		) ?? null;
 	} catch {
 		/* пошкоджений кеш — читаємо з бази */
 		return null;

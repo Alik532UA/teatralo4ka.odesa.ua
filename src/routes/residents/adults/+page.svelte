@@ -59,7 +59,7 @@
 	const visibleMasters = $derived(allMasters.filter((m) => matchesMasterQuery(m, query)));
 
 	// Стан і збереження — у контролері: ключ мусить нести префікс проєкту, бо
-	// origin спільний із рештою проєктів (STORAGE-NAMESPACE-v9).
+	// origin спільний із рештою проєктів (STORAGE-NAMESPACE-v10).
 	const viewMode = $derived(adultsViewMode.current);
 
 	/* Перемикач віддає рядок — звужуємо охоронцем типу з контролера. */

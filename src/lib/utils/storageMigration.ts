@@ -20,27 +20,24 @@ const LEGACY_KEYS = [
  * client `init` hook (see src/hooks.client.ts).
  */
 export function migrateStorageKeys() {
-	if (typeof localStorage === 'undefined') return;
-	if (localStorage.getItem(MIGRATION_KEY)) return; // already migrated on this device
+	if (typeof window === 'undefined') return;
+	try {
+		const local = window.localStorage;
+		if (local.getItem(MIGRATION_KEY)) return;
 
-	for (const key of LEGACY_KEYS) {
-		const oldValue = localStorage.getItem(key);
-		const newKey = getStorageKey(key);
+		for (const key of LEGACY_KEYS) {
+			const oldValue = local.getItem(key);
+			const newKey = getStorageKey(key);
 
-		// Only migrate when the legacy key exists and the new key isn't set yet.
-		if (oldValue !== null && localStorage.getItem(newKey) === null) {
-			try {
-				localStorage.setItem(newKey, oldValue);
-				localStorage.removeItem(key);
-			} catch (e) {
-				console.error(`[StorageMigration] Failed to migrate ${key}:`, e);
+			// Old keys may belong to another application on the shared origin.
+			// Copy only; never delete an unprefixed key without proof of ownership.
+			if (oldValue !== null && local.getItem(newKey) === null) {
+				local.setItem(newKey, oldValue);
 			}
 		}
-	}
 
-	try {
-		localStorage.setItem(MIGRATION_KEY, 'true');
-	} catch {
-		// ignore (private mode / quota errors)
+		local.setItem(MIGRATION_KEY, 'true');
+	} catch (error) {
+		console.warn('[StorageMigration] Legacy keys were not migrated:', error);
 	}
 }

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import HeaderSection from '#lib/components/HeaderSection.svelte';
+	import FirstFrameMetadata from '#lib/components/FirstFrameMetadata.svelte';
 	import FooterSection from '#lib/components/FooterSection.svelte';
 	import DynamicBackground from '#lib/components/DynamicBackground.svelte';
 	import Toast from '#lib/components/ui/Toast.svelte';
@@ -325,7 +326,7 @@
 		enabled={ui.enableDynamicBackground}
 	/>
 
-	<HeaderSection />
+	<HeaderSection /><FirstFrameMetadata />
 	<div class="header-blur-layer" class:scrolled={headerScrolled} aria-hidden="true"></div>
 	<main id="main-content">
 		<!-- Розгін зацикленої головної. Порожній і нульовий, доки зациклення

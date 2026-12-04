@@ -41,6 +41,14 @@
 		     Затримка нульова — <head> до цього місця це кілька мета-тегів. -->
 		<script>
 			try {
+				var storageKey = function (name) {
+					var meta = document.querySelector('meta[name="' + name + '"]');
+					return meta ? meta.content : null;
+				};
+				var readStorage = function (name) {
+					var key = storageKey(name);
+					return key ? localStorage.getItem(key) : null;
+				};
 				// ── ПЕРЕМИКАЧ ВАРІАНТА ЗАСТАВКИ ─────────────────────────────
 				// Один рядок нижче — і заставка інша. ОБА варіанти лишаються в
 				// коді назавжди; жоден не видаляється при перемиканні:
@@ -123,8 +131,8 @@
 				// кадр брав би 'custom', і у відвідувача без власного вибору смуга
 				// перемикалася б уже після завантаження налаштувань — видимий стрибок.
 				var sb =
-					localStorage.getItem('teatralo4ka_scrollbarMode') ||
-					localStorage.getItem('teatralo4ka_scrollbarModeDefault') ||
+					readStorage('scrollbar-first-frame') ||
+					readStorage('scrollbar-default-first-frame') ||
 					'custom';
 				var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 				var wide = window.matchMedia('(min-width: 1100px)').matches;
@@ -134,7 +142,7 @@
 					document.documentElement.classList.add('has-custom-scrollbar');
 				}
 
-				var t = localStorage.getItem('teatralo4ka_theme');
+				var t = readStorage('theme-first-frame');
 				if (t === 'dark-blue') {
 					document.documentElement.setAttribute('data-theme', 'dark-blue');
 					document.documentElement.classList.add('dark-blue-theme');

@@ -1,4 +1,4 @@
-import { asset } from "$app/paths";
+import { asset, resolve } from "$app/paths";
 import { STORAGE_PREFIX } from "../config/storage";
 import { storage } from "./storage";
 import { errorLogger } from "./errorLogger";
@@ -15,6 +15,16 @@ const CACHE_VERSION_KEY = "app_cache_version";
  * межах одного завантаження сторінки, а перезавантаження скидає лічильник.
  */
 const MIN_CHECK_INTERVAL_MS = 60_000;
+
+/** Cache names and worker scopes exposed by browser APIs are origin-wide. */
+export function ownVersionedCaches(names: readonly string[]): string[] {
+	return names.filter((name) => name.startsWith(`${STORAGE_PREFIX}cache-`));
+}
+
+export function ownServiceWorkerScope(origin: string): string {
+	const appPath = resolve('/');
+	return new URL(appPath.endsWith('/') ? appPath : `${appPath}/`, origin).href;
+}
 
 /**
  * Момент останньої СПРОБИ, а не останнього успіху.
@@ -133,7 +143,7 @@ async function applyUpdate(nextVersion: string) {
         //    service workers — filtering by scope keeps us from unregistering theirs.
         if ("serviceWorker" in navigator) {
             const registrations = await navigator.serviceWorker.getRegistrations();
-            const ourScope = location.origin + '/';
+            const ourScope = ownServiceWorkerScope(location.origin);
             await Promise.all(
                 registrations
                     .filter(reg => reg.scope.startsWith(ourScope))
@@ -146,7 +156,7 @@ async function applyUpdate(nextVersion: string) {
         if ("caches" in window) {
             const keys = await caches.keys();
             await Promise.all(
-                keys.filter(key => key.startsWith(STORAGE_PREFIX)).map(key => caches.delete(key))
+                ownVersionedCaches(keys).map(key => caches.delete(key))
             );
         }
 

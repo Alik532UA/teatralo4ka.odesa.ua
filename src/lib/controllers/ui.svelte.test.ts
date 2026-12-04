@@ -1,5 +1,6 @@
 // @vitest-environment jsdom — контролер підписується на `matchMedia` і пише в `documentElement`.
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+vi.mock('$app/env', () => ({ browser: true }));
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { UIState, ui } from './ui.svelte';
@@ -29,7 +30,7 @@ import { storage } from '../services/storage';
 /**
  * Через фасад, а не через `localStorage` напряму: прямий доступ дозволений лише
  * самому фасадові, модулю міграції та їхнім власним тестам
- * (STORAGE-NAMESPACE-v9, правило `no-restricted-globals` у `eslint.config.js`).
+ * (STORAGE-NAMESPACE-v10, правило `no-restricted-globals` у `eslint.config.js`).
  * Тут перевіряється контролер, а не префікс, тож винятку немає й не треба.
  */
 const KEY = 'hotkeysEnabled';

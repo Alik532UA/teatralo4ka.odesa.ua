@@ -1,4 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+vi.mock('$app/env', () => ({ browser: true }));
+
 import { storage } from './storage';
 import { STORAGE_PREFIX } from '../config/storage';
 
@@ -73,23 +75,50 @@ describe('storage facade', () => {
 
 	it('getJSON/setJSON round-trip objects and arrays', () => {
 		storage.setJSON('cfg', { a: 1, b: [2, 3], c: 'x' });
-		expect(storage.getJSON('cfg')).toEqual({ a: 1, b: [2, 3], c: 'x' });
+		expect(
+			storage.getJSON(
+				'cfg',
+				(value): value is { a: number; b: number[]; c: string } =>
+					typeof value === 'object' &&
+					value !== null &&
+					'a' in value &&
+					typeof value.a === 'number' &&
+					'b' in value &&
+					Array.isArray(value.b) &&
+					'c' in value &&
+					typeof value.c === 'string'
+			)
+		).toEqual({ a: 1, b: [2, 3], c: 'x' });
 	});
 
 	it('getJSON() returns null for invalid JSON', () => {
 		storage.set('bad', '{not valid json');
-		expect(storage.getJSON('bad')).toBeNull();
+		expect(storage.getJSON('bad', (_value): _value is unknown => true)).toBeNull();
 	});
 
 	it('getJSON() returns null for a missing key', () => {
-		expect(storage.getJSON('missing')).toBeNull();
+		expect(storage.getJSON('missing', (_value): _value is unknown => true)).toBeNull();
+	});
+
+	it('getJSON() treats a JSON value with the wrong shape as missing', () => {
+		storage.set('cfg', JSON.stringify({ a: 'not a number' }));
+		expect(
+			storage.getJSON(
+				'cfg',
+				(value): value is { a: number } =>
+					typeof value === 'object' &&
+					value !== null &&
+					'a' in value &&
+					typeof value.a === 'number'
+			)
+		).toBeNull();
 	});
 
 	it('is SSR-safe when localStorage is unavailable', () => {
 		vi.stubGlobal('localStorage', undefined);
 		expect(() => storage.set('x', '1')).not.toThrow();
 		expect(storage.get('x')).toBeNull();
-		expect(storage.getJSON('x')).toBeNull();
+		expect(storage.getJSON('x', (_value): _value is unknown => true)).toBeNull();
 		expect(() => storage.remove('x')).not.toThrow();
 		expect(() => storage.clear()).not.toThrow();
 	});
@@ -131,7 +160,7 @@ describe('storage facade', () => {
 			);
 
 			expect(s.get('k')).toBeNull();
-			expect(s.getJSON('k')).toBeNull();
+			expect(s.getJSON('k', (_value): _value is unknown => true)).toBeNull();
 		});
 
 		it('доступ до самого localStorage, що кидає, не валить жоден метод', async () => {

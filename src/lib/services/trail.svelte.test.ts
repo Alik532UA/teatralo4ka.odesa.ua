@@ -1,4 +1,6 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+vi.mock('$app/env', () => ({ browser: true }));
+
 import { session } from './storage';
 import { samePage, shortenTitle, TRAIL_KEY, trail } from './trail.svelte';
 

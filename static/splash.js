@@ -25,7 +25,8 @@
 	};
 
 	try {
-		if (localStorage.getItem('teatralo4ka_homeSettings')) {
+		var keyMeta = document.querySelector('meta[name="home-settings-first-frame"]');
+		if (keyMeta && localStorage.getItem(keyMeta.content)) {
 			document.getElementById('app-splash').style.display = 'none';
 			return;
 		}

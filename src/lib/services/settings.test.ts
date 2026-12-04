@@ -2,6 +2,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { DEFAULT_HEADER_SETTINGS, resolveHeaderSettings } from './settings';
+import {
+	isCachedHeaderSettings,
+	isCachedHomeSettings,
+	isCachedHotNewsSettings
+} from './settingsCacheValidators';
+import { DEFAULT_HOT_NEWS } from '../utils/hotNews';
 
 /**
  * Наскрізна перевірка: зіпсований документ Firestore не має ламати шапку.
@@ -29,6 +35,23 @@ describe('resolveHeaderSettings із порожнім документом', () 
 		expect(out.headerBar.items.map((i) => i.id)).toEqual(
 			DEFAULT_HEADER_SETTINGS.headerBar.items.map((i) => i.id)
 		);
+	});
+});
+
+describe('валідація кешованих налаштувань', () => {
+	it('приймає валідні блоки й відхиляє зіпсовані', () => {
+		expect(isCachedHomeSettings({ blocks: [{ id: 'hero', visible: true, order: 0 }] })).toBe(true);
+		expect(isCachedHomeSettings({ blocks: [{ id: 'unknown', visible: 'yes', order: 0 }] })).toBe(false);
+	});
+
+	it('приймає повну шапку й відхиляє неправильну форму', () => {
+		expect(isCachedHeaderSettings(DEFAULT_HEADER_SETTINGS)).toBe(true);
+		expect(isCachedHeaderSettings({ ...DEFAULT_HEADER_SETTINGS, ticker: null })).toBe(false);
+	});
+
+	it('перевіряє форму гарячих новин перед використанням кешу', () => {
+		expect(isCachedHotNewsSettings(DEFAULT_HOT_NEWS)).toBe(true);
+		expect(isCachedHotNewsSettings({ ...DEFAULT_HOT_NEWS, displayMode: 'invalid' })).toBe(false);
 	});
 });
 

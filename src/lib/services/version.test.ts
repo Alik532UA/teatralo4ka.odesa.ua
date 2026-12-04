@@ -1,6 +1,9 @@
 // @vitest-environment jsdom — дросель перевірки версії читає `navigator.onLine` і адресу вкладки.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+vi.mock('$app/env', () => ({ browser: true }));
+
 import { storage } from './storage';
+import { STORAGE_PREFIX } from '../config/storage';
 
 /**
  * VERSIONING-v9 § 4.1–4.3 — дросель, офлайн і рівень логування.
@@ -37,6 +40,26 @@ describe('перевірка оновлення', () => {
 	beforeEach(() => {
 		storage.remove(CACHE_KEY);
 		vi.stubGlobal('navigator', { onLine: true });
+	});
+
+	describe('ізоляція ресурсів origin-wide', () => {
+		it('видаляє лише версійовані кеші застосунку', async () => {
+			const { ownVersionedCaches } = await import('./version');
+			expect(
+				ownVersionedCaches([
+					`${STORAGE_PREFIX}cache-1.0.0`,
+					`${STORAGE_PREFIX}images`,
+					'neighbor-cache-1.0.0'
+				])
+			).toEqual([`${STORAGE_PREFIX}cache-1.0.0`]);
+		});
+
+		it('service worker обмежується базовим шляхом застосунку', async () => {
+			vi.stubGlobal('window', { location: { origin: 'https://alik532ua.github.io' } });
+			const { ownServiceWorkerScope } = await import('./version');
+
+			expect(ownServiceWorkerScope('https://alik532ua.github.io')).toBe('https://alik532ua.github.io/');
+		});
 	});
 
 	afterEach(() => {

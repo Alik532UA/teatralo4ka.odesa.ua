@@ -35,7 +35,7 @@ import { session } from './storage';
 /**
  * Ключ у сховищі вкладки: слід переживає перезавантаження сторінки.
  *
- * Без префікса — його ставить сам фасад `session` (STORAGE-NAMESPACE-v9), і
+ * Без префікса — його ставить сам фасад `session` (STORAGE-NAMESPACE-v10), і
  * писати повз фасад заборонено правилом лінтера: у приватному вікні доступ до
  * сховища кидає ще до будь-якого try/catch у місці виклику.
  */
@@ -54,6 +54,14 @@ interface TrailRecord {
 	from: TrailStep;
 	/** Адреса, НА ЯКУ вів цей перехід. Крихта малюється лише там. */
 	to: string;
+}
+
+function isTrailRecord(value: unknown): value is TrailRecord {
+	if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
+	const record = value as { from?: unknown; to?: unknown };
+	if (typeof record.to !== 'string' || record.from === null || typeof record.from !== 'object') return false;
+	const from = record.from as Partial<TrailStep>;
+	return typeof from.href === 'string' && typeof from.path === 'string' && typeof from.label === 'string';
 }
 
 /** Хвостова риска є скрізь (`trailingSlash: 'always'`), але не в усіх джерелах. */
@@ -136,7 +144,7 @@ class Trail {
 
 	/** Прочитати слід, записаний перед перезавантаженням цієї ж сторінки. */
 	restore(): void {
-		const parsed = session.getJSON<TrailRecord>(TRAIL_KEY);
+		const parsed = session.getJSON<TrailRecord>(TRAIL_KEY, isTrailRecord);
 		/* Зіпсований чи чужий запис — рівно те саме, що й порожній. */
 		if (parsed?.from?.href && parsed?.from?.label && parsed?.to) this.#record = parsed;
 	}

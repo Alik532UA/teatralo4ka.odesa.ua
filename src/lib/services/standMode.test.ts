@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { STORAGE_PREFIX } from '../config/storage';
 
 vi.mock('$app/env', () => ({ browser: true }));
 
@@ -72,13 +73,13 @@ describe('standMode service', () => {
 	});
 
 	it('відновлює збережений режим зі сховища (включно зі старими 1/0)', async () => {
-		vi.stubGlobal('localStorage', makeStorage({ teatralo4ka_standMode: 'messengers' }));
+		vi.stubGlobal('localStorage', makeStorage({ [`${STORAGE_PREFIX}standMode`]: 'messengers' }));
 		const mod1 = await import('./standMode.svelte');
 		expect(mod1.standMode.mode).toBe('messengers');
 		expect(mod1.standMode.enabled).toBe(false);
 
 		vi.resetModules();
-		vi.stubGlobal('localStorage', makeStorage({ teatralo4ka_standMode: '1' }));
+		vi.stubGlobal('localStorage', makeStorage({ [`${STORAGE_PREFIX}standMode`]: '1' }));
 		stubViewport({ coarse: true, width: 390 });
 		const mod2 = await import('./standMode.svelte');
 		expect(mod2.standMode.mode).toBe('qr');
@@ -90,15 +91,15 @@ describe('standMode service', () => {
 
 		standMode.applyParam('messengers');
 		expect(standMode.mode).toBe('messengers');
-		expect(mockStorage.getItem('teatralo4ka_standMode')).toBe('messengers');
+		expect(mockStorage.getItem(`${STORAGE_PREFIX}standMode`)).toBe('messengers');
 
 		standMode.applyParam('1');
 		expect(standMode.mode).toBe('qr');
-		expect(mockStorage.getItem('teatralo4ka_standMode')).toBe('qr');
+		expect(mockStorage.getItem(`${STORAGE_PREFIX}standMode`)).toBe('qr');
 
 		standMode.applyParam('adaptive');
 		expect(standMode.mode).toBe('adaptive');
-		expect(mockStorage.getItem('teatralo4ka_standMode')).toBe('adaptive');
+		expect(mockStorage.getItem(`${STORAGE_PREFIX}standMode`)).toBe('adaptive');
 
 		standMode.applyParam('0');
 		expect(standMode.mode).toBe('messengers');

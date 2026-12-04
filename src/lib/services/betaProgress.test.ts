@@ -1,4 +1,6 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+vi.mock('$app/env', () => ({ browser: true }));
+
 import { storage } from './storage';
 import {
 	buildReport,

@@ -17,6 +17,14 @@ import {
   withoutUndefined
 } from "../schemas/settings";
 import { DEFAULT_HOT_NEWS, type HotNewsConfig } from "../utils/hotNews";
+export {
+  getCachedAboutPageSettings,
+  getCachedHeaderSettings,
+  getCachedHomeSettings,
+  getCachedHotNewsSettings,
+  getCachedNewsPageSettings,
+  getCachedProjectsPageSettings
+} from './cachedSettings';
 
 /**
  * Знімок документа налаштувань — та сама четвірка сегментів у шести місцях.
@@ -438,15 +446,6 @@ export async function getHomeSettings(): Promise<HomeSettings | null> {
     console.error('Failed to load home settings:', e);
     return null;
   }
-}
-
-/** Read cached home settings from localStorage (sync, instant). */
-export function getCachedHomeSettings(): Omit<HomeSettings, 'updatedAt'> | null {
-  try {
-    const cached = storage.getJSON<Omit<HomeSettings, 'updatedAt'>>('homeSettings');
-    if (cached) return cached;
-  } catch { /* SSR or corrupted — ignore */ }
-  return null;
 }
 
 /** Auth-required write. */
@@ -1007,15 +1006,6 @@ export async function getHeaderSettings(): Promise<HeaderSettings | null> {
   }
 }
 
-/** Read cached header settings from localStorage (sync, instant). */
-export function getCachedHeaderSettings(): Omit<HeaderSettings, 'updatedAt'> | null {
-  try {
-    const cached = storage.getJSON<Omit<HeaderSettings, 'updatedAt'>>('headerSettings');
-    if (cached) return cached;
-  } catch { /* SSR or corrupted — ignore */ }
-  return null;
-}
-
 /**
  * Рекурсивно прибирає undefined: Firestore його не приймає й падає на записі.
  *
@@ -1119,15 +1109,6 @@ export async function getNewsPageSettings(): Promise<NewsPageSettings | null> {
   }
 }
 
-/** Read cached news page settings from localStorage (sync, instant). */
-export function getCachedNewsPageSettings(): Omit<NewsPageSettings, 'updatedAt'> | null {
-  try {
-    const cached = storage.getJSON<Omit<NewsPageSettings, 'updatedAt'>>('newsPageSettings');
-    if (cached) return cached;
-  } catch { /* corrupted — ignore */ }
-  return null;
-}
-
 /** Auth-required write. */
 export async function updateNewsPageSettings(settings: Omit<NewsPageSettings, 'updatedAt'>) {
   const projectId = await getProjectId();
@@ -1164,15 +1145,6 @@ export async function getProjectsPageSettings(): Promise<ProjectsPageSettings | 
   }
 }
 
-/** Read cached projects page settings from localStorage (sync, instant). */
-export function getCachedProjectsPageSettings(): Omit<ProjectsPageSettings, 'updatedAt'> | null {
-  try {
-    const cached = storage.getJSON<Omit<ProjectsPageSettings, 'updatedAt'>>('projectsPageSettings');
-    if (cached) return cached;
-  } catch { /* corrupted — ignore */ }
-  return null;
-}
-
 /** Auth-required write. */
 export async function updateProjectsPageSettings(settings: Omit<ProjectsPageSettings, 'updatedAt'>) {
   const projectId = await getProjectId();
@@ -1206,15 +1178,6 @@ export async function getAboutPageSettings(): Promise<AboutPageSettings | null> 
     console.error('Failed to load about page settings:', e);
     return null;
   }
-}
-
-/** Read cached about page settings from localStorage (sync, instant). */
-export function getCachedAboutPageSettings(): Omit<AboutPageSettings, 'updatedAt'> | null {
-  try {
-    const cached = storage.getJSON<Omit<AboutPageSettings, 'updatedAt'>>('aboutPageSettings');
-    if (cached) return cached;
-  } catch { /* corrupted — ignore */ }
-  return null;
 }
 
 /** Auth-required write. */
@@ -1258,21 +1221,6 @@ export async function getHotNewsSettings(): Promise<HotNewsConfig | null> {
     return data;
   } catch (e) {
     console.error('Failed to load hot news settings:', e);
-    return null;
-  }
-}
-
-/**
- * Кеш із попереднього візиту — щоб сповіщення не чекало на мережу.
- *
- * Саме тут це важливо більше, ніж деінде: сповіщення й так з'являється із
- * затримкою, і додавати до неї час запиту означало б показувати його вже після
- * того, як відвідувач почав читати сторінку.
- */
-export function getCachedHotNewsSettings(): HotNewsConfig | null {
-  try {
-    return storage.getJSON<HotNewsConfig>('hotNewsSettings');
-  } catch {
     return null;
   }
 }

@@ -30,6 +30,8 @@
 	} from '#lib/utils/hotNews';
 
 	const SEEN_KEY = 'hotNewsSeen';
+	const isStringArray = (value: unknown): value is string[] =>
+		Array.isArray(value) && value.every((item) => typeof item === 'string');
 
 	/**
 	 * Показане за це завантаження сторінки.
@@ -53,11 +55,11 @@
 	const visible = $derived(toast.messages.filter((m) => m.placement === 'hot').length);
 
 	function seenForever(): string[] {
-		return storage.getJSON<string[]>(SEEN_KEY) ?? [];
+		return storage.getJSON<string[]>(SEEN_KEY, isStringArray) ?? [];
 	}
 
 	function seenSession(): string[] {
-		return session.getJSON<string[]>(SEEN_KEY) ?? [];
+		return session.getJSON<string[]>(SEEN_KEY, isStringArray) ?? [];
 	}
 
 	/**

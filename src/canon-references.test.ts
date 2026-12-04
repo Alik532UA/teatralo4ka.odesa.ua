@@ -43,7 +43,7 @@ import { join } from 'node:path';
  */
 
 /**
- * ПАКЕТІВ ТЕПЕР ДВА, і кожен зі своєю версією.
+ * ПАКЕТІВ ТЕПЕР ДВА, і кожен зі своєю версією; для storage окремо закріплена v10.
  *
  * У v9 сім документів — `SCROLLBAR`, `MINIMAP`, `HOLD-SCROLL`, `NOTIFICATIONS`,
  * `FORM-INPUTS`, `AUTH-FORM`, `INPUT-TOOLS` — переїхали з інженерного пакета в
@@ -63,7 +63,7 @@ import { join } from 'node:path';
 /** Версія інженерного пакета, на якій стоїть проєкт. Міняється з переїздом. */
 const CANON_VERSION = 9;
 
-/** Документи інженерного пакета v9 — 30 файлів, як їх перелічує `canon.json`. */
+/** Документи інженерного пакета v9 — без STORAGE-NAMESPACE, який проєкт оновив до v10. */
 const CANON_DOCS = new Set([
 	'ACCESSIBILITY',
 	'AI-AGENT-PITFALLS',
@@ -87,7 +87,6 @@ const CANON_DOCS = new Set([
 	'PROJECT-STRUCTURE',
 	'SECURITY',
 	'SEO',
-	'STORAGE-NAMESPACE',
 	'SVELTE-CORE',
 	'SVELTE-UI',
 	'SVELTEKIT-DATA',
@@ -96,6 +95,9 @@ const CANON_DOCS = new Set([
 	'UI-UX',
 	'VERSIONING'
 ]);
+
+/** Виняток: storage namespace оновлено окремо до v10, не піднімаючи весь пакет. */
+const STORAGE_V10_DOCS = new Set(['STORAGE-NAMESPACE']);
 
 /** Версія продуктового пакета. */
 const PRODUCT_VERSION = 1;
@@ -114,6 +116,7 @@ const PRODUCT_DOCS = new Set([
 /** Обидва пакети разом: назва документа сама каже, якої версії від неї чекати. */
 const PACKAGES: { version: number; docs: Set<string> }[] = [
 	{ version: CANON_VERSION, docs: CANON_DOCS },
+	{ version: 10, docs: STORAGE_V10_DOCS },
 	{ version: PRODUCT_VERSION, docs: PRODUCT_DOCS }
 ];
 
@@ -232,7 +235,7 @@ describe('посилання на канон', () => {
 	});
 
 	it('жодне посилання не називає документа, якого немає в жодному пакеті', () => {
-		const відомі = new Set([...CANON_DOCS, ...PRODUCT_DOCS]);
+		const відомі = new Set([...CANON_DOCS, ...STORAGE_V10_DOCS, ...PRODUCT_DOCS]);
 		const unknown = found
 			.filter((r) => !відомі.has(r.doc))
 			.map((r) => `${r.file}:${r.line} — ${r.doc}-v${r.version}`)
@@ -240,7 +243,7 @@ describe('посилання на канон', () => {
 
 		expect(
 			unknown,
-			'таких файлів немає ні в інженерному пакеті, ні в продуктовому — або назву ' +
+			'таких файлів немає ні в інженерному, storage-v10, ні в продуктовому пакеті — або назву ' +
 				'переплутано, або переліки відстали від пакетів:\n  ' +
 				unknown.join('\n  ')
 		).toEqual([]);

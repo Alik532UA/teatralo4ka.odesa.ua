@@ -1,7 +1,8 @@
+import { browser } from '$app/env';
 import { STORAGE_PREFIX, getStorageKey } from '../config/storage';
 
 /**
- * Storage facade (STORAGE-NAMESPACE-v9).
+ * Storage facade (STORAGE-NAMESPACE-v10).
  *
  * The single entry point for localStorage. It:
  *  - prefixes every key with the project prefix (isolation on a shared origin),
@@ -52,7 +53,7 @@ function fail(operation: string, key: string, error: unknown): void {
 }
 
 function ls(): Storage | null {
-	if (!available) return null;
+	if (!browser || !available) return null;
 	try {
 		return typeof localStorage !== 'undefined' ? localStorage : null;
 	} catch (e) {
@@ -110,11 +111,12 @@ export const storage = {
 			fail('clear', '*', e);
 		}
 	},
-	getJSON<T>(key: string): T | null {
+	getJSON<T>(key: string, isValid: (value: unknown) => value is T): T | null {
 		const raw = storage.get(key);
 		if (raw === null) return null;
 		try {
-			return JSON.parse(raw) as T;
+			const value: unknown = JSON.parse(raw);
+			return isValid(value) ? value : null;
 		} catch {
 			return null;
 		}
@@ -141,7 +143,7 @@ export const storage = {
  * читаються по-різному, `storage.set(k, v, { session: true })` — ні.
  */
 function ss(): Storage | null {
-	if (!available) return null;
+	if (!browser || !available) return null;
 	try {
 		return typeof sessionStorage !== 'undefined' ? sessionStorage : null;
 	} catch (e) {
@@ -181,11 +183,12 @@ export const session = {
 			fail('session.remove', key, e);
 		}
 	},
-	getJSON<T>(key: string): T | null {
+	getJSON<T>(key: string, isValid: (value: unknown) => value is T): T | null {
 		const raw = session.get(key);
 		if (raw === null) return null;
 		try {
-			return JSON.parse(raw) as T;
+			const value: unknown = JSON.parse(raw);
+			return isValid(value) ? value : null;
 		} catch {
 			return null;
 		}
