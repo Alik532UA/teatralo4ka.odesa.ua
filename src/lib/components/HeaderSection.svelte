@@ -51,7 +51,7 @@
 
 	function syncMenuUrl(isOpen: boolean, isSettings: boolean) {
 		if (!browser) return;
-		const url = new URL(page.url.href);
+		const url = new URL((page.shallow?.url ?? page.url).href);
 		const current = url.searchParams.get("menu");
 		const target = isOpen ? (isSettings ? "settings" : "open") : null;
 		if (current !== target) {
@@ -66,7 +66,7 @@
 
 	// Початкова синхронізація зі стану URL (?menu=open | ?menu=settings) при першому монтуванні
 	onMount(() => {
-		const param = page.url.searchParams.get("menu");
+		const param = (page.shallow?.url ?? page.url).searchParams.get("menu");
 		if (param === "settings") {
 			if (!ui.isMenuOpen) ui.toggleMenu();
 			settingsOpen = true;

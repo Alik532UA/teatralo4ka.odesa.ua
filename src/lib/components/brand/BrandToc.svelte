@@ -119,9 +119,7 @@
 							<span class="dot dot--red"></span>
 						</div>
 					{:else if item.type === 'type'}
-						<div class="toc-type" aria-hidden="true">
-							<span>eU</span>
-						</div>
+						<div class="toc-type" aria-hidden="true"></div>
 					{/if}
 				</span>
 
@@ -212,6 +210,10 @@
 		font-size: 1.1rem;
 		color: var(--text-title);
 		letter-spacing: -0.04em;
+	}
+
+	.toc-type::before {
+		content: 'eU';
 	}
 
 	.toc-tooltip {

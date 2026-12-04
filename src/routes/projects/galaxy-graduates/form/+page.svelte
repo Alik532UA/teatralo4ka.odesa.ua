@@ -31,7 +31,7 @@
 		<h1>{$t('galaxy.formModalTitle', { default: 'Анкета випускника ДТШ/МТШ/ОТШ' })}</h1>
 	</div>
 
-	<GraduateQuestionnaire variant="graduate" {initialPerson} fallbackFormUrl={FALLBACK_GRADUATE_FORM} />
+	<GraduateQuestionnaire variant="graduate" {initialPerson} fallbackFormUrl={FALLBACK_GRADUATE_FORM} enableAmbient={false} />
 </section>
 
 <style>

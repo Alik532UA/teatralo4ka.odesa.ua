@@ -143,7 +143,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
-		color: var(--accent-primary);
+		color: var(--accent-text, var(--accent-primary));
 		font-family: var(--font-heading);
 		font-size: 0.95rem;
 		font-weight: 600;
@@ -153,7 +153,7 @@
 
 	.back-link:hover {
 		transform: translateX(-4px);
-		color: var(--palette-orange, var(--accent-primary));
+		color: var(--text-title, var(--accent-text));
 	}
 
 	.page-article {

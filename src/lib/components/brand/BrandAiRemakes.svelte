@@ -191,7 +191,7 @@
 	.filter-pill { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.75rem; border-radius: 8px; background: var(--color-surface); border: 1px solid var(--color-border); color: var(--text-main); font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.15s ease; }
 	.filter-pill:hover { border-color: var(--accent-text); color: var(--accent-text); }
 	.filter-pill.active { background: var(--accent-primary); color: var(--text-on-accent); border-color: var(--accent-primary); }
-	.pill-count { font-size: 0.72rem; opacity: 0.8; }
+	.pill-count { font-size: 0.72rem; }
 	.search-box { position: relative; display: flex; align-items: center; min-width: 160px; max-width: 240px; flex: 1; }
 	@media (max-width: 480px) { .search-box { min-width: 100%; max-width: 100%; } }
 	:global(.search-box .search-icon) { position: absolute; left: 0.65rem; color: var(--text-muted); pointer-events: none; }

@@ -33,7 +33,7 @@
 	onclick={() => (isMetronomeOpen = !isMetronomeOpen)}
 	aria-expanded={isMetronomeOpen}
 	aria-controls="diction-metronome-panel"
-	aria-label={isEn ? 'Toggle metronome rhythm trainer' : 'Відкрити вікно метронома для дикції'}
+	aria-label={`${isEn ? 'Metronome' : 'Метроном'} ${isMetronomeRunning ? (isEn ? 'Active beat' : 'Ритм іде...') : (isEn ? 'Rhythm trainer' : 'Ритм-тренажер')}`}
 	data-testid={`${testIdPrefix}-toggle-btn`}
 >
 	<span class="metronome-fab__icon">

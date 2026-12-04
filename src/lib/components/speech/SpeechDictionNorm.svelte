@@ -182,7 +182,7 @@
 	.nav-chip--active {
 		background: var(--palette-yellow); color: var(--palette-black); border-color: transparent;
 	}
-	.chip-num { font-size: 0.75rem; opacity: 0.8; }
+	.chip-num { font-size: 0.75rem; }
 	.exercise-card {
 		background: var(--bg-card); border: 1px solid var(--color-border);
 		border-radius: 20px; padding: clamp(1rem, 3vw, 2rem); display: flex; flex-direction: column; gap: 1.5rem;

@@ -213,7 +213,7 @@
 
 	<div class="gq__field">
 		<span class="gq__label">{$t('questionnaire.departmentsLabel')}</span>
-		<div class="gq__depts" class:is-required-empty={departments.length === 0}>
+		<div class="gq__depts" class:is-required-empty={departments.length === 0} data-gq-vocal-label={$t('questionnaire.deptVocal')}>
 			{#each DEPARTMENT_OPTIONS.filter((d) => !d.graduateOnly || showVocalDept) as dept (dept.id)}
 				<button type="button" class="gq__dept-btn" class:is-selected={departments.includes(dept.id)} onclick={() => onToggleDept(dept.id)} data-testid="gq-dept-{dept.id}-btn">
 					{#if dept.id === 'theatre'}<Theater size={15} aria-hidden="true" />

@@ -417,13 +417,15 @@
 		display: flex;
 		overflow: hidden;
 		transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-		opacity: 0.3;
+		opacity: 1;
 		transform: scale(0.85);
 		box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
 		border: var(--hairline-width) solid rgba(0, 0, 0, 0.03);
 		text-decoration: none;
 		color: inherit;
 	}
+
+	.focus-card:not(.is-active) .focus-card__img-wrap { opacity: 0.45; transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
 
 	.focus-card.is-active {
 		opacity: 1;
@@ -505,7 +507,6 @@
 		white-space: pre-line; font-size: 0.92rem;
 		line-height: 1.45;
 		margin-bottom: 1.15rem;
-		opacity: 0.8;
 		display: -webkit-box;
 		-webkit-box-orient: vertical;
 		-webkit-line-clamp: 6; line-clamp: 6;

@@ -56,7 +56,7 @@ function insertContactsVocalProbe(node: HTMLElement): (() => void) | null {
 	probe.removeAttribute('data-testid');
 	probe.setAttribute('aria-hidden', 'true');
 	const label = probe.querySelector('span');
-	if (label) label.textContent = 'Вокальне (до 2006 року)';
+	if (label) label.textContent = depts.getAttribute('data-gq-vocal-label') || 'Вокальне (до 2006 року)';
 	depts.append(probe);
 	return () => probe.remove();
 }
@@ -143,7 +143,7 @@ export function attachAdaptiveQuestionnaireFit(
 			delete node.dataset.gqDense;
 			node.dataset.gqMeasure = 'true';
 			const padTop = modalBody ? parseFloat(getComputedStyle(modalBody).paddingTop) || 0 : 0;
-			const naturalH = node.getBoundingClientRect().height + padTop;
+			const naturalH = node.offsetHeight + padTop;
 			delete node.dataset.gqMeasure;
 
 			if (availH <= 0 || naturalH <= 0) return { scale: '1', dense: false };
@@ -246,7 +246,7 @@ export function attachAdaptiveQuestionnaireFit(
 		if (Math.abs(w - lastBodyW) <= 1 && Math.abs(h - lastBodyH) <= 1) return;
 		lastBodyW = w;
 		lastBodyH = h;
-		scheduleFit(true, true);
+		scheduleFit(true, false);
 	});
 	if (modalBody) ro.observe(modalBody);
 
@@ -271,7 +271,7 @@ export function attachAdaptiveQuestionnaireFit(
 	});
 	mo.observe(node, { childList: true, subtree: true });
 
-	const onResize = () => scheduleFit(true, true);
+	const onResize = () => scheduleFit(true, false);
 	if (typeof window !== 'undefined') window.addEventListener('resize', onResize);
 
 	syncFit();

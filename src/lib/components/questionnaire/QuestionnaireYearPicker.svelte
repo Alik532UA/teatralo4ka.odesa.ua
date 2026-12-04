@@ -41,6 +41,7 @@
 		const stripGap = parseFloat(stripStyle.columnGap || stripStyle.gap) || 4;
 		const sideStyle = getComputedStyle(leftSideEl);
 		const sideGap = parseFloat(sideStyle.columnGap || sideStyle.gap) || 4;
+		const sidePadX = (parseFloat(sideStyle.paddingLeft) || 0) + (parseFloat(sideStyle.paddingRight) || 0);
 
 		const visibleNeighborBtns = stripEl.querySelectorAll<HTMLElement>('.gq__hero-neighbor');
 		if (visibleNeighborBtns.length > 0) {
@@ -57,7 +58,7 @@
 			heroBtnEl.offsetWidth +
 			nextBtnEl.offsetWidth +
 			stripGap * 4;
-		const availPerSide = Math.floor((stripWidth - centerWidth) / 2);
+		const availPerSide = Math.floor((stripWidth - centerWidth) / 2) - sidePadX;
 
 		let fit = 0;
 		for (let count = 1; count <= 3; count++) {
@@ -76,6 +77,7 @@
 			schedule();
 		});
 		ro.observe(node);
+		if (heroBtnEl) ro.observe(heroBtnEl);
 		if (typeof window !== 'undefined') window.addEventListener('resize', schedule);
 		return () => {
 			ro.disconnect();

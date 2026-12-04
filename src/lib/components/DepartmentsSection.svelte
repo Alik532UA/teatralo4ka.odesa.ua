@@ -331,7 +331,6 @@
 		color: var(--color-body-text);
 		line-height: 1.5;
 		margin: 0;
-		opacity: 0.8;
 		display: -webkit-box;
 		-webkit-line-clamp: 3;
 		line-clamp: 3;

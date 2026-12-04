@@ -79,7 +79,7 @@
 							type="button"
 							class="code-btn"
 							onclick={() => copyToClipboard(c.hex)}
-							aria-label={`Скопіювати ${c.hex}`}
+							aria-label={`HEX: ${c.hex} — скопіювати`}
 							data-testid={`${testIdPrefix}-copy-hex-btn-${c.hex.replace('#', '')}`}
 						>
 							<span class="code-label">HEX:</span>
@@ -95,7 +95,7 @@
 							type="button"
 							class="code-btn"
 							onclick={() => copyToClipboard(`rgb(${c.rgb})`)}
-							aria-label={`Скопіювати RGB ${c.rgb}`}
+							aria-label={`RGB: ${c.rgb} — скопіювати`}
 							data-testid={`${testIdPrefix}-copy-rgb-btn-${c.hex.replace('#', '')}`}
 						>
 							<span class="code-label">RGB:</span>

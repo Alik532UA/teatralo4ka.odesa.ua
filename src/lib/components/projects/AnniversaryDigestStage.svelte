@@ -36,7 +36,7 @@
 								type="button"
 								class="shorts-facade"
 								onclick={() => onLoadVideo(episode.number)}
-								aria-label={isEn ? 'Play episode video' : 'Відтворити відео серії'}
+								aria-label={`${videoInfo.platform === 'vimeo' ? 'Vimeo' : 'YouTube Shorts'} — ${isEn ? 'Play episode video' : 'Відтворити відео серії'}`}
 								data-testid={`digest-play-${episode.number}-btn`}
 							>
 								{#if videoInfo.posterUrl}

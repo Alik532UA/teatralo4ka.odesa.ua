@@ -334,7 +334,12 @@ test.describe('вікно з анкетою', () => {
 
 	test('модалка випускника: заставка, фокус року, свайп і зняття затемнення після вибору року', async ({ page }) => {
 		await page.setViewportSize({ width: 1280, height: 900 });
-		await gotoReady(page, '/projects/galaxy-graduates/?form=open');
+		await page.clock.install();
+		await gotoReady(page, '/projects/galaxy-graduates/');
+
+		await page.clock.pauseAt(Date.now() + 5_000);
+		await page.getByTestId('galaxy-open-form-btn').click();
+		await page.clock.runFor(50);
 
 		const modal = page.getByTestId('graduate-form-modal');
 		await expect(modal).toBeVisible();
@@ -356,6 +361,7 @@ test.describe('вікно з анкетою', () => {
 		expect(hiddenOnSplashHover.op2025, 'при наведенні під час заставки роки не мають проявлятися').toBe(0);
 		expect(hiddenOnSplashHover.op2015, 'під курсором під час заставки рік не має світитися').toBe(0);
 
+		await page.clock.fastForward(1100);
 		await expect(panel).toHaveAttribute('data-gq-stage', 'intro', { timeout: 3000 });
 		const titleCenteredDuringIntro = await page.evaluate(() => {
 			const header = document.querySelector('[data-testid="graduate-form-header"]')!;
@@ -366,6 +372,8 @@ test.describe('вікно з анкетою', () => {
 		});
 		expect(titleCenteredDuringIntro, 'під час етапу intro заголовок має лишатися по центру').toBeLessThanOrEqual(8);
 
+		await page.clock.fastForward(2800);
+		await page.clock.resume();
 		await expect(panel).toHaveAttribute('data-gq-stage', 'ambient', { timeout: 7000 });
 
 		await expect
@@ -459,6 +467,7 @@ test.describe('вікно з анкетою', () => {
 			await page.setViewportSize(vp);
 			const gradInput = page.getByTestId('gq-grad-year-input');
 			await gradInput.fill('2021');
+			await expect(panel).not.toHaveAttribute('data-gq-animating', 'true');
 			await page.waitForTimeout(150);
 			const readScaleAndInput = () =>
 				page.evaluate(() => {

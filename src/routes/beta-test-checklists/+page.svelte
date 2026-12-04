@@ -59,7 +59,7 @@
 	const validTabIds = new Set(BETA_TABS.map((t) => t.id));
 	function initialTab(): string {
 		if (browser) {
-			const raw = page.url.searchParams.get('tab');
+			const raw = (page.shallow?.url ?? page.url).searchParams.get('tab');
 			if (raw && validTabIds.has(raw)) return raw;
 		}
 		return BETA_TABS[0].id;
@@ -70,15 +70,15 @@
 	function selectTab(id: string) {
 		activeTab = id;
 		if (browser) {
-			const url = new URL(page.url.href);
+			const url = new URL((page.shallow?.url ?? page.url).href);
 			url.searchParams.set('tab', id);
-			// eslint-disable-next-line svelte/no-navigation-without-resolve -- повний URL з page.url.href разом із базовим шляхом
+			// eslint-disable-next-line svelte/no-navigation-without-resolve -- повний URL разом із базовим шляхом
 			goto(url.href, { state: page.state, shallow: true, replace: true });
 		}
 	}
 
 	$effect(() => {
-		const raw = page.url.searchParams.get('tab');
+		const raw = (page.shallow?.url ?? page.url).searchParams.get('tab');
 		if (raw && validTabIds.has(raw) && raw !== activeTab) {
 			activeTab = raw;
 		}

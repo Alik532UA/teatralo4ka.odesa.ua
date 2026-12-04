@@ -192,7 +192,7 @@
 		class="swap__face swap__face--galaxy"
 		in:flip={{ duration: dur }}
 		out:flip={{ duration: dur }}
-		aria-label={$t('galaxy.title')}
+		aria-label={`${$t('galaxy.flyShort')} — ${$t('galaxy.title')}`}
 		title={$t('galaxy.title')}
 		data-testid="footer-galaxy-link"
 	>

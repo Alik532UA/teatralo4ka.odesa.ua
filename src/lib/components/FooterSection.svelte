@@ -20,7 +20,7 @@
 
 	function syncPianoUrl(open: boolean) {
 		if (!browser) return;
-		const url = new URL(page.url.href);
+		const url = new URL((page.shallow?.url ?? page.url).href);
 		const current = url.searchParams.get("piano");
 		const target = open ? "open" : null;
 		if (current !== target) {
@@ -35,7 +35,7 @@
 
 	function readPianoFromUrl(): boolean {
 		if (!browser) return false;
-		const param = page.url.searchParams.get("piano");
+		const param = (page.shallow?.url ?? page.url).searchParams.get("piano");
 		return param !== null && param !== "0" && param !== "false";
 	}
 

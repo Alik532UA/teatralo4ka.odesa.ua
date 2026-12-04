@@ -662,7 +662,6 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.2rem;
-		opacity: 0.85;
 	}
 
 	.name__arrow {

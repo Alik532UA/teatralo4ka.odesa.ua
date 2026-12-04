@@ -284,7 +284,7 @@
 	}
 
 	function navigateCard(graduate: GraduateIndexEntry, replace = false) {
-		goto(profileHref(graduate), {
+		return goto(profileHref(graduate), {
 			state: { graduateAddress: graduateAddress(graduate) },
 			shallow: true,
 			...(replace ? { replace: true } : {})
@@ -362,8 +362,6 @@
 		черга = [...показ].sort(() => Math.random() - 0.5);
 		крок = 0;
 		if (!черга.length) return;
-		slideshow.active = true;
-		navigateCard(черга[0]);
 		/*
 		 * Показ відкривається на весь екран — так просив автор, і це його суть:
 		 * анкети дивляться, а не гортають між іншими справами.
@@ -371,9 +369,13 @@
 		 * Прапорець потрібен, бо повний екран міг бути ВЖЕ ввімкнений — людина
 		 * розгорнула галактику, а показ пустила потім. Тоді зупинка не має права
 		 * його гасити: вона вимикає лише те, що сама ввімкнула.
+		 * Викликаємо до await navigateCard, щоб браузер не втратив user gesture.
 		 */
 		сталиПовноекранними = !fullscreen.active;
 		if (сталиПовноекранними) fullscreen.toggle();
+		slideshowPending = true;
+		slideshow.active = true;
+		void navigateCard(черга[0]).finally(() => { slideshowPending = false; });
 	}
 
 	/**
@@ -399,6 +401,7 @@
 
 	let черга = $state<GraduateIndexEntry[]>([]);
 	let крок = $state(0);
+	let slideshowPending = $state(false);
 
 	/**
 	 * Годинник слайдшоу.
@@ -519,7 +522,7 @@
 	 * відкриваючи її знову.
 	 */
 	$effect(() => {
-		if (slideshow.active && !page.state.graduateAddress) slideshow.stop();
+		if (slideshow.active && !slideshowPending && !page.state.graduateAddress) slideshow.stop();
 	});
 
 	/**

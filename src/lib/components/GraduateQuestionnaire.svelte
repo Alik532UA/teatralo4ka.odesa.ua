@@ -42,6 +42,7 @@
 		showTopbar?: boolean;
 		mode?: QuestionnaireMode;
 		ambientStage?: AmbientStage;
+		enableAmbient?: boolean;
 	}
 
 	let {
@@ -52,7 +53,8 @@
 		showFooterNote = true,
 		showTopbar = true,
 		mode = $bindable<QuestionnaireMode>('step'),
-		ambientStage = $bindable<AmbientStage>('off')
+		ambientStage = $bindable<AmbientStage>('off'),
+		enableAmbient = true
 	}: Props = $props();
 
 	const qf = new QuestionnaireForm();
@@ -67,7 +69,7 @@
 	);
 	const nextReady = $derived(qf.isStepReady(effectiveStep, variant));
 	const isStep1AmbientEligible = $derived(
-		variant === 'graduate' && qf.mode === 'step' && !qf.submitted && effectiveStep === 1 && activeYear === null
+		enableAmbient && variant === 'graduate' && qf.mode === 'step' && !qf.submitted && effectiveStep === 1 && activeYear === null
 	);
 
 	let gqRootEl = $state<HTMLElement | null>(null);
