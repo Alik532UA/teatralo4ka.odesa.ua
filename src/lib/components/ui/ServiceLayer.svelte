@@ -239,3 +239,9 @@
 		<ThemeLab />
 	{/await}
 {/if}
+
+{#if ui.searchOpen}
+	{#await import('#lib/components/SearchOverlay.svelte') then { default: SearchOverlay }}
+		<SearchOverlay bind:open={ui.searchOpen} onclose={() => (ui.searchOpen = false)} />
+	{/await}
+{/if}

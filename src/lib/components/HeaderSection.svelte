@@ -6,7 +6,6 @@
 	import { Menu, X, Search } from "@lucide/svelte";
 	import { focusTrap } from "#lib/utils/focusTrap";
 	import { customScroll } from "#lib/utils/customScroll";
-	import SearchOverlay from "./SearchOverlay.svelte";
 	import { fly, fade } from "svelte/transition";
 	import { cubicInOut } from "svelte/easing";
 	import { ui } from "#lib/controllers/ui.svelte";
@@ -966,8 +965,6 @@
 		</div>
 	{/if}
 </header>
-
-<SearchOverlay bind:open={ui.searchOpen} onclose={() => (ui.searchOpen = false)} />
 
 <style>
 	/* Пошук на мобільному: та сама умова показу, що й у мобільного бургера —
