@@ -10776,6 +10776,7 @@
 		"departments": [
 			"art"
 		],
+		"hasPhoto": true,
 		"masters": [
 			{
 				"id": "olha-maiorova"
@@ -11706,9 +11707,10 @@
 				"id": "olha-maiorova"
 			}
 		],
-		"profileSize": 335,
+		"profileSize": 440,
 		"playCount": 0,
-		"hasPhoto": true
+		"hasPhoto": true,
+		"photoCount": 2
 	},
 	{
 		"id": "yelyzaveta-maliuzhenko",

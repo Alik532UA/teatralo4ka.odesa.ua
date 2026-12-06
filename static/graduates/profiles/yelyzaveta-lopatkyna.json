@@ -8,9 +8,15 @@
 		"art"
 	],
 	"hasPhoto": true,
+	"photoCount": 2,
 	"plays": [],
 	"bio": [],
-	"socials": [],
+	"socials": [
+		{
+			"network": "instagram",
+			"url": "https://www.instagram.com/lpt.tattoo/"
+		}
+	],
 	"festivals": [],
 	"masters": [
 		{
