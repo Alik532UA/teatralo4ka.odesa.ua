@@ -7,6 +7,13 @@ import {
 	type HistoryItem
 } from './submissionsHistory';
 import type { GraduateSubmission } from '#lib/schemas/submissions';
+import { ALL_GRADUATES } from '#lib/data/graduateLookup';
+import {
+	initialsOf,
+	resolveCourseMasters,
+	resolvePersonAvatar,
+	summarizeByMaster
+} from './submissionsHistoryAvatars';
 
 const SAMPLE: HistoryItem[] = [
 	{
@@ -138,5 +145,38 @@ describe('submissionsHistory', () => {
 		const merged = mergeSubmissionsHistory(frozenStatic, live);
 		expect(merged.find((x) => x.graduateId === 'natalia-voroniuk')?.status).toBe('approved');
 		expect(frozenStatic.find((x) => x.graduateId === 'natalia-voroniuk')?.status).toBeUndefined();
+	});
+
+	it('розв’язує аватарку випускника, ініціали та майстрів курсу для хронології', () => {
+		expect(initialsOf('Наталія Воронюк')).toBe('НВ');
+		const realGrad = ALL_GRADUATES.find((g) => g.hasPhoto && (g.masters?.length ?? 0) > 0);
+		expect(realGrad).toBeDefined();
+		if (!realGrad) return;
+
+		const row: HistoryItem = {
+			key: 'real-1',
+			graduateId: realGrad.id,
+			slug: realGrad.slug,
+			name: realGrad.name,
+			variant: 'graduate',
+			graduationYear: realGrad.graduationYear,
+			submittedAt: '2026-12-01T12:00:00',
+			source: 'site',
+			hasProfile: true
+		};
+
+		const avatar = resolvePersonAvatar(row);
+		expect(avatar.photoUrl).toContain(`${realGrad.slug}-96.webp`);
+
+		const unknownAvatar = resolvePersonAvatar({ name: 'Аліса' });
+		expect(unknownAvatar.photoUrl).toBeUndefined();
+		expect(unknownAvatar.initials).toBe('АЛ');
+
+		const masters = resolveCourseMasters(row);
+		expect(masters.length).toBeGreaterThan(0);
+
+		const summary = summarizeByMaster([row]);
+		expect(summary.length).toBeGreaterThan(0);
+		expect(summary[0].count).toBe(1);
 	});
 });

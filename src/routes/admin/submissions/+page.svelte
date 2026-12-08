@@ -1,8 +1,10 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { t } from 'svelte-i18n';
 	import { authService } from '#lib/controllers/auth.svelte';
 	import { toast } from '#lib/controllers/toast.svelte';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { ArrowLeft, Loader2, RefreshCw } from '@lucide/svelte';
 	import SubmissionDetail from '#lib/components/admin/SubmissionDetail.svelte';
@@ -33,6 +35,48 @@
 	let noteDraft = $state('');
 	let copiedMsg = $state('');
 	let busyId = $state<string | null>(null);
+
+	const VALID_FILTERS = new Set(['all', 'graduate', 'student', 'new', 'approved', 'rejected']);
+	const HISTORY_PARAMS = ['period', 'from', 'to', 'variant', 'order', 'unique', 'rejected', 'master'];
+
+	onMount(() => {
+		const sp = page.url.searchParams;
+		const tabParam = sp.get('tab');
+		if (tabParam === 'history' || tabParam === 'queue') {
+			viewTab = tabParam;
+		}
+		const filterParam = sp.get('filter');
+		if (filterParam && VALID_FILTERS.has(filterParam)) {
+			filter = filterParam as typeof filter;
+		}
+		const idParam = sp.get('id');
+		if (idParam) {
+			selectedId = idParam;
+		}
+	});
+
+	function syncPageUrl() {
+		if (typeof window === 'undefined') return;
+		const nextUrl = new URL(window.location.href);
+		if (viewTab === 'history') {
+			nextUrl.searchParams.set('tab', 'history');
+			nextUrl.searchParams.delete('filter');
+			nextUrl.searchParams.delete('id');
+		} else {
+			nextUrl.searchParams.delete('tab');
+			for (const key of HISTORY_PARAMS) nextUrl.searchParams.delete(key);
+			if (filter !== 'all') nextUrl.searchParams.set('filter', filter);
+			else nextUrl.searchParams.delete('filter');
+			if (selectedId) nextUrl.searchParams.set('id', selectedId);
+			else nextUrl.searchParams.delete('id');
+		}
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- базовий шлях додано через resolve(), search+hash не приймаються правилом
+		goto(resolve('/admin/submissions') + nextUrl.search + nextUrl.hash, {
+			state: page.state,
+			shallow: true,
+			replace: true
+		});
+	}
 
 	$effect(() => {
 		if (!authService.loading && !authService.isAuthenticated) {
@@ -102,14 +146,21 @@
 		}
 	});
 
+	function setViewTab(next: 'queue' | 'history') {
+		viewTab = next;
+		syncPageUrl();
+	}
+
 	function setFilter(next: typeof filter) {
 		filter = next;
+		syncPageUrl();
 	}
 
 	function selectItem(item: GraduateSubmission) {
 		selectedId = item.id ?? null;
 		syncedNoteId = item.id ?? null;
 		noteDraft = item.moderatorNote ?? '';
+		syncPageUrl();
 	}
 
 	async function setStatus(item: GraduateSubmission, status: SubmissionStatus) {
@@ -189,10 +240,10 @@
 		<p class="subs-error">{$t('admin.submissions.noPermission')}</p>
 	{:else}
 		<div class="subs-tabs" role="tablist" aria-label={$t('admin.submissions.viewModeAria')}>
-			<button type="button" role="tab" aria-selected={viewTab === 'queue'} class="filter-pill" class:is-active={viewTab === 'queue'} onclick={() => (viewTab = 'queue')} data-testid="admin-subs-queue-tab-btn">
+			<button type="button" role="tab" aria-selected={viewTab === 'queue'} class="filter-pill" class:is-active={viewTab === 'queue'} onclick={() => setViewTab('queue')} data-testid="admin-subs-queue-tab-btn">
 				{$t('admin.submissions.tabQueue')}
 			</button>
-			<button type="button" role="tab" aria-selected={viewTab === 'history'} class="filter-pill" class:is-active={viewTab === 'history'} onclick={() => (viewTab = 'history')} data-testid="admin-subs-history-tab-btn">
+			<button type="button" role="tab" aria-selected={viewTab === 'history'} class="filter-pill" class:is-active={viewTab === 'history'} onclick={() => setViewTab('history')} data-testid="admin-subs-history-tab-btn">
 				{$t('admin.submissions.tabHistory')}
 			</button>
 		</div>

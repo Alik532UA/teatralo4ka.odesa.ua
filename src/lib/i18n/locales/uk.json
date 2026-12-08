@@ -706,9 +706,12 @@
 			"histEmpty": "За обраний період анкет немає.",
 			"histColDate": "Дата і час",
 			"histColName": "Ім’я Прізвище",
+			"histColMaster": "Майстер курсу",
 			"histColRole": "Роль / випуск",
 			"histColSource": "Джерело",
-			"histSourceSite": "Сайт"
+			"histSourceSite": "Сайт",
+			"histMastersTitle": "За майстром курсу",
+			"histMasterAll": "Усі майстри"
 		},
 		"editor": {
 			"newTitle": "Нова публікація",

@@ -799,6 +799,8 @@ const LIMITS: Array<[RegExp, number]> = [
  * 2026-12-08: `UartVivcekkiA1Poster.svelte` (800 SLOC), `data/posters.ts` (310 -> 325 SLOC).
  *   Новорічна афіша A1 вистави «Вівцеккі та Козулетті» навчального театру «UArt» (3 акценти,
  *   перемикач логотипа школи, окремі блоки вірша та бонусу, горизонтальний нижній ряд розкладу + QR).
+ * 2026-12-09: `SubmissionsHistoryTab.svelte` (550 SLOC), `routes/admin/submissions/+page.svelte` (450 SLOC).
+ *   Параметризація URL для вкладок і фільтрів, iOS-перемикачі, аватарки випускників та майстрів курсу з кастомним тултіпом.
  */
 const CEILINGS: Record<string, number> = {
 	'src/lib/components/posters/AnniversaryBookletPoster.svelte': 1350,
@@ -812,6 +814,8 @@ const CEILINGS: Record<string, number> = {
 	'src/lib/components/posters/anniversary-30/Anniversary30CharityCard.svelte': 555,
 	'src/lib/data/posters.ts': 325,
 	'src/lib/components/posters/UartVivcekkiA1Poster.svelte': 800,
+	'src/lib/components/admin/SubmissionsHistoryTab.svelte': 550,
+	'src/routes/admin/submissions/+page.svelte': 450,
 	'src/lib/components/posters/repertoire-a1/RepertoireA1Sheet.svelte': 580,
 	'src/lib/components/posters/RepertoireNovemberA1Poster.svelte': 425,
 	'src/lib/components/posters/uart-a1/UartA1Variant1.svelte': 475,

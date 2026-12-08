@@ -706,9 +706,12 @@
 			"histEmpty": "No submissions in this period.",
 			"histColDate": "Date & time",
 			"histColName": "Full name",
+			"histColMaster": "Course master",
 			"histColRole": "Role / class",
 			"histColSource": "Source",
-			"histSourceSite": "Website"
+			"histSourceSite": "Website",
+			"histMastersTitle": "By course master",
+			"histMasterAll": "All masters"
 		},
 		"editor": {
 			"newTitle": "New Publication",
