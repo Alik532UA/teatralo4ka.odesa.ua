@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { POSTERS_LIST, POSTER_GROUPS, POSTER_THEMES } from '#lib/data/posters';
 import { UART_SECRETS_BOOKLET, UART_BOOKLET_THEMES } from '#lib/data/uartSecretsBooklet';
 import { UART_DOSVID_BOOKLET } from '#lib/data/uartDosvidBooklet';
+import { UART_VIVCEKKI_A1 } from '#lib/data/uartVivcekkiA1';
 
 describe('UArt «Дуже багато SEкретів» буклет A4', () => {
 	it('зареєстрований у загальному реєстрі афіш школи POSTERS_LIST', () => {
@@ -234,6 +235,52 @@ describe('UArt «Дуже багато SEкретів» буклет A4', () => 
 				const diskPath = join(process.cwd(), file);
 				expect(existsSync(diskPath), `Файл ${file} має існувати`).toBe(true);
 			}
+		});
+	});
+
+	describe('Афіша A1 «Вівцеккі та Козулетті»', () => {
+		it('зареєстрована у POSTERS_LIST у форматі a1-portrait', () => {
+			const meta = POSTERS_LIST.find((p) => p.id === 'uart-vivcekki-a1');
+			expect(meta).toBeDefined();
+			expect(meta?.titleUk).toContain('Вівцеккі та Козулетті');
+			expect(meta?.format).toBe('a1-portrait');
+			expect(meta?.dateBadgeUk).toContain('23–24 грудня');
+		});
+
+		it('входить до групи 2026–2027 років у POSTER_GROUPS', () => {
+			const group = POSTER_GROUPS.find((g) => g.id === '2026-2027');
+			expect(group?.ids).toContain('uart-vivcekki-a1');
+		});
+
+		it('має доступні теми оформлення у POSTER_THEMES', () => {
+			const cream = POSTER_THEMES.find((t) => t.id === 'warm-cream');
+			const light = POSTER_THEMES.find((t) => t.id === 'uart-light');
+			expect(cream?.forPosters).toContain('uart-vivcekki-a1');
+			expect(light?.forPosters).toContain('uart-vivcekki-a1');
+		});
+
+		it('містить усі 4 покази (23 та 24 грудня о 11:00 та 13:00)', () => {
+			expect(UART_VIVCEKKI_A1.showtimes).toHaveLength(2);
+			expect(UART_VIVCEKKI_A1.showtimes[0].times).toEqual(['11:00', '13:00']);
+			expect(UART_VIVCEKKI_A1.showtimes[1].times).toEqual(['11:00', '13:00']);
+			expect(UART_VIVCEKKI_A1.ticketsUrl).toBe('https://concert.ua/uk/event/vivcekki-ta-kozuletti');
+		});
+
+		it('усі файли зображень та компонент існують на диску', () => {
+			const staticFiles = [
+				UART_VIVCEKKI_A1.bgImage,
+				UART_VIVCEKKI_A1.qrImage,
+				'/brand/big-emblem/svg/big-emblem-2025-color-color-hands-text.svg',
+				'/brand/theatre-projects/pro-teatr-logo-transparent-light.webp',
+				'/brand/theatre-projects/uart-logo-transparent-light.webp'
+			];
+			for (const file of staticFiles) {
+				const diskPath = join(process.cwd(), 'static', file.replace(/^\//, ''));
+				expect(existsSync(diskPath), `Файл ${file} має існувати у static/`).toBe(true);
+			}
+			expect(
+				existsSync(join(process.cwd(), 'src/lib/components/posters/UartVivcekkiA1Poster.svelte'))
+			).toBe(true);
 		});
 	});
 });

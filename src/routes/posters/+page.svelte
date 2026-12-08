@@ -27,6 +27,7 @@
 	import UartSecretsBookletPoster from '#lib/components/posters/UartSecretsBookletPoster.svelte';
 	import UartDosvidBookletPoster from '#lib/components/posters/UartDosvidBookletPoster.svelte';
 	import UartSecretsA1Poster from '#lib/components/posters/UartSecretsA1Poster.svelte';
+	import UartVivcekkiA1Poster from '#lib/components/posters/UartVivcekkiA1Poster.svelte';
 	import RepertoireNovemberA1Poster from '#lib/components/posters/RepertoireNovemberA1Poster.svelte';
 	import PosterThemePicker from '#lib/components/posters/PosterThemePicker.svelte';
 	import PosterExportMenu from '#lib/components/posters/PosterExportMenu.svelte';
@@ -72,6 +73,7 @@
 		else if (activePoster === 'defenders-hearts') selectedTheme = DEFAULT_DEFENDERS_THEME;
 		else if (activePoster === 'galaxy-award-podiakova') selectedTheme = DEFAULT_GALAXY_AWARD_THEME;
 		else if (activePoster === 'anniversary-booklet') selectedTheme = 'yellow-brand';
+		else if (activePoster === 'uart-vivcekki-a1') selectedTheme = 'warm-cream';
 		else if (activePoster === 'uart-secrets-booklet' || activePoster === 'uart-dosvid-booklet' || activePoster === 'uart-secrets-a1' || activePoster === 'repertoire-november-a1') selectedTheme = DEFAULT_UART_BOOKLET_THEME;
 
 		const modeParam = page.url.searchParams.get('mode');
@@ -111,6 +113,9 @@
 		} else if (id === 'anniversary-booklet') {
 			selectedTheme = 'yellow-brand';
 			nextUrl.searchParams.set('theme', 'yellow-brand');
+		} else if (id === 'uart-vivcekki-a1') {
+			selectedTheme = 'warm-cream';
+			nextUrl.searchParams.set('theme', 'warm-cream');
 		} else if (id === 'uart-secrets-booklet' || id === 'uart-dosvid-booklet' || id === 'uart-secrets-a1' || id === 'repertoire-november-a1') {
 			selectedTheme = DEFAULT_UART_BOOKLET_THEME;
 			nextUrl.searchParams.set('theme', DEFAULT_UART_BOOKLET_THEME);
@@ -461,7 +466,7 @@
 						</div>
 					{/if}
 
-					{#if activePoster === 'anniversary-booklet' || activePoster === 'dance-studio' || activePoster === 'defenders-hearts' || activePoster === 'galaxy-award-podiakova' || activePoster === 'uart-secrets-booklet' || activePoster === 'uart-dosvid-booklet' || activePoster === 'uart-secrets-a1' || activePoster === 'repertoire-november-a1' || activePoster === 'anniversary-30' || activePoster === 'anniversary-30-charity'}
+					{#if activePoster === 'anniversary-booklet' || activePoster === 'dance-studio' || activePoster === 'defenders-hearts' || activePoster === 'galaxy-award-podiakova' || activePoster === 'uart-secrets-booklet' || activePoster === 'uart-dosvid-booklet' || activePoster === 'uart-secrets-a1' || activePoster === 'uart-vivcekki-a1' || activePoster === 'repertoire-november-a1' || activePoster === 'anniversary-30' || activePoster === 'anniversary-30-charity'}
 						<PosterThemePicker
 							{selectedTheme}
 							posterId={activePoster}
@@ -524,6 +529,8 @@
 					<UartDosvidBookletPoster {isEn} themeId={selectedTheme} />
 				{:else if activePoster === 'uart-secrets-a1'}
 					<UartSecretsA1Poster {isEn} themeId={selectedTheme} />
+				{:else if activePoster === 'uart-vivcekki-a1'}
+					<UartVivcekkiA1Poster {isEn} themeId={selectedTheme} />
 				{:else if activePoster === 'defenders-hearts'}
 					<DefendersPoetryPoster {isEn} themeId={selectedTheme} />
 				{:else if activePoster === 'galaxy-award-podiakova'}
