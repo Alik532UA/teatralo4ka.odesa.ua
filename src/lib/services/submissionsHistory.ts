@@ -24,6 +24,8 @@ export interface HistoryItem {
 	source: 'forms' | 'site';
 	status?: SubmissionStatus;
 	hasProfile: boolean;
+	photoUrl?: string;
+	masterIds?: string[];
 }
 
 interface StaticHistoryRow {
@@ -89,8 +91,15 @@ export function mergeSubmissionsHistory(
 
 		if (duplicate) {
 			if (!duplicate.status) duplicate.status = sub.status;
+			if (!duplicate.photoUrl && sub.photoUrl) duplicate.photoUrl = sub.photoUrl;
+			if (!duplicate.masterIds?.length && sub.masters?.length) {
+				const ids = sub.masters.map((m) => m.id).filter((id): id is string => Boolean(id));
+				if (ids.length) duplicate.masterIds = ids;
+			}
 			continue;
 		}
+
+		const masterIds = sub.masters?.map((m) => m.id).filter((id): id is string => Boolean(id));
 
 		merged.push({
 			key: `live:${sub.id ?? iso}:${sub.name}`,
@@ -102,7 +111,9 @@ export function mergeSubmissionsHistory(
 			submittedAt: iso,
 			source: 'site',
 			status: sub.status,
-			hasProfile: Boolean(sub.existingGraduateId)
+			hasProfile: Boolean(sub.existingGraduateId),
+			photoUrl: sub.photoUrl || undefined,
+			masterIds: masterIds?.length ? masterIds : undefined
 		});
 	}
 

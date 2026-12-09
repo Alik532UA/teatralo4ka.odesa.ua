@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { t } from 'svelte-i18n';
 	import { authService } from '#lib/controllers/auth.svelte';
 	import { toast } from '#lib/controllers/toast.svelte';
@@ -15,6 +14,13 @@
 		listSubmissionsPage,
 		updateSubmissionStatus
 	} from '#lib/services/submissions';
+	import {
+		buildSubmissionsUrlQuery,
+		parseSubmissionsUrlState,
+		type HistoryUrlState,
+		type SubmissionsQueueFilter,
+		type SubmissionsViewTab
+	} from '#lib/services/submissionsUrlState';
 	import { canManageSubmissions } from '#lib/services/userProfile';
 	import type { GraduateSubmission, SubmissionStatus } from '#lib/schemas/submissions';
 
@@ -28,54 +34,35 @@
 	let hasMore = $state(false);
 	let nextCursor = $state<unknown | null>(null);
 	let errorMsg = $state('');
-	let viewTab = $state<'queue' | 'history'>('queue');
-	let filter = $state<'all' | 'graduate' | 'student' | 'new' | 'approved' | 'rejected'>('all');
-	let selectedId = $state<string | null>(null);
+	const initialUrl = parseSubmissionsUrlState(
+		typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : page.url.searchParams
+	);
+
+	let viewTab = $state<SubmissionsViewTab>(initialUrl.tab);
+	let filter = $state<SubmissionsQueueFilter>(initialUrl.filter);
+	let historyState = $state<HistoryUrlState>(initialUrl.history);
+	let selectedId = $state<string | null>(initialUrl.selectedId);
 	let syncedNoteId = $state<string | null>(null);
 	let noteDraft = $state('');
 	let copiedMsg = $state('');
 	let busyId = $state<string | null>(null);
 
-	const VALID_FILTERS = new Set(['all', 'graduate', 'student', 'new', 'approved', 'rejected']);
-	const HISTORY_PARAMS = ['period', 'from', 'to', 'variant', 'order', 'unique', 'rejected', 'master'];
-
-	onMount(() => {
-		const sp = page.url.searchParams;
-		const tabParam = sp.get('tab');
-		if (tabParam === 'history' || tabParam === 'queue') {
-			viewTab = tabParam;
-		}
-		const filterParam = sp.get('filter');
-		if (filterParam && VALID_FILTERS.has(filterParam)) {
-			filter = filterParam as typeof filter;
-		}
-		const idParam = sp.get('id');
-		if (idParam) {
-			selectedId = idParam;
-		}
-	});
-
 	function syncPageUrl() {
 		if (typeof window === 'undefined') return;
-		const nextUrl = new URL(window.location.href);
-		if (viewTab === 'history') {
-			nextUrl.searchParams.set('tab', 'history');
-			nextUrl.searchParams.delete('filter');
-			nextUrl.searchParams.delete('id');
-		} else {
-			nextUrl.searchParams.delete('tab');
-			for (const key of HISTORY_PARAMS) nextUrl.searchParams.delete(key);
-			if (filter !== 'all') nextUrl.searchParams.set('filter', filter);
-			else nextUrl.searchParams.delete('filter');
-			if (selectedId) nextUrl.searchParams.set('id', selectedId);
-			else nextUrl.searchParams.delete('id');
-		}
-		// eslint-disable-next-line svelte/no-navigation-without-resolve -- базовий шлях додано через resolve(), search+hash не приймаються правилом
-		goto(resolve('/admin/submissions') + nextUrl.search + nextUrl.hash, {
-			state: page.state,
-			shallow: true,
-			replace: true
+		const qs = buildSubmissionsUrlQuery({
+			tab: viewTab,
+			filter,
+			selectedId,
+			history: historyState
 		});
+		const target = qs ? `${resolve('/admin/submissions')}?${qs}` : resolve('/admin/submissions');
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- базовий шлях додано через resolve(), query зібрано через buildSubmissionsUrlQuery
+		goto(target, { state: {}, shallow: true, replace: true });
+	}
+
+	function handleHistoryStateChange(next: HistoryUrlState) {
+		historyState = next;
+		syncPageUrl();
 	}
 
 	$effect(() => {
@@ -146,12 +133,14 @@
 		}
 	});
 
-	function setViewTab(next: 'queue' | 'history') {
+	function setViewTab(next: SubmissionsViewTab) {
+		if (viewTab === next) return;
 		viewTab = next;
 		syncPageUrl();
 	}
 
-	function setFilter(next: typeof filter) {
+	function setFilter(next: SubmissionsQueueFilter) {
+		if (filter === next) return;
 		filter = next;
 		syncPageUrl();
 	}
@@ -253,6 +242,8 @@
 				liveSubmissions={items}
 				hasMoreLive={hasMore}
 				loadingMoreLive={loadingMore}
+				initialState={historyState}
+				onStateChange={handleHistoryStateChange}
 				onLoadMoreLive={loadMore}
 				onCopy={copyText}
 			/>

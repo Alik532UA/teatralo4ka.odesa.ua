@@ -1,4 +1,4 @@
-import { ALL_GRADUATES, GRADUATE_BY_ID } from '#lib/data/graduateLookup';
+import { ALL_GRADUATES } from '#lib/data/graduateLookup';
 import { graduatePhoto, type GraduateIndexEntry } from '#lib/data/graduates';
 import { getGroupsByMember } from '#lib/data/groups';
 import { getMasterById } from '#lib/data/masters';
@@ -10,8 +10,28 @@ export interface MasterAvatarInfo {
 	photo?: string;
 }
 
+export interface EnrichedHistoryRow {
+	row: HistoryItem;
+	photoUrl?: string;
+	initials: string;
+	masters: MasterAvatarInfo[];
+}
+
 export interface MasterSubmissionCount extends MasterAvatarInfo {
 	count: number;
+}
+
+const normName = (s: string) =>
+	s.toLowerCase().replace(/['’ʼ`]/g, "'").replace(/\s+/g, ' ').trim();
+
+const GRADUATE_BY_KEY = new Map<string, GraduateIndexEntry>();
+const GRADUATE_BY_NAME = new Map<string, GraduateIndexEntry>();
+
+for (const grad of ALL_GRADUATES) {
+	GRADUATE_BY_KEY.set(grad.id.toLowerCase(), grad);
+	GRADUATE_BY_KEY.set(grad.slug.toLowerCase(), grad);
+	if (grad.code) GRADUATE_BY_KEY.set(grad.code.toLowerCase(), grad);
+	GRADUATE_BY_NAME.set(normName(grad.name), grad);
 }
 
 export function initialsOf(name: string): string {
@@ -21,26 +41,15 @@ export function initialsOf(name: string): string {
 	return (parts[0][0] + parts[1][0]).toUpperCase();
 }
 
-const GRADUATE_BY_SLUG: ReadonlyMap<string, GraduateIndexEntry> = new Map(
-	ALL_GRADUATES.map((g) => [g.slug, g])
-);
-
-const normName = (s: string) =>
-	s.toLowerCase().replace(/['’ʼ`]/g, "'").replace(/\s+/g, ' ').trim();
-
-const GRADUATE_BY_NAME: ReadonlyMap<string, GraduateIndexEntry> = new Map(
-	ALL_GRADUATES.map((g) => [normName(g.name), g])
-);
-
 function findGraduate(
 	row: Pick<HistoryItem, 'graduateId' | 'slug'> & { name?: string }
 ): GraduateIndexEntry | undefined {
 	if (row.graduateId) {
-		const byId = GRADUATE_BY_ID.get(row.graduateId) ?? GRADUATE_BY_SLUG.get(row.graduateId);
+		const byId = GRADUATE_BY_KEY.get(row.graduateId.toLowerCase());
 		if (byId) return byId;
 	}
 	if (row.slug) {
-		const bySlug = GRADUATE_BY_SLUG.get(row.slug) ?? GRADUATE_BY_ID.get(row.slug);
+		const bySlug = GRADUATE_BY_KEY.get(row.slug.toLowerCase());
 		if (bySlug) return bySlug;
 	}
 	if (row.name) {
@@ -49,23 +58,23 @@ function findGraduate(
 	return undefined;
 }
 
-export function resolvePersonAvatar(row: Pick<HistoryItem, 'graduateId' | 'slug' | 'name'>): {
+export function resolvePersonAvatar(
+	row: Pick<HistoryItem, 'graduateId' | 'slug' | 'name' | 'photoUrl'>
+): {
 	photoUrl?: string;
 	initials: string;
 } {
 	const grad = findGraduate(row);
 	return {
-		photoUrl: grad?.hasPhoto ? graduatePhoto(grad.slug, 96) : undefined,
+		photoUrl: grad?.hasPhoto ? graduatePhoto(grad.slug, 96) : row.photoUrl || undefined,
 		initials: initialsOf(row.name)
 	};
 }
 
-export function resolveCourseMasters(
-	row: Pick<HistoryItem, 'graduateId' | 'slug'> & { name?: string }
+function mastersFromGraduate(
+	row: Pick<HistoryItem, 'graduateId' | 'slug' | 'masterIds'> & { name?: string },
+	grad: GraduateIndexEntry | undefined
 ): MasterAvatarInfo[] {
-	const grad = findGraduate(row);
-	if (!grad) return [];
-
 	const seen = new Set<string>();
 	const result: MasterAvatarInfo[] = [];
 
@@ -80,29 +89,57 @@ export function resolveCourseMasters(
 		});
 	};
 
-	for (const entry of grad.masters ?? []) {
-		if (typeof entry === 'string') {
-			addMasterId(entry);
-		} else if (entry.id) {
-			addMasterId(entry.id, entry.name);
+	if (grad) {
+		for (const entry of grad.masters ?? []) {
+			if (typeof entry === 'string') {
+				addMasterId(entry);
+			} else if (entry.id) {
+				addMasterId(entry.id, entry.name);
+			}
+		}
+		for (const group of getGroupsByMember(grad.id)) {
+			for (const gm of group.masters) {
+				addMasterId(gm.id, gm.name);
+			}
 		}
 	}
 
-	for (const group of getGroupsByMember(grad.id)) {
-		for (const gm of group.masters) {
-			addMasterId(gm.id, gm.name);
-		}
+	if (result.length === 0 && row.masterIds?.length) {
+		for (const id of row.masterIds) addMasterId(id);
 	}
 
 	return result;
 }
 
+export function resolveCourseMasters(
+	row: Pick<HistoryItem, 'graduateId' | 'slug' | 'masterIds'> & { name?: string }
+): MasterAvatarInfo[] {
+	return mastersFromGraduate(row, findGraduate(row));
+}
+
+export function enrichHistoryRows(rows: readonly HistoryItem[]): EnrichedHistoryRow[] {
+	return rows.map((row) => {
+		const grad = findGraduate(row);
+		return {
+			row,
+			photoUrl: grad?.hasPhoto ? graduatePhoto(grad.slug, 96) : row.photoUrl || undefined,
+			initials: initialsOf(row.name),
+			masters: mastersFromGraduate(row, grad)
+		};
+	});
+}
+
 export function summarizeByMaster(rows: readonly HistoryItem[]): MasterSubmissionCount[] {
+	return summarizeEnrichedMasters(enrichHistoryRows(rows));
+}
+
+export function summarizeEnrichedMasters(
+	enriched: readonly EnrichedHistoryRow[]
+): MasterSubmissionCount[] {
 	const counts = new Map<string, MasterSubmissionCount>();
 
-	for (const row of rows) {
-		const masters = resolveCourseMasters(row);
-		for (const m of masters) {
+	for (const item of enriched) {
+		for (const m of item.masters) {
 			const existing = counts.get(m.id);
 			if (existing) {
 				existing.count += 1;

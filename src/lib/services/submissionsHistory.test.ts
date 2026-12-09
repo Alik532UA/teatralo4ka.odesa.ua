@@ -14,6 +14,7 @@ import {
 	resolvePersonAvatar,
 	summarizeByMaster
 } from './submissionsHistoryAvatars';
+import { buildSubmissionsUrlQuery, parseSubmissionsUrlState } from './submissionsUrlState';
 
 const SAMPLE: HistoryItem[] = [
 	{
@@ -178,5 +179,71 @@ describe('submissionsHistory', () => {
 		const summary = summarizeByMaster([row]);
 		expect(summary.length).toBeGreaterThan(0);
 		expect(summary[0].count).toBe(1);
+	});
+
+	it('зберігає photoUrl та masterIds для живих заявок із Firestore', () => {
+		const live: GraduateSubmission[] = [
+			{
+				id: 'sub-media',
+				variant: 'graduate',
+				status: 'new',
+				name: 'Ольга Нова',
+				departments: ['theatre'],
+				photoUrl: 'https://example.com/photo.webp',
+				masters: [{ id: 'fedir-tkach', name: 'Федір Ткач' }],
+				createdAt: new Date('2026-12-03T10:00:00')
+			} as GraduateSubmission
+		];
+
+		const merged = mergeSubmissionsHistory([], live);
+		expect(merged).toHaveLength(1);
+		expect(merged[0].photoUrl).toBe('https://example.com/photo.webp');
+		expect(merged[0].masterIds).toEqual(['fedir-tkach']);
+		expect(resolvePersonAvatar(merged[0]).photoUrl).toBe('https://example.com/photo.webp');
+		expect(resolveCourseMasters(merged[0]).map((m) => m.id)).toContain('fedir-tkach');
+	});
+
+	it('парсить та серіалізує URL-параметри вкладок, фільтрів, заявки та майстра', () => {
+		const def = { from: '2026-11-01', to: '2026-12-01' };
+		const empty = parseSubmissionsUrlState(new URLSearchParams(), def);
+		expect(empty.tab).toBe('queue');
+		expect(empty.filter).toBe('all');
+		expect(empty.selectedId).toBeNull();
+		expect(buildSubmissionsUrlQuery(empty)).toBe('');
+
+		const params = new URLSearchParams(
+			'tab=history&period=custom&from=2026-10-01&to=2026-10-31&variant=graduate&order=asc&unique=1&rejected=1&master=fedir-tkach'
+		);
+		const parsed = parseSubmissionsUrlState(params, def);
+		expect(parsed).toEqual({
+			tab: 'history',
+			filter: 'all',
+			selectedId: null,
+			history: {
+				preset: 'custom',
+				customFrom: '2026-10-01',
+				customTo: '2026-10-31',
+				variant: 'graduate',
+				order: 'asc',
+				uniquePeople: true,
+				includeRejected: true,
+				master: 'fedir-tkach'
+			}
+		});
+		expect(buildSubmissionsUrlQuery(parsed)).toBe(
+			'tab=history&period=custom&from=2026-10-01&to=2026-10-31&variant=graduate&order=asc&unique=1&rejected=1&master=fedir-tkach'
+		);
+
+		const invalid = parseSubmissionsUrlState(
+			new URLSearchParams('tab=unknown&filter=bogus&period=nope&from=bad&variant=x&order=y'),
+			def
+		);
+		expect(invalid.tab).toBe('queue');
+		expect(invalid.filter).toBe('all');
+		expect(invalid.history.preset).toBe('30d');
+		expect(invalid.history.customFrom).toBe('2026-11-01');
+		expect(invalid.history.variant).toBe('all');
+		expect(invalid.history.order).toBe('desc');
+		expect(invalid.history.master).toBeNull();
 	});
 });
