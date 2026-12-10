@@ -1,7 +1,12 @@
 <script lang="ts">
 	import { staticAsset } from '#lib/utils/asset';
-	import { UART_VIVCEKKI_A1 } from '#lib/data/uartVivcekkiA1';
-	import { Check, Printer, Sparkles, Camera, Clock, Calendar } from '@lucide/svelte';
+	import {
+		UART_VIVCEKKI_A1,
+		UART_VIVCEKKI_A1_CLEAN_SHOWTIMES,
+		VIVCEKKI_ACCENTS,
+		type VivcekkiAccent
+	} from '#lib/data/uartVivcekkiA1';
+	import { Check, Printer, Camera, Clock, Calendar } from '@lucide/svelte';
 
 	interface Props {
 		isEn?: boolean;
@@ -10,19 +15,11 @@
 
 	let { isEn = false, themeId = 'warm-cream' }: Props = $props();
 
-	const ACCENTS = [
-		{ id: 'burgundy', hex: '#8b1e24', soft: 'rgba(139, 30, 36, 0.12)', border: 'rgba(139, 30, 36, 0.35)', uk: 'Святковий бордо (#8b1e24)', en: 'Festive Burgundy (#8b1e24)' },
-		{ id: 'crimson', hex: '#b91c1c', soft: 'rgba(185, 28, 28, 0.12)', border: 'rgba(185, 28, 28, 0.35)', uk: 'Різдвяний рубін (#b91c1c)', en: 'Christmas Ruby (#b91c1c)' },
-		{ id: 'emerald', hex: '#14532d', soft: 'rgba(20, 83, 45, 0.12)', border: 'rgba(20, 83, 45, 0.35)', uk: 'Хвойний смарагд (#14532d)', en: 'Pine Emerald (#14532d)' },
-		{ id: 'teal', hex: '#0f5257', soft: 'rgba(15, 82, 87, 0.12)', border: 'rgba(15, 82, 87, 0.35)', uk: 'Зимова бірюза (#0f5257)', en: 'Winter Teal (#0f5257)' },
-		{ id: 'navy', hex: '#1e3a5f', soft: 'rgba(30, 58, 95, 0.12)', border: 'rgba(30, 58, 95, 0.35)', uk: 'Нічний сапфір (#1e3a5f)', en: 'Midnight Navy (#1e3a5f)' },
-		{ id: 'plum', hex: '#581c4c', soft: 'rgba(88, 28, 76, 0.12)', border: 'rgba(88, 28, 76, 0.35)', uk: 'Театральна слива (#581c4c)', en: 'Theatrical Plum (#581c4c)' },
-		{ id: 'gold', hex: '#92400e', soft: 'rgba(146, 64, 14, 0.12)', border: 'rgba(146, 64, 14, 0.35)', uk: 'Тепле золото (#92400e)', en: 'Warm Gold (#92400e)' }
-	] as const;
+	let activeAccent = $state<VivcekkiAccent['id']>('burgundy');
+	const accentObj = $derived(VIVCEKKI_ACCENTS.find((a) => a.id === activeAccent) ?? VIVCEKKI_ACCENTS[0]);
 
-	type AccentKey = (typeof ACCENTS)[number]['id'];
-	let activeAccent = $state<AccentKey>('burgundy');
-	const accentObj = $derived(ACCENTS.find((a) => a.id === activeAccent) ?? ACCENTS[0]);
+	type PosterVersion = 'full' | 'clean';
+	let activeVersion = $state<PosterVersion>('clean');
 
 	type SchoolLogoVariant = 'crest' | 'logo2026';
 	let schoolLogoVariant = $state<SchoolLogoVariant>('crest');
@@ -34,6 +31,9 @@
 	const isLight = $derived(themeId === 'uart-light');
 	const isDarkFrame = $derived(themeId === 'uart-dark' || themeId === 'uart-black');
 	const data = UART_VIVCEKKI_A1;
+	const activeShowtimes = $derived(
+		activeVersion === 'clean' ? UART_VIVCEKKI_A1_CLEAN_SHOWTIMES : data.showtimes
+	);
 </script>
 
 <div class="a1-poster-container" data-testid="uart-vivcekki-a1-container">
@@ -42,7 +42,7 @@
 		<div class="toolbar-cluster">
 			<span class="toolbar-cluster-label">{isEn ? 'Accent:' : 'Акцент:'}</span>
 			<div class="swatch-group" role="tablist" aria-label={isEn ? 'Accent color' : 'Колір акценту'}>
-				{#each ACCENTS as acc (acc.id)}
+				{#each VIVCEKKI_ACCENTS as acc (acc.id)}
 					<button
 						type="button"
 						role="tab"
@@ -64,6 +64,30 @@
 		</div>
 
 		<div class="toolbar-side">
+			<div class="logo-toggle-wrap">
+				<span class="logo-toggle-label">{isEn ? 'Version:' : 'Версія:'}</span>
+				<div class="logo-btn-group">
+					<button
+						type="button"
+						class="logo-opt-btn"
+						class:logo-opt-btn--active={activeVersion === 'full'}
+						onclick={() => (activeVersion = 'full')}
+						data-testid="vivcekki-a1-version-full-btn"
+					>
+						{isEn ? 'Full' : 'Повна'}
+					</button>
+					<button
+						type="button"
+						class="logo-opt-btn"
+						class:logo-opt-btn--active={activeVersion === 'clean'}
+						onclick={() => (activeVersion = 'clean')}
+						data-testid="vivcekki-a1-version-clean-btn"
+					>
+						{isEn ? 'Clean' : 'Чиста'}
+					</button>
+				</div>
+			</div>
+
 			<div class="logo-toggle-wrap">
 				<span class="logo-toggle-label">{isEn ? 'Logo:' : 'Лого:'}</span>
 				<div class="logo-btn-group">
@@ -100,6 +124,7 @@
 		<article
 			class="a1-sheet"
 			class:a1-sheet--light={isLight}
+			class:a1-sheet--clean={activeVersion === 'clean'}
 			style="--accent-main: {accentObj.hex}; --accent-soft: {accentObj.soft}; --accent-border: {accentObj.border};"
 			data-testid="uart-vivcekki-a1-card"
 			aria-label={isEn ? 'A1 Poster: Vivcekki & Kozuletti' : 'Афіша A1: Вівцеккі та Козулетті'}
@@ -165,11 +190,13 @@
 						/>
 					</div>
 
-					<p class="invite-line">
-						{#each isEn ? data.inviteLinesEn : data.inviteLinesUk as line, i (i)}
-							<span class="line-block">{line}</span>
-						{/each}
-					</p>
+					{#if activeVersion === 'full'}
+						<p class="invite-line">
+							{#each isEn ? data.inviteLinesEn : data.inviteLinesUk as line, i (i)}
+								<span class="line-block">{line}</span>
+							{/each}
+						</p>
+					{/if}
 				</header>
 
 				<!-- 2. НАЗВА ВИСТАВИ -->
@@ -177,64 +204,71 @@
 					<h1 class="main-title">«{isEn ? data.titleEn : data.titleUk}»</h1>
 					<div class="subtitle-row">
 						<span class="pill-badge">
-							<Sparkles size={14} class="pill-icon" aria-hidden="true" />
 							<span>{isEn ? data.subtitleEn : data.subtitleUk}</span>
 						</span>
-						<span class="pill-badge pill-badge--outline">
-							<Clock size={14} class="pill-icon" aria-hidden="true" />
-							<span>{isEn ? data.durationEn : data.durationUk}</span>
-						</span>
+						{#if activeVersion === 'full'}
+							<span class="pill-badge pill-badge--outline">
+								<Clock size={14} class="pill-icon" aria-hidden="true" />
+								<span>{isEn ? data.durationEn : data.durationUk}</span>
+							</span>
+						{/if}
 					</div>
 				</section>
 
-				<!-- 3. ОПИС (логічні переноси рядків) -->
-				<section class="story-card">
-					<p class="story-lead">
-						{#each isEn ? data.leadLinesEn : data.leadLinesUk as line, i (i)}
-							<span class="line-block">{line}</span>
-						{/each}
-					</p>
-				</section>
+				{#if activeVersion === 'full'}
+					<!-- 3. ОПИС (логічні переноси рядків) -->
+					<section class="story-card">
+						<p class="story-lead">
+							{#each isEn ? data.leadLinesEn : data.leadLinesUk as line, i (i)}
+								<span class="line-block">{line}</span>
+							{/each}
+						</p>
+					</section>
 
-				<!-- Окремий візуальний контейнер для емоційного акценту -->
-				<div class="highlights-card">
-					<p class="story-highlights">
-						{#each isEn ? data.highlightsLinesEn : data.highlightsLinesUk as line, i (i)}
-							<span class="line-block">{line}</span>
-						{/each}
-					</p>
-				</div>
+					<!-- Окремий візуальний контейнер для емоційного акценту -->
+					<div class="highlights-card">
+						<p class="story-highlights">
+							{#each isEn ? data.highlightsLinesEn : data.highlightsLinesUk as line, i (i)}
+								<span class="line-block">{line}</span>
+							{/each}
+						</p>
+					</div>
+				{/if}
 
 				<!-- Вільний простір для Санти в небі та верхньої частини сцени -->
 				<div class="art-spacer" aria-hidden="true"></div>
 
-				<!-- Окремий візуальний контейнер для вірша (ліворуч знизу, над бонусом) -->
-				<blockquote class="verse-card">
-					{#each isEn ? data.verseEn : data.verseUk as line, i (i)}
-						<span>{line}</span>
-					{/each}
-				</blockquote>
+				{#if activeVersion === 'full'}
+					<!-- Окремий візуальний контейнер для вірша (ліворуч знизу, над бонусом) -->
+					<blockquote class="verse-card">
+						{#each isEn ? data.verseEn : data.verseUk as line, i (i)}
+							<span>{line}</span>
+						{/each}
+					</blockquote>
 
-				<!-- Окремий графічний блок бонусу (ліворуч від балкона, над розкладом) -->
-				<div class="bonus-card">
-					<div class="bonus-icon-badge" aria-hidden="true">
-						<Camera size={24} class="bonus-icon" />
+					<!-- Окремий графічний блок бонусу (ліворуч від балкона, над розкладом) -->
+					<div class="bonus-card">
+						<div class="bonus-icon-badge" aria-hidden="true">
+							<Camera size={24} class="bonus-icon" />
+						</div>
+						<div class="bonus-body">
+							<span class="bonus-eyebrow">{isEn ? 'SPECIAL BONUS' : 'ПРИЄМНИЙ БОНУС'}</span>
+							<span class="bonus-text">{isEn ? data.bonusEn : data.bonusUk}</span>
+						</div>
 					</div>
-					<div class="bonus-body">
-						<span class="bonus-eyebrow">{isEn ? 'SPECIAL BONUS' : 'ПРИЄМНИЙ БОНУС'}</span>
-						<span class="bonus-text">{isEn ? data.bonusEn : data.bonusUk}</span>
-					</div>
-				</div>
+				{/if}
 
 				<!-- 4. НИЖНІЙ РЯД: Розклад показів + QR на Concert.ua в один ряд -->
 				<footer class="bottom-row">
 					<div class="schedule-card">
-						<div class="schedule-head">
-							<Calendar size={16} class="sched-icon" aria-hidden="true" />
-							<span>{isEn ? 'SHOWTIMES' : 'РОЗКЛАД ПОКАЗІВ'}</span>
-						</div>
+						{#if activeVersion === 'full'}
+							<div class="schedule-head">
+								<Calendar size={16} class="sched-icon" aria-hidden="true" />
+								<span>{isEn ? 'SHOWTIMES' : 'РОЗКЛАД ПОКАЗІВ'}</span>
+							</div>
+						{/if}
 						<div class="schedule-grid">
-							{#each data.showtimes as show (show.dateUk)}
+							{#each activeShowtimes as show (show.dateUk)}
 								<div class="show-day-box">
 									<span class="show-date">{isEn ? show.dateEn : show.dateUk}</span>
 									<div class="show-times">
@@ -259,7 +293,7 @@
 						/>
 						<div class="qr-meta">
 							<span class="qr-caption">{isEn ? data.ticketsLabelEn : data.ticketsLabelUk}</span>
-							<span class="qr-url">concert.ua/uk/event/<br />vivcekki-ta-kozuletti</span>
+							<span class="qr-url">concert.ua/uk/events/<br />vivtsekki-ta-kozuletti-odesa</span>
 						</div>
 					</div>
 				</footer>
@@ -858,6 +892,13 @@
 		color: var(--ink-muted);
 		line-height: 1.3;
 	}
+
+	.a1-sheet--clean .sky-scrim {
+		background: radial-gradient(ellipse 78% 26% at 50% 13%, rgba(255, 249, 240, 0.86) 0%, rgba(255, 249, 240, 0.62) 55%, rgba(255, 249, 240, 0) 100%);
+	}
+	.a1-sheet--clean .show-day-box { padding: 0.72cqi 1.05cqi; }
+	.a1-sheet--clean .show-date { font-size: 2.15cqi; }
+	.a1-sheet--clean .show-time-pill { font-size: 1.95cqi; padding: 0.3cqi 0.78cqi; }
 
 	@media print {
 		.a1-toolbar {

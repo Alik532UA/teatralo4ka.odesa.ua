@@ -57,7 +57,7 @@ export async function exportPosterAsImage(
 	// Знаходимо власне вузол постера
 	const posterEl =
 		containerEl.querySelector<HTMLElement>(
-			'.anniversary-poster, .digital-poster, .dance-poster, .poetry-poster, .galaxy-award-card, .booklet-sheet, .a1-poster, article'
+			'.anniversary-poster, .digital-poster, .dance-poster, .poetry-poster, .galaxy-award-card, .booklet-sheet, .tickets-a4-sheet, .a1-poster, article'
 		) ||
 		(containerEl.firstElementChild as HTMLElement) ||
 		containerEl;

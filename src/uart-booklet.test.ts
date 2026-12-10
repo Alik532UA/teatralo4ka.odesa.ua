@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { POSTERS_LIST, POSTER_GROUPS, POSTER_THEMES } from '#lib/data/posters';
 import { UART_SECRETS_BOOKLET, UART_BOOKLET_THEMES } from '#lib/data/uartSecretsBooklet';
 import { UART_DOSVID_BOOKLET } from '#lib/data/uartDosvidBooklet';
-import { UART_VIVCEKKI_A1 } from '#lib/data/uartVivcekkiA1';
+import { UART_VIVCEKKI_A1, UART_VIVCEKKI_A1_CLEAN_SHOWTIMES, UART_VIVCEKKI_TICKETS } from '#lib/data/uartVivcekkiA1';
 
 describe('UArt «Дуже багато SEкретів» буклет A4', () => {
 	it('зареєстрований у загальному реєстрі афіш школи POSTERS_LIST', () => {
@@ -263,7 +263,13 @@ describe('UArt «Дуже багато SEкретів» буклет A4', () => 
 			expect(UART_VIVCEKKI_A1.showtimes).toHaveLength(2);
 			expect(UART_VIVCEKKI_A1.showtimes[0].times).toEqual(['11:00', '13:00']);
 			expect(UART_VIVCEKKI_A1.showtimes[1].times).toEqual(['11:00', '13:00']);
-			expect(UART_VIVCEKKI_A1.ticketsUrl).toBe('https://concert.ua/uk/event/vivcekki-ta-kozuletti');
+			expect(UART_VIVCEKKI_A1.ticketsUrl).toBe('https://concert.ua/uk/events/vivtsekki-ta-kozuletti-odesa');
+		});
+
+		it('версія 2 (чиста) містить 11:00, 13:00 і 15:00 на 23 та 24 грудня', () => {
+			expect(UART_VIVCEKKI_A1_CLEAN_SHOWTIMES).toHaveLength(2);
+			expect(UART_VIVCEKKI_A1_CLEAN_SHOWTIMES[0].times).toEqual(['11:00', '13:00', '15:00']);
+			expect(UART_VIVCEKKI_A1_CLEAN_SHOWTIMES[1].times).toEqual(['11:00', '13:00', '15:00']);
 		});
 
 		it('усі файли зображень та компонент існують на диску', () => {
@@ -280,6 +286,47 @@ describe('UArt «Дуже багато SEкретів» буклет A4', () => 
 			}
 			expect(
 				existsSync(join(process.cwd(), 'src/lib/components/posters/UartVivcekkiA1Poster.svelte'))
+			).toBe(true);
+		});
+	});
+
+	describe('Квитки A4 «Вівцеккі та Козулетті» (4 горизонтальні квитки на A4)', () => {
+		it('зареєстровані у POSTERS_LIST у форматі a4-portrait на 24 грудня о 15:00', () => {
+			const meta = POSTERS_LIST.find((p) => p.id === 'uart-vivcekki-tickets');
+			expect(meta).toBeDefined();
+			expect(meta?.titleUk).toContain('Вівцеккі та Козулетті');
+			expect(meta?.titleUk).toContain('Квитки');
+			expect(meta?.format).toBe('a4-portrait');
+			expect(meta?.dateBadgeUk).toContain('24 грудня');
+			expect(meta?.dateBadgeUk).toContain('15:00');
+		});
+
+		it('входять до групи 2026–2027 років у POSTER_GROUPS', () => {
+			const group = POSTER_GROUPS.find((g) => g.id === '2026-2027');
+			expect(group?.ids).toContain('uart-vivcekki-tickets');
+		});
+
+		it('мають теми оформлення та параметри 4 квитків на 24 грудня о 15:00', () => {
+			const cream = POSTER_THEMES.find((t) => t.id === 'warm-cream');
+			const dark = POSTER_THEMES.find((t) => t.id === 'uart-dark');
+			const light = POSTER_THEMES.find((t) => t.id === 'uart-light');
+			expect(cream?.forPosters).toContain('uart-vivcekki-tickets');
+			expect(dark?.forPosters).toContain('uart-vivcekki-tickets');
+			expect(light?.forPosters).toContain('uart-vivcekki-tickets');
+
+			expect(UART_VIVCEKKI_TICKETS.ticketCount).toBe(4);
+			expect(UART_VIVCEKKI_TICKETS.dateUk).toBe('24 грудня 2026');
+			expect(UART_VIVCEKKI_TICKETS.time).toBe('15:00');
+		});
+
+		it('фонове зображення та компоненти існують на диску', () => {
+			const diskBg = join(process.cwd(), 'static', UART_VIVCEKKI_TICKETS.bgImage.replace(/^\//, ''));
+			expect(existsSync(diskBg), `Файл ${UART_VIVCEKKI_TICKETS.bgImage} має існувати у static/`).toBe(true);
+			expect(
+				existsSync(join(process.cwd(), 'src/lib/components/posters/UartVivcekkiTicketsPoster.svelte'))
+			).toBe(true);
+			expect(
+				existsSync(join(process.cwd(), 'src/lib/components/posters/UartVivcekkiTicketCard.svelte'))
 			).toBe(true);
 		});
 	});
