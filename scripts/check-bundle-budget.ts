@@ -683,8 +683,13 @@ const HOME_CODE_BUDGET_KB = 200;
  * (`/admin/contacts`, CSV-імпорт, `GraduatePicker`, `GraduatePrivateContacts`,
  * `SubmissionContactChips`) додала +17 КБ (заміряно 1127 КБ локально; критичний
  * Firebase SDK у головній — 0 КБ). Запас 13 КБ (1.1 %).
+ *
+ * 2026-12-14: 1140 → 1148. Додано меню збереження та друку на сторінку `/calendar/`
+ * (`CalendarControls.svelte`, спільний `PosterExportMenu`, підтримка експорту
+ * календарного та табличного плакатів у PNG/JPG/WebP у `posterExport.ts`):
+ * заміряно 1143 КБ локально (+3 КБ до 1140 КБ). Запас 5 КБ (0.4 %).
  */
-const TOTAL_CODE_BUDGET_KB = 1140;
+const TOTAL_CODE_BUDGET_KB = 1148;
 
 /**
  * Стеля для самих даних — просторіша за кодову й з іншою метою.

@@ -32,6 +32,7 @@
 	import RepertoireNovemberA1Poster from '#lib/components/posters/RepertoireNovemberA1Poster.svelte';
 	import PosterThemePicker from '#lib/components/posters/PosterThemePicker.svelte';
 	import PosterExportMenu from '#lib/components/posters/PosterExportMenu.svelte';
+	import { waitForImages } from '#lib/utils/posterExport';
 	import { ensureFontsReady } from '#lib/utils/fonts';
 	import { isTypingTarget } from '#lib/services/keyboard';
 	import { Printer, Expand, Shrink, Sparkles, LayoutList, Calendar } from '@lucide/svelte';
@@ -149,24 +150,6 @@
 	}
 
 	let printScope = $state<'current' | 'all-book'>('current');
-
-	async function waitForImages(root: HTMLElement | null) {
-		if (!root) return;
-		const imgs = [...root.querySelectorAll('img')];
-		await Promise.all(
-			imgs.map(async (img) => {
-				if (!img.complete) {
-					await new Promise<void>((res) => {
-						img.addEventListener('load', () => res(), { once: true });
-						img.addEventListener('error', () => res(), { once: true });
-					});
-				}
-				if (typeof img.decode === 'function') {
-					await img.decode().catch(() => {});
-				}
-			})
-		);
-	}
 
 	async function handlePrint(scope: 'current' | 'all-book' = 'current') {
 		printScope = scope;

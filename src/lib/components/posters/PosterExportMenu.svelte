@@ -2,7 +2,6 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { Printer, Download, ChevronDown, Image as ImageIcon, Sparkles, Loader2 } from '@lucide/svelte';
 	import { exportPosterAsImage, type PosterExportFormat } from '#lib/utils/posterExport';
-	import type { PosterId } from '#lib/data/posters';
 
 	let {
 		posterContainer,
@@ -11,14 +10,16 @@
 		isEn = false,
 		isA1 = false,
 		isMultiSheet = false,
+		buttonTitle,
 		onPrint
 	}: {
 		posterContainer: HTMLElement | null;
-		posterId: PosterId;
+		posterId: string;
 		themeId: string;
 		isEn?: boolean;
 		isA1?: boolean;
 		isMultiSheet?: boolean;
+		buttonTitle?: string;
 		onPrint: (scope?: 'current' | 'all-book') => void;
 	} = $props();
 
@@ -88,9 +89,10 @@
 		onclick={toggleMenu}
 		aria-expanded={isOpen}
 		aria-haspopup="menu"
-		title={isEn
-			? 'Save or print poster (PDF, JPG, PNG, WebP)'
-			: 'Зберегти або роздрукувати афішу (PDF, JPG, PNG, WebP)'}
+		title={buttonTitle ??
+			(isEn
+				? 'Save or print (PDF, JPG, PNG, WebP)'
+				: 'Зберегти або роздрукувати (PDF, JPG, PNG, WebP)')}
 		data-testid="posters-save-dropdown-btn"
 	>
 		{#if exportingFormat}
@@ -218,6 +220,7 @@
 		border-radius: 12px;
 		font-size: 0.88rem;
 		font-weight: 700;
+		white-space: nowrap;
 		cursor: pointer;
 		border: 1px solid var(--accent-primary, #00b5ec);
 		background: var(--accent-primary, #00b5ec);

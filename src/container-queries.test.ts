@@ -148,6 +148,13 @@ const VERDICT: Record<string, { axis: Axis; why: string }> = {
 			'віджета), у сітці `auto-fill` від однієї до трьох колонок і в списку — ' +
 			'а внутрішню розкладку міняє за шириною ВІКНА'
 	},
+	'calendar/CalendarControls.svelte': {
+		axis: 'window',
+		why:
+			'панель керування стоїть на всю сторінку праворуч від плаката (поряд з ' +
+			'`.calendar-page-content`), а на вікні ≤ 900 px стає горизонтальним рядком ' +
+			'над ним — це розкладка самої сторінки, не вкладеної картки'
+	},
 	'ContentWidget.svelte': {
 		axis: 'window',
 		why:

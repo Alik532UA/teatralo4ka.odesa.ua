@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from './fixtures';
 import { gotoReady } from './ready';
 import { ACADEMIC_YEAR_IDS, DEFAULT_ACADEMIC_YEAR_ID } from '../src/lib/data/academicYears';
@@ -295,5 +296,87 @@ test.describe('навчальний календар', () => {
 		await expect(page.getByTestId('calendar-grading-tables-list')).toBeVisible();
 		await expect(page.getByTestId('calendar-grading-anniversary-badge')).toBeVisible();
 		expect(page.url()).toContain('tab=tables-30');
+	});
+
+	test('меню збереження відкривається, викликає друк PDF та завантажує зображення', async ({
+		page
+	}, testInfo) => {
+		await gotoReady(page, '/calendar/');
+
+		// Кнопка збереження показує меню з форматами PDF (A4), JPG, PNG, WebP
+		await expect(async () => {
+			await page.getByTestId('posters-save-dropdown-btn').click({ timeout: 1000 });
+			await expect(page.getByTestId('posters-export-menu')).toBeVisible({ timeout: 1000 });
+		}).toPass();
+
+		await expect(page.getByTestId('export-format-pdf-btn')).toBeVisible();
+		await expect(page.getByTestId('export-format-jpg-btn')).toBeVisible();
+		await expect(page.getByTestId('export-format-png-btn')).toBeVisible();
+		await expect(page.getByTestId('export-format-webp-btn')).toBeVisible();
+
+		// PDF (A4) викликає window.print()
+		await page.evaluate(() => {
+			(window as unknown as { __printedCount?: number }).__printedCount = 0;
+			window.print = () => {
+				(window as unknown as { __printedCount: number }).__printedCount += 1;
+			};
+		});
+		await page.getByTestId('export-format-pdf-btn').click();
+		await expect(page.getByTestId('posters-export-menu')).toBeHidden();
+		await expect
+			.poll(() => page.evaluate(() => (window as unknown as { __printedCount: number }).__printedCount))
+			.toBe(1);
+
+		// PNG та JPG завантажуються як альбомний плакат A4 навіть на вузькому екрані
+		for (const format of ['png', 'jpg'] as const) {
+			await page.getByTestId('posters-save-dropdown-btn').click();
+			await expect(page.getByTestId('posters-export-menu')).toBeVisible();
+
+			const [download] = await Promise.all([
+				page.waitForEvent('download'),
+				page.getByTestId(`export-format-${format}-btn`).click()
+			]);
+
+			expect(download.suggestedFilename()).toBe(
+				`teatralo4ka-calendar-${DEFAULT_ACADEMIC_YEAR_ID}.${format}`
+			);
+			const path = await download.path();
+			expect(path).toBeTruthy();
+
+			const bytes = readFileSync(path!);
+			const mime = format === 'jpg' ? 'image/jpeg' : 'image/png';
+			const dataUrl = `data:${mime};base64,${bytes.toString('base64')}`;
+			const dims = await page.evaluate(
+				(url) =>
+					new Promise<{ width: number; height: number }>((resolve, reject) => {
+						const img = new Image();
+						img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
+						img.onerror = () => reject(new Error('Failed to decode exported image'));
+						img.src = url;
+					}),
+				dataUrl
+			);
+
+			expect(bytes.length).toBeGreaterThan(20_000);
+			expect(dims.width).toBeGreaterThan(dims.height);
+			expect(dims.width / dims.height).toBeCloseTo(297 / 210, 1);
+		}
+
+		// Вкладка «Таблиці» також друкується на 1 аркуші A4 та експортується у WebP
+		await page.getByTestId('calendar-tab-tables-link').click();
+		await expect(page.getByTestId('calendar-grading-poster-container')).toBeVisible();
+
+		await page.getByTestId('posters-save-dropdown-btn').click();
+		const [tablesDownload] = await Promise.all([
+			page.waitForEvent('download'),
+			page.getByTestId('export-format-webp-btn').click()
+		]);
+		expect(tablesDownload.suggestedFilename()).toBe('teatralo4ka-calendar-tables.webp');
+
+		if (testInfo.project.name === 'chromium') {
+			const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+			const pages = pdf.toString('latin1').match(/\/Type\s*\/Page(?!s)/g) ?? [];
+			expect(pages.length).toBe(1);
+		}
 	});
 });
