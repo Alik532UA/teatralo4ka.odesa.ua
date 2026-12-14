@@ -2,7 +2,7 @@
 // який виконується в Node через tsx, де аліасів SvelteKit не існує. Так само
 // зроблено в `redirects.ts` — і з тієї самої причини.
 import { stripLocale } from '../i18n/routing';
-import hiddenRoutesJson from '../i18n/hidden-routes.json';
+import hiddenRoutesJson from '../i18n/hidden-routes.json' with { type: 'json' };
 
 /**
  * Службові сторінки: адреса працює завжди, але поза індексом.
