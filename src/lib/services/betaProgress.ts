@@ -101,6 +101,10 @@ export function countFresh(marks: Marks, version: string): number {
 	return Object.values(marks).filter((m) => m.version === version).length;
 }
 
+export function countStale(marks: Marks, version: string): number {
+	return Object.values(marks).filter((m) => m.version !== version).length;
+}
+
 /**
  * Поступ ОКРЕМОЇ вкладки (§ 8.1, `BETA-TAB-PROGRESS`).
  *

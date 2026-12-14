@@ -232,6 +232,25 @@ describe('чеклист бета-тестування: дані', () => {
 			straight.map((c) => c.id),
 			'прямий апостроф у тексті: у чеклисті вживається лише ’ (U+2019)'
 		).toEqual([]);
+
+		const stepBad: string[] = [];
+		const cyrillic = /[а-яїієґА-ЯЇІЄҐ]/;
+		for (const c of BETA_CHECKS) {
+			if (!c.steps) continue;
+			if (c.steps.uk.length === 0 || c.steps.uk.length !== c.steps.en.length) {
+				stepBad.push(`${c.id}: непарні або порожні кроки`);
+			}
+			for (const s of c.steps.uk) {
+				if (!s.trim() || /^\s*\d+[.)]/.test(s)) stepBad.push(`${c.id}.steps.uk`);
+				if (s.includes("'")) stepBad.push(`${c.id}.steps.uk: прямий апостроф`);
+			}
+			for (const s of c.steps.en) {
+				if (!s.trim() || /^\s*\d+[.)]/.test(s) || cyrillic.test(s)) {
+					stepBad.push(`${c.id}.steps.en`);
+				}
+			}
+		}
+		expect(stepBad, stepBad.join('\n')).toEqual([]);
 	});
 
 	it('текст не починається з номера і не містить внутрішніх назв (§ 2.1, § 2.2)', () => {
@@ -306,14 +325,26 @@ describe('чеклист бета-тестування: сторінка поз�
 		expect(missing, 'без запису в entries сторінки просто не буде у build/').toEqual([]);
 	});
 
-	it('kit.config.js повторює перелік дослівно', () => {
-		// Конфіг збірки не може імпортувати `.ts` через аліас, тож адреса написана
-		// там удруге. Два списки без інваріанта — це два списки, що розходяться.
+	it('kit.config.js і hiddenRoutes.ts читають hidden-routes.json і узгоджені', () => {
 		const source = readFileSync('kit.config.js', 'utf8');
+		const hiddenSrc = readFileSync('src/lib/config/hiddenRoutes.ts', 'utf8');
+		const hiddenJson = JSON.parse(readFileSync('src/lib/i18n/hidden-routes.json', 'utf8')) as Record<
+			string,
+			string
+		>;
+		expect(source).toContain('hidden-routes.json');
+		expect(hiddenSrc).toContain('hidden-routes.json');
+		for (const slug of Object.values(hiddenJson)) {
+			expect(HIDDEN_ROUTES).toContain(`/${slug}`);
+		}
 		const listed = /const HIDDEN_ENTRIES = \[([^\]]*)\]/.exec(source)?.[1] ?? '';
-		const parsed = [...listed.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+		const parsed = [...listed.matchAll(/['`]([^'`]+)['`]/g)].map((m) =>
+			m[1].replace(/\$\{hiddenRoutesJson\.([a-zA-Z0-9_]+)\}/g, (_, k: string) => hiddenJson[k] ?? '')
+		);
 		expect(parsed.length, 'HIDDEN_ENTRIES у kit.config.js не знайдено').toBeGreaterThan(0);
 		expect(parsed).toEqual([...HIDDEN_ROUTES]);
+		const prerendered = HIDDEN_ROUTES.filter((r) => !PRERENDER_ENTRIES.includes(r));
+		expect(prerendered).toEqual([]);
 	});
 
 	/**

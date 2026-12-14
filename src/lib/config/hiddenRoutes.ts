@@ -2,6 +2,7 @@
 // який виконується в Node через tsx, де аліасів SvelteKit не існує. Так само
 // зроблено в `redirects.ts` — і з тієї самої причини.
 import { stripLocale } from '../i18n/routing';
+import hiddenRoutesJson from '../i18n/hidden-routes.json';
 
 /**
  * Службові сторінки: адреса працює завжди, але поза індексом.
@@ -42,7 +43,7 @@ import { stripLocale } from '../i18n/routing';
  * в інваріанті `beta-checklist.test.ts`).
  */
 export const HIDDEN_ROUTES = [
-	'/beta-test-checklists',
+	`/${hiddenRoutesJson.betaChecklist}`,
 	'/projects/galaxy-graduates/stats'
 ] as const;
 

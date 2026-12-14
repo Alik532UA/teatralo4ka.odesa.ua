@@ -356,9 +356,13 @@ const PUBLIC_ENTRIES = [
  * інваріант `src/beta-checklist.test.ts` — інакше це були б два списки, які
  * розходяться.
  */
-const HIDDEN_ENTRIES = ['/beta-test-checklists', '/projects/galaxy-graduates/stats'];
-import adapter from '@sveltejs/adapter-static';
 import { relative, sep } from 'node:path';
+import adapter from '@sveltejs/adapter-static';
+
+const hiddenRoutesJson = JSON.parse(
+	readFileSync(new URL('./src/lib/i18n/hidden-routes.json', import.meta.url), 'utf8')
+);
+const HIDDEN_ENTRIES = [`/${hiddenRoutesJson.betaChecklist}`, '/projects/galaxy-graduates/stats'];
 
 /** @type {import('@sveltejs/kit/vite').Config} */
 const config = {
