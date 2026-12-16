@@ -754,14 +754,14 @@ describe('рантайм дій CI (CI-CD-AND-TOOLS-v9, CI-ACTION-RUNTIME)', () 
 	const ПЕРЕВІРЕНІ: Record<string, Record<string, string>> = {
 		'actions/checkout': { v7: 'runs.using: node24 (перевірено 2026-09-10)' },
 		'actions/setup-node': { v7: 'runs.using: node24 (перевірено 2026-09-10)' },
-		'actions/setup-java': { v5: 'runs.using: node24 (перевірено 2026-09-10)' },
+		'actions/setup-java': { v6: 'runs.using: node24 (перевірено 2026-12-16)' },
 		'actions/cache': { v6: 'runs.using: node24 (перевірено 2026-09-10)' },
 		'actions/upload-artifact': { v7: 'runs.using: node24 (перевірено 2026-09-10)' },
 		// Composite ховає рантайм у діях, які кличе сам: усередині
 		// `actions/upload-artifact` 7.0.0, тобто той самий node24.
 		'actions/upload-pages-artifact': { v5: 'composite → upload-artifact 7.0.0 (2026-09-10)' },
 		'actions/deploy-pages': { v5: 'runs.using: node24 (перевірено 2026-09-10)' },
-		'actions/github-script': { v8: 'runs.using: node24 (перевірено 2026-12-02)' }
+		'actions/github-script': { v9: 'runs.using: node24 (перевірено 2026-12-16)' }
 	};
 
 	const вжиті = files.flatMap((file) =>
