@@ -1,7 +1,7 @@
 {
 	"name": "teatralo4ka.odesa.ua",
 	"private": true,
-	"version": "0.0.1010",
+	"version": "0.0.1011",
 	"type": "module",
 	"imports": {
 		"#lib/*": [
@@ -82,7 +82,7 @@
 		"gray-matter": "^4.0.3",
 		"husky": "^9.1.7",
 		"jsdom": "^29.1.0",
-		"marked": "^17.0.6",
+		"marked": "^18.4.1",
 		"svelte": "^5.60.2",
 		"svelte-check": "^4.7.9",
 		"svelte-eslint-parser": "^1.8.0",
