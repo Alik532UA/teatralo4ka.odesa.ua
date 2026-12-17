@@ -114,3 +114,21 @@ export const UART_VIVCEKKI_TICKETS = {
 	bonusEn: 'Bonus: festive photo session with Santa right after the show!',
 	bgImage: '/posters/vivcekki-kozuletti-tickets-bg.webp'
 } as const;
+
+export const UART_VIVCEKKI_NIGHT_A1 = {
+	id: 'uart-vivcekki-night-a1' as const,
+	slug: 'uart-vivcekki-night-a1',
+	titleUk: 'Вівцеккі та Козулетті',
+	titleEn: 'Vivcekki & Kozuletti',
+	showtimes: [
+		{ dateUk: '23 грудня', dateEn: 'Dec 23', times: ['15:00', '17:00'] },
+		{ dateUk: '24 грудня', dateEn: 'Dec 24', times: ['15:00', '17:00'] }
+	] as readonly VivcekkiShowtime[],
+	ticketsLabelUk: 'КВИТКИ:',
+	ticketsLabelEn: 'TICKETS:',
+	ticketsUrl: UART_VIVCEKKI_A1.ticketsUrl,
+	ticketsHost: UART_VIVCEKKI_A1.ticketsHost,
+	bgImage: '/posters/vivcekki-kozuletti-night-bg.webp',
+	qrImage: UART_VIVCEKKI_A1.qrImage,
+	concertBadgeImage: '/posters/concert-ua-badge.webp'
+} as const;

@@ -1,4 +1,4 @@
-export type PosterId = 'anniversary-30' | 'anniversary-30-charity' | 'anniversary-booklet' | 'dance-studio' | 'defenders-hearts' | 'anniversary-28' | 'posviata-invitation' | 'galaxy-award-podiakova' | 'uart-secrets-booklet' | 'uart-dosvid-booklet' | 'uart-secrets-a1' | 'uart-vivcekki-a1' | 'uart-vivcekki-tickets' | 'repertoire-november-a1';
+export type PosterId = 'anniversary-30' | 'anniversary-30-charity' | 'anniversary-booklet' | 'dance-studio' | 'defenders-hearts' | 'anniversary-28' | 'posviata-invitation' | 'galaxy-award-podiakova' | 'uart-secrets-booklet' | 'uart-dosvid-booklet' | 'uart-secrets-a1' | 'uart-vivcekki-a1' | 'uart-vivcekki-night-a1' | 'uart-vivcekki-tickets' | 'repertoire-november-a1';
 
 export interface ScheduleItem {
 	dayUk: string;
@@ -141,6 +141,18 @@ export const POSTERS_LIST: PosterMeta[] = [
 		canvasWidth: 1200
 	},
 	{
+		id: 'uart-vivcekki-night-a1',
+		slug: 'uart-vivcekki-night-a1',
+		titleUk: '«Вівцеккі та Козулетті» (Вечірня A1)',
+		titleEn: '“Vivcekki & Kozuletti” (Evening A1)',
+		subtitleUk: 'Навчальний театр «UArt» · Новорічна вистава · Афіша A1 (15:00, 17:00)',
+		subtitleEn: 'UArt Educational Theatre · New Year’s Performance · A1 Poster (15:00, 17:00)',
+		dateBadgeUk: '23–24 грудня · 15:00, 17:00',
+		dateBadgeEn: 'Dec 23–24 · 15:00, 17:00',
+		format: 'a1-portrait',
+		canvasWidth: 1200
+	},
+	{
 		id: 'uart-vivcekki-tickets',
 		slug: 'uart-vivcekki-tickets',
 		titleUk: '«Вівцеккі та Козулетті» (Квитки A4)',
@@ -226,7 +238,7 @@ export const POSTER_GROUPS: PosterGroup[] = [
 		id: '2026-2027',
 		titleUk: '2026–2027',
 		titleEn: '2026–2027',
-		ids: ['anniversary-30', 'anniversary-30-charity', 'anniversary-booklet', 'repertoire-november-a1', 'uart-vivcekki-a1', 'uart-vivcekki-tickets', 'uart-secrets-booklet', 'uart-dosvid-booklet', 'uart-secrets-a1', 'dance-studio', 'defenders-hearts', 'galaxy-award-podiakova']
+		ids: ['anniversary-30', 'anniversary-30-charity', 'anniversary-booklet', 'repertoire-november-a1', 'uart-vivcekki-a1', 'uart-vivcekki-night-a1', 'uart-vivcekki-tickets', 'uart-secrets-booklet', 'uart-dosvid-booklet', 'uart-secrets-a1', 'dance-studio', 'defenders-hearts', 'galaxy-award-podiakova']
 	},
 	{
 		id: '2024-2025',
@@ -324,9 +336,9 @@ export const DEFAULT_GALAXY_AWARD_THEME = 'galaxy-space';
 export const DEFAULT_UART_BOOKLET_THEME = 'uart-dark';
 
 export const POSTER_THEMES: readonly PosterTheme[] = [
-	{ id: 'uart-dark', nameUk: 'Темний театральний (#171118)', nameEn: 'Theatrical Dark (#171118)', color: '#171118', forPosters: ['anniversary-booklet', 'uart-secrets-booklet', 'uart-dosvid-booklet', 'uart-secrets-a1', 'uart-vivcekki-a1', 'uart-vivcekki-tickets', 'repertoire-november-a1', 'anniversary-30', 'anniversary-30-charity'] },
+	{ id: 'uart-dark', nameUk: 'Темний театральний (#171118)', nameEn: 'Theatrical Dark (#171118)', color: '#171118', forPosters: ['anniversary-booklet', 'uart-secrets-booklet', 'uart-dosvid-booklet', 'uart-secrets-a1', 'uart-vivcekki-a1', 'uart-vivcekki-night-a1', 'uart-vivcekki-tickets', 'repertoire-november-a1', 'anniversary-30', 'anniversary-30-charity'] },
 	{ id: 'uart-black', nameUk: 'Глибокий чорний (#000000)', nameEn: 'Deep Black (#000000)', color: '#000000', forPosters: ['uart-secrets-a1', 'repertoire-november-a1'] },
-	{ id: 'uart-light', nameUk: 'Білий ощадний (Економний друк)', nameEn: 'Ink-saver White (Economic Print)', color: '#ffffff', forPosters: ['anniversary-booklet', 'uart-secrets-booklet', 'uart-dosvid-booklet', 'uart-secrets-a1', 'uart-vivcekki-a1', 'uart-vivcekki-tickets', 'repertoire-november-a1'] },
+	{ id: 'uart-light', nameUk: 'Білий ощадний (Економний друк)', nameEn: 'Ink-saver White (Economic Print)', color: '#ffffff', forPosters: ['anniversary-booklet', 'uart-secrets-booklet', 'uart-dosvid-booklet', 'uart-secrets-a1', 'uart-vivcekki-a1', 'uart-vivcekki-night-a1', 'uart-vivcekki-tickets', 'repertoire-november-a1'] },
 	{ id: 'galaxy-space', nameUk: 'Космічна ніч (Глибокий космос)', nameEn: 'Deep Space (Cosmic Night)', color: 'radial-gradient(circle at 50% 20%, #1e1b4b 0%, #0c122c 45%, #030712 100%)', forPosters: ['galaxy-award-podiakova'] },
 	{ id: 'galaxy-print-light', nameUk: 'Білий пергамент (Ощадний друк)', nameEn: 'White Parchment (Ink-saver Print)', color: '#ffffff', forPosters: ['galaxy-award-podiakova'] },
 	{ id: 'galaxy-gold', nameUk: 'Золота Галактика', nameEn: 'Golden Galaxy', color: 'radial-gradient(circle at 50% 20%, #2e2107 0%, #171103 50%, #070501 100%)', forPosters: ['galaxy-award-podiakova'] },

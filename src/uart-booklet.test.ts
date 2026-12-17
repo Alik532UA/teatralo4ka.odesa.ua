@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { POSTERS_LIST, POSTER_GROUPS, POSTER_THEMES } from '#lib/data/posters';
 import { UART_SECRETS_BOOKLET, UART_BOOKLET_THEMES } from '#lib/data/uartSecretsBooklet';
 import { UART_DOSVID_BOOKLET } from '#lib/data/uartDosvidBooklet';
-import { UART_VIVCEKKI_A1, UART_VIVCEKKI_A1_CLEAN_SHOWTIMES, UART_VIVCEKKI_TICKETS } from '#lib/data/uartVivcekkiA1';
+import { UART_VIVCEKKI_A1, UART_VIVCEKKI_A1_CLEAN_SHOWTIMES, UART_VIVCEKKI_NIGHT_A1, UART_VIVCEKKI_TICKETS } from '#lib/data/uartVivcekkiA1';
 
 describe('UArt «Дуже багато SEкретів» буклет A4', () => {
 	it('зареєстрований у загальному реєстрі афіш школи POSTERS_LIST', () => {
@@ -327,6 +327,49 @@ describe('UArt «Дуже багато SEкретів» буклет A4', () => 
 			).toBe(true);
 			expect(
 				existsSync(join(process.cwd(), 'src/lib/components/posters/UartVivcekkiTicketCard.svelte'))
+			).toBe(true);
+		});
+	});
+
+	describe('Вечірня афіша A1 «Вівцеккі та Козулетті» (15:00, 17:00)', () => {
+		it('зареєстрована у POSTERS_LIST у форматі a1-portrait з показами 15:00 та 17:00', () => {
+			const meta = POSTERS_LIST.find((p) => p.id === 'uart-vivcekki-night-a1');
+			expect(meta).toBeDefined();
+			expect(meta?.titleUk).toContain('Вівцеккі та Козулетті');
+			expect(meta?.format).toBe('a1-portrait');
+			expect(meta?.dateBadgeUk).toContain('23–24 грудня');
+			expect(meta?.dateBadgeUk).toContain('15:00, 17:00');
+		});
+
+		it('входить до групи 2026–2027 років у POSTER_GROUPS та підтримує теми uart-dark і uart-light', () => {
+			const group = POSTER_GROUPS.find((g) => g.id === '2026-2027');
+			expect(group?.ids).toContain('uart-vivcekki-night-a1');
+			const dark = POSTER_THEMES.find((t) => t.id === 'uart-dark');
+			const light = POSTER_THEMES.find((t) => t.id === 'uart-light');
+			expect(dark?.forPosters).toContain('uart-vivcekki-night-a1');
+			expect(light?.forPosters).toContain('uart-vivcekki-night-a1');
+		});
+
+		it('містить покази лише о 15:00 та 17:00 на 23 і 24 грудня і правильний Concert.ua QR/URL', () => {
+			expect(UART_VIVCEKKI_NIGHT_A1.showtimes).toHaveLength(2);
+			expect(UART_VIVCEKKI_NIGHT_A1.showtimes[0].times).toEqual(['15:00', '17:00']);
+			expect(UART_VIVCEKKI_NIGHT_A1.showtimes[1].times).toEqual(['15:00', '17:00']);
+			expect(UART_VIVCEKKI_NIGHT_A1.ticketsUrl).toBe('https://concert.ua/uk/events/vivtsekki-ta-kozuletti-odesa');
+			expect(UART_VIVCEKKI_NIGHT_A1.qrImage).toBe('/posters/vivcekki-kozuletti-qr.svg');
+		});
+
+		it('фонове зображення, бейдж Concert.ua та компонент існують на диску', () => {
+			const staticFiles = [
+				UART_VIVCEKKI_NIGHT_A1.bgImage,
+				UART_VIVCEKKI_NIGHT_A1.qrImage,
+				UART_VIVCEKKI_NIGHT_A1.concertBadgeImage
+			];
+			for (const file of staticFiles) {
+				const diskPath = join(process.cwd(), 'static', file.replace(/^\//, ''));
+				expect(existsSync(diskPath), `Файл ${file} має існувати у static/`).toBe(true);
+			}
+			expect(
+				existsSync(join(process.cwd(), 'src/lib/components/posters/UartVivcekkiNightA1Poster.svelte'))
 			).toBe(true);
 		});
 	});
