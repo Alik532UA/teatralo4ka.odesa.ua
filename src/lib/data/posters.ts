@@ -1,4 +1,4 @@
-export type PosterId = 'anniversary-30' | 'anniversary-30-charity' | 'anniversary-booklet' | 'dance-studio' | 'defenders-hearts' | 'anniversary-28' | 'posviata-invitation' | 'galaxy-award-podiakova' | 'uart-secrets-booklet' | 'uart-dosvid-booklet' | 'uart-secrets-a1' | 'uart-vivcekki-a1' | 'uart-vivcekki-night-a1' | 'uart-vivcekki-tickets' | 'repertoire-november-a1';
+export type PosterId = 'anniversary-30' | 'anniversary-30-charity' | 'anniversary-booklet' | 'dance-studio' | 'defenders-hearts' | 'anniversary-28' | 'posviata-invitation' | 'galaxy-award-podiakova' | 'uart-secrets-booklet' | 'uart-dosvid-booklet' | 'uart-secrets-a1' | 'uart-vivcekki-a1' | 'uart-vivcekki-night-a1' | 'uart-vivcekki-tickets' | 'repertoire-november-a1' | 'newyear-planet-invitation';
 
 export interface ScheduleItem {
 	dayUk: string;
@@ -165,6 +165,18 @@ export const POSTERS_LIST: PosterMeta[] = [
 		canvasWidth: 960
 	},
 	{
+		id: 'newyear-planet-invitation',
+		slug: 'newyear-planet-invitation',
+		titleUk: 'Новорічні запрошення на Планету Творчості',
+		titleEn: 'New Year Invitations to the Creativity Planet',
+		subtitleUk: 'Вітальні листівки акторам · 4 картки A6 на аркуші A4 · QR-код',
+		subtitleEn: 'Greeting cards for the cast · 4 A6 cards on A4 · QR code',
+		dateBadgeUk: '23–24 грудня',
+		dateBadgeEn: 'Dec 23–24',
+		format: 'a4-portrait',
+		canvasWidth: 960
+	},
+	{
 		id: 'defenders-hearts',
 		slug: 'defenders-hearts',
 		titleUk: 'Серця, які не втратили здатність любити',
@@ -238,7 +250,7 @@ export const POSTER_GROUPS: PosterGroup[] = [
 		id: '2026-2027',
 		titleUk: '2026–2027',
 		titleEn: '2026–2027',
-		ids: ['anniversary-30', 'anniversary-30-charity', 'anniversary-booklet', 'repertoire-november-a1', 'uart-vivcekki-a1', 'uart-vivcekki-night-a1', 'uart-vivcekki-tickets', 'uart-secrets-booklet', 'uart-dosvid-booklet', 'uart-secrets-a1', 'dance-studio', 'defenders-hearts', 'galaxy-award-podiakova']
+		ids: ['anniversary-30', 'anniversary-30-charity', 'anniversary-booklet', 'repertoire-november-a1', 'uart-vivcekki-a1', 'uart-vivcekki-night-a1', 'uart-vivcekki-tickets', 'newyear-planet-invitation', 'uart-secrets-booklet', 'uart-dosvid-booklet', 'uart-secrets-a1', 'dance-studio', 'defenders-hearts', 'galaxy-award-podiakova']
 	},
 	{
 		id: '2024-2025',

@@ -661,6 +661,30 @@ const CASES = [
 			)
 	},
 	{
+		name: 'гість надсилає анкету учня з обома згодами',
+		allowed: true,
+		run: () =>
+			write(
+				`projects/${SCHOOL}/submissions/sub-student`,
+				submission({ variant: 'student', consentSelf: true, consentParents: true }),
+				['createdAt'],
+				null,
+				true
+			)
+	},
+	{
+		name: 'гість надсилає анкету учня БЕЗ згоди батьків',
+		allowed: false,
+		run: () =>
+			write(
+				`projects/${SCHOOL}/submissions/sub-student-no-parents`,
+				submission({ variant: 'student', consentSelf: true }),
+				['createdAt'],
+				null,
+				true
+			)
+	},
+	{
 		name: 'гість надсилає надто довгу примітку для модератора',
 		allowed: false,
 		run: () =>

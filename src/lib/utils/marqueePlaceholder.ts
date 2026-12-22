@@ -37,7 +37,8 @@ export function attachMarqueePlaceholders(root: HTMLElement) {
 
 	const syncInput = (el: HTMLInputElement | HTMLTextAreaElement) => {
 		const placeholder = el.getAttribute('placeholder')?.trim() ?? '';
-		if (!placeholder || el.clientWidth <= 0 || el.clientHeight <= 0) {
+		/* На телефоні рухомий текст лише відволікає — там підказка обрізається трьома крапками. */
+		if (!placeholder || root.clientWidth <= 560 || el.clientWidth <= 0 || el.clientHeight <= 0) {
 			removeOverlay(el);
 			return;
 		}

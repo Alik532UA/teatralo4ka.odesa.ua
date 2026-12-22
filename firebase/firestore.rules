@@ -528,10 +528,16 @@ service cloud.firestore {
                'facebook', 'instagram', 'youtube', 'extraSocials',
                'photoUrl', 'avatarViaMessenger', 'existingAvatarActions', 'extraAvatars', 'galleryPhotos', 'extraPhotoUrl',
                'contact', 'nickname', 'plays', 'playsRaw', 'bio',
-               'groups', 'masters', 'teachers', 'extra', 'applicantNote', 'createdAt'
+               'groups', 'masters', 'teachers', 'extra', 'applicantNote',
+               'consentSelf', 'consentParents', 'createdAt'
              ])
              && data.variant in ['graduate', 'student']
              && data.status == 'new'
+             && (!('consentSelf' in data) || data.consentSelf is bool)
+             && (!('consentParents' in data) || data.consentParents is bool)
+             // Учень публікується лише зі своєї згоди та згоди батьків.
+             && (data.variant != 'student'
+                 || (data.get('consentSelf', false) == true && data.get('consentParents', false) == true))
              && (!('mode' in data) || data.mode in ['step', 'full', 'text'])
              && (!('rawText' in data) || (data.rawText is string && data.rawText.size() <= 12000))
              && data.name is string && data.name.size() >= 2 && data.name.size() <= 160

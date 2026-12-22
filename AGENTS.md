@@ -257,7 +257,7 @@
 коду, хоч потрібний рядок був закомічений.
 
 ```
-npm run check:rules     # 56 перевірок на емуляторі, без мережі
+npm run check:rules     # 58 перевірок на емуляторі, без мережі
 npm run deploy:rules    # розгорнути на promo-web-hub
 npm run firebase:whoami # перевірити, під ким CLI
 ```

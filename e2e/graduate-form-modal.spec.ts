@@ -187,39 +187,10 @@ test.describe('вікно з анкетою', () => {
 				(panelBox?.x ?? 0) + (panelBox?.width ?? 0) + 1
 			);
 
-			const photoMarquee = page.locator('#gq-photo + .gq__marquee-ph');
-			if (width <= 375) {
-				await expect(photoMarquee).toBeVisible();
-				await expect(page.locator('#gq-photo')).toHaveAttribute('data-gq-marquee', 'true');
-			}
-			const extraAvatar = page.locator('#gq-extra-avatar');
-			await expect(extraAvatar).toHaveAttribute('data-gq-marquee', 'true');
-			await expect(page.locator('#gq-extra-avatar + .gq__marquee-ph')).toBeVisible();
-			const marqueeTargets = width <= 375 ? ['#gq-photo', '#gq-extra-avatar'] : ['#gq-extra-avatar'];
-			for (const selector of marqueeTargets) {
-				const marqueeEdgeCheck = await page.evaluate((sel) => {
-					const inp = document.querySelector(sel)!;
-					const ph = document.querySelector(`${sel} + .gq__marquee-ph`)!;
-					const ir = inp.getBoundingClientRect();
-					const pr = ph.getBoundingClientRect();
-					const cs = getComputedStyle(ph);
-					return {
-						leftGap: pr.left - ir.left,
-						rightGap: ir.right - pr.right,
-						mask: cs.maskImage
-					};
-				}, selector);
-				expect(marqueeEdgeCheck.mask, `${selector}: marquee не має мати градієнтної маски`).toBe('none');
-				expect(marqueeEdgeCheck.leftGap, `${selector}: marquee має доходити до лівої межі інпута`).toBeLessThanOrEqual(2.5);
-				expect(marqueeEdgeCheck.rightGap, `${selector}: marquee має доходити до правої межі інпута`).toBeLessThanOrEqual(2.5);
-				expect(
-					Math.abs(marqueeEdgeCheck.leftGap - marqueeEdgeCheck.rightGap),
-					`${selector}: відступи marquee з боків мають бути однакові`
-				).toBeLessThanOrEqual(1);
-			}
-			await extraAvatar.fill('https://example.com/extra.jpg');
-			await expect(page.locator('#gq-extra-avatar + .gq__marquee-ph')).toBeHidden();
-			await extraAvatar.fill('');
+			// На телефоні підказки не біжать, а шрифт полів не дає iPhone наближати екран
+			await expect(page.locator('.gq__marquee-ph')).toHaveCount(0);
+			const inputFont = await page.locator('#gq-photo').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+			expect(inputFont, 'шрифт поля менший за 16px').toBeGreaterThanOrEqual(16);
 
 			await page.locator('.gq__switch-label').click();
 			await expect(page.getByTestId('gq-photo-inline-messengers-panel')).toBeVisible();
@@ -249,18 +220,17 @@ test.describe('вікно з анкетою', () => {
 							const stepper = document.querySelector('.gq__stepper');
 							const step4 = document.querySelector('[data-testid="gq-step-nav-4-btn"]');
 							const step5 = document.querySelector('[data-testid="gq-step-nav-5-btn"]');
-							if (!stepper || !step4 || !step5) return { nextVisible: false, centered: false };
+							if (!stepper || !step4 || !step5) return { nextVisible: false, allVisible: false };
 							const sr = stepper.getBoundingClientRect();
-							const r4 = step4.getBoundingClientRect();
 							const r5 = step5.getBoundingClientRect();
 							return {
 								nextVisible: r5.left >= sr.left - 1 && r5.right <= sr.right + 1,
-								centered: Math.abs(sr.left + sr.width / 2 - (r4.left + r4.width / 2)) <= 20
+								allVisible: stepper.scrollWidth <= stepper.clientWidth + 1
 							};
 						}),
-					{ message: 'активний крок 4 має бути відцентрований і показувати крок 5' }
+					{ message: 'усі кроки мають уміщатися в ряд без гортання' }
 				)
-				.toEqual({ nextVisible: true, centered: true });
+				.toEqual({ nextVisible: true, allVisible: true });
 
 			const innerScrollCheck = await page.evaluate(() => {
 				const boxes = [...document.querySelectorAll('.gq__chips--compact, .gq__items--scroll')];
@@ -290,7 +260,7 @@ test.describe('вікно з анкетою', () => {
 			});
 			expect(railCheck.height, 'ряд аватарок має займати один рядок').toBeLessThanOrEqual(56);
 			expect(railCheck.canScrollX, 'ряд аватарок має гортатися по горизонталі').toBe(true);
-			expect(railCheck.nameHidden, 'на смартфоні підказки без імен').toBe(true);
+			expect(railCheck.nameHidden, 'на смартфоні підказки мають імена').toBe(false);
 
 			await page.locator('[data-testid^="gq-master-chip-"]').first().click();
 			await expect(page.locator('[data-testid^="gq-master-chip-"]')).toHaveCount(0);

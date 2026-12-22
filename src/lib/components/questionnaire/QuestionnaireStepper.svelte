@@ -34,13 +34,14 @@
 	style="--gq-steps:{labels.length}"
 	aria-label={$t('questionnaire.stepperAria')}
 >
-	{#each labels as [num, label] (num)}
+	{#each labels as [num, label], i (num)}
 		<button
 			type="button"
 			class="gq__step-dot"
 			class:is-active={step === num}
 			class:is-done={step > num}
 			data-step={num}
+			data-num={i + 1}
 			onclick={() => onSelect(num)}
 			data-testid="gq-step-nav-{num}-btn"
 		>

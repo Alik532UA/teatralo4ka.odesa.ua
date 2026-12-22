@@ -5,6 +5,7 @@
 	import { getGraduateById } from '#lib/data/graduateLookup';
 	import { localizedPath } from '#lib/i18n/routing';
 	import GraduateQuestionnaire from '#lib/components/GraduateQuestionnaire.svelte';
+	import '#lib/components/questionnaire/formPage.css';
 
 	const FALLBACK_STUDENT_FORM =
 		'https://docs.google.com/forms/d/e/1FAIpQLSdJJl2M-N0p9lIId8BexVk7zCTXA4xg9inw1uhbTybDzY-LAA/viewform';

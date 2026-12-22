@@ -138,7 +138,7 @@
 		{/if}
 
 		<div class="gq__field">
-			<label for="gq-plays-raw"><span class="gq__phrase">{$t('questionnaire.playsRawLabel1')}</span> <span class="gq__phrase">{$t('questionnaire.playsRawLabel2')}</span></label>
+			<label for="gq-plays-raw"><span><span class="gq__phrase">{$t('questionnaire.playsRawLabel1')}</span> <span class="gq__phrase">{$t('questionnaire.playsRawLabel2')}</span></span></label>
 			<textarea
 				id="gq-plays-raw"
 				bind:value={playsRaw}

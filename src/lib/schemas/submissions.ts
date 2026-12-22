@@ -101,6 +101,10 @@ export const GraduateSubmissionSchema = z
 		teachers: z.array(SubmissionTeacherEntrySchema).max(MAX_TEACHERS).optional(),
 		extra: z.string().trim().max(3000).optional(),
 		applicantNote: z.string().trim().max(MAX_APPLICANT_NOTE_LENGTH).optional(),
+		// Згоди анкети УЧНЯ. Тут необов’язкові, щоб анкети, подані раніше, читалися
+		// в адмінці; обов’язковість тримають форма і `isValidSubmissionCreate`.
+		consentSelf: z.boolean().optional(),
+		consentParents: z.boolean().optional(),
 		moderatorNote: z.string().trim().max(1000).optional(),
 		createdAt: z.unknown().optional(),
 		updatedAt: z.unknown().optional()

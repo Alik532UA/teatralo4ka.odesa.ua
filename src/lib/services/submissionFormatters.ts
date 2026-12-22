@@ -166,6 +166,12 @@ export function formatSubmissionAsText(
 		lines.push(data.extra.trim());
 	}
 
+	if (variant === 'student') {
+		lines.push('');
+		lines.push(`Згода учня на публікацію: ${data.consentSelf ? 'так' : '—'}`);
+		lines.push(`Згода батьків: ${data.consentParents ? 'так' : '—'}`);
+	}
+
 	if (data.applicantNote?.trim()) {
 		lines.push('');
 		lines.push('Примітка для модератора:');

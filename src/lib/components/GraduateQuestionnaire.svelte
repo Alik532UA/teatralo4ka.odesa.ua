@@ -10,6 +10,7 @@
 	import QuestionnaireMessengerTab from './questionnaire/QuestionnaireMessengerTab.svelte';
 	import QuestionnaireSuccess from './questionnaire/QuestionnaireSuccess.svelte';
 	import QuestionnaireBottomNav from './questionnaire/QuestionnaireBottomNav.svelte';
+	import QuestionnaireConsent from './questionnaire/QuestionnaireConsent.svelte';
 	import QuestionnaireStepper, { type StepNum } from './questionnaire/QuestionnaireStepper.svelte';
 	import QuestionnaireModeTabs, { type QuestionnaireMode } from './questionnaire/QuestionnaireModeTabs.svelte';
 	import { QuestionnaireForm } from '#lib/controllers/questionnaire.svelte';
@@ -160,6 +161,7 @@
 		void effectiveStep;
 		void qf.mode;
 		syncQuestionnaireFit(gqRootEl);
+		if (hasNavigatedSteps) showStepTop(gqRootEl);
 	});
 	$effect(() => { if (browser && restoredDraft && !qf.submitted) storage.set(DRAFT_KEY, JSON.stringify(qf.buildPayload(variant))); });
 	$effect(() => {
@@ -169,6 +171,13 @@
 			qf.departments = next.length ? next : ['theatre'];
 		}
 	});
+
+	/* «Далі» натискають з низу довгого кроку — наступний мусить відкритися згори, а не на підвалі сайту. */
+	function showStepTop(root: HTMLElement | null) {
+		const modalBody = root?.closest('.form-modal__body');
+		if (modalBody) modalBody.scrollTop = 0;
+		else if (root && root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start' });
+	}
 
 	export async function openMessengerMode() {
 		await qf.openMessengerMode(variant);
@@ -227,6 +236,9 @@
 			onCopyAgain={() => qf.copyTemplate(qf.rawText)}
 			onSubmitText={() => qf.submitText(variant, clearDraft)}
 		/>
+		{#if variant === 'student'}
+			<QuestionnaireConsent bind:consentSelf={qf.consentSelf} bind:consentParents={qf.consentParents} onChange={() => qf.refreshMessengerText(variant)} />
+		{/if}
 	{:else}
 		{#if qf.mode === 'step'}
 			<QuestionnaireStepper labels={STEP_LABELS} step={effectiveStep} onSelect={(s) => qf.goToStep(s, variant)} />
@@ -252,6 +264,10 @@
 			{#each FULL_STEPS as stepItem (stepItem)}
 				<QuestionnaireStepRenderer {qf} {variant} stepNum={stepItem} {yearsList} {activeYear} {matchedPeople} />
 			{/each}
+		{/if}
+
+		{#if variant === 'student' && (qf.mode === 'full' || effectiveStep === 6)}
+			<QuestionnaireConsent bind:consentSelf={qf.consentSelf} bind:consentParents={qf.consentParents} />
 		{/if}
 
 		<QuestionnaireBottomNav

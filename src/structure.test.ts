@@ -807,6 +807,8 @@ const LIMITS: Array<[RegExp, number]> = [
  *   Параметризація URL для вкладок і фільтрів, iOS-перемикачі, аватарки випускників та майстрів курсу з кастомним тултіпом.
  */
 const CEILINGS: Record<string, number> = {
+	/* 2026-12-22: `data/posters.ts` (350 -> 370 SLOC). Метадані новорічних запрошень на
+	   Планету Творчості (`newyear-planet-invitation`); це той самий реєстр афіш. */
 	'src/lib/components/posters/AnniversaryBookletPoster.svelte': 1350,
 	'src/lib/components/posters/PosterExportMenu.svelte': 330,
 	'src/lib/data/anniversaryBooklet.ts': 575,
@@ -816,7 +818,7 @@ const CEILINGS: Record<string, number> = {
 	'src/lib/components/ui/ErrorLogModal.svelte': 560,
 	'src/lib/components/posters/Anniversary30Poster.svelte': 850,
 	'src/lib/components/posters/anniversary-30/Anniversary30CharityCard.svelte': 555,
-	'src/lib/data/posters.ts': 350,
+	'src/lib/data/posters.ts': 370,
 	'src/lib/components/posters/UartVivcekkiA1Poster.svelte': 825,
 	'src/routes/admin/submissions/+page.svelte': 450,
 	'src/lib/components/posters/repertoire-a1/RepertoireA1Sheet.svelte': 580,

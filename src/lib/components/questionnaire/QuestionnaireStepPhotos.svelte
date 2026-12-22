@@ -115,11 +115,14 @@
 	function commitLinksOnBlur(raw: string, addFn: () => void) {
 		if (raw.trim().length > 0) addFn();
 	}
+
+	/* На широкому екрані пояснення відкрите, на телефоні — одним рядком, доки не торкнуться. */
+	const noticeOpen = typeof window !== 'undefined' && !window.matchMedia?.('(max-width: 640px)').matches;
 </script>
 
 <section class="gq__card gq__two-col" data-testid="gq-step-3-section">
-	<div class="gq__photo-notice">
-		<strong>{$t('questionnaire.photosWhyTitle')}</strong>
+	<details class="gq__photo-notice" open={noticeOpen}>
+		<summary><strong>{$t('questionnaire.photosWhyTitle')}</strong></summary>
 		<p class="gq__muted">
 			{$t('questionnaire.photosWhyIntro')}
 		</p>
@@ -136,7 +139,7 @@
 				pulseKey={messengerPulseKey}
 			/>
 		</div>
-	</div>
+	</details>
 
 	<div class="gq__col-stack">
 		{#if existingAvatarActions.length > 0}

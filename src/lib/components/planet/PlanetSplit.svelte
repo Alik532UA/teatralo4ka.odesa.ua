@@ -417,6 +417,7 @@
 
 	.card {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 0.65rem;
 		width: 100%;
 		padding: 0.85rem 1rem;

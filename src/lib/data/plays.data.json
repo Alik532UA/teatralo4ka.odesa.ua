@@ -9600,5 +9600,14 @@
 			"Діана Доманська"
 		],
 		"verificationStatus": "possible_errors"
+	},
+	{
+		"id": "novyi-rik-2027",
+		"title": "«Вівцеккі та Козулетті»",
+		"year": 2027,
+		"kind": "new-year",
+		"dateNote": "23–24 грудня 2026",
+		"theatreGroup": "Навчальний театр «UArt»",
+		"verificationStatus": "possible_errors"
 	}
 ]

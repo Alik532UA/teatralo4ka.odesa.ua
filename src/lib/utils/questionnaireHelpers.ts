@@ -166,6 +166,8 @@ export interface QuestionnaireFormInput {
 	teachers: SubmissionTeacherEntry[];
 	extra: string;
 	applicantNote: string;
+	consentSelf?: boolean;
+	consentParents?: boolean;
 }
 
 export function buildSubmissionPayload(
@@ -198,6 +200,8 @@ export function buildSubmissionPayload(
 		masters: f.masters.length ? f.masters : undefined,
 		teachers: f.teachers.length ? f.teachers : undefined,
 		extra: f.extra.trim() || undefined,
+		consentSelf: f.variant === 'student' ? f.consentSelf : undefined,
+		consentParents: f.variant === 'student' ? f.consentParents : undefined,
 		applicantNote: f.applicantNote.trim() || undefined
 	};
 }

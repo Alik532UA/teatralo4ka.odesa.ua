@@ -4,7 +4,7 @@ import { ZodError } from 'zod';
 import { toast } from './toast.svelte';
 import type { GraduateIndexEntry } from '#lib/data/graduates';
 import type {
-	GraduateSubmission, SubmissionDepartment, SubmissionExistingAvatarDecision,
+	SubmissionDepartment, SubmissionExistingAvatarDecision,
 	SubmissionMasterEntry, SubmissionPlayEntry, SubmissionSocialEntry,
 	SubmissionTeacherEntry, SubmissionVariant
 } from '#lib/schemas/submissions';
@@ -12,22 +12,16 @@ import {
 	extractNameFromRawText, formatSubmissionAsText, submitQuestionnaire
 } from '#lib/services/submissions';
 import {
-	buildSubmissionPayload, getPeopleByVariant, isStepReadyForNext,
-	parseDraftJson, validateStep, validateStructuredForm
+	buildSubmissionPayload, isStepReadyForNext, validateStep, validateStructuredForm
 } from '#lib/utils/questionnaireHelpers';
 import {
-	buildExistingAvatarDecisions, extractIndexPrefill, loadPersonProfilePrefill
+	extractIndexPrefill, loadPersonProfilePrefill
 } from '#lib/utils/questionnairePrefill';
+import {
+	ARR_DRAFT_FIELDS, STR_DRAFT_FIELDS, restoreQuestionnaireDraft
+} from '#lib/utils/questionnaireDraft';
 import type { QuestionnaireMode } from '#lib/components/questionnaire/QuestionnaireModeTabs.svelte';
 import type { StepNum } from '#lib/components/questionnaire/QuestionnaireStepper.svelte';
-
-const STR_DRAFT_FIELDS = [
-	'name', 'nickname', 'contact', 'instagram', 'facebook', 'youtube',
-	'photoUrl', 'playsRaw', 'bio', 'extra', 'applicantNote', 'rawText'
-] as const;
-const ARR_DRAFT_FIELDS = [
-	'extraSocials', 'extraAvatars', 'galleryPhotos', 'groups', 'masters', 'teachers', 'plays'
-] as const;
 
 /**
  * Стан та бізнес-логіка багатокрокової анкети випускника / учня.
@@ -61,6 +55,8 @@ export class QuestionnaireForm {
 	bio = $state('');
 	extra = $state('');
 	applicantNote = $state('');
+	consentSelf = $state(false);
+	consentParents = $state(false);
 	rawText = $state('');
 	personQuery = $state('');
 	pendingStep4 = $state<string | null>(null);
@@ -77,6 +73,8 @@ export class QuestionnaireForm {
 		this.existingAvatarActions = [];
 		this.lastGeneratedRawText = '';
 		this.avatarViaMessenger = false;
+		this.consentSelf = false;
+		this.consentParents = false;
 		this.departments = ['theatre'];
 		for (const k of STR_DRAFT_FIELDS) this[k] = '';
 		for (const k of ARR_DRAFT_FIELDS) this[k] = [];
@@ -97,32 +95,13 @@ export class QuestionnaireForm {
 			extraAvatars: this.extraAvatars, galleryPhotos: this.galleryPhotos,
 			contact: this.contact, nickname: this.nickname, plays: this.plays, playsRaw: this.playsRaw,
 			bio: this.bio, groups: this.groups, masters: this.masters, teachers: this.teachers,
-			extra: this.extra, applicantNote: this.applicantNote
+			extra: this.extra, applicantNote: this.applicantNote,
+			consentSelf: this.consentSelf, consentParents: this.consentParents
 		};
 	}
 
 	restoreDraft(raw: string | null, variant: SubmissionVariant = 'graduate') {
-		const d = parseDraftJson(raw) as Partial<GraduateSubmission> | null;
-		if (!d) return;
-		if (d.existingGraduateId) {
-			this.existingGraduateId = d.existingGraduateId;
-			const found = getPeopleByVariant(variant).find((p) => p.id === d.existingGraduateId);
-			if (found) {
-				this.existingHasPhoto = Boolean(found.hasPhoto);
-				this.existingAvatarActions = d.existingAvatarActions?.length
-					? d.existingAvatarActions
-					: buildExistingAvatarDecisions(found);
-			}
-		}
-		if (d.existingAvatarActions?.length && !this.existingAvatarActions.length) {
-			this.existingAvatarActions = d.existingAvatarActions;
-		}
-		if (d.departments?.length) this.departments = d.departments;
-		if (d.graduationYear !== undefined) this.graduationYear = d.graduationYear ?? null;
-		if (d.enrollmentYear !== undefined) this.enrollmentYear = d.enrollmentYear ?? null;
-		if (d.avatarViaMessenger) this.avatarViaMessenger = d.avatarViaMessenger;
-		for (const k of STR_DRAFT_FIELDS) { if (d[k]) this[k] = d[k] as never; }
-		for (const k of ARR_DRAFT_FIELDS) { if (d[k]) this[k] = d[k] as never; }
+		restoreQuestionnaireDraft(this, raw, variant);
 	}
 
 	toggleDepartment(dept: SubmissionDepartment) {
@@ -217,6 +196,13 @@ export class QuestionnaireForm {
 		await this.copyTemplate(this.rawText);
 	}
 
+	/** Позначки згоди мусять потрапити в текст для месенджера, доки його не правили руками. */
+	refreshMessengerText(variant: SubmissionVariant) {
+		if (this.rawText !== this.lastGeneratedRawText) return;
+		this.rawText = formatSubmissionAsText({ ...this.buildPayload(variant), mode: 'step' }, variant);
+		this.lastGeneratedRawText = this.rawText;
+	}
+
 	private async sendPayload(
 		payload: Parameters<typeof submitQuestionnaire>[0],
 		onSuccess: () => void
@@ -225,6 +211,9 @@ export class QuestionnaireForm {
 		try {
 			await submitQuestionnaire(payload);
 			this.submitted = true;
+			// Згода стосується однієї людини: на спільному телефоні вона не переходить далі.
+			this.consentSelf = false;
+			this.consentParents = false;
 			onSuccess();
 		} catch (e) {
 			if (e instanceof ZodError) {
@@ -248,7 +237,9 @@ export class QuestionnaireForm {
 			this.showError(get(t)('questionnaire.ctrlTextTooLong'));
 			return;
 		}
+		if (this.consentMissing(variant)) return;
 		await this.sendPayload({
+			...(variant === 'student' ? { consentSelf: true, consentParents: true } : {}),
 			variant,
 			mode: 'text',
 			rawText: cleanText,
@@ -256,6 +247,13 @@ export class QuestionnaireForm {
 			name: extractNameFromRawText(cleanText),
 			departments: this.departments.length ? this.departments : ['theatre']
 		}, onSuccess);
+	}
+
+	/** Без обох позначок анкета учня не надсилається. */
+	private consentMissing(variant: SubmissionVariant): boolean {
+		if (variant !== 'student' || (this.consentSelf && this.consentParents)) return false;
+		this.showError(get(t)('questionnaire.consentRequired'));
+		return true;
 	}
 
 	private validationInput(variant: SubmissionVariant) {
@@ -316,6 +314,7 @@ export class QuestionnaireForm {
 				return;
 			}
 		}
+		if (this.consentMissing(variant)) return;
 		await this.sendPayload({ ...this.buildPayload(variant), rawText: undefined }, onSuccess);
 	}
 }

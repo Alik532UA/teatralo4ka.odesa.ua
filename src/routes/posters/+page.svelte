@@ -30,6 +30,7 @@
 	import UartVivcekkiA1Poster from '#lib/components/posters/UartVivcekkiA1Poster.svelte';
 	import UartVivcekkiNightA1Poster from '#lib/components/posters/UartVivcekkiNightA1Poster.svelte';
 	import UartVivcekkiTicketsPoster from '#lib/components/posters/UartVivcekkiTicketsPoster.svelte';
+	import NewYearPlanetPoster from '#lib/components/posters/NewYearPlanetPoster.svelte';
 	import RepertoireNovemberA1Poster from '#lib/components/posters/RepertoireNovemberA1Poster.svelte';
 	import PosterThemePicker from '#lib/components/posters/PosterThemePicker.svelte';
 	import PosterExportMenu from '#lib/components/posters/PosterExportMenu.svelte';
@@ -88,6 +89,17 @@
 			window.removeEventListener('resize', updatePrintScale);
 		};
 	});
+
+	/** На телефоні перелік гортається у власному вікні — обрана афіша не мусить лишатися за його краєм. */
+	function keepTabVisible(node: HTMLElement) {
+		const list = node.parentElement;
+		if (!list) return;
+		const top = node.offsetTop;
+		const bottom = top + node.offsetHeight;
+		if (top < list.scrollTop || bottom > list.scrollTop + list.clientHeight) {
+			list.scrollTop = top - (list.clientHeight - node.offsetHeight) / 2;
+		}
+	}
 
 	function selectSeason(groupId: string) {
 		activeSeasonId = groupId;
@@ -399,8 +411,10 @@
 											class:tab-btn--active={activePoster === item.id}
 											onclick={() => selectPoster(item.id)}
 											data-testid={`poster-tab-${item.id}-btn`}
+											{@attach (node) => {
+												if (activePoster === item.id) keepTabVisible(node);
+											}}
 										>
-											<LayoutList size={14} aria-hidden="true" />
 											<span class="tab-label">{isEn ? item.titleEn : item.titleUk}</span>
 											{#if item.dateBadgeUk}
 												<span class="tab-badge">{isEn ? item.dateBadgeEn : item.dateBadgeUk}</span>
@@ -520,6 +534,8 @@
 					<UartVivcekkiNightA1Poster {isEn} themeId={selectedTheme} />
 				{:else if activePoster === 'uart-vivcekki-tickets'}
 					<UartVivcekkiTicketsPoster {isEn} themeId={selectedTheme} />
+				{:else if activePoster === 'newyear-planet-invitation'}
+					<NewYearPlanetPoster {isEn} />
 				{:else if activePoster === 'defenders-hearts'}
 					<DefendersPoetryPoster {isEn} themeId={selectedTheme} />
 				{:else if activePoster === 'galaxy-award-podiakova'}
@@ -622,8 +638,12 @@
 		display: flex;
 		flex-direction: column;
 		gap: 8px;
-		flex: 1 1 580px;
+		/* Перелік завжди на всю ширину: інакше кнопки дій ставали поруч і стискали
+		   його в один стовпчик, а вибір афіші перекидав усю панель. */
+		flex: 1 1 100%;
 		min-width: 0;
+		padding-bottom: 8px;
+		border-bottom: 1px solid var(--color-border);
 	}
 
 	.season-row {
@@ -713,18 +733,29 @@
 	}
 
 	.poster-subtabs {
-		display: flex;
-		flex-wrap: wrap;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
 		gap: 6px;
-		align-items: center;
 	}
 
-	.tab-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 12px; font-size: 0.9rem; font-weight: 600; color: var(--text-main); background: transparent; border: 1px solid transparent; cursor: pointer; transition: all 0.18s ease; }
+	.tab-btn { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; min-width: 0; min-height: 52px; padding: 7px 12px; border-radius: 12px; font-size: 0.86rem; font-weight: 600; line-height: 1.25; text-align: left; color: var(--text-main); background: var(--bg-surface); border: 1px solid var(--color-border); cursor: pointer; transition: background 0.18s ease; }
 	.tab-btn:hover { background: color-mix(in srgb, var(--bg-surface), var(--text-main) 8%); }
 	.tab-btn--active { background: #ffed00 !important; color: #111827 !important; border-color: rgba(0, 0, 0, 0.12) !important; font-weight: 700; box-shadow: 0 2px 8px rgba(255, 237, 0, 0.4); }
 	.tab-badge { font-size: 0.72rem; padding: 2px 6px; border-radius: 6px; background: rgba(0, 0, 0, 0.08); color: inherit; font-weight: 700; }
+	.tab-btn .tab-badge { padding: 0; background: none; font-weight: 500; opacity: 0.75; }
 
-	.poster-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+	@media (max-width: 600px) {
+		.poster-subtabs { position: relative; grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 42dvh; overflow-y: auto; }
+		.poster-actions { width: 100%; }
+		.poster-actions :global(button) { white-space: nowrap; }
+		.action-btn { padding: 8px 10px; font-size: 0.82rem; }
+		/* Лишається значок: назву кнопки читач екрана бере з `title`. */
+		.action-btn--fullscreen span { display: none; }
+		.tab-btn { font-size: 0.8rem; padding: 7px 9px; overflow-wrap: anywhere; }
+	}
+
+	/* Притиснуто праворуч: «Зберегти» й «На весь екран» не зсуваються, коли зʼявляються інші. */
+	.poster-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-left: auto; }
 	.print-mode-toggle {
 		display: inline-flex;
 		align-items: center;

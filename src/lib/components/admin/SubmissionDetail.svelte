@@ -200,6 +200,13 @@
 				{/if}
 			</dd>
 		{/if}
+		{#if selected.variant === 'student'}
+			<dt>{$t('admin.submissions.fieldConsent')}</dt>
+			<dd>
+				{$t('admin.submissions.consentSelfOk')}: {selected.consentSelf ? '✓' : $t('admin.submissions.consentNo')} ·
+				{$t('admin.submissions.consentParentsOk')}: {selected.consentParents ? '✓' : $t('admin.submissions.consentNo')}
+			</dd>
+		{/if}
 		{#each [[$t('admin.submissions.fieldBio'), selected.bio], [$t('admin.submissions.fieldExtra'), selected.extra], [$t('admin.submissions.fieldApplicantNote'), selected.applicantNote], [$t('admin.submissions.fieldRawText'), selected.rawText]] as const as [lbl, txt] (lbl)}
 			{#if txt}
 				<dt>{lbl}</dt>

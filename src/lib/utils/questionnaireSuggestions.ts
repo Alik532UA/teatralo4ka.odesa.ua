@@ -196,8 +196,11 @@ export function suggestPlays(
 	return PLAYS.filter((p) => {
 		if (!matchesFilterYear(p.year) || !matchesQuery(p)) return false;
 		if (filterYear !== null || q) return true;
-		if (activeYear === null) return p.year <= currentYear;
-		if (variant === 'student') return p.year >= activeYear && p.year <= currentYear;
+		// Новорічний показ названо роком, що НАСТАЄ (докблок `PlayKind`), тож у грудні
+		// він на рік попереду календаря — без запасу його не було б серед підказок.
+		const lastYear = p.kind === 'new-year' ? currentYear + 1 : currentYear;
+		if (activeYear === null) return p.year <= lastYear;
+		if (variant === 'student') return p.year >= activeYear && p.year <= lastYear;
 		return p.year <= activeYear;
 	})
 		.sort((a, b) => {

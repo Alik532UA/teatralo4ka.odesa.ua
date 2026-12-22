@@ -81,16 +81,16 @@
 			</button>
 		{/if}
 	</div>
-
-	{#if showFooterNote}
-		<div class="gq__footer">
-			<p class="gq__muted">
-				{$t('questionnaire.navFooterNote')}
-				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-				<a href={fallbackFormUrl} target="_blank" rel="noopener noreferrer" data-testid="gq-fallback-google-link">
-					{$t('questionnaire.headerFallbackLink')} <ExternalLink size={12} aria-hidden="true" />
-				</a>
-			</p>
-		</div>
-	{/if}
 </div>
+
+{#if showFooterNote}
+	<div class="gq__footer">
+		<p class="gq__muted">
+			{$t('questionnaire.navFooterNote')}
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+			<a href={fallbackFormUrl} target="_blank" rel="noopener noreferrer" data-testid="gq-fallback-google-link">
+				{$t('questionnaire.headerFallbackLink')} <ExternalLink size={12} aria-hidden="true" />
+			</a>
+		</p>
+	</div>
+{/if}
