@@ -157,6 +157,16 @@
 				: media.slice(плиток)
 	);
 
+	/**
+	 * Ключ плитки в `data-testid` — її номер у ВСЬОМУ переліку, а не в частині.
+	 *
+	 * Заміряно 2026-12-22: коли після заміру висоти плитки переходять із галереї
+	 * в стовпець, Svelte оновлює індекс `{#each}` раніше, ніж прибирає перенесені
+	 * вузли. Десятки мілісекунд на сторінці стояли дві плитки `rest-0`, і
+	 * `e2e/testid.spec.ts` падав приблизно раз на десять прогонів.
+	 */
+	const номер = (item: ArticleMediaItem) => media.indexOf(item);
+
 	/** Знімки — усі й у порядку показу: лайтбокс гортає галерею, а не один кадр. */
 	const знімки = $derived(media.filter((m) => m.kind === 'photo'));
 	const кадри = $derived<LightboxImage[]>(
@@ -321,8 +331,8 @@
 				</a>
 			{/if}
 		{:else}
-			{#each уСтовпці as item, i (item.url)}
-				{@render плитка(item, `col-${i}`)}
+			{#each уСтовпці as item (item.url)}
+				{@render плитка(item, `col-${номер(item)}`)}
 			{/each}
 		{/if}
 	</aside>
@@ -336,8 +346,8 @@
 		aria-label={$t('news.galleryTitle')}
 		data-testid="{testIdPrefix}-media-rest-section"
 	>
-		{#each решта as item, i (item.url)}
-			{@render плитка(item, `rest-${i}`)}
+		{#each решта as item (item.url)}
+			{@render плитка(item, `rest-${номер(item)}`)}
 		{/each}
 	</section>
 {/if}
