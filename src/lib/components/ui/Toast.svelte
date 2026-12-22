@@ -560,7 +560,6 @@
 		background: var(--bg-header);
 		color: var(--text-main);
 		backdrop-filter: blur(12px);
-		-webkit-backdrop-filter: blur(12px);
 		border: none;
 	}
 

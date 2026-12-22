@@ -168,7 +168,6 @@
 		z-index: 1000;
 		background: rgb(3 6 20 / 0.35);
 		backdrop-filter: blur(2px);
-		-webkit-backdrop-filter: blur(2px);
 	}
 
 	.form-modal {

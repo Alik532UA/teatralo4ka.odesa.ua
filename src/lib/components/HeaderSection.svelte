@@ -1503,7 +1503,6 @@
 		z-index: 9400;
 		background: color-mix(in srgb, var(--color-surface), transparent 50%);
 		backdrop-filter: blur(20px);
-		-webkit-backdrop-filter: blur(20px);
 	}
 
 	:global(.dark-theme) .header__mobile-backdrop {
@@ -1530,7 +1529,6 @@
 		z-index: 9600;
 		background: color-mix(in srgb, var(--color-surface), transparent 80%);
 		backdrop-filter: blur(10px);
-		-webkit-backdrop-filter: blur(10px);
 	}
 
 	:global(.dark-theme) .header__settings-backdrop-mobile {
@@ -1558,7 +1556,6 @@
 		border-radius: var(--radius-xl);
 		box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
 		backdrop-filter: blur(20px);
-		-webkit-backdrop-filter: blur(20px);
 		overflow: hidden;
 	}
 
@@ -1724,7 +1721,6 @@
 			0 20px 40px -15px rgba(0, 0, 0, 0.1),
 			inset 0 0 20px rgba(255, 255, 255, 0.1);
 		backdrop-filter: blur(16px);
-		-webkit-backdrop-filter: blur(16px);
 		transition:
 			transform var(--transition-base),
 			box-shadow var(--transition-base);

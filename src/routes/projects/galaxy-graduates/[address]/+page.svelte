@@ -383,7 +383,6 @@
 			z-index: 0;
 			background: rgb(3 6 20 / 0.72);
 			backdrop-filter: blur(3px);
-			-webkit-backdrop-filter: blur(3px);
 			pointer-events: none;
 		}
 

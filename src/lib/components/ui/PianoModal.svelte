@@ -531,7 +531,6 @@
 		z-index: 9999;
 		background: rgba(0, 0, 0, 0.75);
 		backdrop-filter: blur(20px);
-		-webkit-backdrop-filter: blur(20px);
 		font-family: var(--font-main);
 		-webkit-font-smoothing: antialiased;
 		text-align: center;
@@ -789,7 +788,6 @@
 		border-radius: 9999px;
 		cursor: pointer;
 		backdrop-filter: blur(10px);
-		-webkit-backdrop-filter: blur(10px);
 		transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 	}
 

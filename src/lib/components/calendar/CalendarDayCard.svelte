@@ -104,7 +104,6 @@
 		padding: 1.25rem;
 		box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
 		backdrop-filter: blur(20px);
-		-webkit-backdrop-filter: blur(20px);
 		min-width: 280px;
 		max-width: 380px;
 		display: flex;

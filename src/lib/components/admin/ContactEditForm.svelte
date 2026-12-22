@@ -257,7 +257,7 @@
 <style>
 	.cform-overlay {
 		position: fixed; inset: 0; z-index: 9000; overflow-y: auto; display: flex; align-items: center; justify-content: center;
-		padding: 1.5rem 1rem; background: rgb(0 0 0 / 0.55); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+		padding: 1.5rem 1rem; background: rgb(0 0 0 / 0.55); backdrop-filter: blur(4px);
 	}
 	.cform-dialog { width: 100%; max-width: 720px; margin: auto; }
 	.cform {

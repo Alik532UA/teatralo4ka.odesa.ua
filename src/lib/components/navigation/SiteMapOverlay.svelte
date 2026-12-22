@@ -163,7 +163,7 @@
 	@media (max-width: 1023px) { .sitemap-modal { display: none !important; } }
 	.sitemap-modal {
 		position: fixed; inset: 0; width: 100vw; height: 100dvh;
-		background: rgba(10, 14, 23, 0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+		background: rgba(10, 14, 23, 0.95); backdrop-filter: blur(20px);
 		color: var(--text-main, #f9fafb); z-index: 9999; display: flex; flex-direction: column; overflow: hidden;
 	}
 	.sitemap-header {

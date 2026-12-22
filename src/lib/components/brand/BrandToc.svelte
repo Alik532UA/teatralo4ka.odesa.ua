@@ -146,7 +146,6 @@
 		gap: 0.65rem;
 		background: var(--bg-card, rgba(255, 255, 255, 0.9));
 		backdrop-filter: blur(12px);
-		-webkit-backdrop-filter: blur(12px);
 		padding: 0.6rem;
 		border-radius: 18px;
 		border: 1px solid var(--color-border);
@@ -281,7 +280,6 @@
 			border-radius: 14px;
 			background: var(--bg-card, rgba(255, 255, 255, 0.94));
 			backdrop-filter: blur(16px);
-			-webkit-backdrop-filter: blur(16px);
 			box-shadow: 0 4px 20px rgba(0, 0, 0, 0.16);
 		}
 

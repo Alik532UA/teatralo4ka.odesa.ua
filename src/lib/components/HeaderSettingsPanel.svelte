@@ -273,7 +273,6 @@
 	.header__settings-dropdown {
 		width: 220px;
 		backdrop-filter: blur(16px);
-		-webkit-backdrop-filter: blur(16px);
 	}
 
 	.header__settings-dropdown.mobile {

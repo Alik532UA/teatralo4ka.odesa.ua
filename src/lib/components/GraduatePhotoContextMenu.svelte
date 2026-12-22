@@ -100,7 +100,6 @@
 			0 12px 36px rgba(0, 0, 0, 0.55),
 			0 0 0 1px rgb(140 190 255 / 0.12);
 		backdrop-filter: blur(12px);
-		-webkit-backdrop-filter: blur(12px);
 	}
 
 	.photo-ctx-menu__item {

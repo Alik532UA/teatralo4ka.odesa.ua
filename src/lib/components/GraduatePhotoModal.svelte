@@ -148,7 +148,6 @@
 		z-index: 1000;
 		background: rgb(3 6 20 / 0.65);
 		backdrop-filter: blur(6px);
-		-webkit-backdrop-filter: blur(6px);
 	}
 
 	.photo-modal {

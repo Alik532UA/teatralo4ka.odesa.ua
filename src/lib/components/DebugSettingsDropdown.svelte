@@ -146,7 +146,6 @@
 	.debug-dropdown {
 		width: 260px;
 		backdrop-filter: blur(16px);
-		-webkit-backdrop-filter: blur(16px);
 	}
 
 	.debug-dropdown.mobile {

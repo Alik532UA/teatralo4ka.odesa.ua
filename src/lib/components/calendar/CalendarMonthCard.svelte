@@ -137,7 +137,6 @@
 		box-shadow: 0 10px 24px rgba(0, 0, 0, 0.05);
 		padding: clamp(0.25rem, 0.6cqi, 0.75rem) clamp(0.25rem, 0.5cqi, 0.65rem);
 		backdrop-filter: blur(12px);
-		-webkit-backdrop-filter: blur(12px);
 		position: relative;
 		user-select: none;
 		height: 100%;

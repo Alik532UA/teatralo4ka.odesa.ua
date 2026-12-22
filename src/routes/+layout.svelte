@@ -434,7 +434,6 @@
 		pointer-events: none;
 		background: var(--bg-header);
 		backdrop-filter: blur(12px);
-		-webkit-backdrop-filter: blur(12px);
 		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 		transition:
 			height var(--transition-base),
