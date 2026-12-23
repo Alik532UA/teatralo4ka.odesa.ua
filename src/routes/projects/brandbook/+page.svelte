@@ -9,6 +9,7 @@
 	import BrandParticles from '#lib/components/brand/BrandParticles.svelte';
 	import BrandAiRemakes from '#lib/components/brand/BrandAiRemakes.svelte';
 	import BrandToc from '#lib/components/brand/BrandToc.svelte';
+	import BrandOverview from '#lib/components/brand/BrandOverview.svelte';
 
 	const isEn = $derived($locale === 'en');
 
@@ -52,6 +53,8 @@
 			<BrandToc testIdPrefix="brandbook-toc" />
 
 			<div class="brandbook-sections">
+				<BrandOverview testIdPrefix="brandbook-overview" />
+
 				<section id="logos" class="brand-section">
 					<BrandLogos testIdPrefix="brandbook-logos" />
 				</section>

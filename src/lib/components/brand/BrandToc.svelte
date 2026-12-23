@@ -1,6 +1,8 @@
 <script lang="ts">
 		import { locale } from 'svelte-i18n';
 		import { staticAsset } from '#lib/utils/asset';
+	import { LayoutGrid } from '@lucide/svelte';
+	import { BRAND_OVERVIEW, BRAND_SECTIONS, type BrandSectionId } from '#lib/data/brandSections';
 
 	interface Props {
 		testIdPrefix?: string;
@@ -10,29 +12,46 @@
 
 	const isEn = $derived($locale === 'en');
 
-	interface TocSection {
-		id: string;
-		nameUk: string;
-		nameEn: string;
-		type: 'img' | 'palette' | 'type';
-		src?: string;
-	}
+	type TocIcon =
+		| { type: 'img'; src: string }
+		| { type: 'palette' }
+		| { type: 'type' }
+		| { type: 'overview' };
 
-	const sections: TocSection[] = [
-		{ id: 'crest', nameUk: 'Герб', nameEn: 'Crest', type: 'img', src: '/brand/emblem/preview/emblem-color.webp' },
-		{ id: 'crest-in-hands', nameUk: 'Герб у долоньках', nameEn: 'Crest in Hands', type: 'img', src: '/brand/big-emblem/preview/big-emblem-2025-color-color-hands-yellow-bg-text.webp' },
-		{ id: 'elements', nameUk: 'Окремі елементи', nameEn: 'Isolated Elements', type: 'img', src: '/brand/elements/preview/element-mask-happy-white.webp' },
-		{ id: 'avatars', nameUk: 'Аватарки', nameEn: 'Avatars', type: 'img', src: '/brand/avatar/preview/avatar-round.webp' },
-		{ id: 'uart-theatre', nameUk: 'Театр «UArt»', nameEn: 'Theatre "UArt"', type: 'img', src: '/brand/theatre-projects/preview/uart-logo-square-light.webp' },
-		{ id: 'pro-teatr', nameUk: 'ГО «PRO.ТЕАТР»', nameEn: 'NGO "PRO.THEATRE"', type: 'img', src: '/brand/theatre-projects/preview/pro-teatr-logo-square-light.webp' },
-		{ id: 'colors', nameUk: 'Палітра кольорів', nameEn: 'Color Palette', type: 'palette' },
-		{ id: 'typography', nameUk: 'Шрифт e-Ukraine', nameEn: 'e-Ukraine Font', type: 'type' },
-		{ id: 'particles', nameUk: 'Мікро-частки', nameEn: 'Mini-Icons', type: 'img', src: '/miniIcon/svg/t4_logo_IndividualParticles_MiniIcon08_2026.svg' },
-		{ id: 'ai-styles', nameUk: 'AI-стилізації', nameEn: 'AI Stylizations', type: 'img', src: '/brand/ai-remake/romanesque-stone.webp' }
+	const icons: Record<BrandSectionId, TocIcon> = {
+		crest: { type: 'img', src: '/brand/emblem/preview/emblem-color.webp' },
+		'crest-in-hands': {
+			type: 'img',
+			src: '/brand/big-emblem/preview/big-emblem-2025-color-color-hands-yellow-bg-text.webp'
+		},
+		elements: { type: 'img', src: '/brand/elements/preview/element-mask-happy-white.webp' },
+		avatars: { type: 'img', src: '/brand/avatar/preview/avatar-round.webp' },
+		'uart-theatre': { type: 'img', src: '/brand/theatre-projects/preview/uart-logo-square-light.webp' },
+		'pro-teatr': { type: 'img', src: '/brand/theatre-projects/preview/pro-teatr-logo-square-light.webp' },
+		colors: { type: 'palette' },
+		typography: { type: 'type' },
+		particles: { type: 'img', src: '/miniIcon/svg/t4_logo_IndividualParticles_MiniIcon08_2026.svg' },
+		'ai-styles': { type: 'img', src: '/brand/ai-remake/romanesque-stone.webp' }
+	};
+
+	const sections = [
+		{ ...BRAND_OVERVIEW, icon: { type: 'overview' } as TocIcon },
+		...BRAND_SECTIONS.map((s) => ({ ...s, icon: icons[s.id] }))
 	];
 
-	let activeId = $state<string>('crest');
+	let activeId = $state<string>(BRAND_OVERVIEW.id);
 	let host = $state<HTMLElement | null>(null);
+
+	/** На телефоні панель ширша за екран: активна кнопка мусить бути видна. */
+	$effect(() => {
+		const list = host?.firstElementChild;
+		const button = list?.querySelector(`[href="#${activeId}"]`);
+		if (!list || !button) return;
+
+		const listBox = list.getBoundingClientRect();
+		const box = button.getBoundingClientRect();
+		list.scrollLeft += box.left - listBox.left - (listBox.width - box.width) / 2;
+	});
 
 	$effect(() => {
 		if (typeof window === 'undefined') return;
@@ -100,9 +119,9 @@
 				data-testid={`${testIdPrefix}-link-${item.id}-btn`}
 			>
 				<span class="toc-badge">
-					{#if item.type === 'img' && item.src}
+					{#if item.icon.type === 'img'}
 						<img
-							src={staticAsset(item.src)}
+							src={staticAsset(item.icon.src)}
 							alt=""
 							aria-hidden="true"
 							width="40"
@@ -112,14 +131,16 @@
 							class:toc-img--particle={item.id === 'particles'}
 							loading="lazy"
 						/>
-					{:else if item.type === 'palette'}
+					{:else if item.icon.type === 'palette'}
 						<div class="toc-palette" aria-hidden="true">
 							<span class="dot dot--yellow"></span>
 							<span class="dot dot--blue"></span>
 							<span class="dot dot--red"></span>
 						</div>
-					{:else if item.type === 'type'}
+					{:else if item.icon.type === 'type'}
 						<div class="toc-type" aria-hidden="true"></div>
+					{:else}
+						<LayoutGrid size={22} class="toc-grid" aria-hidden="true" />
 					{/if}
 				</span>
 
@@ -143,7 +164,7 @@
 	.toc-list {
 		display: flex;
 		flex-direction: column;
-		gap: 0.65rem;
+		gap: clamp(3px, 0.8dvh, 8px);
 		background: var(--bg-card, rgba(255, 255, 255, 0.9));
 		backdrop-filter: blur(12px);
 		padding: 0.6rem;
@@ -156,7 +177,8 @@
 	.toc-btn {
 		position: relative;
 		display: flex; align-items: center; justify-content: center;
-		width: 52px; height: 52px;
+		--toc-size: clamp(34px, calc((100dvh - 20rem) / 11), 48px);
+		width: var(--toc-size); height: var(--toc-size);
 		border-radius: 12px;
 		background: var(--color-surface, #ffffff);
 		border: 2px solid transparent;
@@ -209,6 +231,10 @@
 		font-size: 1.1rem;
 		color: var(--text-title);
 		letter-spacing: -0.04em;
+	}
+
+	.toc-badge :global(.toc-grid) {
+		color: var(--text-title);
 	}
 
 	.toc-type::before {
@@ -288,10 +314,9 @@
 		}
 
 		.toc-btn {
-			width: clamp(33px, 9vw, 42px);
-			height: clamp(33px, 9vw, 42px);
-			flex-shrink: 1;
-			min-width: 0;
+			width: 40px;
+			height: 40px;
+			flex-shrink: 0;
 			border-radius: 8px;
 		}
 

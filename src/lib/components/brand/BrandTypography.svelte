@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Download, ExternalLink } from '@lucide/svelte';
 	import { locale } from 'svelte-i18n';
+	import { BRAND_FONT_WEIGHTS as weights } from '#lib/data/brandStyle';
 
 	interface Props {
 		testIdPrefix?: string;
@@ -11,27 +12,6 @@
 	const isEn = $derived($locale === 'en');
 	let sampleText = $state('Театр починається з любові');
 	let fontSize = $state(28);
-
-	const weights = [
-		{
-			weight: '700',
-			name: 'Bold (700)',
-			role: 'Головні заголовки сторінок (H1, H2), афіші, дати премʼєр та акцентні цифри.',
-			sample: 'Одеська театральна школа'
-		},
-		{
-			weight: '500',
-			name: 'Medium (500)',
-			role: 'Підзаголовки (H3, H4), навігаційне меню, назви ролей, кнопки дій та бейджі.',
-			sample: 'Акторська майстерність, сценічна мова та вокал'
-		},
-		{
-			weight: '400',
-			name: 'Regular (400)',
-			role: 'Основний масив тексту, описи вистав, біографії випускників та документація.',
-			sample: 'Школа відкриває двері у світ театрального мистецтва та високої культури.'
-		}
-	];
 
 	const alphabetUk = 'Аа Бб Вв Гг Ґґ Дд Ее Єє Жж Зз Ии Іі Її Йй Кк Лл Мм Нн Оо Пп Рр Сс Тт Уу Фф Хх Цц Чч Шш Щщ Ьь Юю Яя';
 	const alphabetEn = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz 0123456789';

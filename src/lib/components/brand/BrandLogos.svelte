@@ -2,6 +2,7 @@
 	import { locale } from 'svelte-i18n';
 	import { ShieldCheck, AlertTriangle } from '@lucide/svelte';
 	import { brandGridTheme } from '#lib/services/brandGridTheme.svelte';
+	import { BRAND_RULES_ANCHOR } from '#lib/data/brandSections';
 	import BrandCrest from './BrandCrest.svelte';
 	import BrandBigCrest from './BrandBigCrest.svelte';
 	import BrandElements from './BrandElements.svelte';
@@ -82,7 +83,7 @@
 	<BrandTheatreProjects {testIdPrefix} />
 
 	<!-- 7. Usage Rules -->
-	<div class="rules-row">
+	<div class="rules-row" id={BRAND_RULES_ANCHOR}>
 		<div class="rule-card rule-card--good">
 			<div class="rule-header">
 				<span class="rule-icon--good"><ShieldCheck size={18} /></span>

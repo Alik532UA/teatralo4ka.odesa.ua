@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Check, Copy } from '@lucide/svelte';
+	import { BRAND_COLORS as colors } from '#lib/data/brandStyle';
 
 	interface Props {
 		testIdPrefix?: string;
@@ -8,45 +9,6 @@
 	let { testIdPrefix = 'brand-colors' }: Props = $props();
 
 	let copiedColor = $state<string | null>(null);
-
-	const colors = [
-		{
-			hex: '#ffed00',
-			rgb: '255, 237, 0',
-			cssVar: '--palette-yellow',
-			textColor: '#1d1d1d'
-		},
-		{
-			hex: '#00b5ec',
-			rgb: '0, 181, 236',
-			cssVar: '--palette-blue',
-			textColor: '#1d1d1d'
-		},
-		{
-			hex: '#e20413',
-			rgb: '226, 4, 19',
-			cssVar: '--palette-red',
-			textColor: '#ffffff'
-		},
-		{
-			hex: '#f9b31d',
-			rgb: '249, 179, 29',
-			cssVar: '--palette-orange',
-			textColor: '#1d1d1d'
-		},
-		{
-			hex: '#cfe2f3',
-			rgb: '207, 226, 243',
-			cssVar: '--palette-sky',
-			textColor: '#1d1d1d'
-		},
-		{
-			hex: '#1d1d1d',
-			rgb: '29, 29, 29',
-			cssVar: '--palette-black',
-			textColor: '#ffffff'
-		}
-	];
 
 	async function copyToClipboard(val: string) {
 		try {
