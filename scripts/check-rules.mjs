@@ -287,6 +287,45 @@ const submission = (over = {}) => ({
 	...over
 });
 
+/**
+ * Анкета з УСІМА полями й списками на максимумі. Правила мають стелю в 1000
+ * обчислень на запис, і перевищення виглядає як «немає дозволу»: перевірки з
+ * порожньою анкетою цього не бачили зовсім.
+ */
+const many = (n, make) => Array.from({ length: n }, (_, i) => make(i));
+const url = (i) => `https://example.com/${i}.jpg`;
+const fullSubmission = (over = {}) =>
+	submission({
+		rawText: 'текст',
+		existingGraduateId: 'sub-full',
+		graduationYear: 2025,
+		enrollmentYear: 2018,
+		nickname: 'full_test',
+		contact: '+380930000000',
+		facebook: url('fb'),
+		instagram: url('ig'),
+		youtube: url('yt'),
+		photoUrl: url('photo'),
+		extraPhotoUrl: url('extra'),
+		avatarViaMessenger: true,
+		playsRaw: 'ще вистава',
+		bio: 'про себе',
+		extra: 'додатково',
+		applicantNote: 'примітка',
+		consentSelf: true,
+		consentParents: true,
+		departments: ['theatre', 'art', 'music', 'vocal'],
+		extraSocials: many(10, (i) => ({ network: `n${i}`, url: url(i) })),
+		existingAvatarActions: many(12, (i) => ({ url: url(i), label: 'А', isPrimary: i === 0, action: 'keep' })),
+		extraAvatars: many(8, url),
+		galleryPhotos: many(64, url),
+		plays: many(40, (i) => ({ year: 2020, playId: `p${i}`, title: `Вистава ${i}`, role: 'Роль' })),
+		groups: many(20, (i) => `Група ${i}`),
+		masters: many(15, (i) => ({ id: `m${i}`, name: `Майстер ${i}` })),
+		teachers: many(30, (i) => ({ id: `t${i}`, name: `Викладач ${i}`, subject: 'Мова' })),
+		...over
+	});
+
 await seed(`projects/${SCHOOL}/submissions/sub-existing`, {
 	...submission(),
 	createdAt: new Date('2026-01-01T00:00:00Z')
@@ -788,28 +827,46 @@ const CASES = [
 			)
 	},
 	{
-		name: 'гість надсилає анкету з невалідним другим фото в galleryPhotos (перевірка не лише [0])',
-		allowed: false,
+		name: 'гість надсилає ПОВНІСТЮ заповнену анкету випускника',
+		allowed: true,
 		run: () =>
-			write(
-				`projects/${SCHOOL}/submissions/sub-bad-gallery-tail`,
-				submission({ galleryPhotos: ['https://example.com/ok.jpg', 'x'.repeat(501)] }),
-				['createdAt'],
-				null,
-				true
-			)
+			write(`projects/${SCHOOL}/submissions/sub-full-graduate`, fullSubmission(), ['createdAt'], null, true)
 	},
 	{
-		name: 'гість надсилає анкету з невалідною другою виставою в plays',
+		name: 'гість надсилає ПОВНІСТЮ заповнену анкету учня',
+		allowed: true,
+		run: () =>
+			write(`projects/${SCHOOL}/submissions/sub-full-student`, fullSubmission({ variant: 'student' }), ['createdAt'], null, true)
+	},
+	{
+		name: 'гість надсилає звичайну анкету учня з виставами й викладачами',
+		allowed: true,
+		run: () =>
+			write(`projects/${SCHOOL}/submissions/sub-typical`, submission({ variant: 'student', consentSelf: true, consentParents: true, contact: '+380930000000', bio: 'про себе', plays: many(3, (i) => ({ title: `Вистава ${i}` })), teachers: many(4, (i) => ({ name: `Викладач ${i}` })) }), ['createdAt'], null, true)
+	},
+	{
+		name: 'гість надсилає понад 64 фото в галереї',
 		allowed: false,
 		run: () =>
-			write(
-				`projects/${SCHOOL}/submissions/sub-bad-play-tail`,
-				submission({ plays: [{ title: '«Тінь»' }, { title: '«Підміна»', pwned: 'так' }] }),
-				['createdAt'],
-				null,
-				true
-			)
+			write(`projects/${SCHOOL}/submissions/sub-gallery-count`, submission({ galleryPhotos: many(65, url) }), ['createdAt'], null, true)
+	},
+	{
+		name: 'гість надсилає надто довгі посилання в галереї',
+		allowed: false,
+		run: () =>
+			write(`projects/${SCHOOL}/submissions/sub-gallery-long`, submission({ galleryPhotos: ['x'.repeat(32001)] }), ['createdAt'], null, true)
+	},
+	{
+		name: 'гість надсилає понад 40 вистав',
+		allowed: false,
+		run: () =>
+			write(`projects/${SCHOOL}/submissions/sub-plays-count`, submission({ plays: many(41, (i) => ({ title: `Вистава ${i}` })) }), ['createdAt'], null, true)
+	},
+	{
+		name: 'гість надсилає понад 30 викладачів',
+		allowed: false,
+		run: () =>
+			write(`projects/${SCHOOL}/submissions/sub-teachers-count`, submission({ teachers: many(31, (i) => ({ name: `Викладач ${i}` })) }), ['createdAt'], null, true)
 	},
 	{
 		name: 'адмін НЕ може підмінити updatedByUid або updatedByEmail у приватному контакті',

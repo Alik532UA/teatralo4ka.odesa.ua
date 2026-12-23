@@ -393,134 +393,13 @@ service cloud.firestore {
              && isValidStringRange10(items, 0, maxLen);
     }
 
-    function isValidStringList20(items, maxItems, maxLen) {
-      return items is list
-             && items.size() <= maxItems
-             && isValidStringRange10(items, 0, maxLen)
-             && isValidStringRange10(items, 10, maxLen);
-    }
-
-    function isValidStringList64(items, maxItems, maxLen) {
-      return items is list
-             && items.size() <= maxItems
-             && isValidStringRange10(items, 0, maxLen)
-             && isValidStringRange10(items, 10, maxLen)
-             && isValidStringRange10(items, 20, maxLen)
-             && isValidStringRange10(items, 30, maxLen)
-             && isValidStringRange10(items, 40, maxLen)
-             && isValidStringRange10(items, 50, maxLen)
-             && isValidStringItem(items, 60, maxLen)
-             && isValidStringItem(items, 61, maxLen)
-             && isValidStringItem(items, 62, maxLen)
-             && isValidStringItem(items, 63, maxLen);
-    }
-
-    function isValidExtraSocialItem(items, idx) {
-      return items.size() <= idx || (
-        items[idx] is map
-        && items[idx].keys().hasOnly(['network', 'url'])
-        && items[idx].network is string && items[idx].network.size() <= 60
-        && items[idx].url is string && items[idx].url.size() <= 500
-      );
-    }
-
-    function isValidExtraSocials(items) {
-      return items is list && items.size() <= 10
-             && isValidExtraSocialItem(items, 0) && isValidExtraSocialItem(items, 1)
-             && isValidExtraSocialItem(items, 2) && isValidExtraSocialItem(items, 3)
-             && isValidExtraSocialItem(items, 4) && isValidExtraSocialItem(items, 5)
-             && isValidExtraSocialItem(items, 6) && isValidExtraSocialItem(items, 7)
-             && isValidExtraSocialItem(items, 8) && isValidExtraSocialItem(items, 9);
-    }
-
-    function isValidAvatarActionItem(items, idx) {
-      return items.size() <= idx || (
-        items[idx] is map
-        && items[idx].keys().hasOnly(['url', 'label', 'isPrimary', 'action', 'replacementUrl'])
-        && items[idx].url is string && items[idx].url.size() <= 500
-        && items[idx].action in ['keep', 'replace', 'remove']
-      );
-    }
-
-    function isValidAvatarActions(items) {
-      return items is list && items.size() <= 12
-             && isValidAvatarActionItem(items, 0) && isValidAvatarActionItem(items, 1)
-             && isValidAvatarActionItem(items, 2) && isValidAvatarActionItem(items, 3)
-             && isValidAvatarActionItem(items, 4) && isValidAvatarActionItem(items, 5)
-             && isValidAvatarActionItem(items, 6) && isValidAvatarActionItem(items, 7)
-             && isValidAvatarActionItem(items, 8) && isValidAvatarActionItem(items, 9)
-             && isValidAvatarActionItem(items, 10) && isValidAvatarActionItem(items, 11);
-    }
-
-    function isValidSubmissionPlayItem(items, idx) {
-      return items.size() <= idx || (
-        items[idx] is map
-        && items[idx].keys().hasOnly(['year', 'playId', 'title', 'role'])
-        && items[idx].title is string && items[idx].title.size() <= 240
-      );
-    }
-
-    function isValidSubmissionPlayRange10(items, offset) {
-      return isValidSubmissionPlayItem(items, offset)
-             && isValidSubmissionPlayItem(items, offset + 1)
-             && isValidSubmissionPlayItem(items, offset + 2)
-             && isValidSubmissionPlayItem(items, offset + 3)
-             && isValidSubmissionPlayItem(items, offset + 4)
-             && isValidSubmissionPlayItem(items, offset + 5)
-             && isValidSubmissionPlayItem(items, offset + 6)
-             && isValidSubmissionPlayItem(items, offset + 7)
-             && isValidSubmissionPlayItem(items, offset + 8)
-             && isValidSubmissionPlayItem(items, offset + 9);
-    }
-
-    function isValidSubmissionPlays(items) {
-      return items is list && items.size() <= 40
-             && isValidSubmissionPlayRange10(items, 0)
-             && isValidSubmissionPlayRange10(items, 10)
-             && isValidSubmissionPlayRange10(items, 20)
-             && isValidSubmissionPlayRange10(items, 30);
-    }
-
-    function isValidSubmissionPersonItem(items, idx, hasSubject) {
-      return items.size() <= idx || (
-        items[idx] is map
-        && (hasSubject
-          ? items[idx].keys().hasOnly(['id', 'name', 'subject'])
-          : items[idx].keys().hasOnly(['id', 'name']))
-        && items[idx].name is string && items[idx].name.size() <= 160
-      );
-    }
-
-    function isValidSubmissionPersonRange10(items, offset, hasSubject) {
-      return isValidSubmissionPersonItem(items, offset, hasSubject)
-             && isValidSubmissionPersonItem(items, offset + 1, hasSubject)
-             && isValidSubmissionPersonItem(items, offset + 2, hasSubject)
-             && isValidSubmissionPersonItem(items, offset + 3, hasSubject)
-             && isValidSubmissionPersonItem(items, offset + 4, hasSubject)
-             && isValidSubmissionPersonItem(items, offset + 5, hasSubject)
-             && isValidSubmissionPersonItem(items, offset + 6, hasSubject)
-             && isValidSubmissionPersonItem(items, offset + 7, hasSubject)
-             && isValidSubmissionPersonItem(items, offset + 8, hasSubject)
-             && isValidSubmissionPersonItem(items, offset + 9, hasSubject);
-    }
-
-    function isValidSubmissionMasters(items) {
-      return items is list && items.size() <= 15
-             && isValidSubmissionPersonRange10(items, 0, false)
-             && isValidSubmissionPersonItem(items, 10, false)
-             && isValidSubmissionPersonItem(items, 11, false)
-             && isValidSubmissionPersonItem(items, 12, false)
-             && isValidSubmissionPersonItem(items, 13, false)
-             && isValidSubmissionPersonItem(items, 14, false);
-    }
-
-    function isValidSubmissionTeachers(items) {
-      return items is list && items.size() <= 30
-             && isValidSubmissionPersonRange10(items, 0, true)
-             && isValidSubmissionPersonRange10(items, 10, true)
-             && isValidSubmissionPersonRange10(items, 20, true);
-    }
-
+    // МЕЖА FIRESTORE: не більше 1000 обчислень на один запис. Перевірка кожного
+    // елемента списків (до 2026-12-23) у неї не вміщалася: анкета з заповненими
+    // контактами й ОДНІЄЮ виставою або трьома викладачами відхилялася цілком.
+    // Тому тут лише тип і довжина списку (`join` — один вираз на весь список);
+    // вміст елементів тримає zod-схема перед записом і під час читання в адмінці.
+    // Нове поле чи перевірка тут з’їдає той самий запас: тримає `check:rules`
+    // анкетою з усіма полями й списками на максимумі.
     function isValidSubmissionCreate(data) {
       return data.keys().hasOnly([
                'variant', 'status', 'mode', 'rawText', 'existingGraduateId', 'name',
@@ -548,21 +427,21 @@ service cloud.firestore {
              && (!('facebook' in data) || (data.facebook is string && data.facebook.size() <= 500))
              && (!('instagram' in data) || (data.instagram is string && data.instagram.size() <= 500))
              && (!('youtube' in data) || (data.youtube is string && data.youtube.size() <= 500))
-             && (!('extraSocials' in data) || isValidExtraSocials(data.extraSocials))
+             && (!('extraSocials' in data) || (data.extraSocials is list && data.extraSocials.size() <= 10))
              && (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500))
              && (!('avatarViaMessenger' in data) || data.avatarViaMessenger is bool)
-             && (!('existingAvatarActions' in data) || isValidAvatarActions(data.existingAvatarActions))
-             && (!('extraAvatars' in data) || isValidStringList10(data.extraAvatars, 8, 500))
-             && (!('galleryPhotos' in data) || isValidStringList64(data.galleryPhotos, 64, 500))
+             && (!('existingAvatarActions' in data) || (data.existingAvatarActions is list && data.existingAvatarActions.size() <= 12))
+             && (!('extraAvatars' in data) || (data.extraAvatars is list && data.extraAvatars.size() <= 8 && data.extraAvatars.join('').size() <= 4000))
+             && (!('galleryPhotos' in data) || (data.galleryPhotos is list && data.galleryPhotos.size() <= 64 && data.galleryPhotos.join('').size() <= 32000))
              && (!('extraPhotoUrl' in data) || (data.extraPhotoUrl is string && data.extraPhotoUrl.size() <= 500))
              && (!('contact' in data) || (data.contact is string && data.contact.size() <= 120))
              && (!('nickname' in data) || (data.nickname is string && data.nickname.size() <= 80))
-             && (!('plays' in data) || isValidSubmissionPlays(data.plays))
+             && (!('plays' in data) || (data.plays is list && data.plays.size() <= 40))
              && (!('playsRaw' in data) || (data.playsRaw is string && data.playsRaw.size() <= 4000))
              && (!('bio' in data) || (data.bio is string && data.bio.size() <= 4000))
-             && (!('groups' in data) || isValidStringList20(data.groups, 20, 160))
-             && (!('masters' in data) || isValidSubmissionMasters(data.masters))
-             && (!('teachers' in data) || isValidSubmissionTeachers(data.teachers))
+             && (!('groups' in data) || (data.groups is list && data.groups.size() <= 20 && data.groups.join('').size() <= 3200))
+             && (!('masters' in data) || (data.masters is list && data.masters.size() <= 15))
+             && (!('teachers' in data) || (data.teachers is list && data.teachers.size() <= 30))
              && (!('extra' in data) || (data.extra is string && data.extra.size() <= 3000))
              && (!('applicantNote' in data) || (data.applicantNote is string && data.applicantNote.size() <= 2000))
              && data.createdAt == request.time;
