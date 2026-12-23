@@ -110,9 +110,9 @@
 						<div class="deps__content" data-testid={`info-card-panel-${item.id}`}>
 							<h3 class="deps__card-title">{item.title()}</h3>
 							<p class="deps__card-description">{item.description()}</p>
-						<button class="deps__link" data-testid={`info-btn-${item.id}`}>
+						<span class="deps__link" data-testid={`info-btn-${item.id}`}>
 							{$t('departmentsSection.learnMore')}
-						</button>
+						</span>
 						</div>
 					</a>
 				{/each}
@@ -132,9 +132,9 @@
 						<div class="deps__content" data-testid={`department-card-panel-${dep.id}`}>
 							<h3 class="deps__card-title">{dep.title()}</h3>
 							<p class="deps__card-description">{dep.description()}</p>
-							<button class="deps__link" data-testid={`department-btn-${dep.id}`}>
+							<span class="deps__link" data-testid={`department-btn-${dep.id}`}>
 								{$t('departmentsSection.learnMore')}
-							</button>
+							</span>
 						</div>
 					</a>
 				{/each}
@@ -154,9 +154,9 @@
 						<div class="deps__content" data-testid={`resident-card-panel-${resident.id}`}>
 							<h3 class="deps__card-title">{resident.title()}</h3>
 							<p class="deps__card-description">{resident.description()}</p>
-							<button class="deps__link" data-testid={`resident-btn-${resident.id}`}>
+							<span class="deps__link" data-testid={`resident-btn-${resident.id}`}>
 								{$t('departmentsSection.learnMore')}
-							</button>
+							</span>
 						</div>
 					</a>
 				{/each}
@@ -339,6 +339,8 @@
 	}
 
 	.deps__link {
+		/* `<span>`, а не кнопка: вся картка вже є посиланням (AGENTS.md). Висота — як у кнопки. */
+		line-height: normal;
 		margin-top: auto;
 		display: inline-block;
 		padding: 0.75rem 2rem;

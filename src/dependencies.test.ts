@@ -101,3 +101,42 @@ describe('залежності', () => {
 		);
 	});
 });
+
+/**
+ * Заглушка `re2js` (`src/stubs/re2js.ts`) тримається на двох фактах,
+ * і обидва можуть перестати бути правдою мовчки: проєкт не робить
+ * pipeline-запитів, а SDK бере з рушія лише `RE2JS.compile`.
+ */
+describe('заглушка re2js', () => {
+	const sources = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter(
+		(f) => /\.(ts|svelte)$/.test(f) && !f.endsWith('.test.ts')
+	);
+
+	it('аліас стоїть у vite.config.ts', () => {
+		expect(readFileSync('vite.config.ts', 'utf8')).toContain('./src/stubs/re2js.ts');
+	});
+
+	it('проєкт не імпортує pipeline-запити Firestore', () => {
+		expect(sources.length, 'джерел не знайдено — перевірка мертва').toBeGreaterThan(100);
+		const users = sources.filter((f) =>
+			/firestore\/pipelines/.test(readFileSync(`src/${f}`, 'utf8'))
+		);
+		expect(users, 'pipeline-запити потребують справжнього re2js — приберіть аліас').toEqual([]);
+	});
+
+	it('SDK не бере з re2js нічого, крім RE2JS.compile', () => {
+		const dist = 'node_modules/@firebase/firestore/dist';
+		const texts = readdirSync(dist)
+			.filter((f) => f.endsWith('.esm.js'))
+			.map((f) => readFileSync(`${dist}/${f}`, 'utf8'))
+			.filter((text) => text.includes("from 're2js'"));
+		expect(texts.length, 're2js більше не імпортується — заглушка зайва').toBeGreaterThan(0);
+
+		const imports = texts.flatMap((t) =>
+			[...t.matchAll(/import\s*\{([^}]*)\}\s*from 're2js'/g)].map((m) => m[1].trim())
+		);
+		const members = texts.flatMap((t) => [...t.matchAll(/RE2JS\.(\w+)/g)].map((m) => m[1]));
+		expect([...new Set(imports)]).toEqual(['RE2JS']);
+		expect([...new Set(members)]).toEqual(['compile']);
+	});
+});

@@ -58,6 +58,14 @@
 		window.addEventListener('unhandledrejection', onRejection);
 		window.addEventListener('error', onWindowError);
 
+		/*
+		 * Гідрацію завершено: `onMount` кореневого layout іде після всього
+		 * піддерева. Prerendered HTML виглядає готовим набагато раніше, ніж на
+		 * ньому з'являються обробники, і натискання в цьому проміжку зникають
+		 * беззвучно. На цю позначку чекає `gotoReady` в E2E.
+		 */
+		document.documentElement.dataset.hydrated = 'true';
+
 		return () => {
 			window.removeEventListener('unhandledrejection', onRejection);
 			window.removeEventListener('error', onWindowError);

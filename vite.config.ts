@@ -1,6 +1,7 @@
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import kitConfig from './kit.config.js';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
@@ -21,6 +22,19 @@ export default defineConfig({
 	 */
 	define: {
 		__APP_VERSION__: JSON.stringify(pkg.version),
+	},
+
+	/**
+	 * Рушій регулярних виразів Firestore, якого сайт не кличе, — 38 КБ brotli.
+	 * Розбір — у докблоці заглушки.
+	 */
+	resolve: {
+		alias: [
+			{
+				find: /^re2js$/,
+				replacement: fileURLToPath(new URL('./src/stubs/re2js.ts', import.meta.url)),
+			},
+		],
 	},
 
 	/**

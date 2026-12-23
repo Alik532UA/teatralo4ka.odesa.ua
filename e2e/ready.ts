@@ -11,8 +11,12 @@ import { expect, type Page } from '@playwright/test';
  * `networkidle` теж не годиться у зворотний бік: Firebase тримає довге
  * з'єднання, тож мережа не затихає ніколи і чекання впирається в таймаут.
  *
- * Сигнал готовності — заголовок сторінки. Він є на кожній публічній сторінці
- * і з'являється рівно тоді, коли компонент отримав свій текст.
+ * Сигналів готовності ДВА. Заголовок каже, що на сторінці є текст, — але він
+ * є вже в prerendered HTML, ще до гідрації, коли жодного обробника немає.
+ * Тому другий — позначка `data-hydrated` на `<html>` (`routes/+layout.svelte`).
+ * Без неї натискання й `fill` часом припадали на «мертву» сторінку: клавіша
+ * «s» не відкривала пошук, а набраний у фільтр текст гідрація стирала.
+ * Перевірено 2026-12-23: із затримкою JS у 1,5 с падало щоразу.
  *
  * Глушилки аналітики тут НЕМАЄ і бути не повинно: вона висить на
  * `BrowserContext` у `fixtures.ts` і діє на кожну сторінку, зокрема на ті 18
@@ -22,6 +26,7 @@ export async function gotoReady(page: Page, path: string) {
 	const response = await page.goto(path);
 	await page.waitForLoadState('load');
 	await expect(page.locator('h1, h2').first()).toBeVisible({ timeout: 15_000 });
+	await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true', { timeout: 15_000 });
 	return response;
 }
 
