@@ -285,7 +285,7 @@
 	.hist-summary__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
 	.hist-summary__head h2 { margin: 0; font-size: 1.2rem; }
 	.hist-summary__period { margin: 0.2rem 0 0; font-size: 0.9rem; color: var(--color-muted-text); }
-	.hist-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); gap: 0.75rem; }
+	.hist-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(105px, 100%), 1fr)); gap: 0.75rem; }
 	.hist-stat { padding: 0.75rem 0.9rem; border-radius: 0.75rem; border: var(--hairline-width) solid var(--border-main); background: var(--bg-page); display: flex; flex-direction: column; gap: 0.15rem; }
 	.hist-stat strong { font-size: 1.45rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
 	.hist-stat span { font-size: 0.8rem; color: var(--color-muted-text); }

@@ -811,12 +811,8 @@
 	box-shadow: 0 0 0 4px rgba(33, 150, 186, 0.1);
 }
 
-.cl-filter-groups {
-	display: flex;
-	gap: 0.75rem;
-	flex-wrap: wrap;
-	align-items: center;
-}
+.cl-filter-groups { display: flex; flex: 1 1 100%; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+.cl-filter-groups > :global(.sel-wrap) { flex: 1 1 12rem; width: auto; }
 
 :global(.select-icon) {
 	position: absolute;
@@ -1017,7 +1013,7 @@
 /* Responsive */
 @media (max-width: 900px) {
 	.cl-filters-bar { flex-direction: column; align-items: stretch; }
-	.cl-filter-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+	.cl-filter-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); gap: 0.5rem; }
 	.mode-toggle-group { grid-column: 1 / -1; }
 	.cl-search-box { width: 100%; }
 }
