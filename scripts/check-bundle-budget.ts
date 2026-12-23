@@ -55,7 +55,7 @@ const BUILD_DIR = 'build';
  */
 const DATA_REGISTRIES = [
 	{ file: 'src/lib/data/graduates.index.json', marker: 'alik-zapolnov' },
-	{ file: 'src/lib/data/plays.data.json', marker: 'hraiemo-chekhova-2012' },
+	{ file: 'src/lib/data/plays.core.json', marker: 'hraiemo-chekhova-2012' },
 	{ file: 'src/lib/data/masters.index.json', marker: 'svitlana-ryskina' },
 	{ file: 'src/lib/data/groups.data.json', marker: 'zakhysnyky-teatralnykh' },
 	{ file: 'src/lib/data/festivals.data.json', marker: 'slovianskyi-vinok' },
@@ -729,6 +729,12 @@ const TOTAL_CODE_BUDGET_KB = 1148;
  *
  * 2026-11-10: 82 → 90. Заміряно у CI 86 КБ (86 КБ локально): додано нові вистави,
  * учасники та фестивалі осіннього сезону. Запас 4 КБ.
+ *
+ * 2026-12-23: стеля та сама, дані впали з 89 до 77 КБ. Реєстр вистав тепер їде
+ * в бандл лише полями картки (`plays.core.json`, скрипт `build-play-core`), а
+ * подробиці три сторінки дістають на збірці з `+page.server.ts`. Коли запас
+ * знову скінчиться, наступний крок того самого роду — `author` із картки
+ * вистави (≈5 КБ), а не нове число.
  */
 const DATA_CEILING_KB = 90;
 

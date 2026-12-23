@@ -9,7 +9,7 @@
 		LayoutGrid
 	} from '@lucide/svelte';
 	import { localizedPath } from '#lib/i18n/routing';
-	import { PLAYS, playPath, type Play, matchesPlayQuery } from '#lib/data/plays';
+	import { playPath, type Play, matchesPlayQuery } from '#lib/data/plays';
 	import { playGroupNames } from '#lib/data/groups';
 	import { type ViewOption } from '#lib/components/adults/MasterViewToggle.svelte';
 	import GalaxyRows from '#lib/components/galaxy/GalaxyRows.svelte';
@@ -23,7 +23,7 @@
 	import GalaxyRegistryHeader from '#lib/components/galaxy/GalaxyRegistryHeader.svelte';
 
 	/* Склад приходить із `+page.ts` — зріз лежить у `static/`, див. `playCast.ts`. */
-	let { data }: { data: { castIds: Record<string, string[]> } } = $props();
+	let { data }: { data: { plays: Play[]; castIds: Record<string, string[]> } } = $props();
 	const castIds = $derived(data.castIds);
 
 	const isEn = $derived($locale === 'en');
@@ -44,7 +44,7 @@
 	const запис = (play: Play) => play.videoUrl ?? play.videoParts?.[0]?.url;
 
 	const enriched = $derived(
-		PLAYS.map((play) => ({
+		data.plays.map((play) => ({
 			play,
 			cast: castSize(play.id),
 			castIds: castIds[play.id] ?? [],
@@ -211,7 +211,7 @@
 		<GalaxyRegistryHeader
 			title={$t('galaxy.playsTitle')}
 			titleTestId="galaxy-plays-title"
-			count={PLAYS.length}
+			count={data.plays.length}
 			countTestId="galaxy-plays-total-count"
 			searchValue={query}
 			onSearch={(v) => (query = v)}

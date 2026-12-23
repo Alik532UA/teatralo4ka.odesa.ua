@@ -13,7 +13,6 @@
 	import MasterFestivals from "#lib/components/adults/MasterFestivals.svelte";
 	import MasterGroups from "#lib/components/adults/MasterGroups.svelte";
 	import MasterProductions from "#lib/components/adults/MasterProductions.svelte";
-	import { playsByIds } from "#lib/data/plays";
 	import { yearsOfService, pluralKey } from "#lib/data/masters";
 	import { bioParagraphs } from "#lib/utils/bioParagraphs";
 	import {
@@ -42,7 +41,7 @@
 	 * вистава жила окремим записом у кожного, хто про неї згадував. Тепер запис
 	 * один, а профіль лише каже, які з них його.
 	 */
-	const masterPlays = $derived(playsByIds(data.master.playIds ?? []));
+	const masterPlays = $derived(data.plays);
 
 	const isEn = $derived($locale === "en");
 	const masterName = $derived(

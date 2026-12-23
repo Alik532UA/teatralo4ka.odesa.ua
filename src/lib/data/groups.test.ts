@@ -13,7 +13,7 @@ import {
 	playIdsOfGroup,
 	groupsOfPlay
 } from './groups';
-import { PLAYS } from './plays';
+import { FULL_PLAYS as PLAYS } from './plays.server';
 import graduatesIndex from '#lib/data/graduates.index.json';
 import mastersIndex from '#lib/data/masters.index.json';
 import type { GraduateIndexEntry } from '#lib/data/graduates';

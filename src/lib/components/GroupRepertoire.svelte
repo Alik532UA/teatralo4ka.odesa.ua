@@ -2,13 +2,13 @@
 	import { t } from 'svelte-i18n';
 	import { Theater } from '@lucide/svelte';
 	import GroupPlaysTimeline from '#lib/components/GroupPlaysTimeline.svelte';
-	import type { Play } from '#lib/data/plays';
+	import type { PlayCard } from '#lib/data/plays';
 
 	interface Props {
 		/** Спільні вистави — або весь репертуар, якщо група не з двох частин. */
-		plays: Play[];
+		plays: PlayCard[];
 		/** Частини злитої групи; порожньо — група одна. */
-		parts?: { name: string; plays: Play[] }[];
+		parts?: { name: string; plays: PlayCard[] }[];
 	}
 
 	let { plays, parts = [] }: Props = $props();

@@ -34,7 +34,7 @@ export const entries: EntryGenerator = () => {
 	];
 };
 
-export const load: PageLoad = async ({ params, fetch, url }) => {
+export const load: PageLoad = async ({ params, fetch, url, data }) => {
 	const renamedTo = RENAMED_MASTER_SLUGS[params.slug];
 	if (renamedTo) {
 		redirect(301, masterProfilePath(renamedTo, localeFromPath(url.pathname)));
@@ -102,6 +102,8 @@ export const load: PageLoad = async ({ params, fetch, url }) => {
 
 	return {
 		master: masterData,
+		/* Зі збірки (`+page.server.ts`): повний реєстр вистав у бандл не їде. */
+		plays: data.plays,
 		seoTitle: `${masterName} — ${residentsLabel}`,
 		seoDescription,
 		ogImageUrl: masterData.photo,

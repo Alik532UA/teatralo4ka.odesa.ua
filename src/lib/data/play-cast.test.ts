@@ -12,7 +12,7 @@ import type { CastEntry } from './playCast';
 const cast = JSON.parse(
 	readFileSync(join('static', 'galaxy', 'play-cast.json'), 'utf8')
 ) as Record<string, CastEntry[]>;
-import { PLAYS } from './plays';
+import { FULL_PLAYS as PLAYS } from './plays.server';
 import { WITH_PAGE } from './graduates';
 import { createNameMatcher } from '#lib/utils/participantMatch';
 

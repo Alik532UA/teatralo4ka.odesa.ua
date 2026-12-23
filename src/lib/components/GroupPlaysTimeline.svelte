@@ -3,11 +3,11 @@
 	import { asset } from '$app/paths';
 	import VideoModal from '#lib/components/VideoModal.svelte';
 	import { parseVideoUrl } from '#lib/utils/videoEmbed';
-	import { playPath, type Play } from '#lib/data/plays';
+	import { playPath, type PlayCard } from '#lib/data/plays';
 	import { localizedPath } from '#lib/i18n/routing';
 
 	interface Props {
-		plays: readonly Play[];
+		plays: readonly PlayCard[];
 	}
 
 	let { plays }: Props = $props();

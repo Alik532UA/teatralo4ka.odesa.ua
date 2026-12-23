@@ -2,7 +2,7 @@ import { error, redirect } from '@sveltejs/kit';
 import { localeFromPath, localizedPath } from '#lib/i18n/routing';
 import { RENAMED_PLAY_IDS } from '#lib/config/renamedAddresses';
 import { detailWords, joinDescription } from '#lib/config/seoDetail';
-import { PLAYS, getPlayById, playPath } from '#lib/data/plays';
+import { PLAYS, playPath } from '#lib/data/plays';
 import { castOf, loadPlayCast } from '#lib/data/playCast';
 import { classifyPlayGroups, groupsOfPlay, namedGroupsOfPlay } from '#lib/data/groups';
 import { FESTIVALS } from '#lib/data/festivals';
@@ -34,13 +34,14 @@ export function entries() {
 	];
 }
 
-export async function load({ params, url, fetch }) {
+export async function load({ params, url, fetch, data }) {
 	const renamedTo = RENAMED_PLAY_IDS[params.id];
 	if (renamedTo) {
 		redirect(301, localizedPath(playPath(renamedTo), localeFromPath(url.pathname)));
 	}
 
-	const play = getPlayById(params.id);
+	/* Повний запис — із `+page.server.ts`: у бандлі лише картки вистав. */
+	const play = data.play;
 	if (!play) {
 		error(404, `Виставу не знайдено: ${params.id}`);
 	}

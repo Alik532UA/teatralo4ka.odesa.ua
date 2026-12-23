@@ -120,6 +120,7 @@ description: >-
 3. Перезбери похідні індекси:
    ```powershell
    npm run build:play-cast
+   npm run build:play-core
    npm run build:search-index
    npm run build:address-aliases
    npm run build:submissions-history

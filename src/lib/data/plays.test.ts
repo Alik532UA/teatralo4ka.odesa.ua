@@ -2,7 +2,8 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { PLAYS, getPlayById, playsByIds } from './plays';
+import { getPlayById, playsByIds } from './plays';
+import { FULL_PLAYS as PLAYS } from './plays.server';
 import { GRADUATES } from './graduates';
 import { createNameMatcher } from '#lib/utils/participantMatch';
 import { GROUPS } from './groups';
@@ -11,6 +12,7 @@ import { LOCAL_IMAGE_SIZES } from '#lib/config/localImages';
 import { parseVideoUrl } from '#lib/utils/videoEmbed';
 import mastersIndex from './masters.index.json';
 import type { MasterIndexEntry } from './masters';
+import { зібрати, ЦІЛЬ } from '../../../scripts/build-play-core';
 
 /**
  * Цілісність реєстру вистав.
@@ -761,5 +763,28 @@ describe('заходи школи', () => {
 			if (пропуски.length > 0) bad.push(`${вид}: немає ${пропуски.join(', ')}`);
 		}
 		expect(bad, `рік без заготовки — сторінка, якої немає:\n  ${bad.join('\n  ')}`).toEqual([]);
+	});
+});
+
+/** Усі джерела застосунку, крім перевірок. */
+function джерела(dir = 'src'): string[] {
+	return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+		const path = `${dir}/${entry.name}`;
+		if (entry.isDirectory()) return джерела(path);
+		return /\.(ts|svelte)$/.test(entry.name) && !/\.test\.ts$/.test(entry.name) ? [path] : [];
+	});
+}
+
+/** Навіщо реєстр має два вигляди — у докблоці `data/plays.ts`. */
+describe('зріз вистав для бандла', () => {
+	it('відповідає реєстру — інакше `npm run build:play-core`', () => {
+		const записаний = readFileSync(join(process.cwd(), ЦІЛЬ), 'utf8').replaceAll('\r\n', '\n');
+		expect(записаний).toBe(зібрати());
+	});
+
+	it('повний реєстр імпортує лише `plays.server.ts`', () => {
+		const імпорт = /from\s+['"][^'"]*plays\.data\.json['"]|import\(\s*['"][^'"]*plays\.data\.json/;
+		const хто = джерела().filter((path) => імпорт.test(readFileSync(path, 'utf8')));
+		expect(хто).toEqual(['src/lib/data/plays.server.ts']);
 	});
 });

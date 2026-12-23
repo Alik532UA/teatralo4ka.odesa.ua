@@ -1,7 +1,7 @@
 {
 	"name": "teatralo4ka.odesa.ua",
 	"private": true,
-	"version": "0.0.1021",
+	"version": "0.0.1022",
 	"type": "module",
 	"imports": {
 		"#lib/*": [
@@ -17,7 +17,7 @@
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
-		"prebuild": "npm run validate-content && npm run build:address-aliases && npm run build:news-cards && npm run build:news-backlinks && npm run build:search-index && npm run build:submissions-history",
+		"prebuild": "npm run validate-content && npm run build:address-aliases && npm run build:news-cards && npm run build:play-core && npm run build:news-backlinks && npm run build:search-index && npm run build:submissions-history",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync && husky || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
@@ -55,6 +55,7 @@
 		"parse:graduates": "tsx scripts/parse-graduates.ts",
 		"build:masters": "tsx scripts/build-master-photos.ts",
 		"build:play-cast": "tsx scripts/build-play-cast.ts",
+		"build:play-core": "tsx scripts/build-play-core.ts",
 		"photos:graduates": "tsx scripts/fetch-graduate-photos.ts",
 		"parse:roster": "tsx scripts/parse-graduate-roster.ts",
 		"data:graduates": "tsx scripts/build-graduates-data.ts",

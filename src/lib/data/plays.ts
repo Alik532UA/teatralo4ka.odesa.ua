@@ -1,5 +1,6 @@
 import { matchesQuery } from '#lib/utils/searchQuery';
-import playsData from './plays.data.json';
+import playsCore from './plays.core.json';
+import type { PlayCardKey } from './playCardKeys';
 import type { Pathname } from '#lib/i18n/routing';
 import type { VerificationStatusProp } from './groups';
 import type { CastRole } from './castRoles';
@@ -48,6 +49,15 @@ import type { CastRole } from './castRoles';
  *
  * З тієї ж причини, що й групи: реєстр росте, а типова межа файлу — ні.
  * Цілісність тримає `plays.test.ts` на збірці.
+ *
+ * ## ДВА ВИГЛЯДИ РЕЄСТРУ: картка в бандлі, подробиці — на збірці
+ *
+ * Редагують один файл — `plays.data.json`. У клієнтський бандл із нього їде
+ * лише зріз `plays.core.json` із полями картки (`playCardKeys.ts`), який пише
+ * `npm run build:play-core`. Повний реєстр — `plays.server.ts`, і його читають
+ * тільки `+page.server.ts` та перевірки. Цей модуль віддає КАРТКИ: функція,
+ * якій потрібні склад, нагороди чи примітки, мусить дістати їх із даних
+ * сторінки.
  */
 /**
  * Один НОМЕР програми: уривок вечора «Уривки з класики», етюд показу.
@@ -341,17 +351,20 @@ export interface PlayStaffRole {
 	roles: CastRole[];
 }
 
+/** Вистава без подробиць — те, що є в клієнтському бандлі. */
+export type PlayCard = Pick<Play, PlayCardKey>;
+
 /*
  * Приведення тут не потрібне: реєстр вистав збігається з типом ТОЧНО, і це
  * перевіряє компілятор, а не довіра. `as` мовчки погодилося б і з файлом,
  * у якому поля роз'їхалися.
  */
-export const PLAYS: readonly Play[] = playsData satisfies readonly Play[];
+export const PLAYS: readonly PlayCard[] = playsCore satisfies readonly PlayCard[];
 
 const BY_ID = new Map(PLAYS.map((p) => [p.id, p]));
 
 /** Вистава за ключем, або `undefined` — гейт стежить, щоб такого не траплялося. */
-export function getPlayById(id: string): Play | undefined {
+export function getPlayById(id: string): PlayCard | undefined {
 	return BY_ID.get(id);
 }
 
@@ -361,10 +374,18 @@ export function getPlayById(id: string): Play | undefined {
  * Ключі, яких немає, мовчки відкидаються: сторінка має показати те, що є, а не
  * впасти. Про саме́ розходження кричить гейт, і кричить на збірці.
  */
-export function playsByIds(ids: readonly string[]): Play[] {
+export function playsByIds(ids: readonly string[]): PlayCard[] {
+	return pickPlays(BY_ID, ids);
+}
+
+/** Спільне правило розгортання для карток і для повного реєстру. */
+export function pickPlays<T extends Pick<Play, 'title' | 'year'>>(
+	byId: ReadonlyMap<string, T>,
+	ids: readonly string[]
+): T[] {
 	return ids
-		.map((id) => BY_ID.get(id))
-		.filter((p): p is Play => Boolean(p))
+		.map((id) => byId.get(id))
+		.filter((p): p is T => Boolean(p))
 		.sort((a, b) => b.year - a.year || a.title.localeCompare(b.title, 'uk'));
 }
 

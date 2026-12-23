@@ -1,4 +1,5 @@
 import { castIdsOf, loadPlayCast } from '#lib/data/playCast';
+import { PLAYS, type Play } from '#lib/data/plays';
 
 /**
  * Перелік показів дістає склад ЗВІДСИ, а не імпортом.
@@ -12,6 +13,8 @@ import { castIdsOf, loadPlayCast } from '#lib/data/playCast';
  * назвали виставу своєю. Ролі й уривки потрібні лише на сторінці самого показу,
  * і туди вони й приходять — повним зрізом.
  */
-export async function load({ fetch }) {
-	return { castIds: castIdsOf(await loadPlayCast(fetch)) };
+export async function load({ fetch, data }) {
+	/* Картка з бандла плюс подробиці зі збірки (`+page.server.ts`). */
+	const plays: Play[] = PLAYS.map((play) => ({ ...play, ...data.details[play.id] }));
+	return { plays, castIds: castIdsOf(await loadPlayCast(fetch)) };
 }
