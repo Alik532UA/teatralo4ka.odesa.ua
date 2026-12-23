@@ -6,6 +6,8 @@
 	import { signOut } from 'firebase/auth';
 	import { auth } from '#lib/firebase/config';
 	import { t } from 'svelte-i18n';
+	import AdminNav from '#lib/components/admin/AdminNav.svelte';
+	import '#lib/styles/admin.css';
 
 	let { children } = $props();
 
@@ -21,6 +23,12 @@
 		window.location.href = resolve('/admin/login');
 	}
 
+	// Клас на `body`, а не на обгортці: вікна адмінки переносяться в `body`.
+	$effect(() => {
+		document.body.classList.add('page-admin');
+		return () => document.body.classList.remove('page-admin');
+	});
+
 	const isLoginPage = $derived(page.url.pathname.endsWith('/admin/login'));
 	
 	// Перевірка прав (для всіх сторінок окрім логіну)
@@ -29,8 +37,10 @@
 </script>
 
 
+<AdminNav onLogout={handleLogout} />
+
 {#if authService.loading}
-	<div class="admin-loading">
+	<div class="admin-loading" role="status">
 		<p>{$t('admin.accessDenied.checking')}</p>
 	</div>
 {:else if isAccessDenied}
@@ -56,7 +66,7 @@
 
 <style>
 	.admin-loading {
-		height: 100dvh;
+		min-height: 60dvh;
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -65,7 +75,7 @@
 	}
 
 	.access-denied {
-		height: 100dvh;
+		min-height: 80dvh;
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -74,7 +84,7 @@
 
 	.denied-card {
 		background: var(--bg-card);
-		padding: 4rem;
+		padding: clamp(1.5rem, 8vw, 4rem);
 		border-radius: 40px;
 		box-shadow: 0 30px 60px rgba(0,0,0,0.1);
 		text-align: center;

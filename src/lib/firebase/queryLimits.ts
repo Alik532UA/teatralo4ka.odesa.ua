@@ -52,3 +52,6 @@ export const ADMIN_USERS_LIMIT = 500;
 
 /** Розмір сторінки приватних контактів випускників в адмінці (курсорна пагінація). */
 export const ADMIN_CONTACTS_PAGE_SIZE = 200;
+
+/** Лічильник нових заявок на головній адмінки. */
+export const ADMIN_NEW_SUBMISSIONS_LIMIT = 100;

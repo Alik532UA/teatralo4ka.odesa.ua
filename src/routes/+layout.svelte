@@ -209,6 +209,10 @@
 	}
 
 
+	// В адмінці гарячі новини й мінімапа накривають робочі кнопки; шапку та підвал
+	// сайту там ховає `styles/admin.css`.
+	const isAdmin = $derived(page.route.id?.startsWith('/admin') ?? false);
+
 	const seoKey = $derived(routeToSeoKey(page.url.pathname));
 	const currentLocale = $derived(($locale as string) || 'uk');
 	const activeLang = $derived<SeoLangKey>(currentLocale === 'en' ? 'en' : FALLBACK_LANG);
@@ -361,7 +365,7 @@
 <ScrollbarContextMenu />
 
 <!-- Типово вимкнена; вмикається в налаштуваннях. -->
-<Minimap />
+{#if !isAdmin}<Minimap />{/if}
 
 <!-- Клавіші сайту й табло версії. ПОЗА `ErrorBoundary` вище: межа при падінні
      замінює дітей своєю сторінкою, тобто забрала б і те, чим збирають звіт про це
@@ -379,7 +383,7 @@
 {/if}
 
 <!-- Нічого не малює: лише вирішує, які новини показати тостами (лівий низ). -->
-<HotNews />
+{#if !isAdmin}<HotNews />{/if}
 
 {#if standMode.modalOpen}
 	{#await import('#lib/components/ui/QrContactModal.svelte') then { default: QrContactModal }}

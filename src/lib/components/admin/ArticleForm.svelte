@@ -20,14 +20,14 @@
 	import ArticlePreviewCard from '#lib/components/admin/ArticlePreviewCard.svelte';
 	import ArticleCategoryPicker from '#lib/components/admin/ArticleCategoryPicker.svelte';
 	import { toast } from '#lib/controllers/toast.svelte';
+	import { createUnsavedGuard } from '#lib/utils/unsavedGuard';
 	import { resolve } from '$app/paths';
 	import { t, locale } from 'svelte-i18n';
 	import { get } from 'svelte/store';
 	import { ArrowLeft, Play, Save } from '@lucide/svelte';
 	import { parseVideoUrl } from '#lib/utils/videoEmbed';
 	import {
-		Languages, EyeOff, CheckCircle2, XCircle,
-		Settings, LayoutPanelTop, FilePlus, FileEdit,
+		XCircle, LayoutPanelTop, FilePlus, FileEdit,
 		FileDown, Paperclip, Info, AlertTriangle,
 		FileText, Globe, Folder
 	} from '@lucide/svelte';
@@ -81,7 +81,8 @@
 			uk?: Partial<{ title: string; content: string; excerpt: string; isPublished: boolean; coverUrl: string; videoUrl: string; contentFormat: ContentFormat; externalUrl: string }>;
 			en?: Partial<{ title: string; content: string; excerpt: string; isPublished: boolean; coverUrl: string; videoUrl: string; contentFormat: ContentFormat; externalUrl: string }>;
 		};
-		onsubmit: (data: ArticleFormData) => void;
+		/** `false` — записати не вдалося, зміни лишаються незбереженими. */
+		onsubmit: (data: ArticleFormData) => unknown;
 	}
 
 	let {
@@ -329,7 +330,22 @@
 		customDateStr = value;
 	}
 
-	function handleFormSubmit(e: Event) {
+	let draftFileEl = $state<HTMLInputElement | null>(null);
+
+	const publishedLangs = $derived(
+		[translations.uk.isPublished && 'UA', translations.en.isPublished && 'EN'].filter(Boolean).join(' + ')
+	);
+
+	const guard = createUnsavedGuard(
+		() =>
+			JSON.stringify([
+				category, slug, dateMode, customDateStr, sortOrderStr, selectedType,
+				translations, mediaItems, mediaShape, mediaLayout
+			]),
+		() => get(t)('admin.editor.leaveConfirm')
+	);
+
+	async function handleFormSubmit(e: Event) {
 		e.preventDefault();
 
 		// Перевірка повертає ОПИС проблеми, а текст добирається тут: так сама
@@ -382,7 +398,8 @@
 			translations[мова].videoUrl = запис;
 		}
 
-		onsubmit({
+		const undoSaved = guard.markSaved();
+		const saved = await onsubmit({
 			contentType: selectedType,
 			category,
 			slug,
@@ -393,6 +410,7 @@
 			mediaLayout,
 			translations
 		});
+		if (saved === false) undoSaved();
 	}
 
 	function saveDraftToFile() {
@@ -477,40 +495,225 @@
 	</div>
 {/if}
 
-<section class="admin-article-form container" style="padding: 120px 24px 80px;">
+<section class="admin-article-form admin-page container">
 	<div class="af-header">
 		<div class="af-title-group">
-			<a href={resolve('/admin/content')} class="af-back-btn" title={$t('admin.editor.backToList')}>
+			<a href={resolve('/admin/content')} class="af-back-btn" title={$t('admin.editor.backToList')} aria-label={$t('admin.editor.backToList')} data-testid="{tp}-back-btn">
 				<ArrowLeft size={20} aria-hidden="true" />
 			</a>
 			<h1 class="af-title">
 				{mode === 'create' ? $t('admin.editor.newTitle') : $t('admin.editor.editTitle')}
 			</h1>
 		</div>
-		<div class="af-actions">
-			<button type="button" class="af-icon-btn" onclick={saveDraftToFile} title={$t('admin.editor.saveDraftFile')}>
-				<FileDown size={18} />
-			</button>
-			<label class="af-icon-btn" style="cursor: pointer;" title={$t('admin.editor.loadDraftFile')}>
-				<Paperclip size={18} />
-				<input type="file" accept=".json" multiple onchange={loadDraftFromFile} style="display: none;" />
-			</label>
-			<button type="submit" form={formId} disabled={submitting} class="af-submit-btn" data-testid="{tp}-submit-btn">
-				<Save size={17} aria-hidden="true" />
-				{submitting
-					? (mode === 'create' ? $t('admin.editor.saving') : $t('admin.editor.updating'))
-					: (mode === 'create' ? $t('admin.editor.saveBtn') : $t('admin.editor.updateBtn'))
-				}
-			</button>
-		</div>
 	</div>
 
-	<form id={formId} onsubmit={handleFormSubmit} style="display: flex; flex-direction: column; gap: 2rem;">
-		<!-- Settings Card -->
-		<div class="admin-card" style="padding: 2.5rem; border-radius: 32px; background: var(--bg-card); box-shadow: 0 10px 40px rgba(0,0,0,0.03); border: var(--hairline-width) solid rgba(0,0,0,0.05);" data-testid="{tp}-settings-card">
-			<div style="display: flex; align-items: center; gap: 0.75rem; color: var(--text-title); margin-bottom: 2rem; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 1rem;">
-				<Settings size={22} />
-				<h2 style="margin: 0; font-size: 1.5rem;">{$t('admin.editor.settingsSection')}</h2>
+	<form id={formId} onsubmit={handleFormSubmit} onpointerdowncapture={guard.arm} onkeydowncapture={guard.arm} ondropcapture={guard.arm} onpastecapture={guard.arm} style="display: flex; flex-direction: column; gap: 1.25rem;">
+		<div class="admin-card admin-panel" data-testid="{tp}-main-card">
+			<div class="af-langs" data-testid="{tp}-languages-section">
+				{#each (['uk', 'en'] as const) as lang (lang)}
+					<div class="lang-card" class:is-active={activeLang === lang} data-testid="{tp}-lang-card-{lang}">
+						<button type="button" class="lang-card__pick" aria-pressed={activeLang === lang} onclick={() => (activeLang = lang)} data-testid="{tp}-lang-{lang}-tab-btn">
+							{lang === 'uk' ? $t('editor.ukLang') : $t('editor.enLang')}
+						</button>
+						<label class="switch-label">
+							<input type="checkbox" class="switch-input" bind:checked={translations[lang].isPublished} data-testid="{tp}-published-checkbox-{lang}" />
+							<span class="switch-slider"></span>
+							<span class="switch-text">{translations[lang].isPublished ? $t('admin.editor.published') : $t('admin.editor.draft')}</span>
+						</label>
+					</div>
+				{/each}
+			</div>
+
+			<div class="form-group">
+				<label class="form-label" for="article-title">{$t('admin.editor.titleLabel')} ({activeLang === 'uk' ? $t('editor.ukShort') : $t('editor.enShort')})</label>
+				<div class="has-input-tools">
+					<input type="text" id="article-title" bind:this={titleEl} bind:value={translations[activeLang].title} required maxlength={MAX_TITLE_LEN} class="form-input" placeholder={$t('admin.editor.titlePlaceholder')} data-testid="{tp}-title-input" />
+					<InputTools
+						bind:value={translations[activeLang].title}
+						input={titleEl}
+						overlay
+						scope="{tp}-title"
+						fieldLabel={$t('admin.editor.titleLabel')}
+					/>
+				</div>
+			</div>
+
+		</div>
+
+		<!-- Editor Card (hidden when content is an external URL) -->
+		{#if !useExternalUrl}
+		<div class="admin-card admin-panel" data-testid="{tp}-rich-text-editor-container">
+			<div style="display: flex; align-items: center; gap: 0.75rem; color: var(--text-title); ">
+				{#if mode === 'create'}
+					<FilePlus size={22} />
+				{:else}
+					<FileEdit size={22} />
+				{/if}
+				<h2 style="margin: 0; font-size: 1.25rem;">{$t('admin.editor.contentLabel')} ({activeLang === 'uk' ? $t('editor.ukShort') : $t('editor.enShort')})</h2>
+			</div>
+			{#key activeLang}
+			<RichTextEditor
+				bind:value={translations[activeLang].content}
+				onchange={(v: string) => translations[activeLang].content = v}
+				initialMode={translations[activeLang].contentFormat === 'html' ? 'html' : 'visual'}
+				onmodechange={(mode: string) => {
+					translations[activeLang].contentFormat = (mode === 'html' ? 'html' : 'markdown') as ContentFormat;
+				}}
+				placeholder={$t('admin.editor.contentPlaceholder')}
+				data-testid="{tp}-rich-text-editor"
+			/>
+			{/key}
+		</div>
+		{/if}
+
+		<div class="admin-card admin-panel" data-testid="{tp}-summary-card">
+			<!-- Excerpt Section -->
+			<div style="padding: 1.5rem; border-radius: 24px; background: rgba(0,0,0,0.02); border: var(--hairline-width) dashed rgba(0,0,0,0.1);" data-testid="{tp}-excerpt-section">
+				<div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: {useCustomExcerpt ? '1rem' : '0'};">
+					<label class="switch-label" style="margin: 0;">
+						<input
+							type="checkbox"
+							class="switch-input"
+							bind:checked={useCustomExcerpt}
+							onchange={() => { if (!useCustomExcerpt) { translations.uk.excerpt = ''; translations.en.excerpt = ''; } }}
+							data-testid="{tp}-excerpt-toggle"
+						/>
+						<span class="switch-slider"></span>
+					</label>
+					<span style="font-weight: 700; color: var(--text-title); font-size: 0.9rem;">{$t('admin.editor.excerptLabel')}</span>
+				</div>
+				{#if useCustomExcerpt}
+					<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+						{#each (['uk', 'en'] as const) as lang (lang)}
+							<div class="form-group" style="margin: 0;">
+								<!--
+									Кнопки — В РЯДКУ З ПІДПИСОМ, а не накладкою в кутку поля.
+
+									Поле багаторядкове: значки в його кутку лягли б на текст, а не
+									на порожнє місце. Рядок підпису порожній праворуч і належить
+									цьому ж полю, тож кнопки там читаються як його інструменти.
+								-->
+								<div class="excerpt-label-row has-input-tools">
+									<label class="form-label" for="excerpt-{lang}" style="font-size: 0.8rem; opacity: 0.7;">{lang === 'uk' ? $t('admin.editor.ukVersion') : $t('admin.editor.enVersion')}</label>
+									<InputTools
+										bind:value={translations[lang].excerpt}
+										input={excerptLangEl[lang]}
+										scope="{tp}-excerpt-{lang}"
+										fieldLabel={$t('admin.editor.excerptLabel')}
+									/>
+								</div>
+								<textarea
+									id="excerpt-{lang}"
+									bind:this={excerptLangEl[lang]}
+									bind:value={translations[lang].excerpt}
+									maxlength={300}
+									rows="3"
+									class="form-input"
+									placeholder={$t('admin.editor.excerptPlaceholder')}
+									style="resize: vertical; min-height: 60px;"
+									data-testid="{tp}-excerpt-input-{lang}"
+								></textarea>
+								<span style="font-size: 0.7rem; opacity: 0.8; margin-top: 0.25rem; display: block;">{translations[lang].excerpt.length}/300</span>
+							</div>
+						{/each}
+					</div>
+					<p style="font-size: 0.75rem; opacity: 0.8; margin-top: 0.75rem;">{$t('admin.editor.excerptHint')}</p>
+				{/if}
+			</div>
+		</div>
+
+		<!-- External URL Card -->
+		<div class="admin-card admin-panel" data-testid="{tp}-external-url-card">
+			<div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">
+				<label class="switch-label" style="margin: 0;">
+					<input
+						type="checkbox"
+						class="switch-input"
+						checked={useExternalUrl}
+						onchange={(e) => {
+							useExternalUrl = (e.currentTarget as HTMLInputElement).checked;
+							if (!useExternalUrl) {
+								translations.uk.externalUrl = '';
+								translations.en.externalUrl = '';
+							}
+						}}
+						data-testid="{tp}-external-url-toggle"
+					/>
+					<span class="switch-slider"></span>
+				</label>
+				<Globe size={18} style="opacity: 0.7;" />
+				<span style="font-weight: 700; color: var(--text-title); font-size: 0.9rem;">{$t('admin.editor.externalUrl')}</span>
+				{#if useExternalUrl}
+					<div class="external-url-actions" style="margin-left: auto;">
+						<button
+							type="button"
+							class="btn btn-sm {differentExternalUrls ? 'btn-primary' : 'btn-outline'}"
+							onclick={() => differentExternalUrls = !differentExternalUrls}
+							style="font-size: 0.75rem; padding: 0.4rem 0.8rem;"
+							data-testid="{tp}-toggle-diff-external-urls-btn"
+						>
+							{differentExternalUrls ? $t('admin.editor.externalUrlShared') : $t('admin.editor.externalUrlDifferent')}
+						</button>
+					</div>
+				{/if}
+			</div>
+			{#if useExternalUrl}
+				<div style="display: grid; grid-template-columns: {differentExternalUrls ? '1fr 1fr' : '1fr'}; gap: 2rem;">
+					{#if !differentExternalUrls}
+						<div class="form-group" style="margin: 0;">
+							<div class="has-input-tools">
+								<input
+									type="url"
+									bind:this={extSharedEl}
+									placeholder="https://example.com"
+									class="form-input"
+									value={translations.uk.externalUrl}
+									oninput={(e) => handleExternalUrlInput(e.currentTarget.value, 'uk')}
+									data-testid="{tp}-external-url-input-shared"
+								/>
+								<InputTools
+									value={translations.uk.externalUrl}
+									input={extSharedEl}
+									overlay
+									scope="{tp}-external-url-shared"
+									fieldLabel={$t('admin.editor.externalUrlLabel')}
+									onchange={(v) => handleExternalUrlInput(v, 'uk')}
+								/>
+							</div>
+							<p style="font-size: 0.75rem; opacity: 0.8; margin-top: 0.5rem;">{$t('admin.editor.externalUrlHint')}</p>
+						</div>
+					{:else}
+						{#each (['uk', 'en'] as const) as lang (lang)}
+							<div class="form-group" style="margin: 0;">
+								<label class="form-label" for="external-url-{lang}" style="font-size: 0.8rem; opacity: 0.7;">{lang === 'uk' ? $t('admin.editor.ukVersion') : $t('admin.editor.enVersion')}</label>
+								<div class="has-input-tools">
+									<input
+										type="url"
+										id="external-url-{lang}"
+										bind:this={extLangEl[lang]}
+										placeholder="https://example.com"
+										class="form-input"
+										bind:value={translations[lang].externalUrl}
+										data-testid="{tp}-external-url-input-{lang}"
+									/>
+									<InputTools
+										bind:value={translations[lang].externalUrl}
+										input={extLangEl[lang]}
+										overlay
+										scope="{tp}-external-url-{lang}"
+										fieldLabel={$t('admin.editor.externalUrlLabel')}
+									/>
+								</div>
+							</div>
+						{/each}
+					{/if}
+				</div>
+			{/if}
+		</div>
+
+		<div class="admin-card admin-panel" data-testid="{tp}-settings-card">
+			<div class="af-card-head">
+				<h2>{$t('admin.editor.settingsSection')}</h2>
 			</div>
 
 			<!-- Content Type Selector -->
@@ -582,7 +785,7 @@
 
 			<!-- Sort Order Section (projects only) -->
 			{#if selectedType === 'page_project'}
-				<div style="margin-bottom: 2.5rem; padding: 1.5rem; border-radius: 24px; background: rgba(0,0,0,0.02); border: var(--hairline-width) dashed rgba(0,0,0,0.1);" data-testid="{tp}-sort-order-section">
+				<div style="padding: 1.5rem; border-radius: 24px; background: rgba(0,0,0,0.02); border: var(--hairline-width) dashed rgba(0,0,0,0.1);" data-testid="{tp}-sort-order-section">
 					<div style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: var(--text-title); margin-bottom: 1rem;">
 						{$t('admin.editor.sortOrderSection')}
 					</div>
@@ -599,13 +802,13 @@
 							style="max-width: 120px;"
 							data-testid="{tp}-sort-order-input"
 						/>
-						<p style="font-size: 0.75rem; opacity: 0.6; margin-top: 0.5rem;">{$t('admin.editor.sortOrderHint')}</p>
+						<p style="font-size: 0.75rem; opacity: 0.8; margin-top: 0.5rem;">{$t('admin.editor.sortOrderHint')}</p>
 					</div>
 				</div>
 			{/if}
 
 			<!-- Slug Section -->
-			<div style="margin-bottom: 2.5rem; padding: 1.5rem; border-radius: 24px; background: rgba(0,0,0,0.02); border: var(--hairline-width) dashed rgba(0,0,0,0.1);" data-testid="{tp}-slug-section">
+			<div style="padding: 1.5rem; border-radius: 24px; background: rgba(0,0,0,0.02); border: var(--hairline-width) dashed rgba(0,0,0,0.1);" data-testid="{tp}-slug-section">
 				<div style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: var(--text-title); margin-bottom: 1rem;">
 					{$t('admin.editor.slugSection')}
 				</div>
@@ -641,13 +844,20 @@
 					{#if slugForbiddenWarning}
 						<p style="font-size: 0.75rem; color: #e11d48; margin-top: 0.35rem;">{slugForbiddenWarning}</p>
 					{:else}
-						<p style="font-size: 0.75rem; opacity: 0.55; margin-top: 0.35rem;">{$t('admin.editor.slugHint')}</p>
+						<p style="font-size: 0.75rem; opacity: 0.8; margin-top: 0.35rem;">{$t('admin.editor.slugHint')}</p>
 					{/if}
 				</div>
 			</div>
 
+		</div>
+
+		<div class="admin-card admin-panel" data-testid="{tp}-media-card">
+			<div class="af-card-head">
+				<h2>{$t('admin.editor.mediaSection')}</h2>
+			</div>
+
 			<!-- Cover Image Section -->
-			<div style="margin-bottom: 2.5rem; padding: 1.5rem; border-radius: 24px; background: rgba(0,0,0,0.02); border: var(--hairline-width) dashed rgba(0,0,0,0.1);" data-testid="{tp}-cover-section">
+			<div style="padding: 1.5rem; border-radius: 24px; background: rgba(0,0,0,0.02); border: var(--hairline-width) dashed rgba(0,0,0,0.1);" data-testid="{tp}-cover-section">
 				<div class="cover-section-hd">
 					<div style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: var(--text-title);">
 						<LayoutPanelTop size={18} />
@@ -690,6 +900,7 @@
 										class:input-error={!isImageUrlValid(translations.uk.coverUrl)}
 										value={translations.uk.coverUrl}
 										oninput={(e) => handleCoverInput(e.currentTarget.value, 'uk')}
+										aria-label={$t('admin.editor.coverLabel')}
 										data-testid="{tp}-cover-url-input-shared"
 									/>
 									<!--
@@ -719,7 +930,7 @@
 											onchange={(v) => handleCoverInput(v, 'uk')}
 										/>
 									</div>
-									<p style="font-size: 0.75rem; opacity: 0.6; margin-top: 0.5rem;">{$t('admin.editor.coverSharedHint')}</p>
+									<p style="font-size: 0.75rem; opacity: 0.8; margin-top: 0.5rem;">{$t('admin.editor.coverSharedHint')}</p>
 								</div>
 								{#if translations.uk.coverUrl}
 									<div class="cover-preview" style="width: 90px; aspect-ratio: 9/16; border-radius: 12px; overflow: hidden; background: #eee; flex-shrink: 0; box-shadow: var(--shadow-sm);">
@@ -823,6 +1034,7 @@
 									class="form-input"
 									value={translations[lang].videoUrl}
 									oninput={(e) => handleVideoInput(e.currentTarget.value, lang)}
+									aria-label={$t('admin.editor.videoLabel')}
 									data-testid="{tp}-video-url-input-{lang}"
 								/>
 								<InputTools
@@ -839,14 +1051,14 @@
 									{$t('admin.editor.videoNotRecognised')}
 								</p>
 							{:else if translations[lang].videoUrl.trim()}
-								<p style="font-size: 0.75rem; opacity: 0.6; margin-top: 0.5rem;">
+								<p style="font-size: 0.75rem; opacity: 0.8; margin-top: 0.5rem;">
 									{parseVideoUrl(translations[lang].videoUrl)?.platform}
 									{#if !parseVideoUrl(translations[lang].videoUrl)?.embeddable}
 										— {$t('admin.editor.videoHint')}
 									{/if}
 								</p>
 							{:else}
-								<p style="font-size: 0.75rem; opacity: 0.6; margin-top: 0.5rem;">{$t('admin.editor.videoHint')}</p>
+								<p style="font-size: 0.75rem; opacity: 0.8; margin-top: 0.5rem;">{$t('admin.editor.videoHint')}</p>
 							{/if}
 						</div>
 					{/each}
@@ -873,236 +1085,7 @@
 				/>
 			</div>
 
-			<!-- Languages & Publication -->
-			<div style="display: flex; flex-direction: column; gap: 1rem;" data-testid="{tp}-languages-section">
-				<div style="display: flex; align-items: center; gap: 0.75rem; color: var(--text-title); font-weight: 700; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.6;">
-					<Languages size={18} />
-					{$t('admin.editor.langStatus')}
-				</div>
-				<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 1rem;">
-					{#each (['uk', 'en'] as const) as lang (lang)}
-						<div
-							class="lang-card"
-							style="padding: 1.25rem; border-radius: 20px; border: 2px solid {activeLang === lang ? 'var(--color-ocean)' : 'rgba(0,0,0,0.05)'}; background: {activeLang === lang ? 'rgba(0, 119, 190, 0.05)' : 'transparent'}; cursor: pointer; transition: all 0.2s;"
-							onclick={() => activeLang = lang}
-							onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && (activeLang = lang)}
-							role="button"
-							tabindex="0"
-							data-testid="{tp}-lang-card-{lang}"
-						>
-							<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-								<span style="font-weight: 700; color: var(--text-title);">{lang === 'uk' ? $t('editor.ukLang') : $t('editor.enLang')}</span>
-								{#if translations[lang].isPublished}
-									<div style="color: #22c55e; display: flex; align-items: center; gap: 0.25rem; font-size: 0.8rem; font-weight: 700;">
-										<CheckCircle2 size={16} /> {$t('admin.editor.published')}
-									</div>
-								{:else}
-									<div style="color: #94a3b8; display: flex; align-items: center; gap: 0.25rem; font-size: 0.8rem; font-weight: 700;">
-										<EyeOff size={16} /> {$t('admin.editor.draft')}
-									</div>
-								{/if}
-							</div>
-							<div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: 0.9rem; color: var(--color-dark-text);">
-								<span style="opacity: 0.7;">{$t('admin.editor.publishLabel')}</span>
-								<label class="switch-label">
-									<input
-										type="checkbox"
-										class="switch-input"
-										bind:checked={translations[lang].isPublished}
-										data-testid="{tp}-published-checkbox-{lang}"
-										onclick={(e) => e.stopPropagation()}
-									/>
-									<span class="switch-slider"></span>
-								</label>
-							</div>
-						</div>
-					{/each}
-				</div>
-			</div>
-
-			<div class="form-group" style="margin-top: 2.5rem;">
-				<label class="form-label" for="article-title">{$t('admin.editor.titleLabel')} ({activeLang === 'uk' ? $t('editor.ukShort') : $t('editor.enShort')})</label>
-				<div class="has-input-tools">
-					<input type="text" id="article-title" bind:this={titleEl} bind:value={translations[activeLang].title} required maxlength={MAX_TITLE_LEN} class="form-input" placeholder={$t('admin.editor.titlePlaceholder')} data-testid="{tp}-title-input" />
-					<InputTools
-						bind:value={translations[activeLang].title}
-						input={titleEl}
-						overlay
-						scope="{tp}-title"
-						fieldLabel={$t('admin.editor.titleLabel')}
-					/>
-				</div>
-			</div>
-
-			<!-- Excerpt Section -->
-			<div style="margin-top: 1.5rem; padding: 1.5rem; border-radius: 24px; background: rgba(0,0,0,0.02); border: var(--hairline-width) dashed rgba(0,0,0,0.1);" data-testid="{tp}-excerpt-section">
-				<div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: {useCustomExcerpt ? '1rem' : '0'};">
-					<label class="switch-label" style="margin: 0;">
-						<input
-							type="checkbox"
-							class="switch-input"
-							bind:checked={useCustomExcerpt}
-							onchange={() => { if (!useCustomExcerpt) { translations.uk.excerpt = ''; translations.en.excerpt = ''; } }}
-							data-testid="{tp}-excerpt-toggle"
-						/>
-						<span class="switch-slider"></span>
-					</label>
-					<span style="font-weight: 700; color: var(--text-title); font-size: 0.9rem;">{$t('admin.editor.excerptLabel')}</span>
-				</div>
-				{#if useCustomExcerpt}
-					<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-						{#each (['uk', 'en'] as const) as lang (lang)}
-							<div class="form-group" style="margin: 0;">
-								<!--
-									Кнопки — В РЯДКУ З ПІДПИСОМ, а не накладкою в кутку поля.
-
-									Поле багаторядкове: значки в його кутку лягли б на текст, а не
-									на порожнє місце. Рядок підпису порожній праворуч і належить
-									цьому ж полю, тож кнопки там читаються як його інструменти.
-								-->
-								<div class="excerpt-label-row has-input-tools">
-									<label class="form-label" for="excerpt-{lang}" style="font-size: 0.8rem; opacity: 0.7;">{lang === 'uk' ? $t('admin.editor.ukVersion') : $t('admin.editor.enVersion')}</label>
-									<InputTools
-										bind:value={translations[lang].excerpt}
-										input={excerptLangEl[lang]}
-										scope="{tp}-excerpt-{lang}"
-										fieldLabel={$t('admin.editor.excerptLabel')}
-									/>
-								</div>
-								<textarea
-									id="excerpt-{lang}"
-									bind:this={excerptLangEl[lang]}
-									bind:value={translations[lang].excerpt}
-									maxlength={300}
-									rows="3"
-									class="form-input"
-									placeholder={$t('admin.editor.excerptPlaceholder')}
-									style="resize: vertical; min-height: 60px;"
-									data-testid="{tp}-excerpt-input-{lang}"
-								></textarea>
-								<span style="font-size: 0.7rem; opacity: 0.4; margin-top: 0.25rem; display: block;">{translations[lang].excerpt.length}/300</span>
-							</div>
-						{/each}
-					</div>
-					<p style="font-size: 0.75rem; opacity: 0.55; margin-top: 0.75rem;">{$t('admin.editor.excerptHint')}</p>
-				{/if}
-			</div>
 		</div>
-
-		<!-- External URL Card -->
-		<div class="admin-card" style="padding: 2rem 2.5rem; border-radius: 32px; background: var(--bg-card); box-shadow: 0 10px 40px rgba(0,0,0,0.03); border: var(--hairline-width) solid rgba(0,0,0,0.05);" data-testid="{tp}-external-url-card">
-			<div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">
-				<label class="switch-label" style="margin: 0;">
-					<input
-						type="checkbox"
-						class="switch-input"
-						checked={useExternalUrl}
-						onchange={(e) => {
-							useExternalUrl = (e.currentTarget as HTMLInputElement).checked;
-							if (!useExternalUrl) {
-								translations.uk.externalUrl = '';
-								translations.en.externalUrl = '';
-							}
-						}}
-						data-testid="{tp}-external-url-toggle"
-					/>
-					<span class="switch-slider"></span>
-				</label>
-				<Globe size={18} style="opacity: 0.7;" />
-				<span style="font-weight: 700; color: var(--text-title); font-size: 0.9rem;">{$t('admin.editor.externalUrl')}</span>
-				{#if useExternalUrl}
-					<div class="external-url-actions" style="margin-left: auto;">
-						<button
-							type="button"
-							class="btn btn-sm {differentExternalUrls ? 'btn-primary' : 'btn-outline'}"
-							onclick={() => differentExternalUrls = !differentExternalUrls}
-							style="font-size: 0.75rem; padding: 0.4rem 0.8rem;"
-							data-testid="{tp}-toggle-diff-external-urls-btn"
-						>
-							{differentExternalUrls ? $t('admin.editor.externalUrlShared') : $t('admin.editor.externalUrlDifferent')}
-						</button>
-					</div>
-				{/if}
-			</div>
-			{#if useExternalUrl}
-				<div style="display: grid; grid-template-columns: {differentExternalUrls ? '1fr 1fr' : '1fr'}; gap: 2rem;">
-					{#if !differentExternalUrls}
-						<div class="form-group" style="margin: 0;">
-							<div class="has-input-tools">
-								<input
-									type="url"
-									bind:this={extSharedEl}
-									placeholder="https://example.com"
-									class="form-input"
-									value={translations.uk.externalUrl}
-									oninput={(e) => handleExternalUrlInput(e.currentTarget.value, 'uk')}
-									data-testid="{tp}-external-url-input-shared"
-								/>
-								<InputTools
-									value={translations.uk.externalUrl}
-									input={extSharedEl}
-									overlay
-									scope="{tp}-external-url-shared"
-									fieldLabel={$t('admin.editor.externalUrlLabel')}
-									onchange={(v) => handleExternalUrlInput(v, 'uk')}
-								/>
-							</div>
-							<p style="font-size: 0.75rem; opacity: 0.6; margin-top: 0.5rem;">{$t('admin.editor.externalUrlHint')}</p>
-						</div>
-					{:else}
-						{#each (['uk', 'en'] as const) as lang (lang)}
-							<div class="form-group" style="margin: 0;">
-								<label class="form-label" for="external-url-{lang}" style="font-size: 0.8rem; opacity: 0.7;">{lang === 'uk' ? $t('admin.editor.ukVersion') : $t('admin.editor.enVersion')}</label>
-								<div class="has-input-tools">
-									<input
-										type="url"
-										id="external-url-{lang}"
-										bind:this={extLangEl[lang]}
-										placeholder="https://example.com"
-										class="form-input"
-										bind:value={translations[lang].externalUrl}
-										data-testid="{tp}-external-url-input-{lang}"
-									/>
-									<InputTools
-										bind:value={translations[lang].externalUrl}
-										input={extLangEl[lang]}
-										overlay
-										scope="{tp}-external-url-{lang}"
-										fieldLabel={$t('admin.editor.externalUrlLabel')}
-									/>
-								</div>
-							</div>
-						{/each}
-					{/if}
-				</div>
-			{/if}
-		</div>
-
-		<!-- Editor Card (hidden when content is an external URL) -->
-		{#if !useExternalUrl}
-		<div class="admin-card" style="padding: 2.5rem; border-radius: 32px; background: var(--bg-card); box-shadow: 0 10px 40px rgba(0,0,0,0.03); border: var(--hairline-width) solid rgba(0,0,0,0.05);" data-testid="{tp}-rich-text-editor-container">
-			<div style="display: flex; align-items: center; gap: 0.75rem; color: var(--text-title); margin-bottom: 2rem; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 1rem;">
-				{#if mode === 'create'}
-					<FilePlus size={22} />
-				{:else}
-					<FileEdit size={22} />
-				{/if}
-				<h2 style="margin: 0; font-size: 1.5rem;">{$t('admin.editor.contentLabel')} ({activeLang === 'uk' ? $t('editor.ukShort') : $t('editor.enShort')})</h2>
-			</div>
-			{#key activeLang}
-			<RichTextEditor
-				bind:value={translations[activeLang].content}
-				onchange={(v: string) => translations[activeLang].content = v}
-				initialMode={translations[activeLang].contentFormat === 'html' ? 'html' : 'visual'}
-				onmodechange={(mode: string) => {
-					translations[activeLang].contentFormat = (mode === 'html' ? 'html' : 'markdown') as ContentFormat;
-				}}
-				placeholder={$t('admin.editor.contentPlaceholder')}
-				data-testid="{tp}-rich-text-editor"
-			/>
-			{/key}
-		</div>
-		{/if}
 
 		<!-- Preview Card -->
 		<ArticlePreviewCard
@@ -1116,23 +1099,24 @@
 			testPrefix={tp}
 		/>
 
-		<!-- Bottom action row -->
-		<div class="bottom-actions-row">
-			<div class="bottom-actions-left">
-				<button type="button" class="btn btn-outline" onclick={saveDraftToFile} data-testid="{tp}-save-draft-file-btn-bottom">
-					<FileDown size={18} style="margin-right: 0.5rem;" />
-					{$t('admin.editor.saveDraftFile')}
-				</button>
-				<label class="btn btn-outline" style="cursor: pointer;" data-testid="{tp}-load-draft-file-btn-bottom">
-					<Paperclip size={18} style="margin-right: 0.5rem;" />
-					{$t('admin.editor.loadDraftFile')}
-					<input type="file" accept=".json" multiple onchange={loadDraftFromFile} style="display: none;" />
-				</label>
-			</div>
-			<button type="submit" disabled={submitting} class="btn btn-primary btn-large bottom-submit-btn" data-testid="{tp}-submit-btn-bottom">
+		<div class="admin-savebar">
+			<button type="button" class="af-icon-btn" onclick={saveDraftToFile} title={$t('admin.editor.saveDraftFile')} aria-label={$t('admin.editor.saveDraftFile')} data-testid="{tp}-save-draft-file-btn">
+				<FileDown size={18} aria-hidden="true" />
+			</button>
+			<button type="button" class="af-icon-btn" onclick={() => draftFileEl?.click()} title={$t('admin.editor.loadDraftFile')} aria-label={$t('admin.editor.loadDraftFile')} data-testid="{tp}-load-draft-file-btn">
+				<Paperclip size={18} aria-hidden="true" />
+			</button>
+			<input bind:this={draftFileEl} type="file" accept=".json" multiple onchange={loadDraftFromFile} hidden />
+			<p class="af-state" data-testid="{tp}-publish-status">
+				{publishedLangs ? $t('admin.editor.willBeVisible', { values: { langs: publishedLangs } }) : $t('admin.editor.willBeDraft')}
+			</p>
+			<button type="submit" disabled={submitting} class="btn btn-primary" data-testid="{tp}-submit-btn">
+				<Save size={17} aria-hidden="true" />
 				{submitting
 					? (mode === 'create' ? $t('admin.editor.saving') : $t('admin.editor.updating'))
-					: (mode === 'create' ? $t('admin.editor.saveBtn') : $t('admin.editor.updateBtn'))
+					: !publishedLangs
+						? $t('admin.editor.saveDraftBtn')
+						: (mode === 'create' ? $t('admin.editor.publishBtn') : $t('admin.editor.updateBtn'))
 				}
 			</button>
 		</div>
@@ -1140,6 +1124,45 @@
 </section>
 
 <style>
+	.af-card-head h2 {
+		margin: 0;
+		font-size: 1.25rem;
+		color: var(--text-title);
+	}
+	.af-langs {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+		gap: 0.75rem;
+	}
+	.lang-card {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem 1rem;
+		padding: 0.5rem 0.75rem;
+		border-radius: 16px;
+		border: 2px solid var(--border-main);
+	}
+	.lang-card.is-active {
+		border-color: var(--accent-primary);
+	}
+	.lang-card__pick {
+		background: none;
+		border: none;
+		padding: 0.25rem 0;
+		font: inherit;
+		font-weight: 700;
+		color: var(--text-title);
+		cursor: pointer;
+	}
+	.af-state {
+		flex: 1 1 10rem;
+		margin: 0;
+		font-size: 0.85rem;
+		color: var(--color-muted-text);
+	}
+
 	/* Підпис ліворуч, кнопки праворуч — рядок над полем опису. */
 	.excerpt-label-row {
 		display: flex;
@@ -1176,16 +1199,6 @@
 		border: none;
 		color: #e11d48;
 		cursor: pointer;
-	}
-
-	.lang-card:hover {
-		border-color: var(--color-ocean) !important;
-		opacity: 0.9;
-	}
-
-	.btn-large {
-		height: 60px;
-		border-radius: 30px;
 	}
 
 	.form-input.input-error {
@@ -1260,12 +1273,6 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
-	.af-actions {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		flex-shrink: 0;
-	}
 	.af-icon-btn {
 		display: inline-flex;
 		align-items: center;
@@ -1284,35 +1291,10 @@
 		color: var(--accent-primary);
 		background: rgba(33, 150, 186, 0.07);
 	}
-	.af-submit-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		padding: 0.55rem 1.4rem;
-		border-radius: 14px;
-		background: var(--accent-primary);
-		color: var(--text-on-accent);
-		border: none;
-		font-size: 0.9rem;
-		font-weight: 700;
-		cursor: pointer;
-		transition: opacity 0.15s, transform 0.15s;
-		white-space: nowrap;
-	}
-	.af-submit-btn:hover:not(:disabled) {
-		opacity: 0.88;
-		transform: translateY(-1px);
-	}
-	.af-submit-btn:disabled {
-		opacity: 0.5;
-		cursor: not-allowed;
-	}
 	@media (max-width: 620px) {
 		.af-header { flex-wrap: wrap; }
 		.af-title-group { flex: 1 0 100%; order: 1; min-width: 0; }
 		.af-title { font-size: 1.35rem; }
-		.af-actions { order: 2; }
-		.af-submit-btn { font-size: 0.82rem; padding: 0.5rem 1rem; }
 	}
 	.cover-section-hd {
 		display: flex;
@@ -1326,24 +1308,6 @@
 	.cover-actions {
 		display: flex;
 		gap: 0.5rem;
-	}
-
-	.bottom-actions-row {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		margin-top: 1rem;
-		gap: 2rem;
-	}
-
-	.bottom-actions-left {
-		display: flex;
-		gap: 1rem;
-	}
-
-	.bottom-submit-btn {
-		padding: 1rem 4rem;
-		font-size: 1.1rem;
 	}
 
 	.mode-toggle-group {
@@ -1426,22 +1390,6 @@
 			justify-content: center;
 		}
 
-		.bottom-actions-row {
-			flex-direction: column;
-			align-items: stretch !important;
-			gap: 1rem !important;
-		}
-		.bottom-actions-left {
-			flex-direction: column;
-			width: 100%;
-		}
-		.bottom-actions-left > * {
-			width: 100%;
-			justify-content: center;
-		}
-		.bottom-submit-btn {
-			width: 100%;
-		}
 	}
 
 	/* Category Selector */

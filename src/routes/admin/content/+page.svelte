@@ -10,7 +10,7 @@
 	import { t, locale } from 'svelte-i18n';
 	import { get } from 'svelte/store';
 	import { Timestamp } from 'firebase/firestore';
-	import { ArrowLeft, Calendar, Eye, EyeOff, FileText, Folder, Globe, Paperclip, Plus, Search, SquarePen, Tag, Trash2 } from '@lucide/svelte';
+	import { Calendar, Eye, EyeOff, FileText, Folder, Globe, Paperclip, Plus, Search, SquarePen, Tag, Trash2 } from '@lucide/svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import ContentRowCard from '#lib/components/admin/ContentRowCard.svelte';
 	import NewsExportBar from '#lib/components/admin/NewsExportBar.svelte';
@@ -104,6 +104,17 @@
 		відбірні.length > 0 && відбірні.every((р) => р.вид === 'db' && вибрані.has(р.стаття.id))
 	);
 
+	/* Переліком по частинах: двадцять карток на телефоні — це десять екранів. */
+	const КРОК = 12;
+	let показано = $state(КРОК);
+	const видимі = $derived(filtered.slice(0, показано));
+	$effect(() => {
+		void [search, filterType, filterStatus, filterCategory, filterYear];
+		показано = КРОК;
+	});
+
+	let importEl = $state<HTMLInputElement | null>(null);
+
 	async function loadAll() {
 		loading = true;
 		/* Обидва джерела паралельно, і жодне не валить друге: без перевизначень
@@ -148,6 +159,12 @@
 			toast.error(get(t)('admin.content.noPermissionToggle'));
 			return;
 		}
+
+		// Бейдж — це дія, що одразу видна відвідувачам, тож спершу підтвердження.
+		const опубліковано = article.translations?.[lang]?.isPublished ?? false;
+		const питання = опубліковано ? 'admin.content.unpublishConfirm' : 'admin.content.publishConfirm';
+		const мова = lang === 'uk' ? 'UA' : 'EN';
+		if (!(await toast.confirm(get(t)(питання, { values: { lang: мова } })))) return;
 
 		togglingId = `${article.id}-${lang}`;
 		try {
@@ -349,28 +366,25 @@
 	}
 </script>
 
-<section class="cl-page container" data-testid="admin-content-section-container">
+<section class="cl-page admin-page container" data-testid="admin-content-section-container">
 	<!-- Header -->
 	<div class="cl-header" data-testid="admin-content-header">
 		<div class="cl-title-group">
-			<a href={resolve('/admin')} class="cl-back-btn" data-testid="admin-content-back-btn" title={$t('admin.articles.backToPanel')}>
-				<ArrowLeft size={20} aria-hidden="true" />
-			</a>
 			<h1 class="cl-title" data-testid="admin-content-title">{$t('admin.content.title')}</h1>
 			{#if !loading}
-				<span class="cl-count">{allItems.length}</span>
+				<span class="cl-count">{typeCounts.all}</span>
 			{/if}
 		</div>
 		<div class="cl-header-actions" data-testid="admin-content-header-toolbar">
 			{#if canCreate}
-				<label class="cl-icon-btn cl-import-btn" title={$t('admin.editor.loadDraftFile')} data-testid="admin-content-import-btn">
+				<button type="button" class="cl-icon-btn cl-import-btn" onclick={() => importEl?.click()} disabled={importing} title={$t('admin.editor.loadDraftFile')} aria-label={$t('admin.editor.loadDraftFile')} data-testid="admin-content-import-btn">
 					{#if importing}
-						<div class="cl-mini-spinner"></div>
+						<span class="cl-mini-spinner"></span>
 					{:else}
-						<Paperclip size={18} />
+						<Paperclip size={18} aria-hidden="true" />
 					{/if}
-					<input type="file" accept=".json" multiple onchange={handleBulkLoad} style="display: none;" disabled={importing} />
-				</label>
+				</button>
+				<input bind:this={importEl} type="file" accept=".json" multiple onchange={handleBulkLoad} hidden />
 				<a href={resolve('/admin/content/new')} class="btn btn-primary cl-create-btn" data-testid="admin-content-create-btn">
 					<Plus size={18} aria-hidden="true" />
 					{$t('admin.content.createBtn')}
@@ -381,21 +395,21 @@
 
 	<!-- Type Tabs -->
 	<div class="cl-type-tabs">
-		<button class="cl-type-tab" class:active={filterType === 'all'} onclick={() => filterType = 'all'}>
+		<button class="cl-type-tab" aria-pressed={filterType === 'all'} class:active={filterType === 'all'} onclick={() => filterType = 'all'}>
 			{$t('admin.content.allTypes')}
 			<span class="cl-tab-count">{typeCounts.all}</span>
 		</button>
-		<button class="cl-type-tab" class:active={filterType === 'article'} onclick={() => filterType = 'article'}>
+		<button class="cl-type-tab" aria-pressed={filterType === 'article'} class:active={filterType === 'article'} onclick={() => filterType = 'article'}>
 			<FileText size={15} />
 			{$t('admin.content.typeArticle')}
 			<span class="cl-tab-count">{typeCounts.article}</span>
 		</button>
-		<button class="cl-type-tab" class:active={filterType === 'page'} onclick={() => filterType = 'page'}>
+		<button class="cl-type-tab" aria-pressed={filterType === 'page'} class:active={filterType === 'page'} onclick={() => filterType = 'page'}>
 			<Globe size={15} />
 			{$t('admin.content.typePage')}
 			<span class="cl-tab-count">{typeCounts.page}</span>
 		</button>
-		<button class="cl-type-tab" class:active={filterType === 'page_project'} onclick={() => filterType = 'page_project'}>
+		<button class="cl-type-tab" aria-pressed={filterType === 'page_project'} class:active={filterType === 'page_project'} onclick={() => filterType = 'page_project'}>
 			<Folder size={15} />
 			{$t('admin.content.typeProject')}
 			<span class="cl-tab-count">{typeCounts.page_project}</span>
@@ -406,7 +420,7 @@
 	<div class="cl-filters-bar">
 		<div class="cl-search-box has-input-tools">
 			<Search size={18} class="cl-search-icon" />
-			<input type="text" bind:this={searchEl} bind:value={search} placeholder={$t('admin.content.search')} data-testid="admin-content-search-input" />
+			<input type="text" bind:this={searchEl} bind:value={search} aria-label={$t('admin.content.search')} placeholder={$t('admin.content.search')} data-testid="admin-content-search-input" />
 			<InputTools
 				bind:value={search}
 				input={searchEl}
@@ -418,9 +432,9 @@
 
 		<div class="cl-filter-groups">
 			<div class="mode-toggle-group">
-				<button class="mode-btn" class:active={filterStatus === 'all'} onclick={() => filterStatus = 'all'}>{$t('admin.content.filterAll')}</button>
-				<button class="mode-btn" class:active={filterStatus === 'published'} onclick={() => filterStatus = 'published'}>{$t('admin.content.filterPublished')}</button>
-				<button class="mode-btn" class:active={filterStatus === 'draft'} onclick={() => filterStatus = 'draft'}>{$t('admin.content.filterDraft')}</button>
+				<button class="mode-btn" aria-pressed={filterStatus === 'all'} class:active={filterStatus === 'all'} onclick={() => filterStatus = 'all'}>{$t('admin.content.filterAll')}</button>
+				<button class="mode-btn" aria-pressed={filterStatus === 'published'} class:active={filterStatus === 'published'} onclick={() => filterStatus = 'published'}>{$t('admin.content.filterPublished')}</button>
+				<button class="mode-btn" aria-pressed={filterStatus === 'draft'} class:active={filterStatus === 'draft'} onclick={() => filterStatus = 'draft'}>{$t('admin.content.filterDraft')}</button>
 			</div>
 
 			{#if filterType === 'all' || filterType === 'article'}
@@ -464,6 +478,7 @@
 	-->
 	{#if !loading && відбірні.length > 0}
 		<NewsExportBar
+			totalCount={відбірні.length}
 			selectedCount={вибрані.size}
 			allSelected={усіВідібрані}
 			onToggleAll={перемкнутиВсі}
@@ -498,7 +513,7 @@
 				<p>{search ? $t('admin.content.noResults') : $t('admin.content.noItems')}</p>
 			</div>
 		{:else}
-			{#each filtered as рядок (рядок.ключ)}
+			{#each видимі as рядок (рядок.ключ)}
 				{#if рядок.вид === 'db'}
 					{@const item = рядок.стаття}
 					{@const badge = getTypeBadge(item)}
@@ -617,15 +632,16 @@
 					</ContentRowCard>
 				{/if}
 			{/each}
+			{#if filtered.length > видимі.length}
+				<button type="button" class="btn btn-outline cl-more" onclick={() => (показано += КРОК)} data-testid="admin-content-more-btn">
+					{$t('admin.content.showMore', { values: { count: filtered.length - видимі.length } })}
+				</button>
+			{/if}
 		{/if}
 	</div>
 </section>
 
 <style>
-.cl-page {
-	padding: 140px 24px 80px;
-}
-
 /* Header */
 .cl-header {
 	display: flex;
@@ -638,23 +654,6 @@
 	display: flex;
 	align-items: center;
 	gap: 1rem;
-}
-.cl-back-btn {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 40px;
-	height: 40px;
-	border-radius: 50%;
-	border: 2px solid var(--color-border);
-	color: var(--color-muted-text);
-	text-decoration: none;
-	flex-shrink: 0;
-	transition: border-color 0.15s, color 0.15s;
-}
-.cl-back-btn:hover {
-	border-color: var(--accent-primary);
-	color: var(--accent-primary);
 }
 .cl-title {
 	font-family: var(--font-heading);
@@ -772,18 +771,18 @@
 .cl-filters-bar {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 1.25rem;
-	margin-bottom: 2rem;
+	gap: 0.75rem;
+	margin-bottom: 1.25rem;
 	align-items: center;
 	background: var(--bg-card);
-	padding: 1.25rem;
-	border-radius: 24px;
+	padding: 0.75rem;
+	border-radius: 20px;
 	border: var(--hairline-width) solid rgba(0,0,0,0.05);
 	box-shadow: 0 4px 20px rgba(0,0,0,0.02);
 }
 
 .cl-search-box {
-	flex: 1;
+	flex: 1 1 100%;
 	min-width: 280px;
 	position: relative;
 	display: flex;
@@ -844,6 +843,8 @@
 .cl-lang-badge {
 	display: inline-flex;
 	align-items: center;
+	justify-content: center;
+	min-width: 56px;
 	gap: 0.4rem;
 	font-size: 0.72rem;
 	font-weight: 800;
@@ -885,12 +886,15 @@
 .cl-actions {
 	display: flex;
 	align-items: center;
-	gap: 0.5rem;
+	gap: 0.9rem;
 	flex-shrink: 0;
 }
 .cl-action-btn {
 	display: inline-flex;
 	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	min-width: 44px;
 	gap: 0.5rem;
 	padding: 0.55rem 1rem;
 	border-radius: 14px;
@@ -923,6 +927,10 @@
 }
 
 /* Mode toggle */
+.cl-more {
+	align-self: center;
+}
+
 .mode-toggle-group {
 	display: flex;
 	background: var(--color-ice-blue);
@@ -935,7 +943,8 @@
 	border-color: rgba(255, 255, 255, 0.1);
 }
 .mode-btn {
-	padding: 0.4rem 1rem;
+	flex: 1;
+	padding: 0.4rem 0.75rem;
 	border-radius: 10px;
 	border: none;
 	background: transparent;
@@ -1006,8 +1015,10 @@
 .cl-empty p { margin: 0; font-size: 1rem; font-weight: 600; opacity: 0.7; }
 
 /* Responsive */
-@media (max-width: 1024px) {
+@media (max-width: 900px) {
 	.cl-filters-bar { flex-direction: column; align-items: stretch; }
+	.cl-filter-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+	.mode-toggle-group { grid-column: 1 / -1; }
 	.cl-search-box { width: 100%; }
 }
 @media (max-width: 640px) {
@@ -1037,10 +1048,10 @@
 	}
 	.cl-edit-btn span { display: none; }
 	.cl-edit-btn { padding: 0.55rem; flex: 1; justify-content: center; }
-	.cl-delete-btn { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+	.cl-delete-btn { width: 44px; height: 44px; }
 
 	/* Filter Tabs Fix */
 	.cl-type-tabs { gap: 0.35rem; }
-	.cl-type-tab { padding: 0.5rem 0.75rem; font-size: 0.78rem; flex: 1; justify-content: center; }
+	.cl-type-tab { min-height: 44px; padding: 0.5rem 0.75rem; font-size: 0.78rem; flex: 1; justify-content: center; }
 }
 </style>

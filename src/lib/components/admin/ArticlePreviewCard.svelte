@@ -37,15 +37,14 @@
 </script>
 
 <div
-	class="admin-card"
-	style="padding: 2.5rem; border-radius: 32px; background: var(--bg-card); box-shadow: 0 10px 40px rgba(0,0,0,0.03); border: var(--hairline-width) solid rgba(0,0,0,0.05);"
+	class="admin-card admin-panel"
 	data-testid="{testPrefix}-preview-card"
 >
 	<div
-		style="display: flex; align-items: center; gap: 0.75rem; color: var(--text-title); margin-bottom: 2rem; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 1rem;"
+		style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; color: var(--text-title);"
 	>
 		<LayoutPanelTop size={22} />
-		<h2 style="margin: 0; font-size: 1.5rem;">{$t('admin.editor.preview')}</h2>
+		<h2 style="margin: 0; font-size: 1.25rem;">{$t('admin.editor.preview')}</h2>
 		<div
 			style="margin-left: auto; display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; font-weight: 700; color: {isPublished
 				? '#22c55e'
@@ -60,10 +59,10 @@
 	</div>
 	<div
 		class="preview-container"
-		style="background: var(--bg-surface); padding: 3rem; border-radius: 24px; border: var(--hairline-width) solid rgba(0,0,0,0.05);"
+		style="background: var(--bg-surface); padding: clamp(0.75rem, 4vw, 3rem); border-radius: 16px; overflow-wrap: anywhere; border: var(--hairline-width) solid rgba(0,0,0,0.05);"
 	>
 		<article class="prose" style="max-width: 1000px; margin: 0 auto;">
-			<h1 style="font-size: 3rem; margin-top: 0;">{title || $t('admin.editor.titlePlaceholder')}</h1>
+			<h3 style="font-size: clamp(1.4rem, 6vw, 3rem); margin-top: 0; overflow-wrap: anywhere;">{title || $t('admin.editor.titlePlaceholder')}</h3>
 			{#if useExternalUrl}
 				<p style="display: flex; align-items: center; gap: 0.5rem; color: var(--accent-primary); font-weight: 600;">
 					<Globe size={18} />

@@ -11,7 +11,7 @@
 	import { noPermissions } from '#lib/services/userProfile';
 	import { onMount } from 'svelte';
 	import { t } from 'svelte-i18n';
-	import { ArrowLeft, GraduationCap, Save, School, Shield, Trash2, User as UserIcon, UserCheck, UserCog, UserPlus, X } from '@lucide/svelte';
+	import { GraduationCap, Save, School, Shield, Trash2, User as UserIcon, UserCheck, UserCog, UserPlus, X } from '@lucide/svelte';
 	import { focusTrap } from '#lib/utils/focusTrap';
 
 	const ADMIN_PERM_FIELDS = [
@@ -365,12 +365,9 @@
 	}
 </script>
 
-<section class="admin-users container" style="padding: 140px 24px 80px; max-width: 1400px; margin: 0 auto;">
+<section class="admin-users admin-page container" style="max-width: 1400px;">
 	<div class="uh-header">
 		<div class="uh-title-group">
-			<a href={resolve('/admin')} class="uh-back-btn" title={$t('admin.editor.backToList')}>
-				<ArrowLeft size={20} aria-hidden="true" />
-			</a>
 			<div>
 				<h1 class="uh-title">{$t('admin.users.title')}</h1>
 				<p class="uh-subtitle">{$t('admin.users.subtitle')}</p>
@@ -378,7 +375,7 @@
 			{#if !loading}<span class="uh-count">{users.length}</span>{/if}
 		</div>
 		<div class="uh-actions">
-			<button class="uh-grant-btn" onclick={() => showAddForm = !showAddForm}>
+			<button class="uh-grant-btn" onclick={() => showAddForm = !showAddForm} aria-label={showAddForm ? $t('admin.users.cancel') : $t('admin.users.grantAccess')}>
 				<UserPlus size={18} />
 				<span class="uh-grant-label">{showAddForm ? $t('admin.users.cancel') : $t('admin.users.grantAccess')}</span>
 			</button>
@@ -647,6 +644,8 @@
 			</div>
 		</div>
 
+		<details class="v3-details" open={!isSelf(user.id) && !!hasChanges}>
+		<summary data-testid="admin-users-perms-{user.id}-btn">{$t('admin.users.permissions')}</summary>
 		<div class="v3-projects">
 			{#if Object.keys(user.projects).length === 0 && !user.isSuperAdmin}
 				<div class="v3-empty">{$t('admin.users.noProjects')}</div>
@@ -724,20 +723,22 @@
 				</div>
 			{/each}
 		</div>
+		</details>
 	</div>
 {/snippet}
 
 <style>
+	.v3-details summary { padding: 0.75rem 1.5rem; min-height: 44px; font-weight: 700; color: var(--accent-text); cursor: pointer; }
 	.users-hierarchy {
 		display: flex;
 		flex-direction: column;
-		gap: 4rem;
+		gap: 2rem;
 	}
 
 	.role-section {
 		display: flex;
 		flex-direction: column;
-		gap: 2rem;
+		gap: 0.75rem;
 	}
 
 	.role-title {
@@ -745,22 +746,24 @@
 		align-items: center;
 		gap: 1rem;
 		font-family: var(--font-heading);
-		font-size: 2.2rem;
+		font-size: 1.25rem;
+		flex-wrap: wrap;
+		overflow-wrap: anywhere;
 		color: var(--text-title);
 		margin: 0;
-		padding-bottom: 1rem;
+		padding-bottom: 0.5rem;
 		border-bottom: 2px solid rgba(0,0,0,0.05);
 	}
 
 	.users-grid {
 		display: flex;
 		flex-direction: column;
-		gap: 2rem;
+		gap: 0.75rem;
 	}
 
 	.user-card {
 		background: var(--bg-card);
-		border-radius: 28px;
+		border-radius: 18px;
 		padding: 0;
 		border: var(--hairline-width) solid var(--color-border);
 		box-shadow: 0 10px 40px rgba(0,0,0,0.03);
@@ -774,13 +777,12 @@
 	.user-card.has-changes { border: 2px solid #f97316 !important; box-shadow: 0 10px 40px rgba(249, 115, 22, 0.15); }
 
 	.self-tag {
-		position: absolute; top: 1rem; right: 4rem;
+		align-self: flex-start; margin: 0.75rem 1.5rem 0;
 		/* Див. .skip-link у HeaderSection: тло — колір тексту, отже текст
 		   бере --bg-card. Білий на --text-main у темній темі давав 1.10:1. */
 		background: var(--text-main); color: var(--bg-card); padding: 0.3rem 0.8rem;
 		border-radius: 12px; font-size: 0.7rem; font-weight: 700;
 		display: flex; align-items: center; gap: 0.4rem;
-		z-index: 10;
 	}
 	.user-avatar {
 		width: 48px; height: 48px; background: rgba(0,0,0,0.05); border-radius: 50%;
@@ -788,15 +790,15 @@
 	}
 
 	/* V3 Modern Switches Layout Styles */
-	.v3-header { background: rgba(0,0,0,0.02); padding: 1.5rem 2rem; border-bottom: 1px solid rgba(0,0,0,0.05); display: flex; align-items: center; gap: 1.5rem; }
-	.v3-user-info { flex: 1; }
-	.v3-user-info h3 { margin: 0; font-size: 1.2rem; word-break: break-all; }
-	.v3-user-info code { opacity: 0.5; font-size: 0.85rem; }
+	.v3-header { flex-wrap: wrap; background: rgba(0,0,0,0.02); padding: 0.75rem 1.5rem; border-bottom: 1px solid rgba(0,0,0,0.05); display: flex; align-items: center; gap: 1.5rem; }
+	.v3-user-info { flex: 1; min-width: 10rem; }
+	.v3-user-info h3 { margin: 0; font-size: 1.05rem; word-break: break-all; }
+	.v3-user-info code { opacity: 0.8; font-size: 0.85rem; }
 	.v3-projects { display: flex; flex-direction: column; }
 	.v3-project-row { display: flex; border-bottom: 1px solid rgba(0,0,0,0.03); padding: 1.5rem 2rem; gap: 3rem; }
 	.v3-project-row:last-child { border-bottom: none; }
 	.v3-empty { padding: 2rem; opacity: 0.5; text-align: center; }
-	.v3-left { width: 250px; display: flex; flex-direction: column; gap: 1rem; }
+	.v3-left { width: 320px; display: flex; flex-direction: column; gap: 1rem; }
 	.v3-project-title { display: flex; justify-content: space-between; align-items: center; font-size: 1.1rem; }
 		.v3-right { flex: 1; display: flex; gap: 3rem; }
 	.v3-switch-group { display: flex; flex-direction: column; gap: 1rem; flex: 1; }
@@ -886,6 +888,9 @@
 		max-width: 480px; width: 100%; box-shadow: 0 30px 60px rgba(0,0,0,0.4);
 		display: flex; flex-direction: column; gap: 1.25rem;
 		color: var(--text-main); text-align: left; cursor: default;
+		/* Форма вища за екран: без власної прокрутки заголовок і кнопка
+		   «Надати доступ» лишалися за його краями. 40px — поля `.modal-overlay`. */
+		max-height: calc(100dvh - 40px); overflow-y: auto; overscroll-behavior: contain;
 	}
 	.add-modal-close {
 		margin-left: auto; background: none; border: none; color: var(--text-main);
@@ -894,7 +899,7 @@
 	}
 	.add-modal-close:hover { opacity: 1; }
 	.add-form-body { display: flex; flex-direction: column; gap: 0.6rem; }
-	.add-label { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.6; margin-top: 0.5rem; }
+	.add-label { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.8; margin-top: 0.5rem; }
 	.add-input {
 		padding: 0.75rem 1rem; border-radius: 12px; border: 2px solid var(--color-border);
 		background: transparent; color: var(--text-main); outline: none;
@@ -908,30 +913,13 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		margin-bottom: 2.5rem;
+		margin-bottom: 1.5rem;
 		gap: 1rem;
 	}
 	.uh-title-group {
 		display: flex;
 		align-items: center;
 		gap: 1rem;
-	}
-	.uh-back-btn {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 40px;
-		height: 40px;
-		border-radius: 50%;
-		border: 2px solid var(--color-border);
-		color: var(--color-muted-text);
-		text-decoration: none;
-		flex-shrink: 0;
-		transition: border-color 0.15s, color 0.15s;
-	}
-	.uh-back-btn:hover {
-		border-color: var(--accent-primary);
-		color: var(--accent-primary);
 	}
 	.uh-title {
 		font-family: var(--font-heading);
@@ -941,7 +929,7 @@
 	}
 	.uh-subtitle {
 		margin: 0;
-		opacity: 0.6;
+		opacity: 0.8;
 		font-size: 0.95rem;
 	}
 	.uh-count {
@@ -990,6 +978,6 @@
 		.uh-title { font-size: 1.35rem; }
 		.uh-title-group { gap: 0.65rem; }
 		.uh-grant-label { display: none; }
-		.uh-grant-btn { width: 40px; height: 40px; padding: 0; border-radius: 50%; justify-content: center; }
+		.uh-grant-btn { width: 44px; height: 44px; padding: 0; border-radius: 50%; justify-content: center; }
 	}
 </style>

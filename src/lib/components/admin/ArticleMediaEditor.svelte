@@ -230,13 +230,22 @@
 
 	.media-editor__add {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 0.5rem;
 	}
 
 	@media (max-width: 768px) {
-		.media-editor__settings,
-		.media-editor__row {
+		.media-editor__settings {
 			grid-template-columns: minmax(0, 1fr);
+		}
+
+		/* Поля — на всю ширину, три дії — одним рядом під ними. */
+		.media-editor__row {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		.media-editor__row > :is(input, .media-editor__kind) {
+			grid-column: 1 / -1;
 		}
 	}
 </style>

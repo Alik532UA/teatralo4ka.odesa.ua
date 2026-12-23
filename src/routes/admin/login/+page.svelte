@@ -18,7 +18,10 @@
 	let loading = $state(false);
 	let resetLoading = $state(false);
 
-	async function handleLogin() {
+	async function handleLogin(event: SubmitEvent) {
+		// Без цього роутер SvelteKit вважає надсилання звичайною GET-формою й
+		// переходить на `?password=…` — пароль лягає в історію браузера.
+		event.preventDefault();
 		error = '';
 		info = '';
 		loading = true;
@@ -68,16 +71,16 @@
 	});
 </script>
 
-<section class="admin-login container" style="max-width: 560px;" data-testid="admin-login-section-container">
-	<div style="background: var(--bg-card); padding: 2.5rem; border-radius: 40px; box-shadow: 0 20px 50px rgba(0,95,174,0.1);" data-testid="admin-login-card-container">
-		<h1 style="font-family: var(--font-heading); color: var(--text-title); margin-bottom: 2rem; text-align: center;" data-testid="admin-login-title">{$t('admin.login.title')}</h1>
+<section class="admin-login container" data-testid="admin-login-section-container">
+	<div class="login-card" data-testid="admin-login-card-container">
+		<h1 class="login-title" data-testid="admin-login-title">{$t('admin.login.title')}</h1>
 
 		{#if error}
-			<p style="color: red; margin-bottom: 1rem; text-align: center;" data-testid="admin-login-error">{error}</p>
+			<p class="login-error" role="alert" data-testid="admin-login-error">{error}</p>
 		{/if}
 
 		{#if info}
-			<p style="color: var(--text-title); margin-bottom: 1rem; text-align: center;" data-testid="admin-login-info-message">{info}</p>
+			<p class="login-info" role="status" data-testid="admin-login-info-message">{info}</p>
 		{/if}
 
 		<form onsubmit={handleLogin} style="display: flex; flex-direction: column; gap: 1.5rem;" data-testid="admin-login-fieldset">
@@ -170,7 +173,40 @@
 	}
 
 	.admin-login {
-		padding: 48px 24px;
+		max-width: 560px;
+		padding: clamp(1rem, 6vw, 3rem) 1rem 3rem;
+	}
+
+	.login-card {
+		background: var(--bg-card);
+		padding: clamp(1.25rem, 6vw, 2.5rem);
+		border-radius: 28px;
+		border: var(--hairline-width) solid var(--border-main);
+	}
+
+	.login-title {
+		font-family: var(--font-heading);
+		color: var(--text-title);
+		margin: 0 0 1.5rem;
+		text-align: center;
+	}
+
+	.login-error,
+	.login-info {
+		margin: 0 0 1rem;
+		padding: 0.75rem 1rem;
+		border-radius: 12px;
+		text-align: center;
+	}
+
+	.login-error {
+		background: rgb(239 68 68 / 0.14);
+		border: var(--hairline-width) solid #ef4444;
+		color: var(--text-main);
+	}
+
+	.login-info {
+		color: var(--text-title);
 	}
 
 	.input-with-icon {
@@ -178,8 +214,8 @@
 		display: flex;
 		align-items: center;
 		--input-icon-color: var(--accent-primary, #6b7280);
-		/* Те саме, що в PasswordInput: під міткою поле, а не картка. */
-		--input-bg: color-mix(in srgb, var(--bg-card), #000 20%);
+		/* Мітка лежить на тлі самої обгортки, інакше навколо неї темна «латка». */
+		--input-bg: var(--bg-surface);
 	}
 
 	:global(.input-icon.lead) {
@@ -216,11 +252,16 @@
 		background: var(--input-bg);
 		padding: 0 0.25rem;
 		border-radius: 4px;
+		max-width: calc(100% - 9.5rem);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 		transition: top 0.15s ease, left 0.15s ease, transform 0.15s ease;
 	}
 
 	.form-input:focus ~ .floating-label,
 	.form-input:not(:placeholder-shown) ~ .floating-label {
+		max-width: calc(100% - 2rem);
 		top: 0;
 		left: 1rem;
 		transform: translateY(-50%) scale(0.82);

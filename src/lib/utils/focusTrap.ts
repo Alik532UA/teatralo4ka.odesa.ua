@@ -121,6 +121,11 @@ export function focusTrap(options: { initial?: () => HTMLElement | null } = {}):
 			container.setAttribute('tabindex', '-1');
 		}
 		initial.focus();
+		// Модалку, яку `portalToBody` переносить у `body`, перенос знімає з фокуса
+		// вже ПІСЛЯ рядка вище — тоді віддаємо його ще раз.
+		queueMicrotask(() => {
+			if (container.isConnected && !container.contains(document.activeElement)) initial.focus();
+		});
 
 		function onKeydown(event: KeyboardEvent) {
 			if (event.key !== 'Tab') return;

@@ -146,12 +146,8 @@ const RESERVED_BY_CSS: Record<string, string> = {
 		'.cover-preview — 90px × aspect-ratio 9/16 інлайном',
 	'src/lib/components/admin/ArticleForm.svelte | src={translations[lang].coverUrl}':
 		'.cover-preview — 70px × aspect-ratio 9/16 інлайном',
-	'src/routes/admin/articles/+page.svelte | src={getCoverUrl(article)}':
-		'.al-thumb — 84 × 84 px (60 × 60 на вузькому екрані)',
 	'src/lib/components/admin/ContentRowCard.svelte | src={coverUrl}':
 		'.cl-thumb — 84 × 84 px (60 × 60 на вузькому екрані)',
-	'src/routes/admin/pages/+page.svelte | src={getCoverUrl(page)}':
-		'.pl-thumb — 84 × 84 px (60 × 60 на вузькому екрані)'
 };
 
 const files = walk(SRC);

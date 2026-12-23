@@ -55,6 +55,8 @@
 	 * Гейт — `e2e/db-page-direct-link.spec.ts`; юніт-перевірка тут неможлива, бо
 	 * дефект живе рівно в проміжку «зібрана статика + справжній браузер».
 	 */
+	const зАдмінки = $derived(stripLocale(page.url.pathname).split('/')[1] === 'admin');
+
 	const зБази = $derived.by(() => {
 		if (page.status !== 404) return null;
 		/*
@@ -89,6 +91,11 @@
 				{page.error?.message || $t('error.generic')}
 			{/if}
 		</p>
-		<a href={resolve('/')} class="btn btn-primary" data-testid="error-page-home-link">{$t('error.backHome')}</a>
+		<!-- Невідома адреса під `/admin` веде назад в адмінку, а не на сайт. -->
+		{#if зАдмінки}
+			<a href={resolve('/admin')} class="btn btn-primary" data-testid="error-page-admin-link">{$t('error.backAdmin')}</a>
+		{:else}
+			<a href={resolve('/')} class="btn btn-primary" data-testid="error-page-home-link">{$t('error.backHome')}</a>
+		{/if}
 	</section>
 {/if}

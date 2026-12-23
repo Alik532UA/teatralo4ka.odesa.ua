@@ -1,3 +1,4 @@
+import { ADMIN_NEW_SUBMISSIONS_LIMIT } from '#lib/firebase/queryLimits';
 import { firestore } from '#lib/firebase/lazy';
 import { errorLogger } from './errorLogger';
 import { rethrowFriendly } from './firebaseErrors';
@@ -133,6 +134,19 @@ export async function listSubmissionsPage(options: {
 		});
 		rethrowFriendly(error);
 	}
+}
+
+/** Скільки заявок чекають на розгляд — для головної адмінки; рахує до стелі. */
+export async function countNewSubmissions(): Promise<number> {
+	const { db, collection, getDocs, limit, query, where } = await firestore();
+	const snap = await getDocs(
+		query(
+			collection(db, 'projects', PROJECT_ID, 'submissions'),
+			where('status', '==', 'new'),
+			limit(ADMIN_NEW_SUBMISSIONS_LIMIT)
+		)
+	);
+	return snap.size;
 }
 
 /**

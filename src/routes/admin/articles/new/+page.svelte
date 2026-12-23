@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
+	import { t } from 'svelte-i18n';
 
 	// Redirect to unified content route
 	onMount(() => {
@@ -9,6 +10,6 @@
 	});
 </script>
 
-<section class="container" style="padding: 120px 24px;">
-	<p>Redirecting...</p>
+<section class="container admin-page">
+	<p role="status">{$t('admin.dashboard.loading')}</p>
 </section>

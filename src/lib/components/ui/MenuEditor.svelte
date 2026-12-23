@@ -349,7 +349,7 @@
 				<span class="me-order">{si + 1}</span>
 				<span class="me-name">
 				{section.labelUk || $t('admin.menuEditor.noTitle')}
-				<small class="me-hint">· {section.items.length} {$t('admin.menuEditor.itemsCountSuffix')}</small>
+				<small class="me-hint">· {$t('admin.menuEditor.itemsCountSuffix')}: {section.items.length}</small>
 					{#if section.href}<small class="me-hint me-href">→ {section.href}</small>{/if}
 				</span>
 				<div class="me-actions">

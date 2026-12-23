@@ -252,6 +252,8 @@ const VERDICT: Record<string, { axis: Axis; why: string }> = {
 	 */
 	'ArticleView.svelte': { axis: 'window', why: 'розкладка самої сторінки статті' },
 	'ArticleMedia.svelte': { axis: 'window', why: 'стовпець медіа складається під текст разом із сіткою статті' },
+	'admin/AdminNav.svelte': { axis: 'window', why: 'шапка адмінки на всю ширину вікна: на телефоні пункти меню стають окремим рядом' },
+	'admin/SubmissionsHistoryTable.svelte': { axis: 'window', why: 'таблиця займає сторінку цілком: на телефоні рядок стає карткою' },
 	'admin/ArticleMediaEditor.svelte': { axis: 'window', why: 'рядок форми в адмінці: на телефоні поля стають одне під одним' },
 	'FooterSection.svelte': { axis: 'window', why: 'підвал сайту — завжди на всю ширину вікна' },
 	'GalaxyUpdateActions.svelte': {

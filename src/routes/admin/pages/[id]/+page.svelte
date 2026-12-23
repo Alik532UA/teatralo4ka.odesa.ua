@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
+	import { t } from 'svelte-i18n';
 
 	const id = $derived(page.params.id);
 
@@ -16,6 +17,6 @@
 	});
 </script>
 
-<section class="container" style="padding: 120px 24px;">
-	<p>Redirecting...</p>
+<section class="container admin-page">
+	<p role="status">{$t('admin.dashboard.loading')}</p>
 </section>

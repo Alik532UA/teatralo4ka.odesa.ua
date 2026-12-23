@@ -1,5 +1,6 @@
 <script lang="ts">
 import { authService } from '#lib/controllers/auth.svelte';
+import { warnOnUnsaved } from '#lib/utils/unsavedGuard';
 import { toast } from '#lib/controllers/toast.svelte';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
@@ -35,12 +36,12 @@ import { collection, getDocs, query, orderBy as fsOrderBy, limit } from 'firebas
   import { ADMIN_LIST_LIMIT } from '#lib/firebase/queryLimits';
 import { db } from '#lib/firebase/config';
 import { t } from 'svelte-i18n';
-import { untrack } from 'svelte';
+import { tick, untrack } from 'svelte';
 import ukData from '#lib/i18n/locales/uk.json';
 import enData from '#lib/i18n/locales/en.json';
 import MenuEditor from '#lib/components/ui/MenuEditor.svelte';
 import LinkPicker from '#lib/components/ui/LinkPicker.svelte';
-import { ArrowDown, ArrowLeft, ArrowUp, Save } from '@lucide/svelte';
+import { ArrowDown, ArrowUp, Save } from '@lucide/svelte';
 import { browser } from "$app/env";
 import { getStaticProjectEntries } from '#lib/config/static-projects';
 import { session, storage } from '#lib/services/storage';
@@ -127,6 +128,12 @@ $effect(() => {
   // eslint-disable-next-line @typescript-eslint/no-unused-expressions
   activeTab;
   untrack(() => { activeSubTab = 'desktop'; });
+});
+
+// Вкладки — один ряд, що гортається: обрана мусить бути на очах.
+$effect(() => {
+  if (loading || !activeTab) return;
+  void tick().then(() => document.querySelector('.tab-bar [aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' }));
 });
 
 // ── Home blocks (desktop + mobile) ───────────────────────────────────────────
@@ -382,8 +389,13 @@ const HOT_NEWS_SCOPES: HotNewsScope[] = ['exceptOwn', 'all', 'home'];
 
 /** Список статей потрібен саме тут — без нього вкладку нічим наповнити. */
 $effect(() => {
-  if (activeTab === 'hotNews') untrack(() => loadArticles());
+  if (!loading && ['news', 'projects', 'hotNews'].includes(activeTab)) untrack(() => loadArticles());
 });
+
+warnOnUnsaved(
+  () => [hasBlocksChanges, hasMobileBlocksChanges, hasCtaChanges, hasHeaderBarChanges, hasNavDropdownChanges, hasMobileOverlayChanges, hasDebugPanelChanges, hasTickerChanges, hasHomeNewsChanges, hasMobileHomeNewsChanges, hasNewsPageChanges, hasMobileNewsPageChanges, hasHomeProjectsChanges, hasMobileHomeProjectsChanges, hasProjectsPageChanges, hasMobileProjectsPageChanges, hasHomeGalleryChanges, hasMobileHomeGalleryChanges, hasAboutGalleryChanges, hasMobileAboutGalleryChanges, hasHotNewsChanges].some(Boolean),
+  () => $t('admin.editor.leaveConfirm')
+);
 
 // ── Load ──────────────────────────────────────────────────────────────────────
 $effect(() => {
@@ -643,10 +655,10 @@ async function handleAboutPageSubmit() {
 
 {#snippet subtabBar(current: SubTabId, onChange: (v: SubTabId) => void)}
 <nav class="subtab-bar" data-testid="admin-settings-sub-tabs">
-  <button type="button" class="subtab-btn" class:active={current === 'desktop'} onclick={() => onChange('desktop')} data-testid="admin-settings-tab-desktop">
+  <button type="button" class="subtab-btn" aria-pressed={current === 'desktop'} class:active={current === 'desktop'} onclick={() => onChange('desktop')} data-testid="admin-settings-tab-desktop">
     {$t('admin.settings.subtabDesktop')}
   </button>
-  <button type="button" class="subtab-btn" class:active={current === 'mobile'} onclick={() => onChange('mobile')} data-testid="admin-settings-tab-mobile">
+  <button type="button" class="subtab-btn" aria-pressed={current === 'mobile'} class:active={current === 'mobile'} onclick={() => onChange('mobile')} data-testid="admin-settings-tab-mobile">
     {$t('admin.settings.subtabMobile')}
   </button>
 </nav>
@@ -654,10 +666,10 @@ async function handleAboutPageSubmit() {
 
 {#snippet sectionTabBar(current: NewsSectionTabId, onChange: (v: NewsSectionTabId) => void)}
 <nav class="subtab-bar" style="margin-bottom: 2rem;">
-  <button type="button" class="subtab-btn" class:active={current === 'homeWidget'} onclick={() => onChange('homeWidget')}>
+  <button type="button" class="subtab-btn" aria-pressed={current === 'homeWidget'} class:active={current === 'homeWidget'} onclick={() => onChange('homeWidget')}>
     {$t('admin.settings.newsHomepageSubSection')}
   </button>
-  <button type="button" class="subtab-btn" class:active={current === 'pageWidget'} onclick={() => onChange('pageWidget')}>
+  <button type="button" class="subtab-btn" aria-pressed={current === 'pageWidget'} class:active={current === 'pageWidget'} onclick={() => onChange('pageWidget')}>
     {$t('admin.settings.newsPageSubSection')}
   </button>
 </nav>
@@ -665,10 +677,10 @@ async function handleAboutPageSubmit() {
 
 {#snippet projectsSectionTabBar(current: ProjectsSectionTabId, onChange: (v: ProjectsSectionTabId) => void)}
 <nav class="subtab-bar" style="margin-bottom: 2rem;">
-  <button type="button" class="subtab-btn" class:active={current === 'homeWidget'} onclick={() => onChange('homeWidget')}>
+  <button type="button" class="subtab-btn" aria-pressed={current === 'homeWidget'} class:active={current === 'homeWidget'} onclick={() => onChange('homeWidget')}>
     {$t('admin.settings.projectsHomepageSubSection')}
   </button>
-  <button type="button" class="subtab-btn" class:active={current === 'pageWidget'} onclick={() => onChange('pageWidget')}>
+  <button type="button" class="subtab-btn" aria-pressed={current === 'pageWidget'} class:active={current === 'pageWidget'} onclick={() => onChange('pageWidget')}>
     {$t('admin.settings.projectsPageSubSection')}
   </button>
 </nav>
@@ -698,7 +710,7 @@ async function handleAboutPageSubmit() {
 {/each}
 </ul>
 
-<div class="save-footer" style="display: flex; align-items: center; justify-content: space-between; margin-top: 2rem;">
+<div class="save-footer">
   <button type="button" class="me-reset-btn" onclick={onReset} disabled={isSaving}>
     {$t('admin.menuEditor.resetDefaults')}
   </button>
@@ -760,16 +772,16 @@ async function handleAboutPageSubmit() {
 <li class="block-item">
 <span class="block-item__name">{$t('admin.settings.newsAutoplayInterval')}</span>
 <div class="number-input-group">
-  <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, autoplayInterval: Math.max(1, (cfg.autoplayInterval || 7) - 1) })} disabled={(cfg.autoplayInterval || 7) <= 1} title={$t('common.decrease')}>−</button>
+  <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, autoplayInterval: Math.max(1, (cfg.autoplayInterval || 7) - 1) })} disabled={(cfg.autoplayInterval || 7) <= 1} title={$t('common.decrease')} aria-label={$t('common.decrease')}>−</button>
   <input
-    type="number"
+    type="number" aria-label={$t('admin.settings.newsAutoplayInterval')}
     class="form-select number-input"
     min="1"
     max="60"
     value={cfg.autoplayInterval || 7}
     onchange={(e: Event & { currentTarget: HTMLInputElement }) => onChange({ ...cfg, autoplayInterval: Math.max(1, Math.min(60, parseInt(e.currentTarget.value) || 7)) })}
   />
-  <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, autoplayInterval: Math.min(60, (cfg.autoplayInterval || 7) + 1) })} disabled={(cfg.autoplayInterval || 7) >= 60} title={$t('common.increase')}>+</button>
+  <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, autoplayInterval: Math.min(60, (cfg.autoplayInterval || 7) + 1) })} disabled={(cfg.autoplayInterval || 7) >= 60} title={$t('common.increase')} aria-label={$t('common.increase')}>+</button>
   <span class="input-hint">{$t('admin.settings.autoplayIntervalUnit')}</span>
 </div>
 </li>
@@ -781,7 +793,7 @@ async function handleAboutPageSubmit() {
 <div class="pinned-select-wrapper">
   {#if articlesList.length === 0 && !articlesLoading}
     <button type="button" class="mode-btn" style="font-size: 0.82rem;" onclick={loadArticles}>
-      {$t('admin.menuEditor.loadingArticles')}
+      {$t('admin.settings.loadArticles')}
     </button>
   {:else}
     <Select
@@ -810,16 +822,16 @@ async function handleAboutPageSubmit() {
   </label>
   {#if cfg.maxItemsGrid > 0}
   <div class="number-input-group">
-    <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, maxItemsGrid: Math.max(1, cfg.maxItemsGrid - 1) })} disabled={cfg.maxItemsGrid <= 1} title={$t('common.decrease')}>−</button>
+    <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, maxItemsGrid: Math.max(1, cfg.maxItemsGrid - 1) })} disabled={cfg.maxItemsGrid <= 1} title={$t('common.decrease')} aria-label={$t('common.decrease')}>−</button>
     <input
-      type="number"
+      type="number" aria-label={$t('admin.settings.newsMaxItemsGrid')}
       class="form-select number-input"
       min="1"
       max="100"
       value={cfg.maxItemsGrid}
       onchange={(e: Event & { currentTarget: HTMLInputElement }) => onChange({ ...cfg, maxItemsGrid: Math.max(1, parseInt(e.currentTarget.value) || 1) })}
     />
-    <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, maxItemsGrid: Math.min(100, cfg.maxItemsGrid + 1) })} disabled={cfg.maxItemsGrid >= 100} title={$t('common.increase')}>+</button>
+    <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, maxItemsGrid: Math.min(100, cfg.maxItemsGrid + 1) })} disabled={cfg.maxItemsGrid >= 100} title={$t('common.increase')} aria-label={$t('common.increase')}>+</button>
   </div>
   {:else}
   <span class="input-hint">
@@ -839,16 +851,16 @@ async function handleAboutPageSubmit() {
   </label>
   {#if cfg.maxItemsList > 0}
   <div class="number-input-group">
-    <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, maxItemsList: Math.max(1, cfg.maxItemsList - 1) })} disabled={cfg.maxItemsList <= 1} title={$t('common.decrease')}>−</button>
+    <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, maxItemsList: Math.max(1, cfg.maxItemsList - 1) })} disabled={cfg.maxItemsList <= 1} title={$t('common.decrease')} aria-label={$t('common.decrease')}>−</button>
     <input
-      type="number"
+      type="number" aria-label={$t('admin.settings.newsMaxItemsList')}
       class="form-select number-input"
       min="1"
       max="100"
       value={cfg.maxItemsList}
       onchange={(e: Event & { currentTarget: HTMLInputElement }) => onChange({ ...cfg, maxItemsList: Math.max(1, parseInt(e.currentTarget.value) || 1) })}
     />
-    <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, maxItemsList: Math.min(100, cfg.maxItemsList + 1) })} disabled={cfg.maxItemsList >= 100} title={$t('common.increase')}>+</button>
+    <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, maxItemsList: Math.min(100, cfg.maxItemsList + 1) })} disabled={cfg.maxItemsList >= 100} title={$t('common.increase')} aria-label={$t('common.increase')}>+</button>
   </div>
   {:else}
   <span class="input-hint">
@@ -922,16 +934,16 @@ async function handleAboutPageSubmit() {
 <li class="block-item">
 <span class="block-item__name">{$t('admin.settings.projectsAutoplayInterval')}</span>
 <div class="number-input-group">
-  <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, autoplayInterval: Math.max(1, (cfg.autoplayInterval || 7) - 1) })} disabled={(cfg.autoplayInterval || 7) <= 1} title={$t('common.decrease')}>−</button>
+  <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, autoplayInterval: Math.max(1, (cfg.autoplayInterval || 7) - 1) })} disabled={(cfg.autoplayInterval || 7) <= 1} title={$t('common.decrease')} aria-label={$t('common.decrease')}>−</button>
   <input
-    type="number"
+    type="number" aria-label={$t('admin.settings.projectsAutoplayInterval')}
     class="form-select number-input"
     min="1"
     max="60"
     value={cfg.autoplayInterval || 7}
     onchange={(e: Event & { currentTarget: HTMLInputElement }) => onChange({ ...cfg, autoplayInterval: Math.max(1, Math.min(60, parseInt(e.currentTarget.value) || 7)) })}
   />
-  <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, autoplayInterval: Math.min(60, (cfg.autoplayInterval || 7) + 1) })} disabled={(cfg.autoplayInterval || 7) >= 60} title={$t('common.increase')}>+</button>
+  <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, autoplayInterval: Math.min(60, (cfg.autoplayInterval || 7) + 1) })} disabled={(cfg.autoplayInterval || 7) >= 60} title={$t('common.increase')} aria-label={$t('common.increase')}>+</button>
   <span class="input-hint">{$t('admin.settings.autoplayIntervalUnit')}</span>
 </div>
 </li>
@@ -943,7 +955,7 @@ async function handleAboutPageSubmit() {
 <div class="pinned-select-wrapper">
   {#if articlesList.length === 0 && !articlesLoading}
     <button type="button" class="mode-btn" style="font-size: 0.82rem;" onclick={loadArticles}>
-      {$t('admin.menuEditor.loadingArticles')}
+      {$t('admin.settings.loadArticles')}
     </button>
   {:else}
     <Select
@@ -972,16 +984,16 @@ async function handleAboutPageSubmit() {
   </label>
   {#if cfg.maxItemsGrid > 0}
   <div class="number-input-group">
-    <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, maxItemsGrid: Math.max(1, cfg.maxItemsGrid - 1) })} disabled={cfg.maxItemsGrid <= 1} title={$t('common.decrease')}>−</button>
+    <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, maxItemsGrid: Math.max(1, cfg.maxItemsGrid - 1) })} disabled={cfg.maxItemsGrid <= 1} title={$t('common.decrease')} aria-label={$t('common.decrease')}>−</button>
     <input
-      type="number"
+      type="number" aria-label={$t('admin.settings.projectsMaxItemsGrid')}
       class="form-select number-input"
       min="1"
       max="100"
       value={cfg.maxItemsGrid}
       onchange={(e: Event & { currentTarget: HTMLInputElement }) => onChange({ ...cfg, maxItemsGrid: Math.max(1, parseInt(e.currentTarget.value) || 1) })}
     />
-    <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, maxItemsGrid: Math.min(100, cfg.maxItemsGrid + 1) })} disabled={cfg.maxItemsGrid >= 100} title={$t('common.increase')}>+</button>
+    <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, maxItemsGrid: Math.min(100, cfg.maxItemsGrid + 1) })} disabled={cfg.maxItemsGrid >= 100} title={$t('common.increase')} aria-label={$t('common.increase')}>+</button>
   </div>
   {:else}
   <span class="input-hint">
@@ -1001,16 +1013,16 @@ async function handleAboutPageSubmit() {
   </label>
   {#if cfg.maxItemsList > 0}
   <div class="number-input-group">
-    <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, maxItemsList: Math.max(1, cfg.maxItemsList - 1) })} disabled={cfg.maxItemsList <= 1} title={$t('common.decrease')}>−</button>
+    <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, maxItemsList: Math.max(1, cfg.maxItemsList - 1) })} disabled={cfg.maxItemsList <= 1} title={$t('common.decrease')} aria-label={$t('common.decrease')}>−</button>
     <input
-      type="number"
+      type="number" aria-label={$t('admin.settings.projectsMaxItemsList')}
       class="form-select number-input"
       min="1"
       max="100"
       value={cfg.maxItemsList}
       onchange={(e: Event & { currentTarget: HTMLInputElement }) => onChange({ ...cfg, maxItemsList: Math.max(1, parseInt(e.currentTarget.value) || 1) })}
     />
-    <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, maxItemsList: Math.min(100, cfg.maxItemsList + 1) })} disabled={cfg.maxItemsList >= 100} title={$t('common.increase')}>+</button>
+    <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, maxItemsList: Math.min(100, cfg.maxItemsList + 1) })} disabled={cfg.maxItemsList >= 100} title={$t('common.increase')} aria-label={$t('common.increase')}>+</button>
   </div>
   {:else}
   <span class="input-hint">
@@ -1042,10 +1054,10 @@ async function handleAboutPageSubmit() {
 
 {#snippet gallerySectionTabBar(current: GallerySectionTabId, onChange: (v: GallerySectionTabId) => void)}
 <nav class="subtab-bar" style="margin-bottom: 2rem;">
-  <button type="button" class="subtab-btn" class:active={current === 'homeWidget'} onclick={() => onChange('homeWidget')}>
+  <button type="button" class="subtab-btn" aria-pressed={current === 'homeWidget'} class:active={current === 'homeWidget'} onclick={() => onChange('homeWidget')}>
     {$t('admin.settings.galleryHomepageSubSection')}
   </button>
-  <button type="button" class="subtab-btn" class:active={current === 'aboutWidget'} onclick={() => onChange('aboutWidget')}>
+  <button type="button" class="subtab-btn" aria-pressed={current === 'aboutWidget'} class:active={current === 'aboutWidget'} onclick={() => onChange('aboutWidget')}>
     {$t('admin.settings.galleryAboutSubSection')}
   </button>
 </nav>
@@ -1122,16 +1134,16 @@ async function handleAboutPageSubmit() {
 <li class="block-item">
 <span class="block-item__name">{$t('admin.settings.galleryAutoplayInterval')}</span>
 <div class="number-input-group">
-  <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, autoplayInterval: Math.max(1, (cfg.autoplayInterval || 5) - 1) })} disabled={(cfg.autoplayInterval || 5) <= 1} title={$t('common.decrease')}>−</button>
+  <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, autoplayInterval: Math.max(1, (cfg.autoplayInterval || 5) - 1) })} disabled={(cfg.autoplayInterval || 5) <= 1} title={$t('common.decrease')} aria-label={$t('common.decrease')}>−</button>
   <input
-    type="number"
+    type="number" aria-label={$t('admin.settings.galleryAutoplayInterval')}
     class="form-select number-input"
     min="1"
     max="60"
     value={cfg.autoplayInterval || 5}
     onchange={(e: Event & { currentTarget: HTMLInputElement }) => onChange({ ...cfg, autoplayInterval: Math.max(1, Math.min(60, parseInt(e.currentTarget.value) || 5)) })}
   />
-  <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, autoplayInterval: Math.min(60, (cfg.autoplayInterval || 5) + 1) })} disabled={(cfg.autoplayInterval || 5) >= 60} title={$t('common.increase')}>+</button>
+  <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, autoplayInterval: Math.min(60, (cfg.autoplayInterval || 5) + 1) })} disabled={(cfg.autoplayInterval || 5) >= 60} title={$t('common.increase')} aria-label={$t('common.increase')}>+</button>
   <span class="input-hint">{$t('admin.settings.autoplayIntervalUnit')}</span>
 </div>
 </li>
@@ -1141,16 +1153,16 @@ async function handleAboutPageSubmit() {
 <li class="block-item">
 <span class="block-item__name">{$t('admin.settings.galleryPinnedPhoto')}</span>
 <div class="number-input-group">
-  <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, pinnedIndex: Math.max(-1, (cfg.pinnedIndex ?? -1) - 1) })} disabled={(cfg.pinnedIndex ?? -1) <= -1} title={$t('common.decrease')}>−</button>
+  <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, pinnedIndex: Math.max(-1, (cfg.pinnedIndex ?? -1) - 1) })} disabled={(cfg.pinnedIndex ?? -1) <= -1} title={$t('common.decrease')} aria-label={$t('common.decrease')}>−</button>
   <input
-    type="number"
+    type="number" aria-label={$t('admin.settings.galleryPinnedPhoto')}
     class="form-select number-input"
     min="-1"
     max="99"
     value={cfg.pinnedIndex ?? -1}
     onchange={(e: Event & { currentTarget: HTMLInputElement }) => onChange({ ...cfg, pinnedIndex: Math.max(-1, Math.min(99, parseInt(e.currentTarget.value) || -1)) })}
   />
-  <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, pinnedIndex: Math.min(99, (cfg.pinnedIndex ?? -1) + 1) })} disabled={(cfg.pinnedIndex ?? -1) >= 99} title={$t('common.increase')}>+</button>
+  <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, pinnedIndex: Math.min(99, (cfg.pinnedIndex ?? -1) + 1) })} disabled={(cfg.pinnedIndex ?? -1) >= 99} title={$t('common.increase')} aria-label={$t('common.increase')}>+</button>
   <span class="input-hint">
     {(cfg.pinnedIndex ?? -1) < 0 ? $t('admin.settings.galleryPinnedNone') : ''}
   </span>
@@ -1169,16 +1181,16 @@ async function handleAboutPageSubmit() {
   </label>
   {#if cfg.maxItemsGrid > 0}
   <div class="number-input-group">
-    <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, maxItemsGrid: Math.max(1, cfg.maxItemsGrid - 1) })} disabled={cfg.maxItemsGrid <= 1} title={$t('common.decrease')}>−</button>
+    <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, maxItemsGrid: Math.max(1, cfg.maxItemsGrid - 1) })} disabled={cfg.maxItemsGrid <= 1} title={$t('common.decrease')} aria-label={$t('common.decrease')}>−</button>
     <input
-      type="number"
+      type="number" aria-label={$t('admin.settings.galleryMaxItemsGrid')}
       class="form-select number-input"
       min="1"
       max="100"
       value={cfg.maxItemsGrid}
       onchange={(e: Event & { currentTarget: HTMLInputElement }) => onChange({ ...cfg, maxItemsGrid: Math.max(1, parseInt(e.currentTarget.value) || 1) })}
     />
-    <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, maxItemsGrid: Math.min(100, cfg.maxItemsGrid + 1) })} disabled={cfg.maxItemsGrid >= 100} title={$t('common.increase')}>+</button>
+    <button type="button" class="number-btn" onclick={() => onChange({ ...cfg, maxItemsGrid: Math.min(100, cfg.maxItemsGrid + 1) })} disabled={cfg.maxItemsGrid >= 100} title={$t('common.increase')} aria-label={$t('common.increase')}>+</button>
   </div>
   {:else}
   <span class="input-hint">
@@ -1208,12 +1220,9 @@ async function handleAboutPageSubmit() {
 
 <!-- ── Page template ────────────────────────────────────────────────────────── -->
 
-<section class="admin-settings container" style="padding: 140px 24px 80px;" data-testid="admin-settings-section">
+<section class="admin-settings admin-page container" data-testid="admin-settings-section">
 <div class="sh-header">
   <div class="sh-title-group">
-    <a href={resolve('/admin')} class="sh-back-btn" data-testid="admin-settings-back-btn" title={$t('admin.editor.backToList')}>
-      <ArrowLeft size={20} aria-hidden="true" />
-    </a>
     <h1 class="sh-title">{$t('admin.dashboard.settingsTitle')}</h1>
   </div>
 </div>
@@ -1223,16 +1232,16 @@ async function handleAboutPageSubmit() {
 {:else}
 
 <!-- ══ Tab bar ══════════════════════════════════════════════════════════════ -->
-<nav class="tab-bar" data-testid="admin-settings-tabs">
+<div class="tab-bar" role="tablist" data-testid="admin-settings-tabs">
   {#each TABS as tab (tab.id)}
     <button
-      type="button"
+      type="button" role="tab" aria-selected={activeTab === tab.id}
       class="tab-btn" class:active={activeTab === tab.id}
       onclick={() => selectTab(tab.id)}
       data-testid="admin-settings-tab-{tab.id}"
     >{$t(tab.labelKey)}</button>
   {/each}
-</nav>
+</div>
 
 <!-- ══ Tab: Home (block ordering) ══════════════════════════════════════════ -->
 {#if activeTab === 'home'}
@@ -1367,9 +1376,9 @@ async function handleAboutPageSubmit() {
 <li class="block-item" class:opacity-muted={!hotNews.enabled}>
 <span class="block-item__name">{$t('admin.settings.hotNewsDuration')}</span>
 <div class="number-input-group">
-  <button type="button" class="number-btn" onclick={() => hotNews = { ...hotNews, durationMs: Math.max(5000, hotNews.durationMs - 5000) }} disabled={!hotNews.enabled || hotNews.durationMs <= 5000} title={$t('common.decrease')}>&minus;</button>
+  <button type="button" class="number-btn" onclick={() => hotNews = { ...hotNews, durationMs: Math.max(5000, hotNews.durationMs - 5000) }} disabled={!hotNews.enabled || hotNews.durationMs <= 5000} title={$t('common.decrease')} aria-label={$t('common.decrease')}>&minus;</button>
   <input
-    type="number"
+    type="number" aria-label={$t('admin.settings.hotNewsDuration')}
     class="form-select number-input"
     min="5"
     max="300"
@@ -1378,7 +1387,7 @@ async function handleAboutPageSubmit() {
     value={Math.round(hotNews.durationMs / 1000)}
     onchange={(e: Event & { currentTarget: HTMLInputElement }) => hotNews = { ...hotNews, durationMs: Math.min(300, Math.max(5, parseInt(e.currentTarget.value) || 30)) * 1000 }}
   />
-  <button type="button" class="number-btn" onclick={() => hotNews = { ...hotNews, durationMs: Math.min(300000, hotNews.durationMs + 5000) }} disabled={!hotNews.enabled || hotNews.durationMs >= 300000} title={$t('common.increase')}>+</button>
+  <button type="button" class="number-btn" onclick={() => hotNews = { ...hotNews, durationMs: Math.min(300000, hotNews.durationMs + 5000) }} disabled={!hotNews.enabled || hotNews.durationMs >= 300000} title={$t('common.increase')} aria-label={$t('common.increase')}>+</button>
   <span class="input-hint">{$t('admin.settings.hotNewsSeconds')}</span>
 </div>
 </li>
@@ -1386,9 +1395,9 @@ async function handleAboutPageSubmit() {
 <li class="block-item" class:opacity-muted={!hotNews.enabled}>
 <span class="block-item__name">{$t('admin.settings.hotNewsDelay')}</span>
 <div class="number-input-group">
-  <button type="button" class="number-btn" onclick={() => hotNews = { ...hotNews, delayMs: Math.max(0, hotNews.delayMs - 500) }} disabled={!hotNews.enabled || hotNews.delayMs <= 0} title={$t('common.decrease')}>&minus;</button>
+  <button type="button" class="number-btn" onclick={() => hotNews = { ...hotNews, delayMs: Math.max(0, hotNews.delayMs - 500) }} disabled={!hotNews.enabled || hotNews.delayMs <= 0} title={$t('common.decrease')} aria-label={$t('common.decrease')}>&minus;</button>
   <input
-    type="number"
+    type="number" aria-label={$t('admin.settings.hotNewsDelay')}
     class="form-select number-input"
     min="0"
     max="10"
@@ -1397,7 +1406,7 @@ async function handleAboutPageSubmit() {
     value={hotNews.delayMs / 1000}
     onchange={(e: Event & { currentTarget: HTMLInputElement }) => hotNews = { ...hotNews, delayMs: Math.min(10, Math.max(0, parseFloat(e.currentTarget.value) || 0)) * 1000 }}
   />
-  <button type="button" class="number-btn" onclick={() => hotNews = { ...hotNews, delayMs: Math.min(10000, hotNews.delayMs + 500) }} disabled={!hotNews.enabled || hotNews.delayMs >= 10000} title={$t('common.increase')}>+</button>
+  <button type="button" class="number-btn" onclick={() => hotNews = { ...hotNews, delayMs: Math.min(10000, hotNews.delayMs + 500) }} disabled={!hotNews.enabled || hotNews.delayMs >= 10000} title={$t('common.increase')} aria-label={$t('common.increase')}>+</button>
   <span class="input-hint">{$t('admin.settings.hotNewsSeconds')}</span>
 </div>
 </li>
@@ -1477,7 +1486,7 @@ async function handleAboutPageSubmit() {
 </div>
 </div>
 
-<div class="save-footer" style="display: flex; align-items: center; justify-content: space-between; margin-top: 2rem;">
+<div class="save-footer">
   <button type="button" class="me-reset-btn" onclick={forgetSeenHotNews} data-testid="admin-settings-hotnews-forget-btn">
     {$t('admin.settings.hotNewsForget')}
   </button>
@@ -1836,7 +1845,7 @@ async function handleAboutPageSubmit() {
     <span style="font-weight: 700; color: var(--accent-primary);">{ticker.grayscaleStrength}%</span>
   </div>
   <input
-    type="range"
+    type="range" aria-label={$t('admin.settings.tickerGrayscaleStrength')}
     min="0"
     max="100"
     step="5"
@@ -1847,7 +1856,7 @@ async function handleAboutPageSubmit() {
 </li>
 {/if}</ul>
 
-<div class="save-footer" style="display: flex; align-items: center; justify-content: space-between; margin-top: 2rem;">
+<div class="save-footer">
   <button type="button" class="me-reset-btn" onclick={() => { ticker = { ...DEFAULT_HEADER_SETTINGS.ticker }; }} disabled={headerSaving}>
     {$t('admin.menuEditor.resetDefaults')}
   </button>
@@ -1938,7 +1947,7 @@ async function handleAboutPageSubmit() {
 </li>
 </ul>
 
-<div class="save-footer" style="display: flex; align-items: center; justify-content: space-between; margin-top: 2rem;">
+<div class="save-footer">
   <button type="button" class="me-reset-btn" onclick={() => { debugPanel = { ...DEFAULT_HEADER_SETTINGS.debugPanel }; }} disabled={headerSaving}>
     {$t('admin.menuEditor.resetDefaults')}
   </button>
@@ -1964,13 +1973,15 @@ async function handleAboutPageSubmit() {
 /* ─── Tab bar ──────────────────────────────────────────── */
 .tab-bar {
   display: flex;
-  flex-wrap: wrap;
   gap: 0.35rem;
-  margin-bottom: 2rem;
+  margin-bottom: 1.25rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
 }
 
 .tab-btn {
-  padding: 0.6rem 1.2rem;
+  flex-shrink: 0;
+  padding: 0.6rem 1rem;
   border: none;
   border-radius: 12px;
   background: transparent;
@@ -1996,6 +2007,7 @@ async function handleAboutPageSubmit() {
 /* ─── Sub-tab bar ──────────────────────────────────────── */
 .subtab-bar {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-bottom: 1.5rem;
 }
@@ -2065,8 +2077,8 @@ async function handleAboutPageSubmit() {
 /* ─── Settings card ────────────────────────────────────── */
 .settings-card {
 background: var(--bg-card);
-padding: 3rem;
-border-radius: 40px;
+padding: clamp(1rem, 4vw, 2.5rem);
+border-radius: 24px;
 box-shadow: 0 20px 50px rgba(0, 0, 0, 0.05);
 margin-bottom: 2.5rem;
 }
@@ -2280,10 +2292,19 @@ color: var(--color-dark-text);
 }
 
 .save-footer {
+  position: sticky;
+  bottom: 0.5rem;
+  z-index: 20;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 0.75rem;
   margin-top: 2rem;
+  padding: 0.75rem;
+  border-radius: 16px;
+  border: var(--hairline-width) solid var(--border-main);
+  background: var(--bg-card);
 }
 
 .save-footer__actions {
@@ -2367,7 +2388,7 @@ cursor: default;
 }
 
 .opacity-muted {
-opacity: 0.4;
+opacity: 0.7;
 pointer-events: none;
 }
 
@@ -2452,23 +2473,6 @@ pointer-events: none;
   align-items: center;
   gap: 1rem;
 }
-.sh-back-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 2px solid var(--color-border);
-  color: var(--color-muted-text);
-  text-decoration: none;
-  flex-shrink: 0;
-  transition: border-color 0.15s, color 0.15s;
-}
-.sh-back-btn:hover {
-  border-color: var(--accent-primary);
-  color: var(--accent-primary);
-}
 .sh-title {
   font-family: var(--font-heading);
   color: var(--text-title);
@@ -2477,10 +2481,6 @@ pointer-events: none;
 }
 
 @media (max-width: 640px) {
-  .settings-card {
-    padding: 1.5rem;
-    border-radius: 24px;
-  }
   .block-item {
     flex-wrap: wrap;
     gap: 0.75rem;
@@ -2507,18 +2507,9 @@ pointer-events: none;
   .sh-title {
     font-size: 1.4rem;
   }
-  .save-footer {
-    flex-direction: column;
-    gap: 1rem;
-    align-items: stretch;
-  }
   .save-footer__actions {
-    width: 100%;
-    justify-content: space-between;
-  }
-  .btn-save-small {
-    width: 100%;
-    justify-content: center;
+    flex: 1;
+    justify-content: flex-end;
   }
 }
 </style>

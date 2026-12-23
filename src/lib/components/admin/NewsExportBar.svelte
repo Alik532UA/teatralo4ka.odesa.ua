@@ -26,6 +26,8 @@
 	 */
 
 	interface Props {
+		/** Скільки статей узагалі можна відібрати за чинними фільтрами. */
+		totalCount: number;
 		/** Скільки статей позначено — рахує сторінка, бо набір живе там. */
 		selectedCount: number;
 		/** Чи позначено все ВИДИМЕ: підпис кнопки перемикається саме за цим. */
@@ -34,7 +36,7 @@
 		onExport: () => void;
 	}
 
-	let { selectedCount, allSelected, onToggleAll, onExport }: Props = $props();
+	let { totalCount, selectedCount, allSelected, onToggleAll, onExport }: Props = $props();
 </script>
 
 <div class="cl-bulk" data-testid="admin-content-bulk-toolbar">
@@ -42,10 +44,10 @@
 		{$t('admin.content.selected', { values: { count: selectedCount } })}
 	</span>
 	<button class="cl-bulk-btn" onclick={onToggleAll} data-testid="admin-content-select-all-btn">
-		{allSelected ? $t('admin.content.selectNone') : $t('admin.content.selectAll')}
+		{allSelected ? $t('admin.content.selectNone') : $t('admin.content.selectAll', { values: { count: totalCount } })}
 	</button>
 	<button
-		class="btn btn-primary cl-bulk-save"
+		class="btn btn-outline cl-bulk-save"
 		onclick={onExport}
 		disabled={selectedCount === 0}
 		data-testid="admin-content-export-btn"
@@ -102,7 +104,8 @@
 	cursor: not-allowed;
 }
 /*
- * Головна кнопка бере ГЛОБАЛЬНИЙ вигляд `.btn.btn-primary`, а не власний.
+ * Кнопка збереження бере ГЛОБАЛЬНИЙ вигляд `.btn`, а не власний. Вона другорядна
+ * (головна дія сторінки — «Створити»), тому контурна.
  *
  * Своя пара кольорів тут була помилкою: білий текст на `--accent-primary` дає
  * 1.38:1 у темі «dark-blue» і 1.49:1 у «yellow» — гейт контрасту назвав обидві.
@@ -111,5 +114,9 @@
  */
 .cl-bulk-save {
 	min-height: 44px;
+	padding: 0.5rem 1rem;
+	max-width: 100%;
+	white-space: normal;
+	text-align: center;
 }
 </style>

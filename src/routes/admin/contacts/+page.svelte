@@ -3,7 +3,6 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import {
-		ArrowLeft,
 		Download,
 		ExternalLink,
 		Eye,
@@ -56,6 +55,14 @@
 	let showCsvImport = $state(false);
 	let exportingCsv = $state(false);
 	let editingItem = $state<GraduateContact | null | undefined>(undefined);
+
+	/* Картки — порціями: сто сорок на телефоні були тридцятьма екранами. */
+	const BATCH = 24;
+	let shown = $state(BATCH);
+	$effect(() => {
+		void [queryText, filterMode, categoryFilter, masterFilter, sortMode];
+		shown = BATCH;
+	});
 
 	$effect(() => {
 		if (!authService.loading && !authService.isAuthenticated) {
@@ -172,13 +179,9 @@
 	}
 </script>
 
-<section class="contacts-page container" data-testid="admin-contacts-section">
+<section class="contacts-page admin-page container" data-testid="admin-contacts-section">
 	<div class="ch-head">
 		<div class="ch-head__left">
-			<a href={resolve('/admin')} class="btn btn-outline btn-sm">
-				<ArrowLeft size={16} aria-hidden="true" />
-				<span>{$t('admin.contacts.back')}</span>
-			</a>
 			<h1>{$t('admin.contacts.title')}</h1>
 			{#if !loading}<span class="ch-count">{items.length}{hasMore ? '+' : ''}</span>{/if}
 		</div>
@@ -273,7 +276,7 @@
 			<p class="ch-empty">{$t('admin.contacts.empty')}</p>
 		{:else}
 			<div class="ch-list">
-				{#each filtered as item (item.id)}
+				{#each filtered.slice(0, shown) as item (item.id)}
 					{@const person = resolvePersonByRef(item)}
 					{@const href = profileHref(item)}
 					<article class="ch-card" data-testid="admin-contact-row">
@@ -336,7 +339,11 @@
 				{/each}
 			</div>
 
-			{#if hasMore}
+			{#if filtered.length > shown}
+				<div class="ch-load-more">
+					<button type="button" class="btn btn-outline" onclick={() => (shown += BATCH)} data-testid="admin-contacts-show-more-btn">{$t('admin.content.showMore', { values: { count: filtered.length - shown } })}</button>
+				</div>
+			{:else if hasMore}
 				<div class="ch-load-more">
 					<button type="button" class="btn btn-outline" disabled={loadingMore} onclick={loadMore}>
 						{loadingMore ? $t('admin.contacts.loading') : $t('admin.contacts.loadMore')}
@@ -348,10 +355,9 @@
 </section>
 
 <style>
-	.contacts-page { padding: 2rem 1rem 4rem; }
 	.ch-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
 	.ch-head__left, .ch-head__actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
-	.ch-head h1 { margin: 0; font-size: 1.55rem; }
+	.ch-head h1 { margin: 0; }
 	.ch-count {
 		padding: 0.15rem 0.6rem; border-radius: 9999px; font-weight: 700; font-size: 0.85rem;
 		background: color-mix(in srgb, var(--accent-primary) 16%, var(--bg-card)); color: var(--accent-text);
@@ -399,7 +405,7 @@
 	.ch-year { font-size: 0.75rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 	.ch-tag { font-size: 0.72rem; padding: 0.08rem 0.45rem; border-radius: 9999px; background: color-mix(in srgb, var(--warning-color) 18%, transparent); color: var(--warning-color); }
 	.ch-tag--direct { background: color-mix(in srgb, var(--text-muted) 15%, transparent); color: var(--text-muted); }
-	.ch-card__btns { display: flex; flex-wrap: nowrap; flex-shrink: 0; gap: 0.45rem; align-items: center; }
+	.ch-card__btns { display: flex; flex-wrap: nowrap; flex-shrink: 0; gap: 0.9rem; align-items: center; }
 	.ch-icon-btn {
 		display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 9999px;
 		border: var(--hairline-width) solid var(--border-main); background: transparent; color: var(--text-main); cursor: pointer;

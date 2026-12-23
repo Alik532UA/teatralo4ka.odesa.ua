@@ -130,6 +130,7 @@
 			type="url"
 			class="lp-select"
 			placeholder="https://…"
+			aria-label={$t('admin.menuEditor.typeUrl')}
 			value={href}
 			oninput={(e) => onchange({ href: (e.target as HTMLInputElement).value })}
 		/>
@@ -142,6 +143,7 @@
 				<input
 					type="text"
 					class="lp-select"
+					aria-label={$t('admin.menuEditor.labelUk')}
 					value={labelUk}
 					oninput={(e) => onchange({ labelUk: (e.target as HTMLInputElement).value })}
 				/>
@@ -151,6 +153,7 @@
 				<input
 					type="text"
 					class="lp-select"
+					aria-label={$t('admin.menuEditor.labelEn')}
 					value={labelEn}
 					oninput={(e) => onchange({ labelEn: (e.target as HTMLInputElement).value })}
 				/>

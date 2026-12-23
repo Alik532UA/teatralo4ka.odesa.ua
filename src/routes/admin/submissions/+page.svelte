@@ -5,7 +5,8 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { ArrowLeft, Loader2, RefreshCw } from '@lucide/svelte';
+	import { tick } from 'svelte';
+	import { Loader2, RefreshCw } from '@lucide/svelte';
 	import SubmissionDetail from '#lib/components/admin/SubmissionDetail.svelte';
 	import SubmissionsHistoryTab from '#lib/components/admin/SubmissionsHistoryTab.svelte';
 	import {
@@ -46,6 +47,7 @@
 	let noteDraft = $state('');
 	let copiedMsg = $state('');
 	let busyId = $state<string | null>(null);
+	let search = $state('');
 
 	function syncPageUrl() {
 		if (typeof window === 'undefined') return;
@@ -120,7 +122,13 @@
 		return true;
 	}
 
-	const filtered = $derived(items.filter((item) => matchesFilter(item, filter)));
+	const filtered = $derived(
+		items.filter(
+			(item) =>
+				matchesFilter(item, filter) &&
+				`${item.name} ${item.nickname ?? ''}`.toLowerCase().includes(search.trim().toLowerCase())
+		)
+	);
 	const selected = $derived(filtered.find((i) => i.id === selectedId) ?? filtered[0] ?? null);
 
 	$effect(() => {
@@ -150,6 +158,19 @@
 		syncedNoteId = item.id ?? null;
 		noteDraft = item.moderatorNote ?? '';
 		syncPageUrl();
+		// На вузькому екрані анкета лежить під списком — інакше дотик нібито нічого не робить.
+		if (window.matchMedia('(max-width: 820px)').matches) {
+			void tick().then(() => document.querySelector('.subs-detail')?.scrollIntoView({ block: 'start' }));
+		}
+	}
+
+	function openFromHistory(id: string) {
+		const item = items.find((i) => i.id === id);
+		if (!item) return;
+		viewTab = 'queue';
+		filter = 'all';
+		search = '';
+		selectItem(item);
 	}
 
 	async function setStatus(item: GraduateSubmission, status: SubmissionStatus) {
@@ -162,8 +183,10 @@
 			items = items.map((x) =>
 				x.id === item.id ? { ...x, status, moderatorNote: trimmedNote } : x
 			);
+			toast.success($t('admin.submissions.statusSaved', { values: { name: item.name, status: STATUS_LABELS[status] } }));
 		} catch (e) {
 			errorMsg = e instanceof Error ? e.message : $t('admin.submissions.errStatus');
+			toast.error(errorMsg);
 		} finally {
 			busyId = null;
 		}
@@ -208,15 +231,9 @@
 	});
 </script>
 
-<section class="subs-page container" data-testid="admin-submissions-section">
+<section class="subs-page admin-page container" data-testid="admin-submissions-section">
 	<div class="subs-header">
-		<div class="subs-header__left">
-			<a href={resolve('/admin')} class="btn btn-outline btn-sm">
-				<ArrowLeft size={16} aria-hidden="true" />
-				<span>{$t('admin.submissions.backToAdmin')}</span>
-			</a>
-			<h1>{$t('admin.submissions.title')}</h1>
-		</div>
+		<h1>{$t('admin.submissions.title')}</h1>
 		<button type="button" class="btn btn-outline" onclick={load} disabled={loading}>
 			<RefreshCw size={16} aria-hidden="true" />
 			<span>{$t('admin.submissions.refresh')}</span>
@@ -246,9 +263,10 @@
 				onStateChange={handleHistoryStateChange}
 				onLoadMoreLive={loadMore}
 				onCopy={copyText}
+				onOpen={openFromHistory}
 			/>
 		{:else}
-			<div class="subs-filters" role="tablist" aria-label={$t('admin.submissions.filterAria')}>
+			<div class="subs-filters" role="group" aria-label={$t('admin.submissions.filterAria')}>
 			{#each [
 				['all', $t('admin.submissions.filterAll')],
 				['new', $t('admin.submissions.filterNew')],
@@ -260,8 +278,7 @@
 				{@const count = items.filter((item) => matchesFilter(item, key)).length}
 				<button
 					type="button"
-					role="tab"
-					aria-selected={filter === key}
+					aria-pressed={filter === key}
 					class="filter-pill"
 					class:is-active={filter === key}
 					onclick={() => setFilter(key)}
@@ -271,6 +288,8 @@
 				</button>
 			{/each}
 		</div>
+
+		<input type="search" class="subs-search" bind:value={search} placeholder={$t('admin.submissions.search')} aria-label={$t('admin.submissions.search')} data-testid="admin-subs-search-input" />
 
 		{#if errorMsg}
 			<div class="subs-error" role="alert">{errorMsg}</div>
@@ -339,10 +358,9 @@
 </section>
 
 <style>
-	.subs-page { padding: 2rem 1rem 4rem; }
 	.subs-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
-	.subs-header__left { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-	.subs-header h1 { margin: 0; font-size: 1.6rem; }
+	.subs-header h1 { margin: 0; }
+	.subs-search { width: min(100%, 340px); margin-bottom: 1rem; padding: 0.55rem 0.85rem; border-radius: 0.75rem; border: var(--hairline-width) solid var(--border-main); background: var(--bg-card); color: var(--text-main); font: inherit; }
 	.subs-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
 	.subs-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
 	.filter-pill {
@@ -387,13 +405,13 @@
 	}
 	.subs-layout {
 		display: grid;
-		grid-template-columns: minmax(260px, 340px) 1fr;
+		grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
 		gap: 1.25rem;
 		align-items: start;
 	}
 	@media (max-width: 820px) {
 		.subs-layout {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 	.subs-list {

@@ -52,7 +52,7 @@
 	<div class="ch-top-row">
 		<label class="ch-search">
 			<Search size={16} aria-hidden="true" />
-			<input type="search" bind:value={queryText} placeholder={$t('admin.contacts.searchPlaceholder')} />
+			<input type="search" bind:value={queryText} placeholder={$t('admin.contacts.searchPlaceholder')} aria-label={$t('admin.contacts.searchPlaceholder')} />
 		</label>
 		<div class="ch-selects">
 			<div class="ch-select-wrap">

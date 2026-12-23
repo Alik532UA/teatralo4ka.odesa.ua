@@ -38,6 +38,7 @@
 		onStateChange?: (next: HistoryUrlState) => void;
 		onLoadMoreLive: () => Promise<void>;
 		onCopy: (text: string, label: string) => void;
+		onOpen: (submissionId: string) => void;
 	}
 
 	let {
@@ -47,7 +48,8 @@
 		initialState,
 		onStateChange,
 		onLoadMoreLive,
-		onCopy
+		onCopy,
+		onOpen
 	}: Props = $props();
 
 	let staticItems = $state<HistoryItem[]>([]);
@@ -127,6 +129,7 @@
 					type="button"
 					class="hist-pill"
 					class:is-active={preset === p.id}
+					aria-pressed={preset === p.id}
 					onclick={() => {
 						preset = p.id;
 						emitState();
@@ -152,6 +155,7 @@
 						type="button"
 						class="hist-pill"
 						class:is-active={variant === key}
+						aria-pressed={variant === key}
 						onclick={() => {
 							variant = key;
 							emitState();
@@ -251,6 +255,7 @@
 			<SubmissionsHistoryTable
 				rows={enrichedRows}
 				{masterStats}
+				{onOpen}
 				{selectedMasterId}
 				onSelectMaster={(id) => {
 					selectedMasterId = id;

@@ -220,7 +220,7 @@
 	font-weight: 800;
 	text-transform: uppercase;
 	letter-spacing: 0.08em;
-	color: var(--accent-primary);
+	color: var(--accent-text);
 	background: rgba(33, 150, 186, 0.08);
 	padding: 3px 12px;
 	border-radius: 20px;
@@ -229,7 +229,6 @@
 	font-size: 0.8rem;
 	font-weight: 600;
 	color: var(--color-muted-text);
-	opacity: 0.8;
 }
 .cl-item-title {
 	font-size: 1.15rem;
@@ -244,7 +243,7 @@
 .cl-excerpt {
 	font-size: 0.88rem;
 	line-height: 1.5;
-	opacity: 0.5;
+	color: var(--color-muted-text);
 	margin-top: 0.4rem;
 	display: -webkit-box;
 	-webkit-line-clamp: 2;

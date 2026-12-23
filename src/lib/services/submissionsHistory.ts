@@ -26,6 +26,8 @@ export interface HistoryItem {
 	hasProfile: boolean;
 	photoUrl?: string;
 	masterIds?: string[];
+	/** Анкета з бази, якщо рядок можна відкрити в черзі. */
+	submissionId?: string;
 }
 
 interface StaticHistoryRow {
@@ -90,6 +92,7 @@ export function mergeSubmissionsHistory(
 		});
 
 		if (duplicate) {
+			duplicate.submissionId ??= sub.id;
 			if (!duplicate.status) duplicate.status = sub.status;
 			if (!duplicate.photoUrl && sub.photoUrl) duplicate.photoUrl = sub.photoUrl;
 			if (!duplicate.masterIds?.length && sub.masters?.length) {
@@ -103,6 +106,7 @@ export function mergeSubmissionsHistory(
 
 		merged.push({
 			key: `live:${sub.id ?? iso}:${sub.name}`,
+			submissionId: sub.id,
 			graduateId: sub.existingGraduateId || undefined,
 			slug: sub.existingGraduateId || undefined,
 			name: sub.name,

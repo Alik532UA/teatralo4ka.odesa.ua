@@ -844,7 +844,6 @@ const CEILINGS: Record<string, number> = {
 	'src/routes/admin/users/+page.svelte': 890,
 	'src/lib/components/ui/MenuEditor.svelte': 865,
 	'src/lib/components/ui/RichTextEditor.svelte': 760,
-	'src/routes/admin/articles/+page.svelte': 718,
 	'src/lib/components/ContentWidget.svelte': 765,
 	'src/lib/components/ContentCard.svelte': 610,
 	'src/lib/components/ui/PianoModal.svelte': 940,

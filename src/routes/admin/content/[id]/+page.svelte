@@ -113,7 +113,7 @@
 		if (!id) return;
 		if (data.contentType !== 'article' && !data.slug.trim()) {
 			toast.error(get(t)('admin.pages.slugRequired'));
-			return;
+			return false;
 		}
 		saving = true;
 		try {
@@ -124,6 +124,7 @@
 		} catch (e: unknown) {
 			logError(e);
 			toast.error(e instanceof Error ? e.message : get(t)('admin.editor.errorUpdate'));
+			return false;
 		} finally {
 			saving = false;
 		}
@@ -131,10 +132,10 @@
 </script>
 
 {#if loading}
-	<section class="container" style="padding: 120px 24px;">
-		<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 400px; gap: 1rem;">
+	<section class="container admin-page">
+		<div role="status" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 400px; gap: 1rem;">
 			<div class="loader"></div>
-			<p>{get(t)('admin.articles.loading')}</p>
+			<p>{$t('admin.articles.loading')}</p>
 		</div>
 	</section>
 {:else if articleData}

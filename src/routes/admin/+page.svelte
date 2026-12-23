@@ -2,9 +2,9 @@
 	import { authService } from '#lib/controllers/auth.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { signOut } from 'firebase/auth';
-	import { auth } from '#lib/firebase/config';
-	import { canManageSubmissions as hasSubmissionsAccess, canViewGraduateContacts } from '#lib/services/userProfile';
+	import { BookUser, FileText, Inbox, Plus, Settings, Users } from '@lucide/svelte';
+	import { adminSections, type AdminSectionId } from '#lib/services/adminSections';
+	import { countNewSubmissions } from '#lib/services/submissions';
 	import { t } from 'svelte-i18n';
 
 	$effect(() => {
@@ -13,124 +13,151 @@
 		}
 	});
 
-	async function handleLogout() {
-		await signOut(auth);
-		goto(resolve('/'));
-	}
-
 	const PROJECT_ID = import.meta.env.VITE_PROJECT_ID || 'teatralo4ka';
+	const ICONS: Record<AdminSectionId, typeof Inbox> = {
+		submissions: Inbox,
+		content: FileText,
+		settings: Settings,
+		contacts: BookUser,
+		users: Users
+	};
+	const CARDS: Record<AdminSectionId, { title: string; desc: string; btn: string }> = {
+		submissions: {
+			title: 'admin.dashboard.submissionsTitle',
+			desc: 'admin.dashboard.submissionsDesc',
+			btn: 'admin.dashboard.submissionsBtn'
+		},
+		content: {
+			title: 'admin.dashboard.contentTitle',
+			desc: 'admin.dashboard.contentDesc',
+			btn: 'admin.dashboard.contentListBtn'
+		},
+		settings: {
+			title: 'admin.dashboard.settingsTitle',
+			desc: 'admin.dashboard.settingsDesc',
+			btn: 'admin.dashboard.settingsBtn'
+		},
+		contacts: {
+			title: 'admin.dashboard.contactsTitle',
+			desc: 'admin.dashboard.contactsDesc',
+			btn: 'admin.dashboard.contactsBtn'
+		},
+		users: {
+			title: 'admin.dashboard.usersTitle',
+			desc: 'admin.dashboard.usersDesc',
+			btn: 'admin.dashboard.usersBtn'
+		}
+	};
 
+	const sections = $derived(adminSections(authService.profile, PROJECT_ID));
 	const permissions = $derived(authService.profile?.projects?.[PROJECT_ID]?.permissions);
-	const isSuperAdmin = $derived(authService.profile?.isSuperAdmin === true);
+	const canCreate = $derived(
+		authService.profile?.isSuperAdmin === true ||
+			Boolean(permissions?.canCreateArticles || permissions?.canCreatePages)
+	);
 
-	const canManageArticles = $derived(isSuperAdmin || permissions?.canCreateArticles || permissions?.canEditArticles || permissions?.canDeleteArticles);
-	const canManagePages = $derived(isSuperAdmin || permissions?.canCreatePages || permissions?.canEditPages || permissions?.canDeletePages);
-	const canManageContent = $derived(canManageArticles || canManagePages);
-	const canManageSettings = $derived(isSuperAdmin || permissions?.canManageSettings);
-	const canManageUsers = $derived(isSuperAdmin || permissions?.canManageUsers);
-	const canManageSubmissions = $derived(hasSubmissionsAccess(authService.profile, PROJECT_ID));
-	const canViewContacts = $derived(canViewGraduateContacts(authService.profile, PROJECT_ID));
+	/** `null` — ще не знаємо або не змогли дізнатися; тоді лічильника просто немає. */
+	let newCount = $state<number | null>(null);
+
+	$effect(() => {
+		if (!sections.some((s) => s.id === 'submissions')) return;
+		countNewSubmissions()
+			.then((n) => (newCount = n))
+			.catch(() => (newCount = null));
+	});
 </script>
 
-<section class="admin-dashboard container" data-testid="admin-dashboard-section-container">
+<section class="admin-dashboard admin-page container" data-testid="admin-dashboard-section-container">
 	{#if authService.loading}
 		<p data-testid="admin-dashboard-loading-status">{$t('admin.dashboard.loading')}</p>
 	{:else if authService.isAuthenticated}
-		<div class="dash-header" data-testid="admin-dashboard-header">
-			<h1 class="dash-title" data-testid="admin-dashboard-title">{$t('admin.dashboard.title')}</h1>
-			<button onclick={handleLogout} class="btn btn-outline dash-logout" data-testid="admin-logout-btn">{$t('admin.dashboard.logout')}</button>
-		</div>
+		<h1 class="dash-title" data-testid="admin-dashboard-title">{$t('admin.dashboard.title')}</h1>
 
-		<div class="dash-grid" data-testid="admin-dashboard-cards-list">
-			{#if canManageContent}
-				<div style="background: var(--bg-card); padding: 2rem; border-radius: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);" data-testid="admin-content-card-container">
-					<h2 style="margin-bottom: 1rem;" data-testid="admin-content-card-title">{$t('admin.dashboard.contentTitle')}</h2>
-					<p style="margin-bottom: 1.5rem; opacity: 0.7;" data-testid="admin-content-card-desc-text">{$t('admin.dashboard.contentDesc')}</p>
-					<div style="display: flex; gap: 1rem; flex-wrap: wrap;" data-testid="admin-content-card-toolbar">
-						<a href={resolve('/admin/content')} class="btn btn-primary" data-testid="admin-content-list-btn">{$t('admin.dashboard.contentListBtn')}</a>
-						{#if isSuperAdmin || permissions?.canCreateArticles || permissions?.canCreatePages}
-							<a href={resolve('/admin/content/new')} class="btn btn-outline" data-testid="admin-content-add-btn">+ {$t('admin.dashboard.contentAddBtn')}</a>
+		<ul class="dash-grid" data-testid="admin-dashboard-cards-list">
+			{#each sections as section, i (section.id)}
+				{@const Icon = ICONS[section.id]}
+				{@const card = CARDS[section.id]}
+				<li class="dash-card" data-testid={`admin-${section.id}-card-container`}>
+					<h2 class="dash-card__title" data-testid={`admin-${section.id}-card-title`}>
+						<Icon size={22} aria-hidden="true" />
+						<span>{$t(card.title)}</span>
+						{#if section.id === 'submissions' && newCount}
+							<span class="dash-card__count" data-testid="admin-submissions-card-count">
+								{$t('admin.dashboard.newCount', { values: { count: newCount >= 100 ? '100+' : newCount } })}
+							</span>
+						{/if}
+					</h2>
+					<p class="dash-card__desc">{$t(card.desc)}</p>
+					<div class="dash-card__actions">
+						<a href={resolve(section.path)} class="btn {i === 0 ? 'btn-primary' : 'btn-outline'}" data-testid={`admin-${section.id}-open-btn`}>
+							{$t(card.btn)}
+						</a>
+						{#if section.id === 'content' && canCreate}
+							<a href={resolve('/admin/content/new')} class="btn btn-outline" data-testid="admin-content-add-btn">
+								<Plus size={16} aria-hidden="true" />
+								{$t('admin.dashboard.contentAddBtn')}
+							</a>
 						{/if}
 					</div>
-				</div>
-			{/if}
-
-			{#if canManageSettings}
-				<div style="background: var(--bg-card); padding: 2rem; border-radius: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);" data-testid="admin-settings-card-container">
-					<h2 style="margin-bottom: 1rem;" data-testid="admin-settings-card-title">{$t('admin.dashboard.settingsTitle')}</h2>
-					<p style="margin-bottom: 1.5rem; opacity: 0.7;" data-testid="admin-settings-card-desc-text">{$t('admin.dashboard.settingsDesc')}</p>
-					<a href={resolve('/admin/settings')} class="btn btn-outline" data-testid="admin-settings-btn">{$t('admin.dashboard.settingsBtn')}</a>
-				</div>
-			{/if}
-
-			{#if canManageUsers}
-				<div style="background: var(--bg-card); padding: 2rem; border-radius: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);" data-testid="admin-users-card-container">
-					<h2 style="margin-bottom: 1rem;" data-testid="admin-users-card-title">{$t('admin.dashboard.usersTitle')}</h2>
-					<p style="margin-bottom: 1.5rem; opacity: 0.7;" data-testid="admin-users-card-desc-text">{$t('admin.dashboard.usersDesc')}</p>
-					<a href={resolve('/admin/users')} class="btn btn-outline" data-testid="admin-users-btn">{$t('admin.dashboard.usersBtn')}</a>
-				</div>
-			{/if}
-
-			{#if canManageSubmissions}
-				<div style="background: var(--bg-card); padding: 2rem; border-radius: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);" data-testid="admin-submissions-card-container">
-					<h2 style="margin-bottom: 1rem;">Анкети випускників та учнів</h2>
-					<p style="margin-bottom: 1.5rem; opacity: 0.7;">Перегляд заявок із сайту, зміна статусу та експорт JSON для профілів.</p>
-					<a href={resolve('/admin/submissions')} class="btn btn-primary" data-testid="admin-submissions-btn">Відкрити заявки</a>
-				</div>
-			{/if}
-
-			{#if canViewContacts}
-				<div class="dash-card" data-testid="admin-contacts-card-container">
-					<h2>{$t('admin.dashboard.contactsTitle')}</h2>
-					<p>{$t('admin.dashboard.contactsDesc')}</p>
-					<a href={resolve('/admin/contacts')} class="btn btn-primary" data-testid="admin-contacts-btn">{$t('admin.dashboard.contactsBtn')}</a>
-				</div>
-			{/if}
-		</div>
+				</li>
+			{/each}
+		</ul>
 	{/if}
 </section>
 
 <style>
-	.admin-dashboard {
-		padding: 48px 24px;
-	}
-	.dash-header {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		margin-bottom: 3rem;
-		gap: 1rem;
-	}
 	.dash-title {
 		font-family: var(--font-heading);
 		color: var(--text-title);
-		min-width: 0;
-		margin: 0;
-	}
-	.dash-logout {
-		white-space: nowrap;
-		flex-shrink: 0;
+		margin: 0 0 1.5rem;
 	}
 	.dash-grid {
+		list-style: none;
+		margin: 0;
+		padding: 0;
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr));
-		gap: 2rem;
+		grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+		gap: 1rem;
 	}
 	.dash-card {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
 		background: var(--bg-card);
-		padding: 2rem;
-		border-radius: 30px;
-		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+		padding: 1.25rem;
+		border-radius: 20px;
+		border: var(--hairline-width) solid var(--border-main);
 	}
-	.dash-card h2 {
-		margin-bottom: 1rem;
+	.dash-card__title {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.6rem;
+		margin: 0;
+		font-size: 1.2rem;
 	}
-	.dash-card p {
-		margin-bottom: 1.5rem;
-		opacity: 0.7;
+	.dash-card__count {
+		margin-left: auto;
+		padding: 0.2rem 0.7rem;
+		border-radius: var(--radius-full);
+		background: var(--accent-primary);
+		color: var(--text-on-accent);
+		font-size: 0.8rem;
+		font-weight: 800;
 	}
-	@media (max-width: 600px) {
-		.admin-dashboard { padding: 32px 16px; }
-		.dash-title { font-size: 1.6rem; }
+	.dash-card__desc {
+		margin: 0;
+		color: var(--color-muted-text);
+		flex: 1;
+	}
+	.dash-card__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+	}
+	.dash-card__actions .btn {
+		padding: 0.6rem 1.25rem;
+		white-space: normal;
+		text-align: center;
 	}
 </style>

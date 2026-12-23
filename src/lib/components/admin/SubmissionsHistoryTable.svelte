@@ -16,9 +16,17 @@
 		masterStats: MasterSubmissionCount[];
 		selectedMasterId: string | null;
 		onSelectMaster: (id: string | null) => void;
+		onOpen: (submissionId: string) => void;
 	}
 
-	let { rows, masterStats, selectedMasterId, onSelectMaster }: Props = $props();
+	let { rows, masterStats, selectedMasterId, onSelectMaster, onOpen }: Props = $props();
+
+	/* Двадцять викладачів-чипів займали кілька екранів телефона. */
+	const CHIPS = 6;
+	let allMasters = $state(false);
+	const shownMasters = $derived(
+		allMasters ? masterStats : masterStats.filter((m, i) => i < CHIPS || m.id === selectedMasterId)
+	);
 
 	const brokenAvatars = new SvelteSet<string>();
 	let tip = $state<{ text: string; x: number; y: number } | null>(null);
@@ -59,11 +67,12 @@
 			{/if}
 		</div>
 		<div class="hist-masters__list">
-			{#each masterStats as m (m.id)}
+			{#each shownMasters as m (m.id)}
 				<button
 					type="button"
 					class="hist-master-chip"
 					class:is-active={selectedMasterId === m.id}
+					aria-pressed={selectedMasterId === m.id}
 					onclick={() => onSelectMaster(selectedMasterId === m.id ? null : m.id)}
 				>
 					{#if m.photo && !brokenAvatars.has(m.photo)}
@@ -84,6 +93,11 @@
 					<span class="hist-master-chip__count">{m.count}</span>
 				</button>
 			{/each}
+			{#if masterStats.length > CHIPS}
+				<button type="button" class="hist-masters__clear" aria-expanded={allMasters} onclick={() => (allMasters = !allMasters)} data-testid="hist-masters-more-btn">
+					{allMasters ? $t('admin.submissions.histLess') : $t('admin.submissions.histMore', { values: { count: masterStats.length - shownMasters.length } })}
+				</button>
+			{/if}
 		</div>
 	</div>
 {/if}
@@ -103,7 +117,7 @@
 		<tbody>
 			{#each rows as { row, photoUrl, initials, masters }, i (row.key)}
 				<tr>
-					<td class="hist-num">{i + 1}</td>
+					<td class="hist-num" data-label="#">{i + 1}</td>
 					<td class="hist-date">{formatDisplayDateTime(row.submittedAt)}</td>
 					<td>
 						<div class="hist-person">
@@ -176,6 +190,11 @@
 						<span class="hist-src" class:is-site={row.source === 'site'}>
 							{row.source === 'site' ? $t('admin.submissions.histSourceSite') : 'Google Forms'}
 						</span>
+						{#if row.submissionId}
+							<button type="button" class="hist-masters__clear hist-open" onclick={() => onOpen(row.submissionId ?? '')} data-testid="hist-open-btn-{i}">
+								{$t('admin.submissions.histOpen')}
+							</button>
+						{/if}
 					</td>
 				</tr>
 			{/each}
@@ -198,6 +217,7 @@
 	.hist-masters__title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-muted-text); }
 	.hist-masters__clear { background: none; border: none; padding: 0; font-size: 0.8rem; font-weight: 600; color: var(--accent-text); cursor: pointer; }
 	.hist-masters__clear:hover { text-decoration: underline; }
+	.hist-open { margin-left: 0.6rem; }
 	.hist-masters__list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 	.hist-master-chip {
 		display: inline-flex; align-items: center; gap: 0.45rem;
@@ -235,7 +255,7 @@
 	.hist-table th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-muted-text); }
 	.hist-num, .hist-date, .hist-role { font-variant-numeric: tabular-nums; white-space: nowrap; }
 	.hist-person { display: inline-flex; align-items: center; gap: 0.55rem; white-space: nowrap; }
-	.hist-link { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--accent-text); text-decoration: none; white-space: nowrap; }
+	.hist-link { display: inline-flex; min-height: 24px; align-items: center; gap: 0.3rem; color: var(--accent-text); text-decoration: none; white-space: nowrap; }
 	.hist-link :global(svg) { flex-shrink: 0; }
 	.hist-link:hover { text-decoration: underline; }
 	.hist-avatar {
@@ -256,6 +276,16 @@
 	.hist-row-master:hover, .hist-row-master:focus-visible { transform: scale(1.18); outline: none; }
 	.hist-row-master:hover .hist-avatar, .hist-row-master:focus-visible .hist-avatar { border-color: var(--accent-text, var(--accent-primary)); }
 	.hist-muted { color: var(--color-muted-text); }
+	@media (max-width: 700px) {
+		/* Таблиця на 1000 px у смузі 300 px — кожен запис стає карткою. */
+		.hist-table thead, .hist-num { display: none; }
+		.hist-table, .hist-table tbody, .hist-table td { display: block; }
+		.hist-table tr { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.75rem 0; border-bottom: var(--hairline-width) solid var(--border-main); }
+		.hist-table td { padding: 0; border: none; }
+		.hist-person, .hist-link { white-space: normal; }
+		.hist-row-masters { flex-wrap: wrap; }
+		.hist-row-master { min-width: 44px; justify-content: center; }
+	}
 	.hist-src {
 		display: inline-flex; align-items: center; white-space: nowrap; font-size: 0.76rem;
 		padding: 0.14rem 0.5rem; border-radius: 999px; border: var(--hairline-width) solid var(--border-main); color: var(--color-muted-text);
