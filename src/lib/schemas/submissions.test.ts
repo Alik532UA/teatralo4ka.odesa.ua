@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addMessages, init } from 'svelte-i18n';
 import uk from '#lib/i18n/locales/uk.json';
-import { GraduateSubmissionSchema } from './submissions';
+import { GraduateSubmissionSchema, packSubmissionLists, unpackSubmissionLists } from './submissions';
 
 addMessages('uk', uk);
 init({ fallbackLocale: 'uk', initialLocale: 'uk' });
@@ -626,5 +626,24 @@ describe('GraduateSubmissionSchema та помічники анкети', () => 
 		qf2.restoreDraft(sameDraft, 'graduate');
 		expect(qf2.existingGraduateId).toBe('danylo-olenin');
 		expect(qf2.contact).toBe('+380991112233');
+	});
+});
+
+describe('списки анкети в базі', () => {
+	const data = { name: 'Тест', plays: [{ title: 'Вій', year: 2020 }], groups: ['Перша'] };
+
+	it('лежать рядками й читаються назад тими самими', () => {
+		const packed = packSubmissionLists(data);
+		expect(packed.plays).toEqual(['{"title":"Вій","year":2020}']);
+		expect(packed.groups).toEqual(['Перша']);
+		expect(unpackSubmissionLists(packed)).toEqual(data);
+	});
+
+	it('анкета, подана раніше мапами, читається без змін', () => {
+		expect(unpackSubmissionLists(data)).toEqual(data);
+	});
+
+	it('зіпсований рядок доходить до схеми, а не роняє перелік', () => {
+		expect(unpackSubmissionLists({ plays: ['{'] })).toEqual({ plays: ['{'] });
 	});
 });

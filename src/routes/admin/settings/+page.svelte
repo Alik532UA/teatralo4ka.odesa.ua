@@ -39,6 +39,7 @@ import { t } from 'svelte-i18n';
 import { tick, untrack } from 'svelte';
 import ukData from '#lib/i18n/locales/uk.json';
 import enData from '#lib/i18n/locales/en.json';
+import LoadFailed from '#lib/components/admin/LoadFailed.svelte';
 import MenuEditor from '#lib/components/ui/MenuEditor.svelte';
 import LinkPicker from '#lib/components/ui/LinkPicker.svelte';
 import { ArrowDown, ArrowUp, Save } from '@lucide/svelte';
@@ -146,6 +147,14 @@ const hasMobileBlocksChanges = $derived(JSON.stringify(mobileBlocks) !== origina
 let loading = $state(true);
 let saving = $state(false);
 let settingsLoaded = $state(false);
+let loadFailed = $state(false);
+const STRICT = { strict: true };
+
+function retryLoad() {
+  loading = true;
+  loadFailed = false;
+  settingsLoaded = false;
+}
 
 const hours = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'));
 const minutes = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'));
@@ -419,12 +428,12 @@ $effect(() => {
         try {
           await authService.user?.getIdToken(true);
           const [homeResult, headerResult, newsResult, projectsResult, aboutResult, hotNewsResult] = await Promise.all([
-            getHomeSettings(),
-            getHeaderSettings(),
-            getNewsPageSettings(),
-            getProjectsPageSettings(),
-            getAboutPageSettings(),
-            getHotNewsSettings(),
+            getHomeSettings(STRICT),
+            getHeaderSettings(STRICT),
+            getNewsPageSettings(STRICT),
+            getProjectsPageSettings(STRICT),
+            getAboutPageSettings(STRICT),
+            getHotNewsSettings(STRICT),
           ]);
 
           // ── Home settings ──
@@ -492,8 +501,9 @@ $effect(() => {
             originalTicker = JSON.stringify(ticker);
           }
         } catch (e: unknown) {
-          console.error('Failed to load settings:', e);
-          toast.error(e instanceof Error ? e.message : $t('news.errorLoading'));
+          // Форма не показується зовсім: у ній стояли б типові значення.
+          logError(e, 'settings');
+          loadFailed = true;
         } finally {
           loading = false;
         }
@@ -1229,6 +1239,8 @@ async function handleAboutPageSubmit() {
 
 {#if loading}
 <p data-testid="admin-settings-loading-status">{$t('admin.dashboard.loading')}</p>
+{:else if loadFailed}
+<LoadFailed message={$t('error.loadFailed')} onretry={retryLoad} testIdPrefix="admin-settings" />
 {:else}
 
 <!-- ══ Tab bar ══════════════════════════════════════════════════════════════ -->

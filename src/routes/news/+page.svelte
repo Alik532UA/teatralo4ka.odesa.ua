@@ -99,7 +99,7 @@
 </script>
 
 <!-- News Section -->
-<section class="news news--page" id="news-section" aria-labelledby="news-title" data-testid="news-page-section">
+<section class="news news--page" id="news-section" aria-label={$t('news.title')} data-testid="news-page-section">
 	<div class="container" data-testid="news-page-container">
 		<!--
 			Напис «завантажується» — лише коли показати НІЧОГО. Доти він стояв на

@@ -2,7 +2,7 @@ import {
   collection,
   doc,
   setDoc,
-  updateDoc,
+  runTransaction,
   deleteDoc,
   getDocs,
   getDoc,
@@ -15,6 +15,7 @@ import {
 } from "firebase/firestore";
 import { auth, db } from "../firebase/config";
 import type { Article, StoredArticle } from "./articles";
+import { changedSince } from "../utils/changedSince";
 import { get } from 'svelte/store';
 import { t } from 'svelte-i18n';
 import { friendlyError, rethrowFriendly } from "./firebaseErrors";
@@ -184,6 +185,8 @@ export async function addArticle(data: Omit<Article, "id" | "createdAt" | "updat
     dateMode: data.dateMode,
     customDate: data.customDate,
     ...(data.type ? { type: data.type } : {}),
+    ...(data.mediaShape ? { mediaShape: data.mediaShape } : {}),
+    ...(data.mediaLayout ? { mediaLayout: data.mediaLayout } : {}),
     ...(data.sortOrder != null ? { sortOrder: data.sortOrder } : {})
   };
 
@@ -201,12 +204,56 @@ export async function addArticle(data: Omit<Article, "id" | "createdAt" | "updat
   return docRef;
 }
 
-export async function updateArticle(articleId: string, data: Partial<Article>) {
-  // Cooldown per-документ: дружнє повідомлення замість серверної відмови throttle.
+/** Cooldown per-документ: дружнє повідомлення замість серверної відмови throttle. */
+function assertCooledDown(articleId: string) {
   const sinceLast = Date.now() - (lastSavedAt.get(articleId) ?? 0);
   if (sinceLast < SAVE_COOLDOWN_MS) {
     throw friendlyError('error.cooldown');
   }
+}
+
+/**
+ * Опублікувати чи зняти ОДИН переклад, не чіпаючи тексту.
+ *
+ * Перелік міг завантажитися давно: писати з нього весь `translations` означало б
+ * повернути статтю до того, якою вона була тоді. Повертає свіжі переклади з бази.
+ */
+export async function setArticlePublished(
+  articleId: string,
+  lang: 'uk' | 'en',
+  isPublished: boolean
+): Promise<Article['translations']> {
+  assertCooledDown(articleId);
+  const projectId = await getProjectId();
+  const ref = doc(db, "projects", projectId, "articles", articleId);
+  try {
+    const translations = await runTransaction(db, async (tx) => {
+      const snap = await tx.get(ref);
+      if (!snap.exists()) throw friendlyError('admin.editor.errorNotFound');
+      const current = snap.data().translations as Article['translations'];
+      const other = current?.[lang === 'uk' ? 'en' : 'uk']?.isPublished === true;
+      tx.update(ref, {
+        [`translations.${lang}.isPublished`]: isPublished,
+        isPublished: isPublished || other,
+        updatedAt: serverTimestamp()
+      });
+      return { ...current, [lang]: { ...current?.[lang], isPublished } };
+    });
+    lastSavedAt.set(articleId, Date.now());
+    return translations;
+  } catch (error: unknown) {
+    console.error("Firestore error in setArticlePublished:", error);
+    rethrowFriendly(error);
+  }
+}
+
+/**
+ * `openedAt` — `updatedAt` статті на мить, коли її відкрили в редакторі. Якщо в
+ * базі вже інший, хтось зберіг її між тим, і запис кидає `error.conflict`.
+ * Без нього запис іде поверх — так редактор каже «зберегти свою».
+ */
+export async function updateArticle(articleId: string, data: Partial<Article>, openedAt?: unknown) {
+  assertCooledDown(articleId);
   assertArticleWithinLimits(data);
 
   const projectId = await getProjectId();
@@ -250,11 +297,15 @@ export async function updateArticle(articleId: string, data: Partial<Article>) {
   }
 
   try {
-    const res = await updateDoc(ref, updatePayload);
+    await runTransaction(db, async (tx) => {
+      const snap = await tx.get(ref);
+      if (!snap.exists()) throw friendlyError('admin.editor.errorNotFound');
+      if (changedSince(openedAt, snap.data().updatedAt)) throw friendlyError('error.conflict');
+      tx.update(ref, updatePayload);
+    });
     lastSavedAt.set(articleId, Date.now());
-    return res;
   } catch (error: unknown) {
-    console.error("Firestore updateDoc Error in updateArticle:", error);
+    console.error("Firestore error in updateArticle:", error);
     rethrowFriendly(error);
   }
 }

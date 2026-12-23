@@ -120,7 +120,8 @@ export const ArticleMediaItemSchema = z.object({
 	alt: z.string().optional(),
 	position: z.string().optional(),
 	width: z.number().int().positive().optional(),
-	height: z.number().int().positive().optional()
+	height: z.number().int().positive().optional(),
+	span: z.union([z.literal(1), z.literal(2)]).optional()
 });
 
 export const ArticleTranslationSchema = z.object({

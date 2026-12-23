@@ -4,6 +4,8 @@ import { errorLogger } from './errorLogger';
 import { rethrowFriendly } from './firebaseErrors';
 import {
 	GraduateSubmissionSchema,
+	packSubmissionLists,
+	unpackSubmissionLists,
 	type GraduateSubmission,
 	type SubmissionStatus
 } from '#lib/schemas/submissions';
@@ -70,7 +72,7 @@ export async function submitQuestionnaire(
 	const { db, addDoc, collection, serverTimestamp } = await firestore();
 	try {
 		const ref = await addDoc(collection(db, 'projects', PROJECT_ID, 'submissions'), {
-			...clean,
+			...packSubmissionLists(clean),
 			createdAt: serverTimestamp()
 		});
 		return ref.id;
@@ -111,7 +113,7 @@ export async function listSubmissionsPage(options: {
 		for (const docSnap of pageDocs) {
 			const res = GraduateSubmissionSchema.safeParse({
 				id: docSnap.id,
-				...docSnap.data()
+				...unpackSubmissionLists(docSnap.data())
 			});
 			if (res.success) {
 				items.push(res.data);

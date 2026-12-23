@@ -8,7 +8,7 @@
 	import { ADMIN_USERS_LIMIT } from '#lib/firebase/queryLimits';
 	import { db } from '#lib/firebase/config';
 	import { toFriendlyMessage, logError } from '#lib/services/firebaseErrors';
-	import { noPermissions } from '#lib/services/userProfile';
+	import { canGrantPermission, grantablePermissions, noPermissions, type PermissionKey } from '#lib/services/userProfile';
 	import { onMount } from 'svelte';
 	import { t } from 'svelte-i18n';
 	import { GraduationCap, Save, School, Shield, Trash2, User as UserIcon, UserCheck, UserCog, UserPlus, X } from '@lucide/svelte';
@@ -203,6 +203,11 @@
 		// Assistant cannot manage anyone (even if they have canManageUsers=true, it only grants visibility)
 		return false;
 	}
+
+	/** Перемикач права, якого керівник не має сам, вимкнений: правила його відхилять. */
+	const canGrant = (key: PermissionKey, projectId: string) =>
+		canGrantPermission(authService.profile, projectId, key);
+
 	async function handleAddSubmit() {
 		const email = newUser.email.toLowerCase().trim();
 		if (!email.includes('@')) {
@@ -219,6 +224,7 @@
 		// а раніше цей рядок кидав би "Cannot read properties of undefined".
 		const existingUser = users.find((u) => u.email?.toLowerCase() === email);
 		savingId = 'new';
+		const permissions = grantablePermissions(authService.profile, newUser.projectId, newUser.permissions);
 		
 		try {
 			if (!existingUser) {
@@ -229,7 +235,7 @@
 					projects: {
 						[newUser.projectId]: {
 							role: newUser.role,
-							permissions: newUser.permissions
+							permissions
 						}
 					},
 					projectIds: [newUser.projectId],
@@ -239,7 +245,7 @@
 				});
 			} else {
 				const userRef = doc(db, 'users', existingUser.id);
-				const updatedProjects = { ...existingUser.projects, [newUser.projectId]: { role: newUser.role, permissions: newUser.permissions } };
+				const updatedProjects = { ...existingUser.projects, [newUser.projectId]: { role: newUser.role, permissions } };
 				await updateDoc(userRef, {
 					projects: updatedProjects,
 					projectIds: Object.keys(updatedProjects),
@@ -498,17 +504,17 @@
 					<span class="add-label">{$t('admin.users.permsContent')}</span>
 					<div class="add-perms">
 						<label class="switch-label">
-							<input type="checkbox" class="switch-input" bind:checked={newUser.permissions.canCreateArticles} />
+							<input type="checkbox" class="switch-input" bind:checked={newUser.permissions.canCreateArticles} disabled={!canGrant('canCreateArticles', newUser.projectId)} />
 							<span class="switch-slider"></span>
 							<span class="switch-text">{$t('admin.users.create')}</span>
 						</label>
 						<label class="switch-label">
-							<input type="checkbox" class="switch-input" bind:checked={newUser.permissions.canEditArticles} />
+							<input type="checkbox" class="switch-input" bind:checked={newUser.permissions.canEditArticles} disabled={!canGrant('canEditArticles', newUser.projectId)} />
 							<span class="switch-slider"></span>
 							<span class="switch-text">{$t('admin.users.edit')}</span>
 						</label>
 						<label class="switch-label">
-							<input type="checkbox" class="switch-input" bind:checked={newUser.permissions.canDeleteArticles} />
+							<input type="checkbox" class="switch-input" bind:checked={newUser.permissions.canDeleteArticles} disabled={!canGrant('canDeleteArticles', newUser.projectId)} />
 							<span class="switch-slider"></span>
 							<span class="switch-text">{$t('admin.users.delete')}</span>
 						</label>
@@ -517,17 +523,17 @@
 					<span class="add-label">{$t('admin.users.permsPages')}</span>
 					<div class="add-perms">
 						<label class="switch-label">
-							<input type="checkbox" class="switch-input" bind:checked={newUser.permissions.canCreatePages} />
+							<input type="checkbox" class="switch-input" bind:checked={newUser.permissions.canCreatePages} disabled={!canGrant('canCreatePages', newUser.projectId)} />
 							<span class="switch-slider"></span>
 							<span class="switch-text">{$t('admin.users.create')}</span>
 						</label>
 						<label class="switch-label">
-							<input type="checkbox" class="switch-input" bind:checked={newUser.permissions.canEditPages} />
+							<input type="checkbox" class="switch-input" bind:checked={newUser.permissions.canEditPages} disabled={!canGrant('canEditPages', newUser.projectId)} />
 							<span class="switch-slider"></span>
 							<span class="switch-text">{$t('admin.users.edit')}</span>
 						</label>
 						<label class="switch-label">
-							<input type="checkbox" class="switch-input" bind:checked={newUser.permissions.canDeletePages} />
+							<input type="checkbox" class="switch-input" bind:checked={newUser.permissions.canDeletePages} disabled={!canGrant('canDeletePages', newUser.projectId)} />
 							<span class="switch-slider"></span>
 							<span class="switch-text">{$t('admin.users.delete')}</span>
 						</label>
@@ -537,7 +543,7 @@
 					<div class="add-perms">
 						{#each ADMIN_PERM_FIELDS as [permKey, labelKey] (permKey)}
 							<label class="switch-label">
-								<input type="checkbox" class="switch-input" bind:checked={newUser.permissions[permKey]} />
+								<input type="checkbox" class="switch-input" bind:checked={newUser.permissions[permKey]} disabled={!canGrant(permKey, newUser.projectId)} />
 								<span class="switch-slider"></span>
 								<span class="switch-text">{$t(labelKey)}</span>
 							</label>
@@ -676,17 +682,17 @@
 						<div class="v3-switch-group">
 							<span class="v3-group-label">{$t('admin.users.permsContent')}</span>
 							<label class="switch-label">
-								<input type="checkbox" class="switch-input" bind:checked={pData.permissions.canCreateArticles} disabled={isSelf(user.id) || !canManageProject(projectId, pData.role)} />
+								<input type="checkbox" class="switch-input" bind:checked={pData.permissions.canCreateArticles} disabled={isSelf(user.id) || !canManageProject(projectId, pData.role) || !canGrant('canCreateArticles', projectId)} />
 								<span class="switch-slider"></span>
 								<span class="switch-text">{$t('admin.users.create')}</span>
 							</label>
 							<label class="switch-label">
-								<input type="checkbox" class="switch-input" bind:checked={pData.permissions.canEditArticles} disabled={isSelf(user.id) || !canManageProject(projectId, pData.role)} />
+								<input type="checkbox" class="switch-input" bind:checked={pData.permissions.canEditArticles} disabled={isSelf(user.id) || !canManageProject(projectId, pData.role) || !canGrant('canEditArticles', projectId)} />
 								<span class="switch-slider"></span>
 								<span class="switch-text">{$t('admin.users.edit')}</span>
 							</label>
 							<label class="switch-label">
-								<input type="checkbox" class="switch-input" bind:checked={pData.permissions.canDeleteArticles} disabled={isSelf(user.id) || !canManageProject(projectId, pData.role)} />
+								<input type="checkbox" class="switch-input" bind:checked={pData.permissions.canDeleteArticles} disabled={isSelf(user.id) || !canManageProject(projectId, pData.role) || !canGrant('canDeleteArticles', projectId)} />
 								<span class="switch-slider"></span>
 								<span class="switch-text">{$t('admin.users.delete')}</span>
 							</label>
@@ -694,17 +700,17 @@
 						<div class="v3-switch-group">
 							<span class="v3-group-label">{$t('admin.users.permsPages')}</span>
 							<label class="switch-label">
-								<input type="checkbox" class="switch-input" bind:checked={pData.permissions.canCreatePages} disabled={isSelf(user.id) || !canManageProject(projectId, pData.role)} />
+								<input type="checkbox" class="switch-input" bind:checked={pData.permissions.canCreatePages} disabled={isSelf(user.id) || !canManageProject(projectId, pData.role) || !canGrant('canCreatePages', projectId)} />
 								<span class="switch-slider"></span>
 								<span class="switch-text">{$t('admin.users.create')}</span>
 							</label>
 							<label class="switch-label">
-								<input type="checkbox" class="switch-input" bind:checked={pData.permissions.canEditPages} disabled={isSelf(user.id) || !canManageProject(projectId, pData.role)} />
+								<input type="checkbox" class="switch-input" bind:checked={pData.permissions.canEditPages} disabled={isSelf(user.id) || !canManageProject(projectId, pData.role) || !canGrant('canEditPages', projectId)} />
 								<span class="switch-slider"></span>
 								<span class="switch-text">{$t('admin.users.edit')}</span>
 							</label>
 							<label class="switch-label">
-								<input type="checkbox" class="switch-input" bind:checked={pData.permissions.canDeletePages} disabled={isSelf(user.id) || !canManageProject(projectId, pData.role)} />
+								<input type="checkbox" class="switch-input" bind:checked={pData.permissions.canDeletePages} disabled={isSelf(user.id) || !canManageProject(projectId, pData.role) || !canGrant('canDeletePages', projectId)} />
 								<span class="switch-slider"></span>
 								<span class="switch-text">{$t('admin.users.delete')}</span>
 							</label>
@@ -713,7 +719,7 @@
 							<span class="v3-group-label">{$t('admin.users.permsAdmin')}</span>
 							{#each ADMIN_PERM_FIELDS as [permKey, labelKey] (permKey)}
 								<label class="switch-label">
-									<input type="checkbox" class="switch-input" bind:checked={pData.permissions[permKey]} disabled={isSelf(user.id) || !canManageProject(projectId, pData.role)} />
+									<input type="checkbox" class="switch-input" bind:checked={pData.permissions[permKey]} disabled={isSelf(user.id) || !canManageProject(projectId, pData.role) || !canGrant(permKey, projectId)} />
 									<span class="switch-slider"></span>
 									<span class="switch-text">{$t(labelKey)}</span>
 								</label>

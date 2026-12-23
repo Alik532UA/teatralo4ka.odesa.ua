@@ -32,9 +32,9 @@
 		FileText, Globe, Folder
 	} from '@lucide/svelte';
 
+	import { parseArticleDraft, serializeArticleDraft, withMedia, type LoadedArticleDraft } from '#lib/utils/articleDraft';
 	import ArticleMediaEditor from '#lib/components/admin/ArticleMediaEditor.svelte';
 	import {
-		coverOf,
 		DEFAULT_MEDIA_SHAPE,
 		legacyMedia,
 		type ArticleMediaItem,
@@ -382,21 +382,7 @@
 
 		const customDate = dateMode === 'custom' ? Timestamp.fromDate(new Date(customDateStr)) : null;
 		const sortOrder = sortOrderStr.trim() !== '' ? parseInt(sortOrderStr, 10) : undefined;
-		/*
-		 * Старі поля лишаються ЗАПОВНЕНИМИ, і це не данина сумісності заради
-		 * сумісності. `coverUrl` читають картка переліку, сповіщення про гарячу
-		 * новину й списки адмінки — усі вони знають про одну обкладинку. Тому
-		 * перше фото переліку й перше відео дублюються туди: перелік — джерело
-		 * правди для СТОРІНКИ, старі поля — для тих, хто досі бачить одне.
-		 */
-		const медіа = mediaItems.filter((m) => m.url.trim() !== '').map((m) => ({ ...m }));
-		const обкладинка = coverOf(медіа)?.url ?? '';
-		const запис = медіа.find((m) => m.kind === 'video')?.url ?? '';
-		for (const мова of ['uk', 'en'] as const) {
-			translations[мова].media = медіа.map((m) => ({ ...m }));
-			translations[мова].coverUrl = обкладинка;
-			translations[мова].videoUrl = запис;
-		}
+		translations = withMedia(translations, mediaItems);
 
 		const undoSaved = guard.markSaved();
 		const saved = await onsubmit({
@@ -414,11 +400,12 @@
 	}
 
 	function saveDraftToFile() {
-		const draftData = {
-			category, dateMode, customDateStr, differentCovers, differentVideos, translations,
-			version: '1.0', exportedAt: new Date().toISOString()
-		};
-		const blob = new Blob([JSON.stringify(draftData, null, 2)], { type: 'application/json' });
+		const draft = serializeArticleDraft({
+			type: selectedType, category, slug, dateMode, customDateStr, sortOrderStr,
+			differentCovers, differentVideos, differentExternalUrls,
+			mediaItems, mediaShape, mediaLayout, translations
+		});
+		const blob = new Blob([draft], { type: 'application/json' });
 		const url = URL.createObjectURL(blob);
 		const a = document.createElement('a');
 		const safeTitle = translations.uk.title.slice(0, 30).replace(/[^a-z0-9а-яіїє]/gi, '_') || 'draft';
@@ -430,6 +417,34 @@
 		toast.success(get(t)('admin.editor.saveDraftFile'));
 	}
 
+	/** Чого у файлі немає, лишається як було: файл 1.0 не знає про медіа. */
+	function applyDraft(data: LoadedArticleDraft) {
+		if (data.category) {
+			const parsed = parseCategory(data.category, Object.keys(ARTICLE_CATEGORIES));
+			categorySelection = parsed.selection;
+			customCategoryUk = parsed.customUk;
+			customCategoryEn = parsed.customEn;
+		}
+		// Тип наявної статті правила міняти не дають.
+		if (mode === 'create') selectedType = data.type ?? selectedType;
+		slug = data.slug ?? slug;
+		dateMode = data.dateMode ?? dateMode;
+		customDateStr = data.customDateStr || customDateStr;
+		sortOrderStr = data.sortOrderStr ?? sortOrderStr;
+		differentCovers = data.differentCovers ?? false;
+		differentVideos = data.differentVideos ?? false;
+		differentExternalUrls = data.differentExternalUrls ?? differentExternalUrls;
+		mediaItems = data.mediaItems ?? mediaItems;
+		mediaShape = data.mediaShape ?? mediaShape;
+		mediaLayout = data.mediaLayout ?? mediaLayout;
+		translations = {
+			uk: { ...translations.uk, ...data.translations?.uk },
+			en: { ...translations.en, ...data.translations?.en }
+		};
+		useCustomExcerpt ||= !!(translations.uk.excerpt.trim() || translations.en.excerpt.trim());
+		useExternalUrl ||= !!(translations.uk.externalUrl.trim() || translations.en.externalUrl.trim());
+	}
+
 	function loadDraftFromFile(e: Event) {
 		const files = (e.target as HTMLInputElement).files;
 		if (!files || files.length === 0) return;
@@ -439,23 +454,7 @@
 			const reader = new FileReader();
 			reader.onload = (event) => {
 				try {
-					const data = JSON.parse(event.target?.result as string);
-					if (data.category) {
-						const parsed = parseCategory(data.category, Object.keys(ARTICLE_CATEGORIES));
-						categorySelection = parsed.selection;
-						customCategoryUk = parsed.customUk;
-						customCategoryEn = parsed.customEn;
-					}
-					dateMode = data.dateMode || dateMode;
-					customDateStr = data.customDateStr || customDateStr;
-					differentCovers = data.differentCovers || false;
-					differentVideos = data.differentVideos || false;
-					if (data.translations) {
-						translations = {
-							uk: { ...translations.uk, ...data.translations.uk },
-							en: { ...translations.en, ...data.translations.en }
-						};
-					}
+					applyDraft(parseArticleDraft(event.target?.result as string));
 					loaded++;
 				} catch {
 					failed++;

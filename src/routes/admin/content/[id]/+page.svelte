@@ -6,11 +6,12 @@
 	import { page } from '$app/state';
 	import { getAdminArticleById, updateArticle } from '#lib/services/admin-articles';
 	import { DEFAULT_MEDIA_SHAPE, type ArticleMediaItem, type MediaLayout, type MediaShape } from '#lib/utils/articleMedia';
-	import { logError } from '#lib/services/firebaseErrors';
+	import { AppError, logError } from '#lib/services/firebaseErrors';
 	import { onMount } from 'svelte';
-	import type { DateMode, ContentType } from '#lib/services/articles';
+	import type { Article, DateMode, ContentType } from '#lib/services/articles';
 	import { t } from 'svelte-i18n';
 	import { get } from 'svelte/store';
+	import LoadFailed from '#lib/components/admin/LoadFailed.svelte';
 	import ArticleForm, { type ArticleFormData } from '#lib/components/admin/ArticleForm.svelte';
 
 	const id = $derived(page.params.id);
@@ -66,10 +67,32 @@
 		return null;
 	}
 
-	onMount(async () => {
+	/** Мітка статті на мить відкриття: за нею запис бачить, чи не змінив її хтось. */
+	let openedAt: unknown = null;
+	/** Текст, який не записався, бо статтю тим часом змінили. */
+	let conflict = $state.raw<ArticleFormData | null>(null);
+	let loadFailed = $state(false);
+
+	async function load() {
 		if (!id) { goto(resolve('/admin/content')); return; }
-		const article = await getAdminArticleById(id as string);
+		loading = true;
+		loadFailed = false;
+		conflict = null;
+		try {
+			showArticle(await getAdminArticleById(id as string));
+		} catch (e: unknown) {
+			logError(e);
+			loadFailed = true;
+		} finally {
+			loading = false;
+		}
+	}
+
+	onMount(load);
+
+	function showArticle(article: Article | null) {
 		if (article) {
+			openedAt = article.updatedAt;
 			contentType = article.type || 'article';
 			const translations = {
 				uk: { coverUrl: '', videoUrl: '', contentFormat: 'markdown' as const, externalUrl: '', ...article.translations?.uk } as { title: string; content: string; isPublished: boolean; coverUrl: string; videoUrl: string; contentFormat: 'markdown' | 'html'; externalUrl: string },
@@ -106,10 +129,14 @@
 			toast.error(get(t)('admin.editor.errorNotFound'));
 			goto(resolve('/admin/content'));
 		}
-		loading = false;
-	});
+	}
 
 	async function handleSubmit(data: ArticleFormData) {
+		return save(data, openedAt);
+	}
+
+	/** Без `expected` запис іде поверх чужої версії — лише на пряме прохання. */
+	async function save(data: ArticleFormData, expected?: unknown) {
 		if (!id) return;
 		if (data.contentType !== 'article' && !data.slug.trim()) {
 			toast.error(get(t)('admin.pages.slugRequired'));
@@ -118,12 +145,13 @@
 		saving = true;
 		try {
 			const { contentType, ...rest } = data;
-			await updateArticle(id as string, { ...rest, type: contentType });
+			await updateArticle(id as string, { ...rest, type: contentType }, expected);
 			toast.success($t('admin.dashboard.saveSuccess'));
 			goto(resolve('/admin/content'));
 		} catch (e: unknown) {
 			logError(e);
-			toast.error(e instanceof Error ? e.message : get(t)('admin.editor.errorUpdate'));
+			if (e instanceof AppError && e.key === 'error.conflict') conflict = data;
+			else toast.error(e instanceof Error ? e.message : get(t)('admin.editor.errorUpdate'));
 			return false;
 		} finally {
 			saving = false;
@@ -138,7 +166,21 @@
 			<p>{$t('admin.articles.loading')}</p>
 		</div>
 	</section>
+{:else if loadFailed}
+	<section class="container admin-page">
+		<LoadFailed message={$t('error.loadFailed')} onretry={load} testIdPrefix="admin-article-edit" />
+	</section>
 {:else if articleData}
+	{#if conflict}
+		{@const mine = conflict}
+		<section class="container conflict admin-card admin-panel" role="alert" data-testid="admin-article-edit-conflict-message">
+			<p>{$t('error.conflict')}</p>
+			<div class="conflict__actions">
+				<button type="button" class="btn btn-outline" onclick={load} data-testid="admin-article-edit-conflict-reload-btn">{$t('admin.editor.conflictReload')}</button>
+				<button type="button" class="btn btn-primary" disabled={saving} onclick={() => save(mine)} data-testid="admin-article-edit-conflict-overwrite-btn">{$t('admin.editor.conflictOverwrite')}</button>
+			</div>
+		</section>
+	{/if}
 	<ArticleForm
 		mode="edit"
 		formId="edit-content-form"
@@ -162,6 +204,18 @@
 {/if}
 
 <style>
+	.conflict {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+
+	.conflict__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+
 	.loader {
 		width: 48px;
 		height: 48px;

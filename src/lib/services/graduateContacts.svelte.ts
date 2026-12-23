@@ -178,12 +178,12 @@ class GraduateContactsService {
 	async importBatch(
 		inputs: SaveGraduateContactInput[],
 		onProgress?: (done: number, total: number) => void
-	): Promise<{ saved: number }> {
-		const { saved, contacts } = await importGraduateContactsBatch(inputs, onProgress);
+	): Promise<{ saved: number; skipped: number[] }> {
+		const { saved, contacts, skipped } = await importGraduateContactsBatch(inputs, onProgress);
 		for (const contact of contacts) {
 			this.cacheContact(contact);
 		}
-		return { saved };
+		return { saved, skipped };
 	}
 }
 

@@ -396,8 +396,24 @@ function perf(label: string) {
   if (typeof window !== 'undefined' && window.__perf) window.__perf(label);
 }
 
+/**
+ * `strict` — для адмінки: збій читання кидається далі, а `null` означає лише
+ * «документа немає». Інакше форма показала б типові значення замість справжніх,
+ * і перше ж «Зберегти» записало б їх поверх.
+ */
+export interface ReadOptions {
+  strict?: boolean;
+}
+
+/** Відвідувачеві збій бази не видно: сайт лишається з типовим виглядом. */
+function readFailed(name: string, error: unknown, options?: ReadOptions): null {
+  console.error(`Failed to load ${name} settings:`, error);
+  if (options?.strict) throw error;
+  return null;
+}
+
 /** Public read — no auth required (Firestore rules allow settingId == 'home'). */
-export async function getHomeSettings(): Promise<HomeSettings | null> {
+export async function getHomeSettings(options?: ReadOptions): Promise<HomeSettings | null> {
   perf('getHomeSettings: start');
   try {
     perf('getHomeSettings: calling getDoc...');
@@ -443,8 +459,7 @@ export async function getHomeSettings(): Promise<HomeSettings | null> {
     }
     return null;
   } catch (e) {
-    console.error('Failed to load home settings:', e);
-    return null;
+    return readFailed('home', e, options);
   }
 }
 
@@ -986,7 +1001,7 @@ export function resolveHeaderSettings(raw: HeaderSettingsRaw): HeaderSettings {
 }
 
 /** Public read — no auth required (Firestore rules allow settingId == 'header'). */
-export async function getHeaderSettings(): Promise<HeaderSettings | null> {
+export async function getHeaderSettings(options?: ReadOptions): Promise<HeaderSettings | null> {
   try {
     const docSnap = await знімокНалаштувань("header");
     if (!docSnap.exists()) return null;
@@ -1001,8 +1016,7 @@ export async function getHeaderSettings(): Promise<HeaderSettings | null> {
 
     return result;
   } catch (e) {
-    console.error('Failed to load header settings:', e);
-    return null;
+    return readFailed('header', e, options);
   }
 }
 
@@ -1087,7 +1101,7 @@ export async function updateHeaderSettings(settings: Omit<HeaderSettings, 'updat
 // ── News page settings ────────────────────────────────────────────────────────
 
 /** Public read — no auth required (Firestore rules allow settingId == 'news'). */
-export async function getNewsPageSettings(): Promise<NewsPageSettings | null> {
+export async function getNewsPageSettings(options?: ReadOptions): Promise<NewsPageSettings | null> {
   try {
     const docSnap = await знімокНалаштувань("news");
     if (!docSnap.exists()) return null;
@@ -1104,8 +1118,7 @@ export async function getNewsPageSettings(): Promise<NewsPageSettings | null> {
     } catch { /* quota exceeded — ignore */ }
     return data;
   } catch (e) {
-    console.error('Failed to load news page settings:', e);
-    return null;
+    return readFailed('news page', e, options);
   }
 }
 
@@ -1123,7 +1136,7 @@ export async function updateNewsPageSettings(settings: Omit<NewsPageSettings, 'u
 // ── Projects page settings ────────────────────────────────────────────────────
 
 /** Public read — no auth required. */
-export async function getProjectsPageSettings(): Promise<ProjectsPageSettings | null> {
+export async function getProjectsPageSettings(options?: ReadOptions): Promise<ProjectsPageSettings | null> {
   try {
     const docSnap = await знімокНалаштувань("projects");
     if (!docSnap.exists()) return null;
@@ -1140,8 +1153,7 @@ export async function getProjectsPageSettings(): Promise<ProjectsPageSettings | 
     } catch { /* quota exceeded — ignore */ }
     return data;
   } catch (e) {
-    console.error('Failed to load projects page settings:', e);
-    return null;
+    return readFailed('projects page', e, options);
   }
 }
 
@@ -1159,7 +1171,7 @@ export async function updateProjectsPageSettings(settings: Omit<ProjectsPageSett
 // ── About page settings ───────────────────────────────────────────────────────
 
 /** Public read — no auth required (Firestore rules allow settingId == 'about'). */
-export async function getAboutPageSettings(): Promise<AboutPageSettings | null> {
+export async function getAboutPageSettings(options?: ReadOptions): Promise<AboutPageSettings | null> {
   try {
     const docSnap = await знімокНалаштувань("about");
     if (!docSnap.exists()) return null;
@@ -1175,8 +1187,7 @@ export async function getAboutPageSettings(): Promise<AboutPageSettings | null> 
     } catch { /* quota exceeded — ignore */ }
     return data;
   } catch (e) {
-    console.error('Failed to load about page settings:', e);
-    return null;
+    return readFailed('about page', e, options);
   }
 }
 
@@ -1204,7 +1215,7 @@ export async function updateAboutPageSettings(settings: Omit<AboutPageSettings, 
  *
  * Публічне читання — правила дозволяють `settingId == 'hotNews'`.
  */
-export async function getHotNewsSettings(): Promise<HotNewsConfig | null> {
+export async function getHotNewsSettings(options?: ReadOptions): Promise<HotNewsConfig | null> {
   try {
     const docSnap = await знімокНалаштувань("hotNews");
     if (!docSnap.exists()) return null;
@@ -1220,8 +1231,7 @@ export async function getHotNewsSettings(): Promise<HotNewsConfig | null> {
 
     return data;
   } catch (e) {
-    console.error('Failed to load hot news settings:', e);
-    return null;
+    return readFailed('hot news', e, options);
   }
 }
 

@@ -22,7 +22,8 @@ interface FirebaseLikeError {
 
 /** Наша власна, вже локалізована помилка. Проходить крізь мапінг без змін. */
 export class AppError extends Error {
-  constructor(message: string) {
+  /** Ключ тексту: за ним сторінка впізнає помилку, на яку має власну відповідь. */
+  constructor(message: string, readonly key?: string) {
     super(message);
     this.name = 'AppError';
   }
@@ -34,7 +35,7 @@ export function friendlyError(
   values?: Record<string, string | number | boolean | Date | null | undefined>
 ): AppError {
   const T = get(t);
-  return new AppError(values ? T(key, { values }) : T(key));
+  return new AppError(values ? T(key, { values }) : T(key), key);
 }
 
 /** Перетворити будь-яку помилку на зрозуміле локалізоване повідомлення. */

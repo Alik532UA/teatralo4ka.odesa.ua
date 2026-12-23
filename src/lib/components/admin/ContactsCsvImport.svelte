@@ -20,6 +20,8 @@
 	let importing = $state(false);
 	let progress = $state({ done: 0, total: 0 });
 	let showOnlyUnmatched = $state(false);
+	/** Рядки, які не записалися: лишаються на екрані, щоб їх можна було виправити. */
+	let skippedNames = $state<string[]>([]);
 	let visibleLimit = $state(PREVIEW_PAGE_SIZE);
 
 	const filteredDrafts = $derived(
@@ -70,7 +72,7 @@
 		importing = true;
 		progress = { done: 0, total: chosen.length };
 		try {
-			const { saved } = await graduateContactsService.importBatch(
+			const { saved, skipped } = await graduateContactsService.importBatch(
 				chosen.map((item) => ({
 					entityType: item.entityType,
 					entityId: item.entityId,
@@ -87,7 +89,9 @@
 			);
 			await onImported();
 			toast.success($t('admin.contacts.csvImportDone', { values: { count: saved } }));
-			onClose();
+			skippedNames = skipped.map((row) => chosen[row - 1].csvName);
+			if (skipped.length === 0) onClose();
+			else drafts = skipped.map((row) => chosen[row - 1]);
 		} catch (e) {
 			toast.error(e instanceof Error ? e.message : $t('admin.contacts.csvImportError'));
 		} finally {
@@ -174,6 +178,13 @@
 			{/each}
 		</div>
 
+		{#if skippedNames.length > 0}
+			<p class="csv-skipped" role="alert" data-testid="admin-contacts-csv-skipped-message">
+				{$t('admin.contacts.csvImportSkipped', { values: { count: skippedNames.length } })}
+				{skippedNames.join(', ')}
+			</p>
+		{/if}
+
 		<div class="csv-footer">
 			{#if remainingDrafts > 0}
 				<button
@@ -202,6 +213,11 @@
 </section>
 
 <style>
+	.csv-skipped {
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+
 	.csv-box {
 		background: var(--bg-card);
 		border: var(--hairline-width) solid var(--border-main);

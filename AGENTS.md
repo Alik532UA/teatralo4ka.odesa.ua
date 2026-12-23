@@ -260,7 +260,7 @@
 коду, хоч потрібний рядок був закомічений.
 
 ```
-npm run check:rules     # 63 перевірки на емуляторі, без мережі
+npm run check:rules     # 81 перевірка на емуляторі, без мережі
 npm run deploy:rules    # розгорнути на promo-web-hub
 npm run firebase:whoami # перевірити, під ким CLI
 ```
@@ -281,6 +281,7 @@ npm run firebase:whoami # перевірити, під ким CLI
 ## Анкети (submissions) і приватні контакти (graduateContacts)
 
 - **Анкети (`GraduateQuestionnaire` / `/admin/submissions`):** форма подачі анкети випускника або учня (`submissions` у Firestore), перегляд і модерація в адмінці (`SubmissionDetail`, `SubmissionsHistoryTab`) — повністю локалізована (`uk`/`en`) через `svelte-i18n` (`src/lib/i18n/locales/*.json`).
+- **Списки анкети лежать у базі рядками з JSON** (`packSubmissionLists` / `unpackSubmissionLists` у `schemas/submissions.ts`): анкета анонімна, а правила вміють зважити список лише тоді, коли він із рядків. Анкети, подані раніше мапами, читаються й далі.
 - **Приватні контакти (`/admin/contacts`, `graduateContacts` у Firestore):** захищений каталог телефонів/Telegram із CSV-імпортом/експортом (`graduateContactsCsv.ts` захищає всі комірки формул, включно з ідентифікаторами та номерами) і суворою валідацією елементів списків у `firebase/firestore.rules`.
 
 ## Команди перевірки та збірки
@@ -288,7 +289,7 @@ npm run firebase:whoami # перевірити, під ким CLI
 ```
 npm run check          # svelte-check, має бути 0 помилок і 0 попереджень
 npm run lint           # eslint, має бути 0 помилок
-npm test               # юніт-інваріанти vitest (176 файлів; число під гейтом doc-numbers)
+npm test               # юніт-інваріанти vitest (179 файлів; число під гейтом doc-numbers)
 npm run build:masters  # збірка веб-аватарів та постерів із assets/masters-raw/
 npm run bump-version   # автоінкремент версії
 npm run build          # збірка сайту; postbuild перевіряє sitemap і бандл

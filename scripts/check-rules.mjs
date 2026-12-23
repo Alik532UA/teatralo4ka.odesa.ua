@@ -100,6 +100,26 @@ async function signIn(label) {
 	return { uid: body.localId, token: body.idToken, email: `${label}@example.test` };
 }
 
+/** Токен із підтвердженою поштою: прапорець ставить лише сам емулятор. */
+async function signInVerified(label) {
+	const base = `http://${AUTH_HOST}/identitytoolkit.googleapis.com/v1`;
+	const { uid, email } = await signIn(label);
+	const post = (url, body, headers = {}) =>
+		fetch(url, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json', ...headers },
+			body: JSON.stringify(body)
+		});
+	await post(`${base}/projects/${PROJECT}/accounts:update`, { localId: uid, emailVerified: true }, OWNER);
+	const res = await post(`${base}/accounts:signInWithPassword?key=emulator`, {
+		email,
+		password: 'emulator-only',
+		returnSecureToken: true
+	});
+	if (!res.ok) throw new Error(`емулятор Auth не підтвердив пошту ${label}: ${res.status}`);
+	return { uid, email, token: (await res.json()).idToken };
+}
+
 const auth = (token) => (token ? { Authorization: `Bearer ${token}` } : {});
 /** Документований адмін-обхід емулятора — лише для засіву. */
 const OWNER = { Authorization: 'Bearer owner' };
@@ -118,7 +138,7 @@ const value = (raw) => {
 		mapValue: { fields: Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, value(v)])) }
 	};
 };
-const fields = (data) => Object.fromEntries(Object.entries(data).map(([k, v]) => [k, value(v)]));
+const fields = (data) => Object.fromEntries(Object.entries(data).filter(([, v]) => v !== undefined).map(([k, v]) => [k, value(v)]));
 
 // ------------------------------------------------------------------- операції
 
@@ -160,6 +180,19 @@ async function write(path, data, serverFields, token, mustNotExist) {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json', ...auth(token) },
 		body: JSON.stringify({ writes: [entry] })
+	});
+	return res.status;
+}
+
+/** Два записи одним комітом: замінити перший документ і видалити другий. */
+async function replaceAndRemove(path, data, removedPath, token) {
+	const name = (p) => `projects/${PROJECT}/databases/(default)/documents/${p}`;
+	const res = await fetch(COMMIT, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json', ...auth(token) },
+		body: JSON.stringify({
+			writes: [{ update: { name: name(path), fields: fields(data) } }, { delete: name(removedPath) }]
+		})
 	});
 	return res.status;
 }
@@ -253,6 +286,52 @@ await seed(`users/${superadmin.uid}`, {
 	createdAt: new Date('2026-01-01T00:00:00Z')
 });
 
+const access = (role, permissions) => ({
+	isSuperAdmin: false,
+	projects: { [SCHOOL]: { role, permissions } },
+	projectIds: [SCHOOL],
+	lastModifiedProject: SCHOOL,
+	createdAt: new Date('2026-01-01T00:00:00Z')
+});
+
+/* Модератор керує помічниками, але сам не бачить контактів і налаштувань. */
+const moderator = await signIn('moderator');
+const OWN_PERMS = { canCreateArticles: true, canEditArticles: true, canManageUsers: true };
+await seed(`users/${moderator.uid}`, { email: moderator.email, ...access('moderator', OWN_PERMS) });
+await seed('users/helper', { email: 'helper@example.test', ...access('assistant', { canViewGraduateContacts: true }) });
+
+const newHelper = (email, permissions) => [
+	`users/${email}`,
+	{ email, _createdByUid: moderator.uid, ...access('assistant', permissions), createdAt: undefined },
+	['createdAt'],
+	moderator.token,
+	true
+];
+
+/* Доступ відкликали (профіль без проєктів), а потім надали знову за поштою. */
+const GRANTED_AT = new Date('2026-06-01T00:00:00Z');
+async function revoked(label, grant) {
+	const who = await signInVerified(label);
+	await seed(`users/${who.uid}`, {
+		email: who.email,
+		...access('assistant', {}),
+		projects: {},
+		projectIds: []
+	});
+	await seed(`users/${who.email}`, { email: who.email, ...access('assistant', OWN_PERMS), ...grant });
+	return who;
+}
+const returned = await revoked('returned', { createdAt: GRANTED_AT });
+const greedy = await revoked('greedy', { createdAt: GRANTED_AT });
+const stale = await revoked('stale', {});
+const invited = await signInVerified('invited');
+await seed(`users/${invited.email}`, { email: invited.email, ...access('assistant', OWN_PERMS) });
+const claim = (who, permissions, createdAt) => ({
+	email: who.email,
+	...access('assistant', permissions),
+	createdAt
+});
+
 /** Мінімальна валідна стаття у формі, яку пише сама адмінка. */
 const article = (over = {}) => ({
 	title: 'Проба',
@@ -315,16 +394,26 @@ const fullSubmission = (over = {}) =>
 		consentSelf: true,
 		consentParents: true,
 		departments: ['theatre', 'art', 'music', 'vocal'],
-		extraSocials: many(10, (i) => ({ network: `n${i}`, url: url(i) })),
-		existingAvatarActions: many(12, (i) => ({ url: url(i), label: 'А', isPrimary: i === 0, action: 'keep' })),
+		extraSocials: many(10, (i) => JSON.stringify({ network: `n${i}`, url: url(i) })),
+		existingAvatarActions: many(12, (i) => JSON.stringify({ url: url(i), label: 'А', isPrimary: i === 0, action: 'keep' })),
 		extraAvatars: many(8, url),
 		galleryPhotos: many(64, url),
-		plays: many(40, (i) => ({ year: 2020, playId: `p${i}`, title: `Вистава ${i}`, role: 'Роль' })),
+		plays: many(40, (i) => JSON.stringify({ year: 2020, playId: `p${i}`, title: `Вистава ${i}`, role: 'Роль' })),
 		groups: many(20, (i) => `Група ${i}`),
-		masters: many(15, (i) => ({ id: `m${i}`, name: `Майстер ${i}` })),
-		teachers: many(30, (i) => ({ id: `t${i}`, name: `Викладач ${i}`, subject: 'Мова' })),
+		masters: many(15, (i) => JSON.stringify({ id: `m${i}`, name: `Майстер ${i}` })),
+		teachers: many(30, (i) => JSON.stringify({ id: `t${i}`, name: `Викладач ${i}`, subject: 'Мова' })),
 		...over
 	});
+
+/** Списки мап, де кожне поле на межі `schemas/submissions.ts`. */
+const x = (n) => 'x'.repeat(n);
+const LARGEST_LISTS = {
+	extraSocials: many(10, () => JSON.stringify({ network: x(60), url: x(500) })),
+	existingAvatarActions: many(12, () => JSON.stringify({ url: x(500), label: x(120), isPrimary: false, action: 'replace', replacementUrl: x(500) })),
+	plays: many(40, () => JSON.stringify({ year: 2020, playId: x(120), title: x(240), role: x(240) })),
+	masters: many(15, () => JSON.stringify({ id: x(100), name: x(160) })),
+	teachers: many(30, () => JSON.stringify({ id: x(100), name: x(160), subject: x(160) }))
+};
 
 await seed(`projects/${SCHOOL}/submissions/sub-existing`, {
 	...submission(),
@@ -632,6 +721,121 @@ const CASES = [
 			)
 	},
 	{
+		name: 'модератор створює помічника зі СВОЇМИ правами',
+		allowed: true,
+		run: () => write(...newHelper('own@example.test', { canEditArticles: true, canManageSettings: false }))
+	},
+	{
+		name: 'модератор створює помічника з доступом до контактів, якого сам не має',
+		allowed: false,
+		run: () => write(...newHelper('contacts@example.test', { canViewGraduateContacts: true }))
+	},
+	{
+		name: 'модератор видає сторінки старим іменем права',
+		allowed: false,
+		run: () => write(...newHelper('legacy@example.test', { canDelete: true }))
+	},
+	{
+		name: 'модератор додає помічникові право на налаштування, якого сам не має',
+		allowed: false,
+		run: () =>
+			write(
+				'users/helper',
+				{ email: 'helper@example.test', ...access('assistant', { canViewGraduateContacts: true, canManageSettings: true }) },
+				[],
+				moderator.token
+			)
+	},
+	{
+		name: 'модератор змінює помічника, не чіпаючи прав, які той уже має від адміна',
+		allowed: true,
+		run: () =>
+			write(
+				'users/helper',
+				{ email: 'helper@example.test', ...access('assistant', { canViewGraduateContacts: true, canEditArticles: true }) },
+				[],
+				moderator.token
+			)
+	},
+	{
+		name: 'запрошений читає документ за своєю поштою',
+		allowed: true,
+		run: () => read(`users/${invited.email}`, invited.token)
+	},
+	{
+		name: 'людина читає запрошення, надіслане іншому',
+		allowed: false,
+		run: () => read(`users/${returned.email}`, invited.token)
+	},
+	{
+		name: 'повторно наданий доступ переноситься у профіль, а запрошення зникає',
+		allowed: true,
+		run: () =>
+			replaceAndRemove(
+				`users/${returned.uid}`,
+				claim(returned, OWN_PERMS, GRANTED_AT),
+				`users/${returned.email}`,
+				returned.token
+			)
+	},
+	{
+		name: 'людина бере собі більше, ніж їй надали',
+		allowed: false,
+		run: () =>
+			replaceAndRemove(
+				`users/${greedy.uid}`,
+				claim(greedy, FULL_PERMS, GRANTED_AT),
+				`users/${greedy.email}`,
+				greedy.token
+			)
+	},
+	{
+		name: 'доступ переноситься, а запрошення лишається на потім',
+		allowed: false,
+		run: () => write(`users/${greedy.uid}`, claim(greedy, OWN_PERMS, GRANTED_AT), [], greedy.token)
+	},
+	{
+		name: 'давнє запрошення повертає відкликаний доступ',
+		allowed: false,
+		run: () =>
+			replaceAndRemove(
+				`users/${stale.uid}`,
+				claim(stale, OWN_PERMS, new Date('2026-01-01T00:00:00Z')),
+				`users/${stale.email}`,
+				stale.token
+			)
+	},
+	{
+		name: 'гість подає найбільшу чесну анкету',
+		allowed: true,
+		run: () =>
+			write(`projects/${SCHOOL}/submissions/largest`, fullSubmission(LARGEST_LISTS), ['createdAt'], null, true)
+	},
+	...Object.keys(LARGEST_LISTS).map((key) => ({
+		name: `гість подає анкету з одним величезним елементом у ${key}`,
+		allowed: false,
+		run: () =>
+			write(
+				`projects/${SCHOOL}/submissions/huge-${key}`,
+				submission({ [key]: [x(50_000)] }),
+				['createdAt'],
+				null,
+				true
+			)
+	})),
+	{
+		name: 'гість подає список мапами — вагу такого правило не бачить',
+		allowed: false,
+		run: () =>
+			write(
+				`projects/${SCHOOL}/submissions/maps`,
+				submission({ plays: [{ title: x(50_000) }] }),
+				['createdAt'],
+				null,
+				true
+			)
+	},
+	{
 		name: 'сторонній читає документ адміна',
 		allowed: false,
 		run: () => read(`users/${admin.uid}`, outsider.token)
@@ -842,7 +1046,7 @@ const CASES = [
 		name: 'гість надсилає звичайну анкету учня з виставами й викладачами',
 		allowed: true,
 		run: () =>
-			write(`projects/${SCHOOL}/submissions/sub-typical`, submission({ variant: 'student', consentSelf: true, consentParents: true, contact: '+380930000000', bio: 'про себе', plays: many(3, (i) => ({ title: `Вистава ${i}` })), teachers: many(4, (i) => ({ name: `Викладач ${i}` })) }), ['createdAt'], null, true)
+			write(`projects/${SCHOOL}/submissions/sub-typical`, submission({ variant: 'student', consentSelf: true, consentParents: true, contact: '+380930000000', bio: 'про себе', plays: many(3, (i) => JSON.stringify({ title: `Вистава ${i}` })), teachers: many(4, (i) => JSON.stringify({ name: `Викладач ${i}` })) }), ['createdAt'], null, true)
 	},
 	{
 		name: 'гість надсилає понад 64 фото в галереї',
@@ -860,13 +1064,13 @@ const CASES = [
 		name: 'гість надсилає понад 40 вистав',
 		allowed: false,
 		run: () =>
-			write(`projects/${SCHOOL}/submissions/sub-plays-count`, submission({ plays: many(41, (i) => ({ title: `Вистава ${i}` })) }), ['createdAt'], null, true)
+			write(`projects/${SCHOOL}/submissions/sub-plays-count`, submission({ plays: many(41, (i) => JSON.stringify({ title: `Вистава ${i}` })) }), ['createdAt'], null, true)
 	},
 	{
 		name: 'гість надсилає понад 30 викладачів',
 		allowed: false,
 		run: () =>
-			write(`projects/${SCHOOL}/submissions/sub-teachers-count`, submission({ teachers: many(31, (i) => ({ name: `Викладач ${i}` })) }), ['createdAt'], null, true)
+			write(`projects/${SCHOOL}/submissions/sub-teachers-count`, submission({ teachers: many(31, (i) => JSON.stringify({ name: `Викладач ${i}` })) }), ['createdAt'], null, true)
 	},
 	{
 		name: 'адмін НЕ може підмінити updatedByUid або updatedByEmail у приватному контакті',

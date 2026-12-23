@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { canViewGraduateContacts, normalizeProfile, projectIdsFor } from './userProfile';
+import {
+	canGrantPermission,
+	canViewGraduateContacts,
+	grantablePermissions,
+	noPermissions,
+	normalizeProfile,
+	projectIdsFor
+} from './userProfile';
 
 /**
  * Тести на приведення профілю з Firestore.
@@ -179,5 +186,34 @@ describe('canViewGraduateContacts', () => {
 				'teatralo4ka'
 			)
 		).toBe(false);
+	});
+});
+
+describe('які дозволи керівник може видати', () => {
+	const who = (role: 'admin' | 'moderator', own = {}) => ({
+		isSuperAdmin: false,
+		projects: { teatralo4ka: { role, permissions: { ...noPermissions(), ...own } } }
+	});
+
+	it('модератор — лише ті, що має сам', () => {
+		const moderator = who('moderator', { canEditArticles: true });
+		expect(canGrantPermission(moderator, 'teatralo4ka', 'canEditArticles')).toBe(true);
+		expect(canGrantPermission(moderator, 'teatralo4ka', 'canViewGraduateContacts')).toBe(false);
+		expect(canGrantPermission(moderator, 'other', 'canEditArticles')).toBe(false);
+		expect(
+			grantablePermissions(moderator, 'teatralo4ka', {
+				...noPermissions(),
+				canEditArticles: true,
+				canCreateArticles: true
+			})
+		).toEqual({ ...noPermissions(), canEditArticles: true });
+	});
+
+	it('адміністратор школи й супер-адміністратор — будь-які', () => {
+		expect(canGrantPermission(who('admin'), 'teatralo4ka', 'canManageSettings')).toBe(true);
+		expect(
+			canGrantPermission({ isSuperAdmin: true, projects: {} }, 'teatralo4ka', 'canManageUsers')
+		).toBe(true);
+		expect(canGrantPermission(null, 'teatralo4ka', 'canManageUsers')).toBe(false);
 	});
 });

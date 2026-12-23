@@ -43,6 +43,29 @@ export function getCachedNewsOverrides(): NewsOverrides | null {
 	}
 }
 
+function розібрати(сире: unknown): NewsOverrides {
+	const перевірене = parseOrUndefined(NewsOverridesSchema, сире);
+	return { hidden: перевірене?.hidden ?? [], replacedBy: перевірене?.replacedBy ?? {} };
+}
+
+function запамʼятати(дані: NewsOverrides): void {
+	try {
+		storage.setJSON(КЕШ, дані);
+	} catch {
+		/* квота або SSR — не критично */
+	}
+}
+
+/** Те саме читання для адмінки: збій кидається, бо «порожньо» тут означало б інше. */
+export async function getNewsOverridesStrict(): Promise<NewsOverrides> {
+	const { db, doc, getDoc } = await firestore();
+	const знімок = await getDoc(doc(db, 'projects', SITE_PROJECT_ID, 'settings', 'newsOverrides'));
+	if (!знімок.exists()) return NO_NEWS_OVERRIDES;
+	const дані = розібрати(знімок.data());
+	запамʼятати(дані);
+	return дані;
+}
+
 /**
  * Читання ПУБЛІЧНЕ: правила дозволяють `settingId == 'newsOverrides'`.
  *
@@ -52,41 +75,33 @@ export function getCachedNewsOverrides(): NewsOverrides | null {
  */
 export async function getNewsOverrides(): Promise<NewsOverrides> {
 	try {
-		const { db, doc, getDoc } = await firestore();
-		const посилання = doc(db, 'projects', SITE_PROJECT_ID, 'settings', 'newsOverrides');
-		const знімок = await getDoc(посилання);
-		if (!знімок.exists()) return NO_NEWS_OVERRIDES;
-
-		const перевірене = parseOrUndefined(NewsOverridesSchema, знімок.data());
-		const дані: NewsOverrides = {
-			hidden: перевірене?.hidden ?? [],
-			replacedBy: перевірене?.replacedBy ?? {}
-		};
-
-		try {
-			storage.setJSON(КЕШ, дані);
-		} catch {
-			/* квота або SSR — не критично */
-		}
-
-		return дані;
+		return await getNewsOverridesStrict();
 	} catch (error) {
 		console.warn('Новини: перевизначення недоступні, показуємо все', error);
 		return NO_NEWS_OVERRIDES;
 	}
 }
 
-/** Запис — лише для адміністратора (правила: `canManageSettings`). */
-export async function saveNewsOverrides(overrides: NewsOverrides): Promise<void> {
-	const { db, doc, setDoc, serverTimestamp } = await firestore();
+/**
+ * Змінити перевизначення — лише для адміністратора (правила: `canManageSettings`).
+ *
+ * Зміна застосовується до того, що лежить у базі ЗАРАЗ, а не до того, що сторінка
+ * прочитала колись: інакше одна прихована новина повертала б на сайт решту.
+ */
+export async function changeNewsOverrides(
+	зміна: (поточні: NewsOverrides) => NewsOverrides
+): Promise<NewsOverrides> {
+	const { db, doc, runTransaction, serverTimestamp } = await firestore();
 	const посилання = doc(db, 'projects', SITE_PROJECT_ID, 'settings', 'newsOverrides');
 	try {
-		await setDoc(посилання, { ...overrides, updatedAt: serverTimestamp() });
-		try {
-			storage.setJSON(КЕШ, overrides);
-		} catch {
-			/* квота — не критично */
-		}
+		const нові = await runTransaction(db, async (tx) => {
+			const знімок = await tx.get(посилання);
+			const результат = зміна(знімок.exists() ? розібрати(знімок.data()) : NO_NEWS_OVERRIDES);
+			tx.set(посилання, { ...результат, updatedAt: serverTimestamp() });
+			return результат;
+		});
+		запамʼятати(нові);
+		return нові;
 	} catch (error) {
 		console.error('Новини: не вдалося зберегти перевизначення', error);
 		rethrowFriendly(error);

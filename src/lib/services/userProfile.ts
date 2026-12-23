@@ -173,3 +173,33 @@ export function canViewGraduateContacts(
 	const access = profile.projects?.[projectId];
 	return Boolean(access?.permissions?.canViewGraduateContacts === true);
 }
+
+export type PermissionKey = keyof ProjectAccess['permissions'];
+
+/**
+ * Чи може керівник видати цей дозвіл іншому. Повторює `onlyOwnPermissions` у
+ * `firebase/firestore.rules`: адміністратор школи роздає будь-які, решта — лише
+ * ті, що мають самі.
+ */
+export function canGrantPermission(
+	profile: UserProfile | null | undefined,
+	projectId: string,
+	key: PermissionKey
+): boolean {
+	if (profile?.isSuperAdmin === true) return true;
+	const access = profile?.projects?.[projectId];
+	return access?.role === 'admin' || access?.permissions?.[key] === true;
+}
+
+/** Ті самі дозволи без тих, яких керівник видати не може. */
+export function grantablePermissions(
+	profile: UserProfile | null | undefined,
+	projectId: string,
+	wanted: ProjectAccess['permissions']
+): ProjectAccess['permissions'] {
+	const result = { ...wanted };
+	for (const key of Object.keys(result) as PermissionKey[]) {
+		if (!canGrantPermission(profile, projectId, key)) result[key] = false;
+	}
+	return result;
+}

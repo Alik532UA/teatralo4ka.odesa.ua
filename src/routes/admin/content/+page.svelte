@@ -3,7 +3,7 @@
 	import { toast } from '#lib/controllers/toast.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { deleteArticle, fetchAllContent, addArticle, updateArticle } from '#lib/services/admin-articles';
+	import { deleteArticle, fetchAllContent, addArticle, setArticlePublished } from '#lib/services/admin-articles';
 	import { logError } from '#lib/services/firebaseErrors';
 	import { getDisplayDate, type Article, type ContentType, type StoredArticle } from '#lib/services/articles';
 	import { ARTICLE_CATEGORIES, getCategoryLabel } from '#lib/config/categories';
@@ -12,10 +12,11 @@
 	import { Timestamp } from 'firebase/firestore';
 	import { Calendar, Eye, EyeOff, FileText, Folder, Globe, Paperclip, Plus, Search, SquarePen, Tag, Trash2 } from '@lucide/svelte';
 	import { SvelteSet } from 'svelte/reactivity';
+	import LoadFailed from '#lib/components/admin/LoadFailed.svelte';
 	import ContentRowCard from '#lib/components/admin/ContentRowCard.svelte';
 	import NewsExportBar from '#lib/components/admin/NewsExportBar.svelte';
 	import { contentRows, filterRows, rowTypeCounts, rowYears } from '#lib/utils/adminContentRows';
-	import { getNewsOverrides, saveNewsOverrides } from '#lib/services/newsOverrides';
+	import { changeNewsOverrides, getNewsOverridesStrict } from '#lib/services/newsOverrides';
 	import { withHidden, type NewsOverrides } from '#lib/utils/newsOverrides';
 	import { copyCodeNewsToDatabase } from '#lib/services/codeNewsCopy';
 	import { buildNewsExport, newsExportFileName } from '#lib/utils/newsExport';
@@ -37,6 +38,8 @@
 	   мусить лишитися однією дією, а фільтри тим часом змінюють самі рядки. */
 	const вибрані = new SvelteSet<string>();
 	let loading = $state(true);
+	/** База не відповіла: це не «статей немає», і плутати їх не можна. */
+	let loadFailed = $state(false);
 	let search = $state('');
 	let importing = $state(false);
 	let togglingId = $state<string | null>(null);
@@ -117,11 +120,15 @@
 
 	async function loadAll() {
 		loading = true;
-		/* Обидва джерела паралельно, і жодне не валить друге: без перевизначень
-		   перелік просто показує всі новини з коду — так, як було доти. */
-		const [вміст, рішення] = await Promise.allSettled([fetchAllContent(), getNewsOverrides()]);
+		/* Обидва джерела паралельно, і жодне не валить друге. Без перевизначень
+		   перелік показує всі новини з коду, але приховувати й замінювати не дає:
+		   стан кожної невідомий. */
+		const [вміст, рішення] = await Promise.allSettled([fetchAllContent(), getNewsOverridesStrict()]);
+		loadFailed = вміст.status === 'rejected';
 		if (вміст.status === 'fulfilled') allItems = вміст.value;
-		if (рішення.status === 'fulfilled') overrides = рішення.value;
+		else logError(вміст.reason);
+		if (рішення.status === 'rejected') logError(рішення.reason);
+		overrides = рішення.status === 'fulfilled' ? рішення.value : null;
 		loading = false;
 	}
 
@@ -168,25 +175,9 @@
 
 		togglingId = `${article.id}-${lang}`;
 		try {
-			const currentStatus = article.translations?.[lang]?.isPublished ?? false;
-			const newTranslations = {
-				uk: { ...article.translations.uk },
-				en: { ...article.translations.en },
-				[lang]: {
-					...article.translations[lang],
-					isPublished: !currentStatus
-				}
-			};
-
-			await updateArticle(article.id, {
-				translations: newTranslations
-			});
-
+			const translations = await setArticlePublished(article.id, lang, !опубліковано);
 			const idx = allItems.findIndex(a => a.id === article.id);
-			if (idx !== -1) {
-				allItems[idx].translations = newTranslations;
-			}
-			
+			if (idx !== -1) allItems[idx].translations = translations;
 			toast.success(get(t)('admin.content.statusUpdated', { values: { lang: lang.toUpperCase() } }));
 		} catch (e: unknown) {
 			logError(e);
@@ -234,6 +225,7 @@
 	}
 
 	const canManageSettings = $derived(isSuperAdmin || permissions?.canManageSettings === true);
+	const canChangeCodeNews = $derived(canManageSettings && overrides !== null);
 
 	/**
 	 * Приховати новину з коду з переліків сайту — або повернути її туди.
@@ -244,10 +236,8 @@
 	async function перемкнутиПриховання(codeNewsId: string, приховати: boolean) {
 		if (працює) return;
 		працює = codeNewsId;
-		const нові = withHidden(overrides, codeNewsId, приховати);
 		try {
-			await saveNewsOverrides(нові);
-			overrides = нові;
+			overrides = await changeNewsOverrides((поточні) => withHidden(поточні, codeNewsId, приховати));
 			toast.success(get(t)(приховати ? 'admin.content.codeHideDone' : 'admin.content.codeShowDone'));
 		} catch (e: unknown) {
 			logError(e);
@@ -263,7 +253,7 @@
 		if (!(await toast.confirm(get(t)('admin.content.codeCopyConfirm')))) return;
 		працює = codeNewsId;
 		try {
-			const { articleId, overrides: нові } = await copyCodeNewsToDatabase(codeNewsId, overrides);
+			const { articleId, overrides: нові } = await copyCodeNewsToDatabase(codeNewsId);
 			overrides = нові;
 			toast.success(get(t)('admin.content.codeCopyDone'));
 			await goto(resolve('/admin/content/[id]', { id: articleId }));
@@ -344,7 +334,9 @@
 					customDate,
 					translations: data.translations,
 					author: '',
-					type: data.type || 'article'
+					type: data.type || 'article',
+					mediaShape: data.mediaShape,
+					mediaLayout: data.mediaLayout
 				});
 				loaded++;
 			} catch (err) {
@@ -501,13 +493,19 @@
 		</p>
 	{/if}
 
+	{#if !loading && loadFailed}
+		<LoadFailed message={$t('error.loadFailed')} onretry={loadAll} testIdPrefix="admin-content" />
+	{:else if !loading && canManageSettings && overrides === null}
+		<LoadFailed message={$t('admin.content.overridesFailed')} onretry={loadAll} testIdPrefix="admin-content-overrides" />
+	{/if}
+
 	<!-- List -->
 	<div class="cl-list" data-testid="admin-content-table-container">
 		{#if loading}
 			{#each [1,2,3,4] as n (n)}
 				<div class="cl-skeleton"></div>
 			{/each}
-		{:else if filtered.length === 0}
+		{:else if filtered.length === 0 && !loadFailed}
 			<div class="cl-empty" data-testid="admin-content-empty-message">
 				<FileText size={48} opacity=".3" aria-hidden="true" />
 				<p>{search ? $t('admin.content.noResults') : $t('admin.content.noItems')}</p>
@@ -605,7 +603,7 @@
 									<Globe size={17} aria-hidden="true" />
 									<span>{$t('admin.content.codeOpen')}</span>
 								</a>
-								{#if canManageSettings && !рядок.заміна}
+								{#if canChangeCodeNews && !рядок.заміна}
 									<button
 										class="cl-action-btn"
 										onclick={() => перемкнутиПриховання(рядок.id, !рядок.приховано)}
@@ -616,7 +614,7 @@
 										{#if рядок.приховано}<Eye size={17} aria-hidden="true" />{:else}<EyeOff size={17} aria-hidden="true" />{/if}
 									</button>
 								{/if}
-								{#if canCreateArticle && canManageSettings && !рядок.заміна}
+								{#if canCreateArticle && canChangeCodeNews && !рядок.заміна}
 									<button
 										class="cl-action-btn"
 										onclick={() => зробитиКопію(рядок.id)}

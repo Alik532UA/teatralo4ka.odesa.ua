@@ -27,6 +27,7 @@ export {
 	limit,
 	orderBy,
 	query,
+	runTransaction,
 	serverTimestamp,
 	setDoc,
 	startAfter,

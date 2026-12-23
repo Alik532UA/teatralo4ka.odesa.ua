@@ -18,7 +18,7 @@
 </script>
 
 {#if !error}
-<section class="news" id="news-section" aria-labelledby="news-title" data-testid="news-section-container">
+<section class="news" id="news-section" aria-label={$t('news.title')} data-testid="news-section-container">
 	<div class="container" data-testid="news-content-container">
 		{#if items.length > 0}
 			<ContentWidget

@@ -132,3 +132,41 @@ export const GraduateSubmissionSchema = z
 	});
 
 export type GraduateSubmission = z.infer<typeof GraduateSubmissionSchema>;
+
+/** Списки записів: у базі кожен елемент лежить рядком. */
+const PACKED_LISTS = ['extraSocials', 'existingAvatarActions', 'plays', 'masters', 'teachers'] as const;
+
+/**
+ * Елементи списків — рядками з JSON.
+ *
+ * Анкета анонімна, тож розмір обмежують лише правила Firestore, а вони вміють
+ * порахувати вагу списку одним виразом тільки тоді, коли він складається з рядків.
+ */
+export function packSubmissionLists(data: Record<string, unknown>): Record<string, unknown> {
+	const packed = { ...data };
+	for (const key of PACKED_LISTS) {
+		const list = packed[key];
+		if (Array.isArray(list)) packed[key] = list.map((item) => JSON.stringify(item));
+	}
+	return packed;
+}
+
+/** Зворотне до `packSubmissionLists`. Анкети, подані раніше, мають мапи — їх не чіпає. */
+export function unpackSubmissionLists(data: Record<string, unknown>): Record<string, unknown> {
+	const unpacked = { ...data };
+	for (const key of PACKED_LISTS) {
+		const list = unpacked[key];
+		if (Array.isArray(list)) unpacked[key] = list.map(parseItem);
+	}
+	return unpacked;
+}
+
+function parseItem(item: unknown): unknown {
+	if (typeof item !== 'string') return item;
+	try {
+		return JSON.parse(item);
+	} catch {
+		// Не JSON — схема відхилить анкету й назве поле.
+		return item;
+	}
+}

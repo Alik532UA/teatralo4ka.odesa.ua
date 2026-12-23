@@ -162,38 +162,33 @@ export async function mergeAndSaveGraduateContactDoc(
 	return saveGraduateContactDoc(mergedInput);
 }
 
+export interface ContactsImportResult {
+	saved: number;
+	contacts: GraduateContact[];
+	/** Номери рядків (від 1), які не пройшли перевірку. Без імен і телефонів. */
+	skipped: number[];
+}
+
+/**
+ * Імпорт пачкою. Рядок, який не проходить перевірку, пропускається сам, а не
+ * скасовує решту: рядки однієї людини додаються по черзі, і зайвим стає лише той,
+ * після якого картка перестала бути дійсною.
+ */
 export async function importGraduateContactsBatch(
 	inputs: SaveGraduateContactInput[],
 	onProgress?: (done: number, total: number) => void
-): Promise<{ saved: number; contacts: GraduateContact[] }> {
-	if (inputs.length === 0) return { saved: 0, contacts: [] };
+): Promise<ContactsImportResult> {
+	if (inputs.length === 0) return { saved: 0, contacts: [], skipped: [] };
 
 	const { auth, db, doc, getDoc, serverTimestamp, writeBatch } = await firestore();
 	const user = auth.currentUser;
 	const uid = user?.uid ?? '';
 	const email = user?.email ?? '';
 
-	const preparedById = new Map<string, SaveGraduateContactInput>();
-	for (const item of inputs) {
-		const targetId = buildContactDocId(item);
-		const prev = preparedById.get(targetId);
-		preparedById.set(
-			targetId,
-			prev
-				? mergeContactInputs(
-						{
-							phones: prev.phones,
-							hiddenTelegramPhones: prev.hiddenTelegramPhones ?? [],
-							telegrams: prev.telegrams,
-							note: prev.note
-						},
-						item
-					)
-				: item
-		);
-	}
-
-	const linkedIds = [...preparedById.keys()].filter((id) => !id.startsWith('unlinked_'));
+	const rows = inputs.map((item) => ({ item, id: buildContactDocId(item) }));
+	const linkedIds = [...new Set(rows.map((row) => row.id))].filter(
+		(id) => !id.startsWith('unlinked_')
+	);
 	const existingById = new Map<string, GraduateContact>();
 	try {
 		for (let i = 0; i < linkedIds.length; i += READ_CHUNK_SIZE) {
@@ -208,12 +203,18 @@ export async function importGraduateContactsBatch(
 			}
 		}
 
-		const entries: { id: string; contact: GraduateContact }[] = [];
-		for (const [id, item] of preparedById) {
-			const existing = existingById.get(id);
-			const merged = existing ? mergeContactInputs(existing, item) : item;
-			entries.push({ id, contact: prepareValidatedContact(id, merged) });
-		}
+		const contactById = new Map<string, GraduateContact>();
+		const skipped: number[] = [];
+		rows.forEach(({ id, item }, index) => {
+			const before = contactById.get(id) ?? existingById.get(id);
+			try {
+				const merged = before ? mergeContactInputs(before, item) : item;
+				contactById.set(id, prepareValidatedContact(id, merged));
+			} catch {
+				skipped.push(index + 1);
+			}
+		});
+		const entries = [...contactById].map(([id, contact]) => ({ id, contact }));
 
 		let done = 0;
 		const ts = serverTimestamp();
@@ -231,7 +232,7 @@ export async function importGraduateContactsBatch(
 			onProgress?.(done, entries.length);
 		}
 
-		return { saved: done, contacts: entries.map((e) => e.contact) };
+		return { saved: done, contacts: entries.map((e) => e.contact), skipped };
 	} catch (error) {
 		errorLogger.logError(error instanceof Error ? error : new Error(String(error)), {
 			component: 'graduate-contacts'

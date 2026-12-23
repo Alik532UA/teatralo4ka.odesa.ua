@@ -134,6 +134,51 @@ service cloud.firestore {
              (!('canDelete'               in p) || p.canDelete               is bool);
     }
 
+    // [H11] Чи можна видати ОДИН дозвіл: його не видають, він уже був у людини,
+    // або той, хто видає, має його сам. `legacy` — старе ім'я того самого права.
+    function mayGrant(next, prev, mine, key, legacy) {
+      return next.get(key, next.get(legacy, false)) != true ||
+             prev.get(key, prev.get(legacy, false)) == true ||
+             mine.get(key, mine.get(legacy, false)) == true;
+    }
+
+    // [H11] Керівник не видає прав, яких не має сам: інакше модератор діставався б
+    // телефонів випускників через створеного ним помічника. Адміністратор школи —
+    // виняток: права у своїй школі роздає саме він.
+    function onlyOwnPermissions(projectId, next, prev) {
+      let me = get(/databases/$(database)/documents/users/$(request.auth.uid)).data.projects[projectId];
+      let mine = me.permissions;
+      return me.role == 'admin' || (
+        mayGrant(next, prev, mine, 'canCreateArticles', 'canCreate') &&
+        mayGrant(next, prev, mine, 'canEditArticles', 'canEdit') &&
+        mayGrant(next, prev, mine, 'canDeleteArticles', 'canDelete') &&
+        mayGrant(next, prev, mine, 'canCreatePages', 'canCreate') &&
+        mayGrant(next, prev, mine, 'canEditPages', 'canEdit') &&
+        mayGrant(next, prev, mine, 'canDeletePages', 'canDelete') &&
+        mayGrant(next, prev, mine, 'canManageUsers', 'canManageUsers') &&
+        mayGrant(next, prev, mine, 'canManageSettings', 'canManageSettings') &&
+        mayGrant(next, prev, mine, 'canViewGraduateContacts', 'canViewGraduateContacts')
+      );
+    }
+
+    // [H12] Доступ відкликали, а потім надали знову за поштою. Людина переносить
+    // собі ЛИШЕ те, що записав керівник, і лише один раз: документ за поштою
+    // зникає тим самим записом, а давніший за профіль (слід невдалого першого
+    // входу) не годиться — інакше він повертав би відкликане.
+    function isFreshGrant(next, prev) {
+      let email = request.auth.token.email.lower();
+      let grant = get(/databases/$(database)/documents/users/$(email)).data;
+      return request.auth.token.email_verified == true &&
+             prev.projects.size() == 0 &&
+             next.diff(prev).affectedKeys().hasOnly(['projects', 'projectIds', 'lastModifiedProject', 'createdAt']) &&
+             next.projects == grant.projects &&
+             next.projectIds.hasOnly(next.projects.keys()) &&
+             next.projects.keys().hasOnly(next.projectIds) &&
+             next.createdAt == grant.createdAt &&
+             grant.createdAt > prev.get('createdAt', timestamp.date(1970, 1, 1)) &&
+             !existsAfter(/databases/$(database)/documents/users/$(email));
+    }
+
     // ---- Валідація статей (як в оригіналі) ----------------------------------
     function isValidTranslationBlock(block) {
       // `hasOnly` — це allowlist: невідомий ключ у блоці відхиляє ЗАПИС ЦІЛКОМ,
@@ -258,6 +303,8 @@ service cloud.firestore {
       allow get: if isSuperAdmin() || (
         isSignedIn() && (
           request.auth.uid == userId ||
+          // Запрошення за власною поштою: без цього перший вхід його не бачить.
+          (request.auth.token.email_verified == true && request.auth.token.email.lower() == userId) ||
           resource.data.projects.keys().hasAny(get(/databases/$(database)/documents/users/$(request.auth.uid)).data.projects.keys())
         )
       );
@@ -297,6 +344,7 @@ service cloud.firestore {
             request.resource.data.projectIds.hasOnly([request.resource.data.lastModifiedProject]) &&
             // [H1] Валідувати мапу дозволів:
             isValidPermissions(request.resource.data.projects[request.resource.data.lastModifiedProject].permissions) &&
+            onlyOwnPermissions(request.resource.data.lastModifiedProject, request.resource.data.projects[request.resource.data.lastModifiedProject].permissions, {}) &&
             canManageTarget(request.resource.data.lastModifiedProject, request.resource.data.projects[request.resource.data.lastModifiedProject].role)
           )
         )
@@ -326,6 +374,9 @@ service cloud.firestore {
            (!('email'  in request.resource.data) || (request.resource.data.email  is string && request.resource.data.email.size()  <= 254))
           ) ||
 
+          // СЦЕНАРІЙ 1б: повторно наданий доступ
+          (request.auth.uid == userId && isFreshGrant(request.resource.data, resource.data)) ||
+
           // СЦЕНАРІЙ 2: Адмін/модератор керує користувачем (лише у СВОЄМУ проєкті)
           (
             // [H8] Заборонити будь-які зміни документів суперадмінів звичайними адмінами:
@@ -347,7 +398,8 @@ service cloud.firestore {
               // модифікація ролі/дозволів (з валідацією мапи дозволів):
               (request.resource.data.lastModifiedProject in request.resource.data.projects &&
                canManageTarget(request.resource.data.lastModifiedProject, request.resource.data.projects[request.resource.data.lastModifiedProject].role) &&
-               isValidPermissions(request.resource.data.projects[request.resource.data.lastModifiedProject].permissions)) ||
+               isValidPermissions(request.resource.data.projects[request.resource.data.lastModifiedProject].permissions) &&
+               onlyOwnPermissions(request.resource.data.lastModifiedProject, request.resource.data.projects[request.resource.data.lastModifiedProject].permissions, resource.data.projects[request.resource.data.lastModifiedProject].get('permissions', {}))) ||
               // або видалення доступу до проєкту:
               (!(request.resource.data.lastModifiedProject in request.resource.data.projects))
             )
@@ -398,6 +450,10 @@ service cloud.firestore {
     // контактами й ОДНІЄЮ виставою або трьома викладачами відхилялася цілком.
     // Тому тут лише тип і довжина списку (`join` — один вираз на весь список);
     // вміст елементів тримає zod-схема перед записом і під час читання в адмінці.
+    // Списки записів (вистави, викладачі…) приходять РЯДКАМИ з JSON — пакує
+    // `packSubmissionLists`. Так `join` обмежує й вагу списку: самої довжини мало,
+    // один елемент може важити мегабайт. На списку мап `join` — помилка, тобто
+    // відмова, а поелементна перевірка мап у межу 1000 не вміщається (заміряно).
     // Нове поле чи перевірка тут з’їдає той самий запас: тримає `check:rules`
     // анкетою з усіма полями й списками на максимумі.
     function isValidSubmissionCreate(data) {
@@ -427,21 +483,21 @@ service cloud.firestore {
              && (!('facebook' in data) || (data.facebook is string && data.facebook.size() <= 500))
              && (!('instagram' in data) || (data.instagram is string && data.instagram.size() <= 500))
              && (!('youtube' in data) || (data.youtube is string && data.youtube.size() <= 500))
-             && (!('extraSocials' in data) || (data.extraSocials is list && data.extraSocials.size() <= 10))
+             && (!('extraSocials' in data) || (data.extraSocials is list && data.extraSocials.size() <= 10 && data.extraSocials.join('').size() <= 8000))
              && (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500))
              && (!('avatarViaMessenger' in data) || data.avatarViaMessenger is bool)
-             && (!('existingAvatarActions' in data) || (data.existingAvatarActions is list && data.existingAvatarActions.size() <= 12))
+             && (!('existingAvatarActions' in data) || (data.existingAvatarActions is list && data.existingAvatarActions.size() <= 12 && data.existingAvatarActions.join('').size() <= 20000))
              && (!('extraAvatars' in data) || (data.extraAvatars is list && data.extraAvatars.size() <= 8 && data.extraAvatars.join('').size() <= 4000))
              && (!('galleryPhotos' in data) || (data.galleryPhotos is list && data.galleryPhotos.size() <= 64 && data.galleryPhotos.join('').size() <= 32000))
              && (!('extraPhotoUrl' in data) || (data.extraPhotoUrl is string && data.extraPhotoUrl.size() <= 500))
              && (!('contact' in data) || (data.contact is string && data.contact.size() <= 120))
              && (!('nickname' in data) || (data.nickname is string && data.nickname.size() <= 80))
-             && (!('plays' in data) || (data.plays is list && data.plays.size() <= 40))
+             && (!('plays' in data) || (data.plays is list && data.plays.size() <= 40 && data.plays.join('').size() <= 40000))
              && (!('playsRaw' in data) || (data.playsRaw is string && data.playsRaw.size() <= 4000))
              && (!('bio' in data) || (data.bio is string && data.bio.size() <= 4000))
              && (!('groups' in data) || (data.groups is list && data.groups.size() <= 20 && data.groups.join('').size() <= 3200))
-             && (!('masters' in data) || (data.masters is list && data.masters.size() <= 15))
-             && (!('teachers' in data) || (data.teachers is list && data.teachers.size() <= 30))
+             && (!('masters' in data) || (data.masters is list && data.masters.size() <= 15 && data.masters.join('').size() <= 8000))
+             && (!('teachers' in data) || (data.teachers is list && data.teachers.size() <= 30 && data.teachers.join('').size() <= 20000))
              && (!('extra' in data) || (data.extra is string && data.extra.size() <= 3000))
              && (!('applicantNote' in data) || (data.applicantNote is string && data.applicantNote.size() <= 2000))
              && data.createdAt == request.time;

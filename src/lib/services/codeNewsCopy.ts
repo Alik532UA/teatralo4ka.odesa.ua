@@ -1,7 +1,7 @@
 import { Timestamp } from 'firebase/firestore';
 import { staticAsset } from '#lib/utils/asset';
 import { addArticle } from './admin-articles';
-import { saveNewsOverrides } from './newsOverrides';
+import { changeNewsOverrides } from './newsOverrides';
 import { codeNewsById } from '#lib/config/codeNews';
 import { loadPageMarkdown } from '#lib/i18n/loader';
 import { withReplacement, type NewsOverrides } from '#lib/utils/newsOverrides';
@@ -77,8 +77,7 @@ export interface CodeNewsCopyResult {
 }
 
 export async function copyCodeNewsToDatabase(
-	codeNewsId: string,
-	overrides: NewsOverrides | null
+	codeNewsId: string
 ): Promise<CodeNewsCopyResult> {
 	const новина = codeNewsById(codeNewsId);
 	if (!новина) throw new Error(`Новини «${codeNewsId}» немає в реєстрі коду`);
@@ -102,8 +101,9 @@ export async function copyCodeNewsToDatabase(
 		translations: { uk, en }
 	});
 
-	const нові = withReplacement(overrides, codeNewsId, посилання.id);
-	await saveNewsOverrides(нові);
+	const нові = await changeNewsOverrides((поточні) =>
+		withReplacement(поточні, codeNewsId, посилання.id)
+	);
 
 	return { articleId: посилання.id, overrides: нові };
 }
