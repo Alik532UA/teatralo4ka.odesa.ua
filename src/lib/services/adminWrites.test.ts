@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { addMessages, init } from 'svelte-i18n';
 import uk from '#lib/i18n/locales/uk.json';
 
@@ -71,7 +72,9 @@ vi.mock('./errorLogger', () => ({ errorLogger: { logWarning: vi.fn(), logError: 
 
 const { addArticle, setArticlePublished, updateArticle } = await import('./admin-articles');
 const { changeNewsOverrides, getNewsOverrides, getNewsOverridesStrict } = await import('./newsOverrides');
-const { getHomeSettings, updateNewsPageSettings, DEFAULT_NEWS_WIDGET_PAGE } = await import('./settings');
+const settings = await import('./settings');
+const { getHomeSettings, updateNewsPageSettings, DEFAULT_NEWS_WIDGET_PAGE } = settings;
+const { DEFAULT_HOT_NEWS } = await import('../utils/hotNews');
 const { importGraduateContactsBatch } = await import('./graduateContactsApi');
 const { withHidden } = await import('../utils/newsOverrides');
 const { changedProjects, grantProjectAccess, readableProjects, removeProjectAccess, saveProjectAccess } = await import('./userAccess');
@@ -387,5 +390,61 @@ describe('доступи користувачів', () => {
 		} as never);
 		expect(admin.permissions).toMatchObject({ canManageUsers: true, canManageSettings: true, canViewGraduateContacts: false });
 		expect(off.permissions.canManageUsers).toBe(false);
+	});
+});
+
+describe('налаштування і правила Firestore', () => {
+	const RULES = readFileSync('firebase/firestore.rules', 'utf8');
+	const shape = RULES.split('function isValidSettingsShape')[1].split('\n    }\n')[0];
+	const typeOf = (value: unknown) =>
+		Array.isArray(value) ? 'list' : value !== null && typeof value === 'object' ? 'map' : typeof value;
+	const NAMES: Record<string, string> = { boolean: 'bool' };
+
+	it('правила дозволяють рівно ті ключі й типи, які пише адмінка', async () => {
+		const news = settings.DEFAULT_NEWS_WIDGET_PAGE;
+		const projects = settings.DEFAULT_PROJECTS_WIDGET_PAGE;
+		const gallery = settings.DEFAULT_GALLERY_WIDGET_ABOUT;
+		const blocks = settings.DEFAULT_BLOCKS;
+		const header = settings.DEFAULT_HEADER_SETTINGS;
+		const noMenu = { items: [], sections: [] };
+		await settings.updateHomeSettings({
+			blocks,
+			mobileBlocks: blocks,
+			newsWidget: news,
+			mobileNewsWidget: news,
+			projectsWidget: projects,
+			mobileProjectsWidget: projects,
+			galleryWidget: gallery,
+			mobileGalleryWidget: gallery
+		});
+		// Шапка пише лише відмінності від типової, тож відмінність має бути в кожному полі.
+		await settings.updateHeaderSettings({
+			cta: { ...header.cta, visible: false },
+			ticker: { ...header.ticker, visible: false },
+			debugPanel: { ...header.debugPanel, visible: false },
+			headerBar: noMenu,
+			navDropdown: noMenu,
+			mobileOverlay: noMenu
+		});
+		await settings.updateNewsPageSettings({ newsWidget: news, mobileNewsWidget: news });
+		await settings.updateProjectsPageSettings({ projectsWidget: projects, mobileProjectsWidget: projects });
+		await settings.updateAboutPageSettings({ galleryWidget: gallery, mobileGalleryWidget: gallery });
+		await settings.updateHotNewsSettings(DEFAULT_HOT_NEWS);
+		await changeNewsOverrides((now) => withHidden(now, 'one', true));
+
+		const listed = [...RULES.matchAll(/sid in \[([^\]]+)\]/g)][0][1].match(/\w+/g)!;
+		expect([...base.keys()].map((path) => path.split('/').pop()).sort()).toEqual([...listed].sort());
+		for (const [path, data] of base) {
+			const id = path.split('/').pop()!;
+			const rule = shape.split(`sid == '${id}'`)[1]?.split('sid ==')[0] ?? '';
+			const keys = /hasOnly\(\[([^\]]+)\]/.exec(rule)?.[1].match(/\w+/g) ?? [];
+			expect(keys.sort(), id).toEqual(Object.keys(data).sort());
+
+			const types = Object.fromEntries([...rule.matchAll(/data\.get\('(\w+)', [^)]*\) is (\w+)/g)].map((m) => [m[1], m[2]]));
+			const { updatedAt: _, ...fields } = data;
+			expect(types, id).toEqual(
+				Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, NAMES[typeOf(value)] ?? typeOf(value)]))
+			);
+		}
 	});
 });

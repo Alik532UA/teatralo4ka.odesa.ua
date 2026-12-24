@@ -256,6 +256,56 @@ service cloud.firestore {
              (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
+    // Ключі й типи верхнього рівня — рівно ті, що пишуть `services/settings.ts` і
+    // `services/newsOverrides.ts` (звіряє `adminWrites.test.ts`). Адмінка завжди
+    // замінює документ цілком, тож давніші документи в базі цьому не заважають.
+    // Лише для цього сайту: форми налаштувань сусідніх шкіл тут не видно.
+    function isValidSettingsShape(projectId, sid, data) {
+      return projectId != 'teatralo4ka' ||
+        (sid == 'home' &&
+          data.keys().hasOnly(['blocks', 'mobileBlocks', 'newsWidget', 'mobileNewsWidget', 'projectsWidget', 'mobileProjectsWidget', 'galleryWidget', 'mobileGalleryWidget', 'updatedAt']) &&
+          data.get('blocks', []) is list && data.get('blocks', []).size() <= 50 &&
+          data.get('mobileBlocks', []) is list && data.get('mobileBlocks', []).size() <= 50 &&
+          data.get('newsWidget', {}) is map &&
+          data.get('mobileNewsWidget', {}) is map &&
+          data.get('projectsWidget', {}) is map &&
+          data.get('mobileProjectsWidget', {}) is map &&
+          data.get('galleryWidget', {}) is map &&
+          data.get('mobileGalleryWidget', {}) is map) ||
+        (sid == 'header' &&
+          data.keys().hasOnly(['cta', 'ticker', 'debugPanel', 'headerBar', 'navDropdown', 'mobileOverlay', 'updatedAt']) &&
+          data.get('cta', {}) is map &&
+          data.get('ticker', {}) is map &&
+          data.get('debugPanel', {}) is map &&
+          data.get('headerBar', {}) is map &&
+          data.get('navDropdown', {}) is map &&
+          data.get('mobileOverlay', {}) is map) ||
+        (sid == 'news' &&
+          data.keys().hasOnly(['newsWidget', 'mobileNewsWidget', 'updatedAt']) &&
+          data.get('newsWidget', {}) is map &&
+          data.get('mobileNewsWidget', {}) is map) ||
+        (sid == 'projects' &&
+          data.keys().hasOnly(['projectsWidget', 'mobileProjectsWidget', 'updatedAt']) &&
+          data.get('projectsWidget', {}) is map &&
+          data.get('mobileProjectsWidget', {}) is map) ||
+        (sid == 'about' &&
+          data.keys().hasOnly(['galleryWidget', 'mobileGalleryWidget', 'updatedAt']) &&
+          data.get('galleryWidget', {}) is map &&
+          data.get('mobileGalleryWidget', {}) is map) ||
+        (sid == 'hotNews' &&
+          data.keys().hasOnly(['enabled', 'displayMode', 'position', 'durationMs', 'delayMs', 'items', 'updatedAt']) &&
+          data.get('enabled', false) is bool &&
+          data.get('displayMode', '') is string &&
+          data.get('position', '') is string &&
+          data.get('durationMs', 0) is number &&
+          data.get('delayMs', 0) is number &&
+          data.get('items', []) is list && data.get('items', []).size() <= 1000) ||
+        (sid == 'newsOverrides' &&
+          data.keys().hasOnly(['hidden', 'replacedBy', 'updatedAt']) &&
+          data.get('hidden', []) is list && data.get('hidden', []).size() <= 200 &&
+          data.get('replacedBy', {}) is map);
+    }
+
     // ---- Статті / Сторінки --------------------------------------------------
     match /projects/{projectId}/articles/{articleId} {
       allow read: if resource.data.isPublished == true || (isSignedIn() && (isSuperAdmin() || belongsToProject(projectId)));
@@ -285,7 +335,8 @@ service cloud.firestore {
       // [H2] Лише whitelist-ID, з валідацією та обмеженням кількості ключів.
       allow write: if canManageSettings(projectId)
                    && isValidSettingId(settingId)
-                   && isValidSettingsDoc(request.resource.data);
+                   && isValidSettingsDoc(request.resource.data)
+                   && isValidSettingsShape(projectId, settingId, request.resource.data);
     }
 
     // ---- Документ проєкту ---------------------------------------------------

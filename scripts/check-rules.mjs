@@ -675,6 +675,52 @@ const CASES = [
 			)
 	},
 	{
+		name: 'адмін зберігає головну повним набором полів',
+		allowed: true,
+		run: () =>
+			write(
+				`projects/${SCHOOL}/settings/home`,
+				{
+					blocks: [{ id: 'hero', visible: true, order: 0 }],
+					mobileBlocks: [],
+					newsWidget: { autoplay: true },
+					mobileNewsWidget: {},
+					projectsWidget: {},
+					mobileProjectsWidget: {},
+					galleryWidget: {},
+					mobileGalleryWidget: {}
+				},
+				['updatedAt'],
+				admin.token
+			)
+	},
+	{
+		name: 'адмін зберігає сповіщення про новини (hotNews)',
+		allowed: true,
+		run: () =>
+			write(
+				`projects/${SCHOOL}/settings/hotNews`,
+				{ enabled: true, displayMode: 'queue', position: 'bottomRight', durationMs: 30000, delayMs: 1500, items: [] },
+				['updatedAt'],
+				admin.token
+			)
+	},
+	{
+		name: 'сусідня школа зберігає налаштування своєї форми',
+		allowed: true,
+		run: () => write(`projects/${OTHER_SCHOOL}/settings/home`, { hero: 'своє' }, ['updatedAt'], outsider.token)
+	},
+	{
+		name: 'адмін пише в налаштування НЕВІДОМИЙ ключ',
+		allowed: false,
+		run: () => write(`projects/${SCHOOL}/settings/home`, { blocks: [], junk: 'x' }, ['updatedAt'], admin.token)
+	},
+	{
+		name: 'адмін пише в налаштування поле ЧУЖОГО типу',
+		allowed: false,
+		run: () => write(`projects/${SCHOOL}/settings/header`, { headerBar: 'рядок' }, ['updatedAt'], admin.token)
+	},
+	{
 		name: 'адмін пише налаштування з id ПОЗА whitelist',
 		allowed: false,
 		run: () => write(`projects/${SCHOOL}/settings/secretpanel`, {}, ['updatedAt'], admin.token)
