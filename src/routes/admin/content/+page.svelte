@@ -3,13 +3,13 @@
 	import { toast } from '#lib/controllers/toast.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { deleteArticle, fetchAllContent, addArticle, setArticlePublished } from '#lib/services/admin-articles';
+	import { deleteArticle, fetchAllContent, setArticlePublished } from '#lib/services/admin-articles';
+	import { importDraftFiles, type ImportResult } from '#lib/services/contentImport';
 	import { logError } from '#lib/services/firebaseErrors';
 	import { getDisplayDate, type Article, type ContentType, type StoredArticle } from '#lib/services/articles';
 	import { ARTICLE_CATEGORIES, getCategoryLabel } from '#lib/config/categories';
 	import { t, locale } from 'svelte-i18n';
 	import { get } from 'svelte/store';
-	import { Timestamp } from 'firebase/firestore';
 	import { Calendar, Eye, EyeOff, FileText, Folder, Globe, Paperclip, Plus, Search, SquarePen, Tag, Trash2 } from '@lucide/svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import LoadFailed from '#lib/components/admin/LoadFailed.svelte';
@@ -42,6 +42,8 @@
 	let loadFailed = $state(false);
 	let search = $state('');
 	let importing = $state(false);
+	/** Лишається на сторінці, а не в тості: перелік файлів треба встигнути прочитати. */
+	let importFailed = $state<ImportResult['failed']>([]);
 	let togglingId = $state<string | null>(null);
 
 	// Filters
@@ -302,57 +304,18 @@
 	}
 
 	async function handleBulkLoad(e: Event) {
-		const files = (e.target as HTMLInputElement).files;
-		if (!files || files.length === 0) return;
-		
+		const input = e.target as HTMLInputElement;
+		if (!input.files?.length) return;
+
 		importing = true;
-		let loaded = 0;
-		let failed = 0;
-
-		for (const file of files) {
-			try {
-				const result = await new Promise<string | null>((resolve) => {
-					const reader = new FileReader();
-					reader.onload = (event) => resolve(event.target?.result as string);
-					reader.onerror = () => resolve(null);
-					reader.readAsText(file);
-				});
-
-				if (!result) { failed++; continue; }
-
-				const data = JSON.parse(result);
-				const customDate = data.dateMode === 'custom' && data.customDateStr 
-					? Timestamp.fromDate(new Date(data.customDateStr)) 
-					: null;
-
-				await addArticle({
-					category: data.category || 'news',
-					slug: data.slug || '',
-					dateMode: data.dateMode || 'createdAt',
-					customDate,
-					translations: data.translations,
-					author: '',
-					type: data.type || 'article',
-					mediaShape: data.mediaShape,
-					mediaLayout: data.mediaLayout
-				});
-				loaded++;
-			} catch (err) {
-				console.error('Failed to import from file:', (err as Error).message);
-				failed++;
-			}
-		}
-
+		const { loaded, failed } = await importDraftFiles(input.files);
+		importFailed = failed;
 		if (loaded > 0) {
 			toast.success(get(t)('admin.content.importSuccess', { values: { count: loaded } }));
 			await loadAll();
 		}
-		if (failed > 0) {
-			toast.error(get(t)('admin.content.importError', { values: { count: failed } }));
-		}
-		
 		importing = false;
-		(e.target as HTMLInputElement).value = '';
+		input.value = '';
 	}
 </script>
 
@@ -382,6 +345,17 @@
 			{/if}
 		</div>
 	</div>
+
+	{#if importFailed.length > 0}
+		<div class="cl-import-failed" role="alert" data-testid="admin-content-import-failed-message">
+			<p>{$t('admin.content.importError', { values: { count: importFailed.length } })}</p>
+			<ul>
+				{#each importFailed as { file, reason }, i (i)}
+					<li><strong>{file}</strong> — {reason}</li>
+				{/each}
+			</ul>
+		</div>
+	{/if}
 
 	<!-- Type Tabs -->
 	<div class="cl-type-tabs">
@@ -956,6 +930,9 @@
 	color: var(--text-on-accent);
 }
 
+.cl-import-failed { margin-bottom: 1rem; color: var(--text-main); overflow-wrap: anywhere; }
+.cl-import-failed p { margin: 0; font-weight: 600; }
+.cl-import-failed ul { margin: 0.35rem 0 0; padding-left: 1.2rem; }
 .cl-code-note {
 	display: flex;
 	align-items: flex-start;

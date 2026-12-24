@@ -75,6 +75,7 @@ const { getHomeSettings, updateNewsPageSettings, DEFAULT_NEWS_WIDGET_PAGE } = aw
 const { importGraduateContactsBatch } = await import('./graduateContactsApi');
 const { withHidden } = await import('../utils/newsOverrides');
 const { changedProjects, grantProjectAccess, readableProjects, removeProjectAccess, saveProjectAccess } = await import('./userAccess');
+const { importDraftFiles } = await import('./contentImport');
 const { updateSubmissionNote } = await import('./submissions');
 const { noPermissions } = await import('./userProfile');
 
@@ -215,6 +216,56 @@ describe('імпорт контактів', () => {
 		]);
 		expect(result).toMatchObject({ saved: 1, skipped: [2] });
 		expect(result.contacts[0].phones).toHaveLength(10);
+	});
+});
+
+describe('завантаження чернеток файлами', () => {
+	const good = { type: 'article', category: 'news', dateMode: 'custom', customDateStr: '2026-02-28', sortOrderStr: '7' };
+	const file = (name: string, data: unknown) => ({
+		name,
+		text: async () => (typeof data === 'string' ? data : JSON.stringify(data))
+	});
+	const titled = { uk: { title: 'Назва' } };
+
+	it('придатний файл записується з датою, порядком і повними перекладами', async () => {
+		expect(await importDraftFiles([file('a.json', { ...good, translations: titled })])).toEqual({ loaded: 1, failed: [] });
+		const [saved] = base.values();
+		expect(saved).toMatchObject({
+			title: 'Назва',
+			sortOrder: 7,
+			customDate: { ms: Date.UTC(2026, 1, 28) },
+			translations: { uk: { title: 'Назва', content: '', isPublished: false }, en: { title: '', content: '' } }
+		});
+	});
+
+	it('непридатні файли названі поіменно, з причиною, і нічого не пишуть', async () => {
+		const bad: [string, unknown, string][] = [
+			['не json', 'текст', 'importNotDraft'],
+			['чужий файл', { kind: 'teatralo4ka-news-batch', items: [] }, 'importNotDraft'],
+			['без назви', { ...good, translations: { uk: { content: 'т' } } }, 'importNoTitle'],
+			['чужий тип', { translations: { uk: { title: 5 } } }, 'translations.uk.title'],
+			['адреса', { ...good, slug: 'Моя адреса', translations: titled }, 'slug'],
+			['порядок', { ...good, sortOrderStr: '-1', translations: titled }, 'sortOrderStr'],
+			...['', 'завтра', '2026-02-31', '1899-01-01', '9999-01-01'].map(
+				(date): [string, unknown, string] => [
+					`дата ${date}`,
+					{ ...good, customDateStr: date, translations: titled },
+					'importBadDate'
+				]
+			)
+		];
+		const { loaded, failed } = await importDraftFiles([
+			...bad.map(([name, data]) => file(name, data)),
+			file('добрий', { ...good, translations: titled })
+		]);
+		expect(loaded).toBe(1);
+		expect(base.size).toBe(1);
+		expect(failed.map((f) => f.file)).toEqual(bad.map(([name]) => name));
+		const texts = uk.admin.content as unknown as Record<string, string>;
+		failed.forEach(({ reason }, i) => {
+			const [, , expected] = bad[i];
+			expect(reason).toContain(texts[expected]?.split('«')[0] ?? expected);
+		});
 	});
 });
 
