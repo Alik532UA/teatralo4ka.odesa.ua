@@ -57,11 +57,6 @@ test.describe('Друк афіш школи (формат, роздруківк�
 		// QR-код присутній та видимий, великого розміру (~175-190px) для зручного сканування з паперу
 		expect(metrics.qr!.width).toBeGreaterThanOrEqual(170);
 		expect(metrics.qr!.height).toBeGreaterThanOrEqual(170);
-
-		await page.screenshot({
-			path: 'C:/Users/alik5/.gemini/antigravity/brain/e69a2bda-bb07-4a72-aa17-69d7698bf894/print-preview-anniversary-30-v4.png',
-			fullPage: true
-		});
 	});
 
 	test('anniversary-30-charity: повноекранний A4 portrait друк постера збору для ЗСУ', async ({ page }) => {

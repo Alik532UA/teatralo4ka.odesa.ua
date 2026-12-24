@@ -843,6 +843,13 @@
 			print-color-adjust: exact !important;
 		}
 
+		/* `main` у +layout.svelte анімує padding-top, а перехід сильніший за
+		   `!important`: у першу мить друку відступ під шапку (72 px) ще стоїть
+		   і зсуває аркуш униз, обрізаючи колонтитул. */
+		:global(main#main-content) {
+			transition: none !important;
+		}
+
 		/* Односторінковий друкований аркуш */
 		.poster-viewport:not(.poster-viewport--multi-sheet),
 		.poster-viewport:not(.poster-viewport--multi-sheet) .poster-scaler {
