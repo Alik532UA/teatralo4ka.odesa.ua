@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Select from '#lib/components/ui/Select.svelte';
+	import LoadFailed from '#lib/components/admin/LoadFailed.svelte';
 	import { authService, type ProjectAccess, type UserProfile } from '#lib/controllers/auth.svelte';
 	import { toast } from '#lib/controllers/toast.svelte';
 	import { goto } from '$app/navigation';
@@ -42,6 +43,8 @@
 
 	let users = $state<AdminUser[]>([]);
 	let loading = $state(true);
+	/** База не відповіла: це не «користувачів немає», і плутати їх не можна. */
+	let loadFailed = $state(false);
 	let savingId = $state<string | null>(null);
 
 	let showAddForm = $state(false);
@@ -138,7 +141,9 @@
 					opened: structuredClone(projects)
 				};
 			});
+			loadFailed = false;
 		} catch (e) {
+			loadFailed = true;
 			logError(e);
 		} finally {
 			loading = false;
@@ -316,7 +321,7 @@
 				<h1 class="uh-title">{$t('admin.users.title')}</h1>
 				<p class="uh-subtitle">{$t('admin.users.subtitle')}</p>
 			</div>
-			{#if !loading}<span class="uh-count">{users.length}</span>{/if}
+			{#if !loading && !loadFailed}<span class="uh-count">{users.length}</span>{/if}
 		</div>
 		<div class="uh-actions">
 			<button class="uh-grant-btn" onclick={() => showAddForm = !showAddForm} aria-label={showAddForm ? $t('admin.users.cancel') : $t('admin.users.grantAccess')}>
@@ -331,6 +336,8 @@
 			<div class="loader"></div>
 			<p style="font-size: 1.1rem; opacity: 0.7;">{$t('admin.dashboard.loading')}</p>
 		</div>
+	{:else if loadFailed}
+		<LoadFailed message={$t('error.loadFailed')} onretry={loadUsers} testIdPrefix="admin-users" />
 	{:else}
 		<div class="users-hierarchy">
 			{#if groupedUsers.superadmin.length > 0}
