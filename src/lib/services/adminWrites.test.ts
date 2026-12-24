@@ -27,7 +27,7 @@ const update = (path: string, patch: Doc) => {
 };
 const sdk = {
 	db: {},
-	auth: { currentUser: { uid: 'u', email: 'a@b.c', getIdTokenResult: async () => ({ claims: { role: 'superadmin' } }) } },
+	auth: { currentUser: { uid: 'u', email: 'a@b.c', getIdTokenResult: async () => ({ claims: { projectId: 'other' } }) } },
 	doc: (_db: unknown, ...path: string[]) => path.join('/'),
 	collection: (_db: unknown, ...path: string[]) => path.join('/'),
 	getDoc: async (path: string) => read(path),
@@ -71,7 +71,7 @@ vi.mock('./errorLogger', () => ({ errorLogger: { logWarning: vi.fn(), logError: 
 
 const { addArticle, setArticlePublished, updateArticle } = await import('./admin-articles');
 const { changeNewsOverrides, getNewsOverrides, getNewsOverridesStrict } = await import('./newsOverrides');
-const { getHomeSettings } = await import('./settings');
+const { getHomeSettings, updateNewsPageSettings, DEFAULT_NEWS_WIDGET_PAGE } = await import('./settings');
 const { importGraduateContactsBatch } = await import('./graduateContactsApi');
 const { withHidden } = await import('../utils/newsOverrides');
 const { changedProjects, grantProjectAccess, readableProjects, removeProjectAccess, saveProjectAccess } = await import('./userAccess');
@@ -148,6 +148,14 @@ describe('статті', () => {
 		});
 		expect(sdk.setDoc.mock.calls[0][1]).toMatchObject({ mediaShape: 'landscape', mediaLayout: 'sequence' });
 	});
+});
+
+it('матеріали й налаштування пишуться в проєкт сайту, хоч би що стояло в токені', async () => {
+	await addArticle({ category: 'news', author: '', dateMode: 'createdAt', translations: { uk: translation('т'), en: translation('') } });
+	await updateNewsPageSettings({ newsWidget: DEFAULT_NEWS_WIDGET_PAGE });
+	const paths = [...base.keys()];
+	expect(paths).toHaveLength(2);
+	expect(paths.filter((path) => !path.startsWith('projects/teatralo4ka/'))).toEqual([]);
 });
 
 describe('збій читання', () => {

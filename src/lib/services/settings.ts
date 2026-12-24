@@ -374,22 +374,10 @@ export function projectsToContentConfig(c: ProjectsWidgetConfig): ContentWidgetC
 
 const SITE_PROJECT_ID = import.meta.env.VITE_PROJECT_ID || 'teatralo4ka';
 
+/** Проєкт сайту, а не `projectId` із токена — причина та сама, що в `admin-articles.ts`. */
 async function getProjectId(): Promise<string> {
-  const user = (await firebaseAuth()).currentUser;
-  if (!user) throw new Error("Not authenticated");
-
-  const token = await user.getIdTokenResult();
-
-  if (token.claims?.role === "superadmin") {
-    return SITE_PROJECT_ID;
-  }
-
-  const projectId = token.claims?.projectId as string | undefined;
-  if (!projectId) {
-    return SITE_PROJECT_ID; 
-  }
-  
-  return projectId;
+  if (!(await firebaseAuth()).currentUser) throw new Error("Not authenticated");
+  return SITE_PROJECT_ID;
 }
 
 function perf(label: string) {

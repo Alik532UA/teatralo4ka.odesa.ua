@@ -80,26 +80,13 @@ async function checkSlugUnique(slug: string, excludeId?: string): Promise<boolea
   return false;
 }
 
+/**
+ * Завжди проєкт САЙТУ, а не `projectId` із токена: сайт читає саме його, і запис
+ * до іншого виглядав би успішним, нічого тут не змінивши. Чи має людина право
+ * писати сюди, вирішують правила Firestore — вони токена на це не питають.
+ */
 async function getProjectId(): Promise<string> {
-  const user = auth.currentUser;
-  if (!user) throw new Error("Not authenticated");
-
-  const token = await user.getIdTokenResult();
-
-  // If superadmin, they can work with any project defined in env
-  if (token.claims?.role === "superadmin") {
-    return SITE_PROJECT_ID;
-  }
-
-  // If regular admin, they must have a projectId claim
-  const tokenProjectId = token.claims?.projectId as string | undefined;
-  
-  if (tokenProjectId) {
-    return tokenProjectId;
-  }
-
-  // Fallback if no projectId in token (backward compatibility)
-  console.warn("No projectId in token claims, using SITE_PROJECT_ID");
+  if (!auth.currentUser) throw new Error("Not authenticated");
   return SITE_PROJECT_ID;
 }
 
