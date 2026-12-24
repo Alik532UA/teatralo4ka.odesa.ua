@@ -1,0 +1,19 @@
+{
+	"id": "kseniia-dovhal",
+	"slug": "kseniia-dovhal",
+	"name": "Ксенія Довгаль",
+	"graduationYear": null,
+	"departments": [],
+	"plays": [
+		{
+			"year": 2027,
+			"text": "«Вівцеккі та Козулетті», МафіОвце-1",
+			"playId": "novyi-rik-2027",
+			"role": "МафіОвце-1",
+			"fromRegistry": true
+		}
+	],
+	"bio": [],
+	"socials": [],
+	"festivals": []
+}

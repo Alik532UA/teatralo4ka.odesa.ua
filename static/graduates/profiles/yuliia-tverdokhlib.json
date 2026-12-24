@@ -14,6 +14,13 @@
 			"playId": "den-narodzhennia-infanty-2026",
 			"role": "Хор (гурт «Крапки над «і»)",
 			"fromRegistry": true
+		},
+		{
+			"year": 2027,
+			"text": "«Вівцеккі та Козулетті», Коза ностра-2",
+			"playId": "novyi-rik-2027",
+			"role": "Коза ностра-2",
+			"fromRegistry": true
 		}
 	],
 	"bio": [],

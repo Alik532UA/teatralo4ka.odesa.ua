@@ -43,6 +43,13 @@
 			"playId": "stateve-vykhovannia-2026",
 			"role": "Ніна",
 			"fromRegistry": true
+		},
+		{
+			"year": 2027,
+			"text": "«Вівцеккі та Козулетті», МафіОвце-2",
+			"playId": "novyi-rik-2027",
+			"role": "МафіОвце-2",
+			"fromRegistry": true
 		}
 	],
 	"bio": [],

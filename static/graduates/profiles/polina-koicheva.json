@@ -13,6 +13,13 @@
 			"playId": "stateve-vykhovannia-2026",
 			"role": "Іванка",
 			"fromRegistry": true
+		},
+		{
+			"year": 2027,
+			"text": "«Вівцеккі та Козулетті», Джульєтта",
+			"playId": "novyi-rik-2027",
+			"role": "Джульєтта",
+			"fromRegistry": true
 		}
 	],
 	"bio": [],
@@ -24,4 +31,3 @@
 		}
 	]
 }
-

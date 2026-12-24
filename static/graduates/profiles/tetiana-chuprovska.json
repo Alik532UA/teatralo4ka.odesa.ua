@@ -13,6 +13,13 @@
 			"playId": "stateve-vykhovannia-2026",
 			"role": "Олюня",
 			"fromRegistry": true
+		},
+		{
+			"year": 2027,
+			"text": "«Вівцеккі та Козулетті», Няня Джулі",
+			"playId": "novyi-rik-2027",
+			"role": "Няня Джулі",
+			"fromRegistry": true
 		}
 	],
 	"bio": [],
@@ -24,4 +31,3 @@
 		}
 	]
 }
-

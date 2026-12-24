@@ -1849,6 +1849,58 @@
 			"role": "Маша"
 		}
 	],
+	"novyi-rik-2027": [
+		{
+			"graduateId": "anastasiia-zahorodnia",
+			"role": "Коза ностра-1",
+			"fromRegistry": true
+		},
+		{
+			"graduateId": "kateryna-tiutiunnyk",
+			"role": "Няня Роми",
+			"fromRegistry": true
+		},
+		{
+			"graduateId": "khrystyna-sadoieva",
+			"role": "Коза ностра-2",
+			"fromRegistry": true
+		},
+		{
+			"graduateId": "kira-liubynska",
+			"role": "МафіОвце-1",
+			"fromRegistry": true
+		},
+		{
+			"graduateId": "kseniia-dovhal",
+			"role": "МафіОвце-1",
+			"fromRegistry": true
+		},
+		{
+			"graduateId": "polina-koicheva",
+			"role": "Джульєтта",
+			"fromRegistry": true
+		},
+		{
+			"graduateId": "sofiia-podiakova",
+			"role": "МафіОвце-2",
+			"fromRegistry": true
+		},
+		{
+			"graduateId": "sofiia-smolianska",
+			"role": "Ельф",
+			"fromRegistry": true
+		},
+		{
+			"graduateId": "tetiana-chuprovska",
+			"role": "Няня Джулі",
+			"fromRegistry": true
+		},
+		{
+			"graduateId": "yuliia-tverdokhlib",
+			"role": "Коза ностра-2",
+			"fromRegistry": true
+		}
+	],
 	"o-liubvy-y-vechnosty-2016": [
 		{
 			"graduateId": "roman-arabadzhi"

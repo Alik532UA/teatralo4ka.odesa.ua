@@ -1641,8 +1641,8 @@
 				"id": "fedir-tkach"
 			}
 		],
-		"playCount": 1,
-		"profileSize": 489
+		"playCount": 2,
+		"profileSize": 691
 	},
 	{
 		"id": "anastasiia-zubrytska",
@@ -5259,8 +5259,8 @@
 				"id": "fedir-tkach"
 			}
 		],
-		"playCount": 1,
-		"profileSize": 475
+		"playCount": 2,
+		"profileSize": 665
 	},
 	{
 		"id": "kateryna-tkachenko",
@@ -5435,8 +5435,8 @@
 				"id": "fedir-tkach"
 			}
 		],
-		"playCount": 1,
-		"profileSize": 456
+		"playCount": 2,
+		"profileSize": 658
 	},
 	{
 		"id": "kimiia-mirshafiiei",
@@ -5483,8 +5483,8 @@
 				"id": "fedir-tkach"
 			}
 		],
-		"playCount": 1,
-		"profileSize": 448
+		"playCount": 2,
+		"profileSize": 640
 	},
 	{
 		"id": "kostiantyn-afanasev",
@@ -5715,7 +5715,9 @@
 		"graduationYear": null,
 		"kind": "student",
 		"visibility": "linked",
-		"departments": []
+		"departments": [],
+		"playCount": 1,
+		"profileSize": 394
 	},
 	{
 		"id": "kseniia-holenkovska",
@@ -9460,8 +9462,8 @@
 				"id": "fedir-tkach"
 			}
 		],
-		"playCount": 1,
-		"profileSize": 454
+		"playCount": 2,
+		"profileSize": 646
 	},
 	{
 		"id": "polina-kolomiiets",
@@ -9946,8 +9948,8 @@
 				]
 			}
 		],
-		"profileSize": 1925,
-		"playCount": 5
+		"profileSize": 2118,
+		"playCount": 6
 	},
 	{
 		"id": "sofiia-skuratovych",
@@ -10019,8 +10021,8 @@
 				]
 			}
 		],
-		"profileSize": 1611,
-		"playCount": 2
+		"profileSize": 1784,
+		"playCount": 3
 	},
 	{
 		"id": "sofiia-uhrinovska",
@@ -10423,8 +10425,8 @@
 				"id": "fedir-tkach"
 			}
 		],
-		"playCount": 1,
-		"profileSize": 462
+		"playCount": 2,
+		"profileSize": 656
 	},
 	{
 		"id": "tetiana-dudush-polishchuk",
@@ -13763,8 +13765,8 @@
 				]
 			}
 		],
-		"profileSize": 1035,
-		"playCount": 1
+		"profileSize": 1238,
+		"playCount": 2
 	},
 	{
 		"id": "vira-vasylieva",
