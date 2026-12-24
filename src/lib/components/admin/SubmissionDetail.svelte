@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
-	import { CheckCircle2, Copy, ExternalLink, Trash2, XCircle } from '@lucide/svelte';
+	import { Copy, ExternalLink } from '@lucide/svelte';
 	import SubmissionContactChips from '#lib/components/admin/SubmissionContactChips.svelte';
+	import SubmissionModeration from '#lib/components/admin/SubmissionModeration.svelte';
 	import {
 		formatSubmissionAsProfileJson,
 		formatSubmissionAsText,
@@ -13,17 +14,19 @@
 	interface Props {
 		selected: GraduateSubmission;
 		noteDraft: string;
+		noteUnsaved: boolean;
 		busyId: string | null;
 		copiedMsg: string;
 		onNoteChange: (val: string) => void;
+		onSaveNote: (item: GraduateSubmission) => void;
 		onSetStatus: (item: GraduateSubmission, status: SubmissionStatus) => void;
 		onRemove: (item: GraduateSubmission) => void;
 		onCopy: (text: string, label: string) => void;
 	}
 
 	let {
-		selected, noteDraft, busyId, copiedMsg,
-		onNoteChange, onSetStatus, onRemove, onCopy
+		selected, noteDraft, noteUnsaved, busyId, copiedMsg,
+		onNoteChange, onSaveNote, onSetStatus, onRemove, onCopy
 	}: Props = $props();
 
 	const STATUS_LABELS: Record<SubmissionStatus, string> = $derived({
@@ -215,23 +218,7 @@
 		{/each}
 	</dl>
 
-	<div class="subs-moderation">
-		<label class="subs-note-label">
-			{$t('admin.submissions.modNoteLabel')}
-			<textarea value={noteDraft} maxlength="1000" oninput={(e) => onNoteChange(e.currentTarget.value)} rows="2" placeholder={$t('admin.submissions.modNotePlaceholder')}></textarea>
-		</label>
-		<div class="subs-moderation__btns">
-			<button type="button" class="btn btn-primary btn-sm" disabled={busyId === selected.id} onclick={() => onSetStatus(selected, 'approved')}>
-				<CheckCircle2 size={16} aria-hidden="true" /><span>{$t('admin.submissions.btnApprove')}</span>
-			</button>
-			<button type="button" class="btn btn-outline btn-sm" disabled={busyId === selected.id} onclick={() => onSetStatus(selected, 'rejected')}>
-				<XCircle size={16} aria-hidden="true" /><span>{$t('admin.submissions.btnReject')}</span>
-			</button>
-			<button type="button" class="btn btn-outline btn-sm btn-danger" disabled={busyId === selected.id} onclick={() => onRemove(selected)}>
-				<Trash2 size={16} aria-hidden="true" /><span>{$t('admin.submissions.btnDelete')}</span>
-			</button>
-		</div>
-	</div>
+	<SubmissionModeration {selected} {noteDraft} {noteUnsaved} busy={busyId === selected.id} {onNoteChange} {onSaveNote} {onSetStatus} {onRemove} />
 </article>
 
 <style>
@@ -254,8 +241,7 @@
 	}
 	.subs-detail__header h2 { margin: 0 0 0.25rem; }
 	.subs-detail__sub { margin: 0; opacity: 0.75; font-size: 0.9rem; }
-	.subs-detail__actions,
-	.subs-moderation__btns { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+	.subs-detail__actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 	.subs-fields {
 		display: grid;
 		grid-template-columns: 170px 1fr;
@@ -270,27 +256,6 @@
 	.subs-fields ul { margin: 0; padding-left: 1.2rem; }
 	.subs-pre { margin: 0; white-space: pre-wrap; font-family: inherit; }
 	.subs-id { font-size: 0.78em; opacity: 0.7; margin-left: 0.35rem; }
-	.subs-moderation {
-		border-top: var(--hairline-width) solid var(--border-main);
-		padding-top: 1rem;
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
-	}
-	.subs-note-label {
-		display: flex;
-		flex-direction: column;
-		gap: 0.35rem;
-		font-weight: 600;
-		font-size: 0.9rem;
-	}
-	.subs-note-label textarea {
-		width: 100%; padding: 0.6rem 0.75rem; border-radius: 0.75rem;
-		border: var(--hairline-width) solid var(--border-main); background: var(--bg-page);
-		color: var(--text-main); font: inherit;
-	}
-	.subs-note-label textarea:focus { outline: none; border-color: var(--accent-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-primary) 20%, transparent); }
-	.btn-danger { color: #ef4444; margin-left: auto; }
 	.badge {
 		display: inline-block;
 		font-size: 0.75rem;

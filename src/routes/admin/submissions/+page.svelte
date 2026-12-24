@@ -13,8 +13,11 @@
 		deleteSubmission,
 		formatSubmissionDate,
 		listSubmissionsPage,
+		updateSubmissionNote,
 		updateSubmissionStatus
 	} from '#lib/services/submissions';
+	import { NoteDrafts } from '#lib/services/noteDrafts.svelte';
+	import { warnOnUnsaved } from '#lib/utils/unsavedGuard';
 	import {
 		buildSubmissionsUrlQuery,
 		parseSubmissionsUrlState,
@@ -43,8 +46,8 @@
 	let filter = $state<SubmissionsQueueFilter>(initialUrl.filter);
 	let historyState = $state<HistoryUrlState>(initialUrl.history);
 	let selectedId = $state<string | null>(initialUrl.selectedId);
-	let syncedNoteId = $state<string | null>(null);
-	let noteDraft = $state('');
+	const notes = new NoteDrafts();
+	warnOnUnsaved(() => notes.pending, () => $t('admin.editor.leaveConfirm'));
 	let copiedMsg = $state('');
 	let busyId = $state<string | null>(null);
 	let search = $state('');
@@ -84,8 +87,6 @@
 			const nextList = items.filter((item) => matchesFilter(item, filter));
 			const current = nextList.find((i) => i.id === selectedId) ?? nextList[0] ?? null;
 			selectedId = current?.id ?? null;
-			syncedNoteId = current?.id ?? null;
-			noteDraft = current?.moderatorNote ?? '';
 		} catch (e) {
 			errorMsg = e instanceof Error ? e.message : $t('admin.submissions.errLoad');
 		} finally {
@@ -132,13 +133,8 @@
 	const selected = $derived(filtered.find((i) => i.id === selectedId) ?? filtered[0] ?? null);
 
 	$effect(() => {
-		const cur = selected;
-		const curId = cur?.id ?? null;
-		if (curId !== syncedNoteId) {
-			syncedNoteId = curId;
-			selectedId = curId;
-			noteDraft = cur?.moderatorNote ?? '';
-		}
+		// Поки перелік порожній, лишається заявка з адреси: її ще не завантажено.
+		if (selected) selectedId = selected.id ?? null;
 	});
 
 	function setViewTab(next: SubmissionsViewTab) {
@@ -155,8 +151,6 @@
 
 	function selectItem(item: GraduateSubmission) {
 		selectedId = item.id ?? null;
-		syncedNoteId = item.id ?? null;
-		noteDraft = item.moderatorNote ?? '';
 		syncPageUrl();
 		// На вузькому екрані анкета лежить під списком — інакше дотик нібито нічого не робить.
 		if (window.matchMedia('(max-width: 820px)').matches) {
@@ -173,19 +167,23 @@
 		selectItem(item);
 	}
 
-	async function setStatus(item: GraduateSubmission, status: SubmissionStatus) {
+	/** Нотатка разом зі статусом; без `status` — сама нотатка. */
+	async function moderate(item: GraduateSubmission, status?: SubmissionStatus) {
 		if (!item.id) return;
 		busyId = item.id;
-		const trimmedNote = noteDraft.trim();
+		const moderatorNote = notes.textFor(item).trim();
 		try {
-			await updateSubmissionStatus(item.id, status, trimmedNote);
-			noteDraft = trimmedNote;
-			items = items.map((x) =>
-				x.id === item.id ? { ...x, status, moderatorNote: trimmedNote } : x
+			if (status) await updateSubmissionStatus(item.id, status, moderatorNote);
+			else await updateSubmissionNote(item.id, moderatorNote);
+			notes.saved(item.id, moderatorNote);
+			items = items.map((x) => (x.id === item.id ? { ...x, status: status ?? x.status, moderatorNote } : x));
+			toast.success(
+				status
+					? $t('admin.submissions.statusSaved', { values: { name: item.name, status: STATUS_LABELS[status] } })
+					: $t('admin.submissions.noteSaved')
 			);
-			toast.success($t('admin.submissions.statusSaved', { values: { name: item.name, status: STATUS_LABELS[status] } }));
 		} catch (e) {
-			errorMsg = e instanceof Error ? e.message : $t('admin.submissions.errStatus');
+			errorMsg = e instanceof Error ? e.message : $t(status ? 'admin.submissions.errStatus' : 'admin.submissions.errNote');
 			toast.error(errorMsg);
 		} finally {
 			busyId = null;
@@ -198,11 +196,11 @@
 		busyId = item.id;
 		try {
 			await deleteSubmission(item.id);
+			notes.forget(item.id);
 			items = items.filter((x) => x.id !== item.id);
 			const nextList = items.filter((x) => matchesFilter(x, filter));
 			if (selectedId === item.id) {
 				selectedId = nextList[0]?.id ?? null;
-				noteDraft = nextList[0]?.moderatorNote ?? '';
 			}
 		} catch (e) {
 			errorMsg = e instanceof Error ? e.message : $t('admin.submissions.errDelete');
@@ -324,6 +322,9 @@
 								{#if formatSubmissionDate(item.createdAt)}
 									<span>{formatSubmissionDate(item.createdAt)}</span>
 								{/if}
+								{#if notes.has(item)}
+									<span>{$t('admin.submissions.noteUnsaved')}</span>
+								{/if}
 							</div>
 						</button>
 					{/each}
@@ -342,11 +343,13 @@
 				{#if selected}
 					<SubmissionDetail
 						{selected}
-						{noteDraft}
+						noteDraft={notes.textFor(selected)}
+						noteUnsaved={notes.has(selected)}
 						{busyId}
 						{copiedMsg}
-						onNoteChange={(val) => (noteDraft = val)}
-						onSetStatus={setStatus}
+						onNoteChange={(val) => notes.edit(selected, val)}
+						onSaveNote={(item) => moderate(item)}
+						onSetStatus={moderate}
 						onRemove={remove}
 						onCopy={copyText}
 					/>

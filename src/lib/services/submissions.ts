@@ -182,6 +182,22 @@ export async function updateSubmissionStatus(
 	}
 }
 
+/** Зберегти лише нотатку модератора: статус заявки лишається, яким є в базі. */
+export async function updateSubmissionNote(id: string, moderatorNote: string): Promise<void> {
+	const { db, doc, serverTimestamp, updateDoc } = await firestore();
+	try {
+		await updateDoc(doc(db, 'projects', PROJECT_ID, 'submissions', id), {
+			moderatorNote: moderatorNote.trim(),
+			updatedAt: serverTimestamp()
+		});
+	} catch (error) {
+		errorLogger.logError(error instanceof Error ? error : new Error(String(error)), {
+			component: 'submissions'
+		});
+		rethrowFriendly(error);
+	}
+}
+
 /**
  * Видалити спам або помилкову заявку.
  */

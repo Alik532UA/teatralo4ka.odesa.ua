@@ -40,6 +40,7 @@ const sdk = {
 		return { empty: docs.length === 0, docs: docs.map(([key]) => read(key)) };
 	},
 	query: (path: string, ...rest: unknown[]) => ({ path, equals: rest.filter(Array.isArray) }),
+	updateDoc: async (path: string, patch: Doc) => update(path, patch),
 	setDoc: vi.fn(async (path: string, data: Doc) => void base.set(path, data)),
 	runTransaction: async (_db: unknown, body: (tx: unknown) => Promise<unknown>) =>
 		body({
@@ -74,6 +75,7 @@ const { getHomeSettings } = await import('./settings');
 const { importGraduateContactsBatch } = await import('./graduateContactsApi');
 const { withHidden } = await import('../utils/newsOverrides');
 const { changedProjects, grantProjectAccess, readableProjects, removeProjectAccess, saveProjectAccess } = await import('./userAccess');
+const { updateSubmissionNote } = await import('./submissions');
 const { noPermissions } = await import('./userProfile');
 
 const ARTICLES = 'projects/teatralo4ka/articles';
@@ -206,6 +208,13 @@ describe('імпорт контактів', () => {
 		expect(result).toMatchObject({ saved: 1, skipped: [2] });
 		expect(result.contacts[0].phones).toHaveLength(10);
 	});
+});
+
+it('нотатка модератора зберігається без зміни статусу заявки', async () => {
+	const path = 'projects/teatralo4ka/submissions/s1';
+	base.set(path, { name: 'Тест', status: 'approved', moderatorNote: 'стара' });
+	await updateSubmissionNote('s1', ' нова ');
+	expect(base.get(path)).toMatchObject({ name: 'Тест', status: 'approved', moderatorNote: 'нова' });
 });
 
 describe('доступи користувачів', () => {
