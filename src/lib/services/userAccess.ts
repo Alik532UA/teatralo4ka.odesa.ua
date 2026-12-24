@@ -23,18 +23,29 @@ import { noPermissions, type PermissionKey } from './userProfile';
  */
 type Projects = Record<string, ProjectAccess>;
 
-/** Доступ із бази у формі, з якою працює сторінка: усі прапорці на місці. */
+/** Чого в записі немає, правила читають зі старого поля `canCreate`/`canEdit`/`canDelete`. */
+const LEGACY_KEY: Partial<Record<PermissionKey, string>> = {
+	canCreateArticles: 'canCreate',
+	canEditArticles: 'canEdit',
+	canDeleteArticles: 'canDelete',
+	canCreatePages: 'canCreate',
+	canEditPages: 'canEdit',
+	canDeletePages: 'canDelete'
+};
+
+/**
+ * Доступ із бази у формі, з якою працює сторінка: усі прапорці на місці.
+ *
+ * Відсутній прапорець означає те саме, що в `firebase/firestore.rules`: інакше
+ * перемикач показував би «ні» на праві, яке людина має, і перше ж збереження
+ * картки його забирало б.
+ */
 export function readableAccess(raw: ProjectAccess): ProjectAccess {
 	const stored: Record<string, unknown> = { ...raw.permissions };
-	// Стара схема: `canCreate` замість `canCreateArticles`.
-	if (stored.canCreate !== undefined && stored.canCreateArticles === undefined) {
-		stored.canCreateArticles = stored.canCreate;
-		stored.canEditArticles = stored.canEdit;
-		stored.canDeleteArticles = stored.canDelete;
-	}
 	const permissions = noPermissions();
 	for (const key of Object.keys(permissions) as PermissionKey[]) {
-		permissions[key] = stored[key] === true;
+		const byRole = (key === 'canManageUsers' || key === 'canManageSettings') && raw.role === 'admin';
+		permissions[key] = (stored[key] ?? stored[LEGACY_KEY[key] ?? ''] ?? byRole) === true;
 	}
 	return { ...raw, permissions };
 }

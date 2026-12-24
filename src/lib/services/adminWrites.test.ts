@@ -301,9 +301,23 @@ describe('доступи користувачів', () => {
 	it('порядок ключів і стара схема прав не рахуються зміною', () => {
 		const legacy = { as5: { role: 'assistant', permissions: { canEdit: true, canCreate: false } } };
 		const opened = readableProjects(legacy as never);
-		expect(opened.as5.permissions.canEditArticles).toBe(true);
+		expect(opened.as5.permissions).toMatchObject({
+			canEditArticles: true,
+			canEditPages: true,
+			canCreatePages: false,
+			canManageUsers: false
+		});
 		const { role, permissions } = opened.as5;
 		expect(changedProjects(opened, { as5: { permissions, role } })).toEqual([]);
 		expect(changedProjects(legacy as never, opened)).toEqual([]);
+	});
+
+	it('адміністратор без записаних прапорців керує людьми й налаштуваннями — як у правилах', () => {
+		const { admin, off } = readableProjects({
+			admin: { role: 'admin', permissions: {} },
+			off: { role: 'admin', permissions: { canManageUsers: false } }
+		} as never);
+		expect(admin.permissions).toMatchObject({ canManageUsers: true, canManageSettings: true, canViewGraduateContacts: false });
+		expect(off.permissions.canManageUsers).toBe(false);
 	});
 });
