@@ -133,11 +133,9 @@
 	}
 
 	$effect(() => {
-		if (!authService.loading && !authService.isAuthenticated) {
-			goto(resolve('/admin/login'));
-		} else {
-			loadAll();
-		}
+		if (authService.loading) return;
+		if (authService.isAuthenticated) loadAll();
+		else goto(resolve('/admin/login'));
 	});
 
 	async function handleDelete(item: Article) {
