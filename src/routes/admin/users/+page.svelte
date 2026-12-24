@@ -7,8 +7,9 @@
 	import { collection, getDocs, doc, updateDoc, query, orderBy, setDoc, deleteDoc, where, serverTimestamp, limit } from 'firebase/firestore';
 	import { ADMIN_USERS_LIMIT } from '#lib/firebase/queryLimits';
 	import { db } from '#lib/firebase/config';
-	import { toFriendlyMessage, logError } from '#lib/services/firebaseErrors';
-	import { canGrantPermission, grantablePermissions, noPermissions, type PermissionKey } from '#lib/services/userProfile';
+	import { AppError, toFriendlyMessage, logError } from '#lib/services/firebaseErrors';
+	import { canGrantPermission, grantablePermissions, type PermissionKey } from '#lib/services/userProfile';
+	import { changedProjects, readableProjects, removeProjectAccess, saveProjectAccess } from '#lib/services/userAccess';
 	import { onMount } from 'svelte';
 	import { t } from 'svelte-i18n';
 	import { GraduationCap, Save, School, Shield, Trash2, User as UserIcon, UserCheck, UserCog, UserPlus, X } from '@lucide/svelte';
@@ -33,12 +34,11 @@
 	 * Раніше тут стояв `any[]`, і жодне з дванадцяти звернень до полів у цьому
 	 * файлі не перевірялося взагалі.
 	 *
-	 * `originalProjectsJson` — знімок доступів на момент завантаження, за яким
-	 * сторінка розуміє, чи є незбережені зміни. Поле службове і в Firestore не
-	 * пишеться; у типі воно тому, що інакше про нього не знає ніхто, крім трьох
-	 * рядків, які його вживають.
+	 * `opened` — доступи на момент завантаження: за ними сторінка розуміє, чи є
+	 * незбережені зміни, а запис — чи не змінив їх тим часом хтось інший. Поле
+	 * службове і в Firestore не пишеться.
 	 */
-	type AdminUser = UserProfile & { id: string; originalProjectsJson?: string };
+	type AdminUser = UserProfile & { id: string; opened: UserProfile['projects'] };
 
 	let users = $state<AdminUser[]>([]);
 	let loading = $state(true);
@@ -129,45 +129,13 @@
 			users = snapshot.docs.map(d => {
 				const data = d.data();
 
-				// Ensure permissions exist to prevent undefined binding errors
-				const safeProjects = { ...data.projects };
-				for (const pid in safeProjects) {
-					if (!safeProjects[pid].permissions) {
-						safeProjects[pid].permissions = noPermissions();
-					} else {
-						// Migration/Fallback for old schema
-						const p = safeProjects[pid].permissions;
-						if (p.canCreate !== undefined && p.canCreateArticles === undefined) {
-							p.canCreateArticles = p.canCreate;
-							p.canEditArticles = p.canEdit;
-							p.canDeleteArticles = p.canDelete;
-							delete p.canCreate;
-							delete p.canEdit;
-							delete p.canDelete;
-						}
-						for (const key of [
-							'canCreateArticles',
-							'canEditArticles',
-							'canDeleteArticles',
-							'canCreatePages',
-							'canEditPages',
-							'canDeletePages',
-							'canManageUsers',
-							'canManageSettings',
-							'canViewGraduateContacts'
-						] as const) {
-							if (p[key] === undefined) p[key] = false;
-						}
-					}
-				}
-
+				const projects = readableProjects(data.projects);
 				return { 
 					id: d.id, 
 					email: data.email, 
 					isSuperAdmin: data.isSuperAdmin,
-					projects: safeProjects,
-					projectIds: data.projectIds || Object.keys(safeProjects), // Fallback if missing
-					originalProjectsJson: JSON.stringify(safeProjects)
+					projects,
+					opened: structuredClone(projects)
 				};
 			});
 		} catch (e) {
@@ -265,40 +233,34 @@
 		}
 	}
 
-	async function updateProjectAccess(user: AdminUser, projectId: string) {
+	/** Зберігає всі змінені проєкти картки: кнопка на ній одна. */
+	async function saveAccess(user: AdminUser) {
 		if (isSelf(user.id)) {
 			toast.error($t('admin.users.cannotChangeSelf'));
 			return;
 		}
-		const pData = user.projects[projectId];
-		if (!canManageProject(projectId, pData.role)) {
+		const edited = $state.snapshot(user.projects);
+		if (!changedProjects(user.opened, edited).every((id) => canManageProject(id, edited[id].role))) {
 			toast.error($t('admin.users.noUpdatePerms'));
 			return;
 		}
 
-		savingId = `${user.id}-${projectId}`;
+		savingId = user.id;
 		try {
-			const userRef = doc(db, 'users', user.id);
-			const updatedProjects = { ...user.projects };
-			// Ensure we are assigning the reference directly to avoid dot-notation path parsing by Firestore
-			updatedProjects[projectId] = pData;
-			
-			await updateDoc(userRef, {
-				projects: updatedProjects,
-				projectIds: Object.keys(updatedProjects),
-				lastModifiedProject: projectId
-			});
+			const stored = await saveProjectAccess(user.id, $state.snapshot(user.opened), edited);
+			user.projects = stored;
+			user.opened = structuredClone(stored);
 			toast.success($t('admin.users.rightsUpdated'));
-			user.originalProjectsJson = JSON.stringify(user.projects);
 		} catch (e) {
 			logError(e);
 			toast.error(toFriendlyMessage(e));
+			if (e instanceof AppError) await loadUsers();
 		} finally {
 			savingId = null;
 		}
 	}
 
-	async function removeProjectAccess(user: AdminUser, projectId: string) {
+	async function removeAccess(user: AdminUser, projectId: string) {
 		if (isSelf(user.id)) return;
 		if (!canManageProject(projectId, user.projects[projectId].role)) {
 			toast.error($t('admin.users.noUpdatePerms'));
@@ -306,16 +268,9 @@
 		}
 		if (!(await toast.confirm($t('admin.users.confirmDeleteProject', { values: { projectId } })))) return;
 
-		savingId = `${user.id}-${projectId}`;
+		savingId = user.id;
 		try {
-			const userRef = doc(db, 'users', user.id);
-			const updatedProjects = { ...user.projects };
-			delete updatedProjects[projectId];
-			await updateDoc(userRef, { 
-				projects: updatedProjects,
-				projectIds: Object.keys(updatedProjects),
-				lastModifiedProject: projectId
-			});
+			await removeProjectAccess(user.id, projectId);
 			toast.success($t('admin.users.accessRemoved'));
 			await loadUsers();
 		} catch (e) {
@@ -618,7 +573,7 @@
 
 <!-- ===================== User Card (Modern Switches) ===================== -->
 {#snippet userCard(user: AdminUser)}
-	{@const hasChanges = JSON.stringify(user.projects) !== user.originalProjectsJson}
+	{@const hasChanges = changedProjects(user.opened, user.projects).length > 0}
 	<div class="user-card v3-modern {isSelf(user.id) ? 'is-self' : ''} {hasChanges ? 'has-changes' : ''}" data-testid="admin-users-row-{user.id}">
 		{#if isSelf(user.id)}<div class="self-tag"><UserCheck size={14} /> {$t('admin.users.itsYou')}</div>{/if}
 		<div class="v3-header">
@@ -635,11 +590,11 @@
 				{/if}
 				{#if !isSelf(user.id) && user.projects[DEFAULT_PROJECT_ID] && canManageProject(DEFAULT_PROJECT_ID, user.projects[DEFAULT_PROJECT_ID].role)}
 					<button 
-						onclick={() => updateProjectAccess(user, DEFAULT_PROJECT_ID)} 
-						disabled={savingId === `${user.id}-${DEFAULT_PROJECT_ID}` || !hasChanges}
+						onclick={() => saveAccess(user)} 
+						disabled={savingId === user.id || !hasChanges}
 						class="btn-save-small v3-header-save {hasChanges ? 'is-active' : ''}"
 					>
-						{#if savingId === `${user.id}-${DEFAULT_PROJECT_ID}`}...{:else}<Save size={18} /> {$t('admin.users.save')}{/if}
+						{#if savingId === user.id}...{:else}<Save size={18} /> {$t('admin.users.save')}{/if}
 					</button>
 				{/if}
 				{#if !isSelf(user.id) && (isSuperAdmin || (user.projects[DEFAULT_PROJECT_ID] && canManageProject(DEFAULT_PROJECT_ID, user.projects[DEFAULT_PROJECT_ID].role)))}
@@ -663,7 +618,7 @@
 						<div class="v3-project-title">
 							<strong>{projectId}</strong>
 							{#if !isSelf(user.id) && canManageProject(projectId, pData.role)}
-								<button class="btn-icon" aria-label={$t('admin.users.removeAccess')} onclick={() => removeProjectAccess(user, projectId)}><X size={14} /></button>
+								<button class="btn-icon" aria-label={$t('admin.users.removeAccess')} onclick={() => removeAccess(user, projectId)}><X size={14} /></button>
 							{/if}
 						</div>
 						<Select

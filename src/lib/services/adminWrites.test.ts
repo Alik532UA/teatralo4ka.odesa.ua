@@ -66,6 +66,8 @@ const { changeNewsOverrides, getNewsOverrides, getNewsOverridesStrict } = await 
 const { getHomeSettings } = await import('./settings');
 const { importGraduateContactsBatch } = await import('./graduateContactsApi');
 const { withHidden } = await import('../utils/newsOverrides');
+const { changedProjects, readableProjects, removeProjectAccess, saveProjectAccess } = await import('./userAccess');
+const { noPermissions } = await import('./userProfile');
 
 const ARTICLES = 'projects/teatralo4ka/articles';
 const OVERRIDES = 'projects/teatralo4ka/settings/newsOverrides';
@@ -196,5 +198,58 @@ describe('імпорт контактів', () => {
 		]);
 		expect(result).toMatchObject({ saved: 1, skipped: [2] });
 		expect(result.contacts[0].phones).toHaveLength(10);
+	});
+});
+
+describe('доступи користувачів', () => {
+	const DOTTED = 'teatralo4ka.odesa.ua';
+	const access = (role: 'admin' | 'moderator' | 'assistant', canEditArticles = false) => ({
+		role,
+		permissions: { ...noPermissions(), canEditArticles }
+	});
+	const person = (projects: Doc) => ({ email: 'p@b.c', projects, projectIds: Object.keys(projects) });
+
+	it('зміна одного проєкту не повертає інші до стану на мить відкриття', async () => {
+		const opened = { [DOTTED]: access('assistant'), as5: access('assistant') };
+		base.set('users/p', person({ [DOTTED]: access('assistant'), as5: access('admin', true), nova: access('moderator') }));
+		const stored = await saveProjectAccess('p', opened, { ...opened, [DOTTED]: access('moderator', true) });
+		expect(stored).toEqual({ [DOTTED]: access('moderator', true), as5: access('admin', true), nova: access('moderator') });
+		expect(base.get('users/p')).toMatchObject({
+			projects: stored,
+			projectIds: [DOTTED, 'as5', 'nova'],
+			lastModifiedProject: DOTTED
+		});
+	});
+
+	it('той самий проєкт змінили між відкриттям і записом — конфлікт', async () => {
+		const opened = { as5: access('assistant') };
+		const now = person({ as5: access('moderator') });
+		for (const inBase of [now, person({}), undefined]) {
+			base.clear();
+			if (inBase) base.set('users/p', inBase);
+			await expect(saveProjectAccess('p', opened, { as5: access('assistant', true) })).rejects.toMatchObject({
+				key: 'admin.users.changedElsewhere'
+			});
+			expect(base.get('users/p')).toEqual(inBase);
+		}
+	});
+
+	it('видалення прибирає один проєкт зі свіжої мапи', async () => {
+		base.set('users/p', person({ [DOTTED]: access('assistant'), nova: access('moderator') }));
+		await removeProjectAccess('p', DOTTED);
+		expect(base.get('users/p')).toMatchObject({
+			projects: { nova: access('moderator') },
+			projectIds: ['nova'],
+			lastModifiedProject: DOTTED
+		});
+	});
+
+	it('порядок ключів і стара схема прав не рахуються зміною', () => {
+		const legacy = { as5: { role: 'assistant', permissions: { canEdit: true, canCreate: false } } };
+		const opened = readableProjects(legacy as never);
+		expect(opened.as5.permissions.canEditArticles).toBe(true);
+		const { role, permissions } = opened.as5;
+		expect(changedProjects(opened, { as5: { permissions, role } })).toEqual([]);
+		expect(changedProjects(legacy as never, opened)).toEqual([]);
 	});
 });

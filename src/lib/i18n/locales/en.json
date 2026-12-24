@@ -460,6 +460,7 @@
 			"cannotChangeSelf": "You cannot change your own permissions.",
 			"noUpdatePerms": "You do not have permission to change this access.",
 			"rightsUpdated": "Permissions updated successfully",
+			"changedElsewhere": "Someone else changed this person's access in the meantime, so your change was not saved. Review the updated data and try again.",
 			"updateError": "Error during update: ",
 			"noDeletePerms": "You do not have permission to remove this access.",
 			"confirmDeleteProject": "Remove access to project {projectId}?",
