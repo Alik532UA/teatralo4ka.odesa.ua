@@ -1,5 +1,16 @@
-import { doc, runTransaction } from 'firebase/firestore';
+import {
+	collection,
+	doc,
+	getDocs,
+	limit,
+	query,
+	runTransaction,
+	serverTimestamp,
+	setDoc,
+	where
+} from 'firebase/firestore';
 import { db } from '../firebase/config';
+import { SAME_EMAIL_LIMIT } from '../firebase/queryLimits';
 import type { ProjectAccess } from '../controllers/auth.svelte';
 import { friendlyError } from './firebaseErrors';
 import { noPermissions, type PermissionKey } from './userProfile';
@@ -86,5 +97,58 @@ export async function removeProjectAccess(userId: string, projectId: string): Pr
 		if (!(projectId in projects)) return;
 		delete projects[projectId];
 		tx.update(ref, accessFields(projects, projectId));
+	});
+}
+
+/** Документ людини за поштою: спершу профіль за UID, бо запрошення за поштою — лише до входу. */
+async function findUserId(email: string): Promise<string | undefined> {
+	const found = await getDocs(query(collection(db, 'users'), where('email', '==', email), limit(SAME_EMAIL_LIMIT)));
+	const ids = found.docs.map((d) => d.id);
+	return ids.find((id) => id !== email) ?? ids[0];
+}
+
+export interface AccessGrant {
+	/** Малими літерами й без пробілів: вона ж стає адресою документа. */
+	email: string;
+	projectId: string;
+	access: ProjectAccess;
+	/** Документ людини, якщо вона є в завантаженому переліку. */
+	knownId?: string;
+	grantedBy: { uid: string; isSuperAdmin: boolean };
+}
+
+/**
+ * Надає доступ до проєкту. Перелік на сторінці обрізаний стелею, тож «немає в
+ * переліку» не означає «немає в базі»: наявну людину доповнюємо, а не замінюємо.
+ *
+ * Шукати поза переліком правила дозволяють лише суперадміну. Керівник школи пише
+ * новий документ одразу — запис поверх наявного правила відхиляють самі, бо
+ * `createdAt` і `_createdByUid` при оновленні міняти не можна.
+ */
+export async function grantProjectAccess(grant: AccessGrant): Promise<void> {
+	const { email, projectId, access, grantedBy } = grant;
+	const invitation = {
+		email,
+		isSuperAdmin: false,
+		...accessFields({ [projectId]: access }, projectId),
+		createdAt: serverTimestamp(),
+		_createdByUid: grantedBy.uid
+	};
+	const id = grant.knownId ?? (grantedBy.isSuperAdmin ? await findUserId(email) : undefined);
+	if (!id && !grantedBy.isSuperAdmin) {
+		await setDoc(doc(db, 'users', email), invitation);
+		return;
+	}
+	const ref = doc(db, 'users', id ?? email);
+	await runTransaction(db, async (tx) => {
+		const snap = await tx.get(ref);
+		if (snap.exists()) {
+			const projects = { ...(snap.data().projects as Projects | undefined), [projectId]: access };
+			tx.update(ref, accessFields(projects, projectId));
+		} else if (id) {
+			throw friendlyError('admin.users.changedElsewhere');
+		} else {
+			tx.set(ref, invitation);
+		}
 	});
 }

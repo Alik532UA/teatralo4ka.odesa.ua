@@ -50,6 +50,9 @@ export const ADMIN_LIST_LIMIT = 500;
 /** Перелік користувачів в адмінці. */
 export const ADMIN_USERS_LIMIT = 500;
 
+/** Документи однієї людини: профіль за UID і, можливо, запрошення за поштою. */
+export const SAME_EMAIL_LIMIT = 5;
+
 /** Розмір сторінки приватних контактів випускників в адмінці (курсорна пагінація). */
 export const ADMIN_CONTACTS_PAGE_SIZE = 200;
 

@@ -31,8 +31,15 @@ const sdk = {
 	doc: (_db: unknown, ...path: string[]) => path.join('/'),
 	collection: (_db: unknown, ...path: string[]) => path.join('/'),
 	getDoc: async (path: string) => read(path),
-	getDocs: async () => ({ empty: true, docs: [] }),
-	query: (path: string) => path,
+	/** Виконує лише запити за рівністю поля — решті досить порожньої відповіді. */
+	getDocs: async ({ path, equals }: { path: string; equals: [string, unknown][] }) => {
+		const docs = [...base].filter(
+			([key, data]) =>
+				equals.length > 0 && key.startsWith(`${path}/`) && equals.every(([field, value]) => data[field] === value)
+		);
+		return { empty: docs.length === 0, docs: docs.map(([key]) => read(key)) };
+	},
+	query: (path: string, ...rest: unknown[]) => ({ path, equals: rest.filter(Array.isArray) }),
 	setDoc: vi.fn(async (path: string, data: Doc) => void base.set(path, data)),
 	runTransaction: async (_db: unknown, body: (tx: unknown) => Promise<unknown>) =>
 		body({
@@ -50,7 +57,7 @@ const sdk = {
 	serverTimestamp: () => moment(99),
 	deleteField: () => undefined,
 	orderBy: () => null,
-	where: () => null,
+	where: (field: string, op: string, value: unknown) => (op === '==' ? [field, value] : null),
 	limit: () => null,
 	Timestamp: { fromDate: (d: Date) => moment(d.getTime()) }
 };
@@ -66,7 +73,7 @@ const { changeNewsOverrides, getNewsOverrides, getNewsOverridesStrict } = await 
 const { getHomeSettings } = await import('./settings');
 const { importGraduateContactsBatch } = await import('./graduateContactsApi');
 const { withHidden } = await import('../utils/newsOverrides');
-const { changedProjects, readableProjects, removeProjectAccess, saveProjectAccess } = await import('./userAccess');
+const { changedProjects, grantProjectAccess, readableProjects, removeProjectAccess, saveProjectAccess } = await import('./userAccess');
 const { noPermissions } = await import('./userProfile');
 
 const ARTICLES = 'projects/teatralo4ka/articles';
@@ -242,6 +249,53 @@ describe('доступи користувачів', () => {
 			projectIds: ['nova'],
 			lastModifiedProject: DOTTED
 		});
+	});
+
+	const grant = (isSuperAdmin: boolean, knownId?: string) =>
+		grantProjectAccess({
+			email: 'p@b.c',
+			projectId: 'as5',
+			access: access('assistant'),
+			knownId,
+			grantedBy: { uid: 'u', isSuperAdmin }
+		});
+
+	it('людину поза завантаженим переліком доповнюємо, а не замінюємо', async () => {
+		// Запрошення за поштою лишилося від першого входу; дійсний — профіль за UID.
+		const invitation = person({ nova: access('moderator') });
+		for (const id of ['uid1', 'p@b.c']) {
+			base.clear();
+			base.set('users/p@b.c', invitation);
+			base.set(`users/${id}`, { ...person({ nova: access('admin', true) }), name: 'Ім’я', createdAt: 1 });
+			await grant(true);
+			expect(base.get(`users/${id}`)).toEqual({
+				email: 'p@b.c',
+				name: 'Ім’я',
+				createdAt: 1,
+				projects: { nova: access('admin', true), as5: access('assistant') },
+				projectIds: ['nova', 'as5'],
+				lastModifiedProject: 'as5'
+			});
+		}
+		expect(sdk.setDoc).not.toHaveBeenCalled();
+	});
+
+	it('нова людина отримує запрошення за поштою', async () => {
+		for (const isSuperAdmin of [true, false]) {
+			base.clear();
+			await grant(isSuperAdmin);
+			expect(base.get('users/p@b.c')).toMatchObject({
+				isSuperAdmin: false,
+				projects: { as5: access('assistant') },
+				projectIds: ['as5'],
+				_createdByUid: 'u'
+			});
+		}
+	});
+
+	it('людину з переліку тим часом видалили — документ не відтворюється', async () => {
+		await expect(grant(false, 'uid1')).rejects.toMatchObject({ key: 'admin.users.changedElsewhere' });
+		expect(base.size).toBe(0);
 	});
 
 	it('порядок ключів і стара схема прав не рахуються зміною', () => {

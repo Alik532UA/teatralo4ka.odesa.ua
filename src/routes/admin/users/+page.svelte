@@ -1,15 +1,15 @@
 <script lang="ts">
 	import Select from '#lib/components/ui/Select.svelte';
-	import { authService, type UserProfile } from '#lib/controllers/auth.svelte';
+	import { authService, type ProjectAccess, type UserProfile } from '#lib/controllers/auth.svelte';
 	import { toast } from '#lib/controllers/toast.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { collection, getDocs, doc, updateDoc, query, orderBy, setDoc, deleteDoc, where, serverTimestamp, limit } from 'firebase/firestore';
+	import { collection, getDocs, doc, query, orderBy, deleteDoc, where, limit } from 'firebase/firestore';
 	import { ADMIN_USERS_LIMIT } from '#lib/firebase/queryLimits';
 	import { db } from '#lib/firebase/config';
 	import { AppError, toFriendlyMessage, logError } from '#lib/services/firebaseErrors';
 	import { canGrantPermission, grantablePermissions, type PermissionKey } from '#lib/services/userProfile';
-	import { changedProjects, readableProjects, removeProjectAccess, saveProjectAccess } from '#lib/services/userAccess';
+	import { changedProjects, grantProjectAccess, readableProjects, removeProjectAccess, saveProjectAccess } from '#lib/services/userAccess';
 	import { onMount } from 'svelte';
 	import { t } from 'svelte-i18n';
 	import { GraduationCap, Save, School, Shield, Trash2, User as UserIcon, UserCheck, UserCog, UserPlus, X } from '@lucide/svelte';
@@ -193,34 +193,16 @@
 		const existingUser = users.find((u) => u.email?.toLowerCase() === email);
 		savingId = 'new';
 		const permissions = grantablePermissions(authService.profile, newUser.projectId, newUser.permissions);
-		
+
 		try {
-			if (!existingUser) {
-				const newDocRef = doc(db, 'users', email);
-				await setDoc(newDocRef, {
-					email: email,
-					isSuperAdmin: false,
-					projects: {
-						[newUser.projectId]: {
-							role: newUser.role,
-							permissions
-						}
-					},
-					projectIds: [newUser.projectId],
-					lastModifiedProject: newUser.projectId,
-					createdAt: serverTimestamp(),
-					_createdByUid: authService.user?.uid ?? ''
-				});
-			} else {
-				const userRef = doc(db, 'users', existingUser.id);
-				const updatedProjects = { ...existingUser.projects, [newUser.projectId]: { role: newUser.role, permissions } };
-				await updateDoc(userRef, {
-					projects: updatedProjects,
-					projectIds: Object.keys(updatedProjects),
-					lastModifiedProject: newUser.projectId
-				});
-			}
-			
+			await grantProjectAccess({
+				email,
+				projectId: newUser.projectId,
+				access: { role: newUser.role as ProjectAccess['role'], permissions },
+				knownId: existingUser?.id,
+				grantedBy: { uid: authService.user?.uid ?? '', isSuperAdmin }
+			});
+
 			toast.success($t('admin.users.grantAccessSuccess'));
 			showAddForm = false;
 			newUser.email = '';
@@ -228,6 +210,7 @@
 		} catch (e) {
 			logError(e);
 			toast.error(toFriendlyMessage(e));
+			if (e instanceof AppError) await loadUsers();
 		} finally {
 			savingId = null;
 		}
