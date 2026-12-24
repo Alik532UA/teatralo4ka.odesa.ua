@@ -1,41 +1,33 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { StarfieldEngine } from './engine/StarfieldEngine';
+	import { mountStarfield, type StarfieldHandle } from './engine/starfieldHost';
 
 	let {
-		theme = 'dark',
 		color = '#cfe4ff',
 		paused = false
 	}: {
-		theme?: 'light' | 'dark';
 		color?: string;
 		paused?: boolean;
 	} = $props();
 
 	let canvas: HTMLCanvasElement;
-	let engine: StarfieldEngine;
+	let field: StarfieldHandle | undefined;
 
+	// Значення читаються ОКРЕМИМ рядком: інакше при ще порожньому `field` ефект
+	// лишився б без залежностей і більше не запускався.
 	$effect(() => {
-		engine?.setTheme(theme, color);
+		const колір = color;
+		field?.setColor(колір);
 	});
 
 	$effect(() => {
-		if (engine) {
-			engine.setActive(!paused);
-		}
+		const увімкнено = !paused;
+		field?.setActive(увімкнено);
 	});
 
 	onMount(() => {
-		engine = new StarfieldEngine(theme, color);
-		if (canvas) {
-			engine.mount(canvas);
-			// Див. Particles.svelte: `$effect` спрацьовує до присвоєння `engine`.
-			engine.setActive(!paused);
-		}
-
-		return () => {
-			engine?.unmount();
-		};
+		field = mountStarfield(canvas, color, !paused);
+		return () => field?.destroy();
 	});
 </script>
 

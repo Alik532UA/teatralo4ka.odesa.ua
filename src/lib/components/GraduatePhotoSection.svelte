@@ -10,7 +10,8 @@
 		allGraduatePhotos,
 		type GraduateIndexEntry,
 	} from "#lib/data/graduates";
-	import { tickCarouselProgress } from '#lib/utils/carouselInteraction';
+	import { createAutoProgress, type AutoProgress } from '#lib/utils/autoProgress';
+	import { untrack } from 'svelte';
 
 	interface Props {
 		graduate: GraduateIndexEntry;
@@ -37,31 +38,32 @@
 
 	const ROTATE_MS = 6000;
 	let manualCount = $state(0);
-	let currentProgress = $state(0);
 	let isHovered = $state(false);
 	let isFocusWithin = $state(false);
 	const isEngaged = $derived(isHovered || isFocusWithin || photoModalOpen || contextMenuOpen);
 
-	$effect(() => {
-		const _ = manualCount;
-		const total = profilePhotos.length;
-		currentProgress = 0;
-		if (photoCount <= 1 || total <= 1) return;
+	// Звичайна змінна, не стан: смужка живе поза реактивністю.
+	let driver: AutoProgress | undefined;
 
-		let rafId: number;
-		let last = performance.now();
-		function tick(now: number) {
-			const dt = Math.min(now - last, 100);
-			last = now;
-			const res = tickCarouselProgress(currentProgress, dt, ROTATE_MS, isEngaged);
-			currentProgress = res.progress;
-			if (res.advanced) {
+	/** Смужка активної крапки; перезапускається на ручному перемиканні й на іншій людині. */
+	const autoBar: Attachment<HTMLElement> = (bar) => {
+		void manualCount;
+		const total = profilePhotos.length;
+		if (total <= 1) return;
+		const own = createAutoProgress(bar, {
+			durationMs: ROTATE_MS,
+			engaged: untrack(() => isEngaged),
+			onAdvance: () => {
 				activePhotoIndex = (activePhotoIndex + 1) % total;
 			}
-			rafId = requestAnimationFrame(tick);
-		}
-		rafId = requestAnimationFrame(tick);
-		return () => cancelAnimationFrame(rafId);
+		});
+		driver = own;
+		return () => own.destroy();
+	};
+
+	$effect(() => {
+		const engaged = isEngaged;
+		driver?.setEngaged(engaged);
 	});
 
 	function setPhoto(index: number) {
@@ -249,7 +251,7 @@
 						data-testid="galaxy-card-photo-btn-{i}"
 					>
 						<span class="photo-dot__track">
-							{#if i === activePhotoIndex}<span class="photo-dot__progress" style="width: {(currentProgress * 100).toFixed(2)}%;"></span>{/if}
+							{#if i === activePhotoIndex}<span class="photo-dot__progress" {@attach autoBar}></span>{/if}
 						</span>
 					</button>
 				{/each}

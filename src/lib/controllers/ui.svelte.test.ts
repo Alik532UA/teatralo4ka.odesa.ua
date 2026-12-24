@@ -154,3 +154,30 @@ describe('ServiceLayer — скорочення вимикаються прап�
 		expect(sequences, 'вимикач забирає й аварійне скидання').toBeLessThan(guard);
 	});
 });
+
+/**
+ * Клас `theme-shifting` вішає перехід кольорів на КОЖЕН елемент сторінки. Під
+ * час зміни теми це і є задум, а під час завантаження — тисячі зайвих
+ * переходів: у галактиці заміряно понад три тисячі.
+ */
+describe('UIState — перше застосування теми без плавного переходу', () => {
+	const shifting = () => document.documentElement.classList.contains('theme-shifting');
+
+	beforeEach(() => {
+		document.documentElement.classList.remove('theme-shifting');
+	});
+
+	it.each(['light', 'dark'])('збережена тема «%s» не вмикає перехід на старті', (theme) => {
+		storage.set('theme', theme);
+		new UIState();
+		expect(shifting()).toBe(false);
+		storage.remove('theme');
+	});
+
+	it('зміна теми людиною перехід зберігає', async () => {
+		const state = new UIState();
+		await state.setTheme(state.theme === 'dark' ? 'light' : 'dark');
+		expect(shifting()).toBe(true);
+		storage.remove('theme');
+	});
+});

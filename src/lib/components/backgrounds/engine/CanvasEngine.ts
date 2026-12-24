@@ -1,4 +1,5 @@
 import { browser } from "$app/env";
+import { hexToRgb } from "./hexToRgb";
 
 export abstract class CanvasEngine {
 	protected canvas: HTMLCanvasElement | null = null;
@@ -163,27 +164,6 @@ export abstract class CanvasEngine {
 	protected abstract init(): void;
 	protected abstract draw(): void;
 
-	protected hexToRgb(hex: string): string {
-		if (!hex) return "0, 113, 227";
-		let r = 0,
-			g = 0,
-			b = 0;
-		try {
-			if (hex.length === 4) {
-				r = parseInt(hex[1] + hex[1], 16);
-				g = parseInt(hex[2] + hex[2], 16);
-				b = parseInt(hex[3] + hex[3], 16);
-			} else if (hex.length === 7) {
-				r = parseInt(hex.substring(1, 3), 16);
-				g = parseInt(hex.substring(3, 5), 16);
-				b = parseInt(hex.substring(5, 7), 16);
-			}
-		} catch {
-			return "0, 113, 227";
-		}
-		return `${r}, ${g}, ${b}`;
-	}
-
 	private colorsCache: { key: string; value: { primary: string; secondary: string } } | null = null;
 
 	/**
@@ -195,7 +175,7 @@ export abstract class CanvasEngine {
 	 */
 	protected getColors() {
 		if (this.colorsCache?.key === this.color) return this.colorsCache.value;
-		const rgb = this.hexToRgb(this.color);
+		const rgb = hexToRgb(this.color);
 		const primary = `rgba(${rgb}, `;
 		const value = { primary, secondary: primary };
 		this.colorsCache = { key: this.color, value };

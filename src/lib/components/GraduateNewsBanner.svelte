@@ -4,7 +4,9 @@
 	import { localizedPath } from '#lib/i18n/routing';
 	import { codeNewsCards } from '#lib/config/codeNews';
 	import { galleryGestures } from '#lib/utils/galleryGestures';
-	import { tickCarouselProgress } from '#lib/utils/carouselInteraction';
+	import { createAutoProgress, type AutoProgress } from '#lib/utils/autoProgress';
+	import { untrack } from 'svelte';
+	import type { Attachment } from 'svelte/attachments';
 	import type { FestivalNewsItem } from '#lib/data/newsBacklinks';
 
 	interface Props {
@@ -69,28 +71,28 @@
 		}
 	});
 
-	let currentProgress = $state(0);
+	// Звичайна змінна, не стан: смужка живе поза реактивністю.
+	let driver: AutoProgress | undefined;
 
-	$effect(() => {
-		const _ = manualCount;
+	/** Смужка активної крапки; перезапускається на ручному гортанні й на іншому переліку. */
+	const autoBar: Attachment<HTMLElement> = (bar) => {
+		void manualCount;
 		const total = cards.length;
-		currentProgress = 0;
 		if (total < 2) return;
-
-		let rafId: number;
-		let last = performance.now();
-		function tick(now: number) {
-			const dt = Math.min(now - last, 100);
-			last = now;
-			const res = tickCarouselProgress(currentProgress, dt, ROTATE_MS, isEngaged);
-			currentProgress = res.progress;
-			if (res.advanced) {
+		const own = createAutoProgress(bar, {
+			durationMs: ROTATE_MS,
+			engaged: untrack(() => isEngaged),
+			onAdvance: () => {
 				index = (index + 1) % total;
 			}
-			rafId = requestAnimationFrame(tick);
-		}
-		rafId = requestAnimationFrame(tick);
-		return () => cancelAnimationFrame(rafId);
+		});
+		driver = own;
+		return () => own.destroy();
+	};
+
+	$effect(() => {
+		const engaged = isEngaged;
+		driver?.setEngaged(engaged);
 	});
 
 	function step(direction: number, e?: MouseEvent) {
@@ -230,7 +232,7 @@
 						data-testid="galaxy-card-news-item-{i}"
 					>
 						<span class="news-banner__dot-track">
-							{#if activeIndex === i}<span class="news-banner__dot-progress" style="width: {(currentProgress * 100).toFixed(2)}%;"></span>{/if}
+							{#if activeIndex === i}<span class="news-banner__dot-progress" {@attach autoBar}></span>{/if}
 						</span>
 					</button>
 				{/each}
@@ -475,8 +477,8 @@
 	.news-banner__dot-track { position: absolute; inset-block: var(--dot-pad-block); inset-inline: var(--dot-pad-inline); border-radius: 3px; background: color-mix(in srgb, var(--galaxy-muted, #a8bfe0), transparent 60%); overflow: hidden; pointer-events: none; transition: background-color 0.3s ease; }
 	.news-banner__dot:hover .news-banner__dot-track { background: color-mix(in srgb, var(--galaxy-muted, #a8bfe0), transparent 25%); }
 	.news-banner__dot.is-active { width: 42px; }
-	.news-banner__dot-progress { display: block; height: 100%; width: 0%; border-radius: 3px; background: var(--galaxy-accent, #8cc4ff); box-shadow: 0 0 8px color-mix(in srgb, var(--galaxy-accent, #8cc4ff), transparent 50%); }
+	.news-banner__dot-progress { display: block; height: 100%; width: 100%; border-radius: 3px; background: var(--galaxy-accent, #8cc4ff); box-shadow: 0 0 8px color-mix(in srgb, var(--galaxy-accent, #8cc4ff), transparent 50%); }
 	.news-banner__dot:focus-visible { outline: 2px solid var(--galaxy-accent, #8cc4ff); outline-offset: 2px; }
-	@media (prefers-reduced-motion: reduce) { .news-banner__dot-progress { width: 100% !important; } }
+	@media (prefers-reduced-motion: reduce) { .news-banner__dot-progress { translate: none !important; } }
 
 </style>

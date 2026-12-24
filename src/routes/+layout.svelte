@@ -336,6 +336,7 @@
 		backgroundType={ui.backgroundType} 
 		theme={ui.theme}
 		enabled={ui.enableDynamicBackground}
+		covered={page.route.id === '/projects/galaxy-graduates'}
 	/>
 
 	<HeaderSection /><FirstFrameMetadata />

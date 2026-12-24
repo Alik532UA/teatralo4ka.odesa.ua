@@ -26,7 +26,11 @@
 	});
 
 	$effect(() => {
-		engine?.setActive(active);
+		// `active` читається ОКРЕМИМ рядком: у `engine?.setActive(active)` при ще
+		// порожньому `engine` аргумент не обчислюється, ефект лишається без
+		// залежностей і більше не запускається ніколи.
+		const увімкнено = active;
+		engine?.setActive(увімкнено);
 	});
 
 	onMount(() => {

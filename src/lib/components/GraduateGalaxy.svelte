@@ -75,17 +75,41 @@
 		});
 	});
 
+	/**
+	 * Зірки з'являються ПОРЦІЯМИ, по кадру на порцію.
+	 *
+	 * П'ятсот вставок одним махом — це одна довга задача, під час якої слабкий
+	 * пристрій не відповідає зовсім. Порція бере однакову частку з обох смуг,
+	 * тож обличчя видно з першого ж кадру.
+	 */
+	const BATCH = 60;
+	let limit = $state(BATCH);
+	const part = $derived(Math.min(1, limit / Math.max(1, photoCount + plainCount)));
+
+	$effect(() => {
+		if (!started || limit >= photoCount + plainCount) return;
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		// Таймер ПІСЛЯ кадру: порція встигає намалюватися перед наступною.
+		const frame = requestAnimationFrame(() => {
+			timer = setTimeout(() => (limit += BATCH));
+		});
+		return () => {
+			cancelAnimationFrame(frame);
+			clearTimeout(timer);
+		};
+	});
+
 	/** Обидві смуги одним переліком — щоб зірка описувалася в розмітці один раз. */
 	const flying = $derived(
 		started
 			? [
-					...plainShown.map((graduate, lane) => ({
+					...plainShown.slice(0, Math.ceil(plainShown.length * part)).map((graduate, lane) => ({
 						kind: 'plain' as const,
 						lane,
 						graduate,
 						geometry: plainLanes[lane]
 					})),
-					...photoShown.map((graduate, lane) => ({
+					...photoShown.slice(0, Math.ceil(photoShown.length * part)).map((graduate, lane) => ({
 						kind: 'photo' as const,
 						lane,
 						graduate,

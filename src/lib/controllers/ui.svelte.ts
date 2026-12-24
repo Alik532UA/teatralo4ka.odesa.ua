@@ -162,11 +162,11 @@ export class UIState {
 			// Read theme from localStorage or OS settings
 			const savedTheme = storage.get('theme') as 'light' | 'dark' | 'yellow' | null;
 			if (savedTheme) {
-				this.setTheme(savedTheme, { withBlur: false });
+				this.setTheme(savedTheme, { withBlur: false, smooth: false });
 			} else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-				this.setTheme('dark', { withBlur: false });
+				this.setTheme('dark', { withBlur: false, smooth: false });
 			} else {
-				this.setTheme('light', { withBlur: false });
+				this.setTheme('light', { withBlur: false, smooth: false });
 			}
 			
 			// Read background type from localStorage
@@ -339,11 +339,19 @@ export class UIState {
 		}, 900);
 	}
 
-	setTheme = async (t: Theme, options: { withBlur?: boolean } = {}) => {
+	setTheme = async (t: Theme, options: { withBlur?: boolean; smooth?: boolean } = {}) => {
+		/*
+		 * `smooth: false` — перше застосування теми під час завантаження. Кольори
+		 * вже виставив скрипт першого кадру, переходити нічим, а клас
+		 * `theme-shifting` вішав перехід на КОЖЕН елемент: у галактиці це понад
+		 * три тисячі переходів кольору на старті.
+		 */
+		const smooth = options.smooth ?? true;
 		// Прев'ю могло вже намалювати цю тему в документі, а `theme` лишається
 		// обраною — тож порівнюємо саме її, і клік по кнопці під курсором працює.
 		if (this.theme === t) {
-			this.previewTheme(null);
+			if (smooth) this.previewTheme(null);
+			else this.applyThemeToDocument(t);
 			return;
 		}
 
@@ -370,7 +378,7 @@ export class UIState {
 
 		this.theme = t;
 		this.previewedTheme = null;
-		this.startThemeShift();
+		if (smooth) this.startThemeShift();
 		this.applyThemeToDocument(t);
 		storage.set('theme', t);
 

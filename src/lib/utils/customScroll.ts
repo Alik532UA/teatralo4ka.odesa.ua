@@ -1,5 +1,6 @@
 import type { Attachment } from 'svelte/attachments';
 import { ui } from '#lib/controllers/ui.svelte';
+import { parentOffset, settlingPoll, syncScrollMode } from './settlingPoll';
 
 export interface CustomScrollOptions {
 	/** Базова ширина повзунка у стані спокою (px). Типово 6. */
@@ -93,16 +94,12 @@ export function customScroll(options: CustomScrollOptions = {}): Attachment {
 		let dragStartScrollTop = 0;
 		let isCustomActive = ui.scrollbarMode !== 'standard';
 
+		/* Читає й пише лише коли є що (див. `settlingPoll`). */
+		const poll = settlingPoll(node);
 		function applyModeState() {
 			isCustomActive = ui.scrollbarMode !== 'standard';
-			if (!isCustomActive) {
-				node.classList.remove('custom-scroll-container');
-				track.style.display = 'none';
-			} else {
-				node.classList.add('custom-scroll-container');
-				track.style.display = '';
-				updateGeometry();
-			}
+			if (syncScrollMode(node, track, isCustomActive)) poll.forget();
+			if (isCustomActive && poll.due()) updateGeometry();
 		}
 
 		function updateGeometry() {
@@ -113,6 +110,11 @@ export function customScroll(options: CustomScrollOptions = {}): Attachment {
 			const maxScroll = scrollH - clientH;
 
 			isScrollable = maxScroll > 1 && clientH > 0;
+
+			const offset = isScrollable && isMountedToParent ? parentOffset(node, mountTarget) : '';
+			const next = isScrollable ? `${clientH} ${scrollH} ${scrollT} ${offset}` : 'none';
+			if (!poll.changed(next)) return;
+
 			if (!isScrollable) {
 				track.style.opacity = '0';
 				track.style.pointerEvents = 'none';
@@ -124,13 +126,10 @@ export function customScroll(options: CustomScrollOptions = {}): Attachment {
 			track.style.height = `${clientH}px`;
 
 			if (isMountedToParent) {
-				const nodeRect = node.getBoundingClientRect();
-				const targetRect = mountTarget.getBoundingClientRect();
-				const relativeTop = nodeRect.top - targetRect.top;
-				const relativeLeft = nodeRect.left - targetRect.left;
+				const [relativeTop, right] = offset.split(' ').map(Number);
 
 				track.style.top = `${relativeTop}px`;
-				track.style.left = `${relativeLeft + node.offsetWidth - TRACK_WIDTH - RIGHT_OFFSET}px`;
+				track.style.left = `${right - TRACK_WIDTH - RIGHT_OFFSET}px`;
 				track.style.right = 'auto';
 				track.style.transform = 'none';
 			} else {
@@ -258,7 +257,10 @@ export function customScroll(options: CustomScrollOptions = {}): Attachment {
 
 		let observer: ResizeObserver | null = null;
 		if (typeof ResizeObserver !== 'undefined') {
-			observer = new ResizeObserver(() => requestAnimationFrame(updateGeometry));
+			observer = new ResizeObserver(() => {
+				poll.wake();
+				requestAnimationFrame(updateGeometry);
+			});
 			observer.observe(node);
 			if (node.firstElementChild) observer.observe(node.firstElementChild);
 			if (isMountedToParent && mountTarget) observer.observe(mountTarget);
@@ -288,6 +290,7 @@ export function customScroll(options: CustomScrollOptions = {}): Attachment {
 				window.removeEventListener('pointercancel', onWindowPointerUp);
 			}
 			observer?.disconnect();
+			poll.destroy();
 			node.classList.remove('custom-scroll-container');
 			track.remove();
 		};
