@@ -1,6 +1,9 @@
 <script lang="ts">
-	import { t } from 'svelte-i18n';
+	import { locale, t } from 'svelte-i18n';
 	import { Copy, ExternalLink } from '@lucide/svelte';
+	import SubmissionAvatar from '#lib/components/admin/SubmissionAvatar.svelte';
+	import { graduateCardHref } from '#lib/data/graduates';
+	import { findSubmissionPerson } from '#lib/services/submissionPerson';
 	import SubmissionContactChips from '#lib/components/admin/SubmissionContactChips.svelte';
 	import SubmissionModeration from '#lib/components/admin/SubmissionModeration.svelte';
 	import {
@@ -35,6 +38,8 @@
 		rejected: $t('admin.submissions.statusRejected')
 	});
 	const createdLabel = $derived(formatSubmissionDate(selected.createdAt));
+	const person = $derived(findSubmissionPerson(selected));
+	const personHref = $derived(person ? graduateCardHref(person, $locale === 'en' ? 'en' : 'uk') : null);
 </script>
 
 {#snippet externalLinkOrText(url: string, iconSize: number)}
@@ -48,8 +53,18 @@
 
 <article class="subs-detail">
 	<header class="subs-detail__header">
-		<div>
-			<h2>{selected.name}</h2>
+		<div class="subs-detail__who">
+			<SubmissionAvatar {person} size={64} />
+			<div>
+			<h2>
+				{#if personHref}
+					<a href={personHref} target="_blank" rel="noopener" title={$t('admin.submissions.openPerson')} data-testid="admin-subs-person-link">
+						{selected.name} <ExternalLink size={16} aria-hidden="true" />
+					</a>
+				{:else}
+					{selected.name}
+				{/if}
+			</h2>
 			<p class="subs-detail__sub">
 				<span class="badge badge--{selected.status}">{STATUS_LABELS[selected.status]}</span>
 				· {selected.variant === 'student' ? $t('admin.submissions.detailVariantStudent') : $t('admin.submissions.detailVariantGraduate')}
@@ -62,7 +77,11 @@
 				{#if createdLabel}
 					· {createdLabel}
 				{/if}
+				· {person
+					? $t('admin.submissions.personFound', { values: { name: person.name } })
+					: $t('admin.submissions.personNew')}
 			</p>
+			</div>
 		</div>
 		<div class="subs-detail__actions">
 			<button type="button" class="btn btn-outline btn-sm" onclick={() => onCopy(formatSubmissionAsProfileJson(selected), $t('admin.submissions.copyJsonSuccess'))}>
@@ -239,7 +258,9 @@
 		padding-bottom: 1rem;
 		border-bottom: var(--hairline-width) solid var(--border-main);
 	}
+	.subs-detail__who { display: flex; align-items: center; gap: 0.9rem; min-width: 0; }
 	.subs-detail__header h2 { margin: 0 0 0.25rem; }
+	.subs-detail__header h2 a { color: inherit; text-decoration: underline; text-underline-offset: 0.18em; }
 	.subs-detail__sub { margin: 0; opacity: 0.75; font-size: 0.9rem; }
 	.subs-detail__actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 	.subs-fields {

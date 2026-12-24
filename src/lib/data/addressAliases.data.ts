@@ -21,6 +21,7 @@ export const GRADUATE_ALIASES_DATA: Record<string, string> = {
 	'kateryna-kolomiets': 'kolomiiets',
 	'kateryna-nesterenko': 'deva144p',
 	'khrystia-oslavska': 'karakulya',
+	'kira-liubynska': 'kiral',
 	'liora-kazatsker': 'liorka',
 	'liubov-prepodobna': 'basha',
 	'marharet-tsypynska': 'blackwhite_maggie',

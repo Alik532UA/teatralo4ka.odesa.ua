@@ -1,0 +1,116 @@
+{
+	"id": "kira-liubynska",
+	"slug": "kiral",
+	"code": "kiral",
+	"aliases": [
+		"kira-liubynska"
+	],
+	"name": "Кіра Любинська",
+	"graduationYear": null,
+	"enrollmentYears": [
+		2023
+	],
+	"departments": [
+		"theatre",
+		"music"
+	],
+	"hasPhoto": true,
+	"plays": [
+		{
+			"year": 2024,
+			"text": "«Я пішов на війну»",
+			"playId": "ia-pishov-na-viinu-2024",
+			"fromRegistry": true
+		},
+		{
+			"year": 2025,
+			"text": "«Чарівник Країни ОЗ», Дороті",
+			"playId": "charivnyk-krainy-oz-2025",
+			"role": "Дороті"
+		},
+		{
+			"year": 2026,
+			"text": "«Дуже багато SEкретів», Аліна",
+			"playId": "stateve-vykhovannia-2026",
+			"role": "Аліна",
+			"fromRegistry": true
+		},
+		{
+			"year": 2026,
+			"text": "«Думки вголос»",
+			"playId": "dumky-vholos-2026",
+			"fromRegistry": true
+		},
+		{
+			"year": 2026,
+			"text": "«Заручини», Бабуся Тіль",
+			"playId": "zaruchyny-2026",
+			"role": "Бабуся Тіль"
+		},
+		{
+			"year": 2026,
+			"text": "«Вівцеккі та Козулетті», МафіОвце-1",
+			"playId": "novyi-rik-2027",
+			"role": "МафіОвце-1",
+			"fromRegistry": true
+		}
+	],
+	"bio": [],
+	"socials": [
+		{
+			"network": "instagram",
+			"url": "https://www.instagram.com/rita.lter"
+		}
+	],
+	"festivals": [],
+	"masters": [
+		{
+			"id": "fedir-tkach"
+		}
+	],
+	"teachers": [
+		{
+			"id": "olha-buinytska",
+			"subjects": [
+				"Гітара"
+			]
+		},
+		{
+			"id": "tetiana-isachkina",
+			"subjects": [
+				"Сценічна мова"
+			]
+		},
+		{
+			"id": "tetiana-stepanchuk",
+			"subjects": [
+				"Грим"
+			]
+		},
+		{
+			"id": "daria-maistrenko",
+			"subjects": [
+				"Хореографія"
+			]
+		},
+		{
+			"id": "fedir-tkach",
+			"subjects": [
+				"Акторська майстерність"
+			]
+		},
+		{
+			"id": "olena-tkach",
+			"subjects": [
+				"Аудіотеатр"
+			]
+		},
+		{
+			"id": "olha-chervoniak",
+			"subjects": [
+				"Вокал"
+			]
+		}
+	],
+	"submittedAt": "2026-12-24T22:49:18"
+}

@@ -544,6 +544,39 @@ describe('реєстр вистав', () => {
 		).toEqual([]);
 	});
 
+	it('роль у `participantRoles` належить імені зі складу', () => {
+		const bad = PLAYS.flatMap((play) => {
+			const names = new Set([...(play.participants ?? []), ...(play.extraParticipants ?? [])]);
+			return Object.keys(play.participantRoles ?? {})
+				.filter((name) => !names.has(name))
+				.map((name) => `${play.id}: ${name}`);
+		});
+		expect(bad, 'ключ мусить дослівно збігатися з іменем у складі, інакше роль не покажеться').toEqual([]);
+	});
+
+	it('склади покривають `participants` — кожен рівно в одному', () => {
+		for (const play of PLAYS) {
+			if (!play.lineups) continue;
+			const inLineups = play.lineups.flatMap((lineup) => lineup.members);
+			expect([...inLineups].sort(), play.id).toEqual([...(play.participants ?? [])].sort());
+		}
+	});
+
+	it('примітка не повторює склад — він живе в «Хто грав»', () => {
+		const bad = PLAYS.filter((play) => {
+			const cast = [...(play.participants ?? []), ...(play.extraParticipants ?? [])];
+			return cast.filter((name) => play.note?.includes(name)).length >= 3;
+		}).map((play) => play.id);
+		expect(bad, 'імена й ролі переносяться в картки (participantRoles, lineups), а не в абзац').toEqual([]);
+	});
+
+	it('у новорічного показу в назві рік свята, а в `year` — грудень перед ним', () => {
+		const bad = PLAYS.filter(
+			(play) => play.kind === 'new-year' && !play.title.endsWith(`, ${play.year + 1} рік`)
+		).map((play) => `${play.id}: ${play.year} ${play.title}`);
+		expect(bad).toEqual([]);
+	});
+
 	it('перевірка жива: випускники в «прийшли додатково» правилом не чіпаються', () => {
 		/*
 		 * Зворотний бік того самого правила. Якби перевірка дивилася на обидва

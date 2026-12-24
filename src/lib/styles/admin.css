@@ -10,6 +10,15 @@ body.page-admin :is(a, button, input, select, textarea, summary, [tabindex]):foc
 	outline-offset: 2px;
 }
 
+/*
+ * Поле пошуку по сайту: фокус показує лінія під ним (`SearchOverlay`), а правило
+ * вище важче за `outline: none` компонента й малювало прямокутник усередині
+ * вікна. Прозорий, а не `none`: у режимі високого контрасту Windows обвід лишиться.
+ */
+body.page-admin .search__input:focus-visible {
+	outline-color: transparent;
+}
+
 body.page-admin button:disabled {
 	opacity: 0.45;
 	cursor: not-allowed;

@@ -39,6 +39,8 @@
 		/** Мініатюри пов'язаних випускників (наприклад, учнів майстра) */
 		memberIds?: readonly string[];
 		memberTestIdPrefix?: string;
+		/** Низька картка-рядок: портрет ліворуч, ім’я праворуч. */
+		compact?: boolean;
 	}
 
 	let {
@@ -51,7 +53,8 @@
 		testid,
 		splitName = false,
 		memberIds = [],
-		memberTestIdPrefix
+		memberTestIdPrefix,
+		compact = false
 	}: Props = $props();
 
 	/**
@@ -123,6 +126,7 @@
 	<a
 		{href}
 		class="person-card"
+		class:person-card--row={compact}
 		style="--card-order: {index}"
 		data-testid={testid}
 	>
@@ -132,6 +136,7 @@
 	<button
 		type="button"
 		class="person-card"
+		class:person-card--row={compact}
 		style="--card-order: {index}"
 		{onclick}
 		aria-haspopup="dialog"
@@ -148,7 +153,7 @@
 		екрана обіцяла дію, якої немає, а клавіатура ловила фокус на порожньому
 		місці.
 	-->
-	<div class="person-card person-card--static" style="--card-order: {index}" data-testid={testid}>
+	<div class="person-card person-card--static" class:person-card--row={compact} style="--card-order: {index}" data-testid={testid}>
 		{@render body()}
 	</div>
 {/if}
@@ -320,6 +325,54 @@
 		width: 100%;
 		margin-top: auto;
 		padding-top: 0.75rem;
+	}
+
+	.person-card--row {
+		flex-direction: row;
+		gap: 0.75rem;
+		padding: 0.6rem 0.75rem;
+		text-align: left;
+	}
+
+	.person-card--row .person-card__avatar {
+		width: 48px;
+		height: 48px;
+		margin-bottom: 0;
+	}
+
+	.person-card--row .person-card__meta {
+		align-items: flex-start;
+		gap: 0.15rem;
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.person-card--row .person-card__placeholder :global(svg) {
+		width: 55%;
+		height: 55%;
+	}
+
+	@media (max-width: 480px) {
+		.person-card--row {
+			gap: 0.4rem;
+			padding: 0.5rem 0.4rem;
+		}
+
+		.person-card--row .person-card__avatar {
+			width: 28px;
+			height: 28px;
+		}
+
+		.person-card--row .person-card__name {
+			font-size: 0.8rem;
+		}
+	}
+
+	/* На найвужчих екранах портрет забирає місце, без якого прізвище рветься посеред слова. */
+	@media (max-width: 345px) {
+		.person-card--row .person-card__avatar {
+			display: none;
+		}
 	}
 
 	/* Правил під одну тему тут більше немає: рамка на наведенні в них була та

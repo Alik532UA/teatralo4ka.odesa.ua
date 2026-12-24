@@ -272,6 +272,10 @@
 	],
 	"charivnyk-krainy-oz-2025": [
 		{
+			"graduateId": "kira-liubynska",
+			"role": "Дороті"
+		},
+		{
 			"graduateId": "sofiia-podiakova",
 			"role": "тітонька Ем, Жвакун-3, Лелека, Вартовий"
 		}
@@ -572,6 +576,10 @@
 		}
 	],
 	"dumky-vholos-2026": [
+		{
+			"graduateId": "kira-liubynska",
+			"fromRegistry": true
+		},
 		{
 			"graduateId": "sofiia-podiakova"
 		}
@@ -951,6 +959,10 @@
 		}
 	],
 	"ia-pishov-na-viinu-2024": [
+		{
+			"graduateId": "kira-liubynska",
+			"fromRegistry": true
+		},
 		{
 			"graduateId": "sofiia-podiakova"
 		}
@@ -4361,6 +4373,10 @@
 		{
 			"graduateId": "anastasiia-ivanova",
 			"role": "Розель"
+		},
+		{
+			"graduateId": "kira-liubynska",
+			"role": "Бабуся Тіль"
 		},
 		{
 			"graduateId": "nikol-onyshchenko",

@@ -186,6 +186,7 @@ const PUBLIC_ENTRIES = [
 	'/projects/galaxy-graduates/kateryna-kolomiets',
 	'/projects/galaxy-graduates/kateryna-nesterenko',
 	'/projects/galaxy-graduates/khrystia-oslavska',
+	'/projects/galaxy-graduates/kira-liubynska',
 	'/projects/galaxy-graduates/liora-kazatsker',
 	'/projects/galaxy-graduates/liubov-prepodobna',
 	'/projects/galaxy-graduates/marharet-tsypynska',

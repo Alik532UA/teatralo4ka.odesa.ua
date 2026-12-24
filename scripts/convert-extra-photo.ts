@@ -5,6 +5,7 @@
  *   npx tsx scripts/convert-extra-photo.ts --slug=... --index=1 --src="C:\path\photo.jpg"
  *   ... --top=0.02   — зсунути квадрат вище (0 = від самого верху, 0.5 = центр)
  *   ... --left=0.35  — те саме по горизонталі для широких знімків
+ *   ... --quality=0.5 — якість webp (типово 0.82)
  *
  * Використовує Playwright/Chromium як кодек webp (як fetch-graduate-photos.ts).
  *
@@ -66,6 +67,7 @@ function parseArgs() {
 	let src = '';
 	let top = TOP_BIAS;
 	let left = LEFT_BIAS;
+	let quality = QUALITY;
 
 	for (const arg of args) {
 		if (arg.startsWith('--slug=')) slug = arg.slice('--slug='.length);
@@ -73,6 +75,7 @@ function parseArgs() {
 		if (arg.startsWith('--src=')) src = arg.slice('--src='.length);
 		if (arg.startsWith('--top=')) top = Number(arg.slice('--top='.length));
 		if (arg.startsWith('--left=')) left = Number(arg.slice('--left='.length));
+		if (arg.startsWith('--quality=')) quality = Number(arg.slice('--quality='.length));
 	}
 
 	if (!slug || !index || index < 1 || !src) {
@@ -89,11 +92,13 @@ function parseArgs() {
 	top = Math.min(1, Math.max(0, Number.isFinite(top) ? top : TOP_BIAS));
 	left = Math.min(1, Math.max(0, Number.isFinite(left) ? left : LEFT_BIAS));
 
-	return { slug, index, src, top, left };
+	quality = quality > 0 && quality <= 1 ? quality : QUALITY;
+
+	return { slug, index, src, top, left, quality };
 }
 
 async function main() {
-	const { slug, index, src, top, left } = parseArgs();
+	const { slug, index, src, top, left, quality } = parseArgs();
 
 	console.log(`Converting ${src} for ${slug} (index ${index}, top ${top}, left ${left})...`);
 
@@ -136,7 +141,7 @@ async function main() {
 					img.src = dataUrl;
 				});
 			},
-			{ dataUrl, size, quality: QUALITY, top, left }
+			{ dataUrl, size, quality, top, left }
 		);
 
 		// `--index=1` — головне фото, і в його імені номера немає.

@@ -10,7 +10,9 @@
 	"hasPhoto": true,
 	"photoCount": 2,
 	"plays": [],
-	"bio": [],
+	"bio": [
+		"Працює тату-майстром в Одесі."
+	],
 	"socials": [
 		{
 			"network": "instagram",

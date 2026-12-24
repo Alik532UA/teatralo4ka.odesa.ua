@@ -89,7 +89,7 @@
 	<div class="play-header__badges">
 		<span class="play-badge" data-testid="play-year-badge">
 			<Calendar size={14} aria-hidden="true" />
-			{play.year}{#if play.dateNote}, {play.dateNote}{/if}
+			{#if !play.dateNote?.includes(String(play.year))}{play.year}{play.dateNote ? ', ' : ''}{/if}{play.dateNote}
 		</span>
 		{#if play.number}
 			<span class="play-badge" data-testid="play-number-badge">№{play.number}</span>

@@ -2,6 +2,8 @@
 	import { t } from 'svelte-i18n';
 	import { Users } from '@lucide/svelte';
 	import GroupPersonCard from '#lib/components/GroupPersonCard.svelte';
+	import PlayLineups, { type LineupCard } from '#lib/components/PlayLineups.svelte';
+	import PlayProgrammeFilter from '#lib/components/PlayProgrammeFilter.svelte';
 	import { DIRECT_GRADUATES, LINKED_GRADUATES, getGraduationYears, graduatePhoto } from '#lib/data/graduates';
 	import { createNameMatcher } from '#lib/utils/participantMatch';
 	import { MASTERS, masterProfilePath } from '#lib/data/masters';
@@ -37,15 +39,15 @@
 	 * номера, у якому ще нікого не назвали, лишається видимою й неактивною — так
 	 * видно і сам уривок, і те, що про нього ще не сказали.
 	 *
-	 * ## Два переліки з паперу
-	 *
-	 * `participants` — склад показу з реєстру школи, `extraParticipants` — ті,
-	 * кого в джерелі позначено знаком «+», тобто прийшли додатково. Вони тут, а
-	 * не під нагородами, бо це ті самі люди показу — просто без анкет, тож
-	 * картки на них немає. Пояснення знака «+» — у докблоці
-	 * `Play.extraParticipants`.
-	 *
-	 * ## Третє джерело: працівник школи з РОЛЛЮ
+	 * ## Один перелік, скільки б джерел не було
+ *
+ * Анкети, список школи (`participants`), додаткові зі знаком «+»
+ * (`extraParticipants`) і працівники, які грали, стоять разом під «Хто грав».
+ * Окремий «Склад показу» нижче ділив людей за тим, звідки про них знає сайт, а
+ * читачеві це байдуже: так було до 2026-12-25 на сотні сторінок. Звідки ім'я,
+ * каже напис під переліком.
+ *
+ * ## Третє джерело: працівник школи з РОЛЛЮ
 	 *
 	 * `staff` — ті, хто в показі грав, а не вчив. Вони йдуть у той самий перелік
 	 * «Хто грав», що й випускники, і в тому самому порядку афіші; від паперового
@@ -58,9 +60,19 @@
 		programme?: readonly PlayProgrammeItem[];
 		participants?: readonly string[];
 		extraParticipants?: readonly string[];
+		participantRoles?: Readonly<Record<string, string>>;
+		lineups?: readonly { title: string; members: readonly string[] }[];
 	}
 
-	let { cast, staff, programme, participants, extraParticipants }: Props = $props();
+	let {
+		cast,
+		staff,
+		programme,
+		participants,
+		extraParticipants,
+		participantRoles,
+		lineups
+	}: Props = $props();
 
 	/**
 	 * Працівник школи, який у цьому показі ГРАВ, — уже розгорнутий завантажувачем.
@@ -94,27 +106,84 @@
 		roles?: readonly CastRole[];
 		graduate?: GraduateIndexEntry;
 		master?: MasterIndexEntry;
-		/** Роль вечора — коли по номерах її не розкладено. Лише у випускників. */
+		name: string;
+		/** Роль вечора — коли по номерах її не розкладено. */
 		role?: string;
 		fromRegistry?: boolean;
+		/** Ім'я зі списку школи без анкети. */
+		paper?: boolean;
+		/** Зі знаком «+»: долучився поверх складу курсу. */
+		extra?: boolean;
 	}
 
-	const усі = $derived<Особа[]>([
-		...cast.map((entry) => ({
-			key: entry.graduate.id,
-			items: entry.items ?? [],
-			roles: entry.roles,
-			graduate: entry.graduate,
-			role: entry.role,
-			fromRegistry: entry.fromRegistry
-		})),
-		...(staff ?? []).map((entry) => ({
-			key: entry.master.id,
-			items: entry.roles.map((r) => r.item),
-			roles: entry.roles,
-			master: entry.master
-		}))
-	]);
+	/*
+	 * Ім'я зі списку звіряється з реєстром тим самим `createNameMatcher`, що й
+	 * склад у репертуарі майстра. Кого не знайшли — картка без обличчя й без
+	 * переходу. Другий матчер — по ПРАЦІВНИКАХ: кілька імен у складах належать
+	 * не випускникам.
+	 */
+	const знайти = createNameMatcher(LINKED_GRADUATES);
+	const знайтиПрацівника = createNameMatcher(
+		MASTERS.map((m) => ({ ...m, name: m.displayName ?? m.fullName ?? '' }))
+	);
+
+	/**
+	 * Хто просив не показувати себе — того в складі зі списку немає.
+	 *
+	 * Рівень `direct` уже викинутий із `LINKED_GRADUATES`, тож звичайний матчер
+	 * його не знаходить — і показ намалював би людину карткою БЕЗ переходу, як
+	 * сторонню. Тобто невидимість дала б протилежний результат: замість зникнути
+	 * людина перестала б бути посиланням, лишившись на видноті.
+	 */
+	const знайтиПриховану = createNameMatcher(DIRECT_GRADUATES);
+
+	const ключІмені = (raw: string) => знайти(raw)?.id ?? знайтиПрацівника(raw)?.id ?? raw;
+
+	/**
+	 * Увесь склад: анкети, працівники, а далі ті зі списків, кого ще немає вище.
+	 * Перевіряється щоразу заново, тож із новою анкетою людина не двоїться.
+	 */
+	const усі = $derived.by(() => {
+		const люди: Особа[] = [
+			...cast.map((entry) => ({
+				key: entry.graduate.id,
+				name: entry.graduate.name,
+				items: entry.items ?? [],
+				roles: entry.roles,
+				graduate: entry.graduate,
+				role: entry.role,
+				fromRegistry: entry.fromRegistry
+			})),
+			...(staff ?? []).map((entry) => ({
+				key: entry.master.id,
+				name: entry.master.displayName ?? entry.master.id,
+				items: entry.roles.map((r) => r.item),
+				roles: entry.roles,
+				master: entry.master
+			}))
+		];
+		const є = люди.map((особа) => особа.key);
+		for (const [імена, extra] of [[participants, false], [extraParticipants, true]] as const) {
+			for (const raw of імена ?? []) {
+				const key = ключІмені(raw);
+				if (є.includes(key) || знайтиПриховану(raw)) continue;
+				є.push(key);
+				const graduate = знайти(raw) ?? undefined;
+				const master = graduate ? undefined : (знайтиПрацівника(raw) ?? undefined);
+				люди.push({
+					key,
+					name: graduate?.name ?? master?.displayName ?? raw,
+					items: [],
+					graduate,
+					master,
+					role: participantRoles?.[raw],
+					paper: true,
+					extra
+				});
+			}
+		}
+		return люди.sort((a, b) => a.name.localeCompare(b.name, 'uk'));
+	});
 
 	/** Ключ кнопки «уривок не названо». Номера з таким ключем не буває. */
 	const БЕЗ_НОМЕРА = '—';
@@ -143,58 +212,7 @@
 		return усі.filter((особа) => !особа.items.some((i) => відомі.has(i)));
 	});
 
-	/**
-	 * Паперовий склад — теж КАРТКАМИ, а не текстовим переліком.
-	 *
-	 * Доти це був дрібний список під нагородами: сім імен, серед них ті, у кого
-	 * на сайті є анкета й обличчя. Ім'я звіряється з реєстром тим самим
-	 * `createNameMatcher`, що вже зіставляє склад у репертуарі майстра.
-	 *
-	 * Кого не знайшли — картка без обличчя й без переходу: ім'я в школи є, анкети
-	 * немає, і вести нікуди. Саме тому `GroupPersonCard` без `href` і `onclick`
-	 * малює не кнопку, а простий блок.
-	 */
-	const знайти = createNameMatcher(LINKED_GRADUATES);
-
-	/**
-	 * Другий матчер — по ПРАЦІВНИКАХ.
-	 *
-	 * У складах показів п'ять імен належать не випускникам, а працівникам школи
-	 * («Олег Шевчук», «Володимир Романко»). Без цього матчера вони лишалися б
-	 * картками без переходу, хоч власна сторінка в них є. Той самий прийом уже
-	 * стоїть у `MasterProductionCard`.
-	 */
-	const знайтиПрацівника = createNameMatcher(
-		MASTERS.map((m) => ({ ...m, name: m.displayName ?? m.fullName ?? '' }))
-	);
-
-	/**
-	 * Хто просив не показувати себе — того в паперовому складі немає.
-	 *
-	 * Рівень `direct` уже викинутий із `LINKED_GRADUATES`, тож звичайний матчер
-	 * його не знаходить — і показ намалював би людину карткою БЕЗ переходу, як
-	 * сторонню. Тобто невидимість дала б протилежний результат: замість зникнути
-	 * людина перестала б бути посиланням, лишившись на видноті.
-	 */
-	const знайтиПриховану = createNameMatcher(DIRECT_GRADUATES);
-
 	const lang = $derived<'uk' | 'en'>($locale === 'en' ? 'en' : 'uk');
-
-	/**
-	 * Хто ВЖЕ показаний карткою вище — той із паперового переліку зникає.
-	 *
-	 * Інакше після хвилі 1 (52 рядки зі списків школи переїхали в анкети) та сама
-	 * людина стояла б двічі: раз у складі й раз у папері. Перевіряється щоразу
-	 * заново, а не на збірці, — тож із кожною новою анкетою папір коротшає сам.
-	 */
-	const уКартках = $derived(new Set(усі.map((особа) => особа.graduate?.id ?? особа.master?.id)));
-
-	function паперові(імена: readonly string[] | undefined) {
-		return (імена ?? [])
-			.filter((raw) => !знайтиПриховану(raw))
-			.map((raw) => ({ raw, graduate: знайти(raw), master: знайтиПрацівника(raw) }))
-			.filter(({ graduate, master }) => !уКартках.has(graduate?.id ?? master?.id));
-	}
 
 	/** Той самий підпис, що в решти карток сторінки: «випуск 2012». */
 	function підписРоку(grad: Pick<GraduateIndexEntry, 'graduationYear' | 'graduationYears'>): string | null {
@@ -223,14 +241,52 @@
 			? підписРоку(особа.graduate)
 			: (особа.master?.subjects?.join(', ') ?? null);
 		if (обраний !== null && обраний !== БЕЗ_НОМЕРА) return roleInItem(особа.roles, обраний) ?? запас;
-		return rolesLine(особа.roles, (programme ?? []).map((item) => item.id)) ?? особа.role ?? запас;
+		const роль = rolesLine(особа.roles, (programme ?? []).map((item) => item.id)) ?? особа.role;
+		if (!особа.extra) return роль ?? запас;
+		return [роль ?? запас, $t('galaxy.playExtraShort')].filter(Boolean).join(' · ');
 	}
 
-	const склад = $derived(паперові(participants));
-	const додатково = $derived(паперові(extraParticipants));
+	/** Звідки взяті імена — від цього залежить напис під складом. */
+	const зіСписків = $derived(усі.some((особа) => особа.paper || особа.fromRegistry));
+	const лишеЗіСписків = $derived(усі.every((особа) => особа.paper));
 
-	/** Чи є в складі хоч один рядок зі списків школи — від цього залежить напис. */
-	const зіСписків = $derived(cast.some((entry) => entry.fromRegistry));
+	function карткаОсоби(особа: Особа): LineupCard {
+		const { graduate, master } = особа;
+		return {
+			key: особа.key,
+			name: особа.name,
+			photo: graduate
+				? (graduate.hasPhoto ? graduatePhoto(graduate.slug, 192) : null)
+				: (master?.photo ?? null),
+			subtitle: підпис(особа),
+			href: master ? masterProfilePath(master.slug, lang) : undefined,
+			onclick: graduate ? () => openGraduateModal(graduate) : undefined,
+			testid: `play-cast-${graduate?.slug ?? master?.slug ?? особа.key}`
+		};
+	}
+
+	/** Колонки складів. Прихована людина лишає порожнє місце, щоб пари ролей не зсунулися. */
+	const колонки = $derived(
+		(lineups ?? []).map(({ title, members }) => ({
+			title,
+			cards: members.map((raw) => {
+				const особа = усі.find((o) => o.key === ключІмені(raw));
+				return особа ? карткаОсоби(особа) : null;
+			})
+		}))
+	);
+
+	/** Кого немає в жодному складі — той грав в усіх і стоїть по центру. */
+	const спільні = $derived.by(() => {
+		const уСкладах = new Set(колонки.flatMap((к) => к.cards.map((card) => card?.testid)));
+		return усі.map(карткаОсоби).filter((card) => !уСкладах.has(card.testid));
+	});
+
+	const разом = $derived(
+		lineups?.length
+			? колонки.reduce((n, к) => n + к.cards.filter(Boolean).length, спільні.length)
+			: усі.length
+	);
 
 	/*
 	 * Під фільтром номера — порядок АФІШІ (`item.roles`), без фільтра — абетка:
@@ -250,52 +306,21 @@
 	<div class="play-heading">
 		<span class="play-heading__icon"><Users size={20} aria-hidden="true" /></span>
 		<h2 id="play-cast-title" class="play-heading__title">{$t('galaxy.playCast')}</h2>
-		<span class="play-heading__count">{усі.length}</span>
+		<span class="play-heading__count">{разом}</span>
 	</div>
 
-	{#if усі.length > 0}
+	{#if lineups?.length}
+		<PlayLineups lineups={колонки} shared={спільні} />
+		{@render примітка()}
+	{:else if усі.length > 0}
 		{#if єФільтр}
-			<div class="filters" role="group" aria-label={$t('galaxy.playProgrammeFilter')}>
-				<button
-					type="button"
-					class="filters__btn"
-					class:filters__btn--on={обраний === null}
-					aria-pressed={обраний === null}
-					onclick={() => (обраний = null)}
-					data-testid="play-programme-filter-btn-all"
-				>
-					{$t('galaxy.playProgrammeAll')}
-					<span class="filters__count">{усі.length}</span>
-				</button>
-				{#each номери as { item, count } (item.id)}
-					<button
-						type="button"
-						class="filters__btn"
-						class:filters__btn--on={обраний === item.id}
-						class:filters__btn--guess={item.fromProfile}
-						aria-pressed={обраний === item.id}
-						disabled={count === 0}
-						onclick={() => (обраний = item.id)}
-						data-testid="play-programme-filter-btn-{item.id}"
-					>
-						{item.title}
-						<span class="filters__count">{count}</span>
-					</button>
-				{/each}
-				{#if безНомера.length > 0}
-					<button
-						type="button"
-						class="filters__btn"
-						class:filters__btn--on={обраний === БЕЗ_НОМЕРА}
-						aria-pressed={обраний === БЕЗ_НОМЕРА}
-						onclick={() => (обраний = БЕЗ_НОМЕРА)}
-						data-testid="play-programme-filter-btn-other"
-					>
-						{$t('galaxy.playCastNoItem')}
-						<span class="filters__count">{безНомера.length}</span>
-					</button>
-				{/if}
-			</div>
+			<PlayProgrammeFilter
+				bind:selected={обраний}
+				items={номери}
+				total={усі.length}
+				withoutItem={безНомера.length}
+				noItemKey={БЕЗ_НОМЕРА}
+			/>
 		{/if}
 
 		<ul class="people-grid" data-testid="play-cast-list">
@@ -303,85 +328,34 @@
 				<li>
 					<!--
 						Картка ВИПУСКНИКА відкривається НА ЦІЙ сторінці, а не веде в
-						галактику: закривши її, читач лишається на виставі. Працівник школи
-						модалки не має, тож його картка — звичайне посилання на його
-						сторінку, як і в паперовому складі нижче.
+						галактику. Працівник школи модалки не має, тож його картка —
+						звичайне посилання; кого сайт не знає — простий блок.
 					-->
-					<GroupPersonCard
-						name={особа.graduate?.name ?? особа.master?.displayName ?? особа.key}
-						photo={особа.graduate
-							? (особа.graduate.hasPhoto ? graduatePhoto(особа.graduate.slug, 192) : null)
-							: (особа.master?.photo ?? null)}
-						subtitle={підпис(особа)}
-						href={особа.master ? masterProfilePath(особа.master.slug, lang) : undefined}
-						onclick={особа.graduate
-							? () => openGraduateModal(особа.graduate!)
-							: undefined}
-						{index}
-						splitName
-						testid="play-cast-{особа.graduate?.slug ?? особа.master?.slug ?? особа.key}"
-					/>
+					<GroupPersonCard {...карткаОсоби(особа)} {index} splitName />
 				</li>
 			{/each}
 		</ul>
-		<!--
-			Напис мусить бути правдою про ОБИДВА джерела. Доти він казав «тут ті,
-			хто САМ назвав цю виставу своєю» — і після того, як 52 рядки переїхали
-			зі списків школи в анкети, це стало напівправдою.
-		-->
-		<p class="play-note" data-testid="play-cast-note-text">
-			{$t('galaxy.playCastNote')}{#if зіСписків}
-				&nbsp;{$t('galaxy.playCastNoteSchool')}{/if}
-		</p>
+		{@render примітка()}
 	{:else}
 		<p class="play-note" data-testid="play-cast-empty-text">{$t('galaxy.playCastEmpty')}</p>
 	{/if}
 
-	{#snippet паперовийПерелік(
-		люди: {
-			raw: string;
-			graduate: ReturnType<typeof знайти>;
-			master: ReturnType<typeof знайтиПрацівника>;
-		}[],
-		підпис: string,
-		testid: string,
-		зсув: number
-	)}
-		<p class="paper__title">{підпис}</p>
-		<ul class="people-grid" data-testid={testid}>
-			{#each люди as { raw, graduate, master }, i (raw)}
-				<li>
-					<GroupPersonCard
-						name={graduate?.name ?? master?.displayName ?? raw}
-						photo={graduate?.hasPhoto
-							? graduatePhoto(graduate.slug, 192)
-							: (master?.photo ?? null)}
-						subtitle={graduate
-							? підписРоку(graduate)
-							: (master?.subjects?.join(', ') ?? null)}
-						href={master && !graduate ? masterProfilePath(master.slug, lang) : undefined}
-						onclick={graduate ? () => openGraduateModal(graduate) : undefined}
-						index={зсув + i}
-						splitName
-						testid="{testid}-{graduate?.slug ?? master?.slug ?? i}"
-					/>
-				</li>
-			{/each}
-		</ul>
+	<!--
+		Напис мусить бути правдою про ОБИДВА джерела. Доти він казав «тут ті,
+		хто САМ назвав цю виставу своєю» — і після того, як 52 рядки переїхали
+		зі списків школи в анкети, це стало напівправдою.
+	-->
+	{#snippet примітка()}
+		<p class="play-note" data-testid="play-cast-note-text">
+			{#if лишеЗіСписків}
+				{$t('galaxy.playCastNoteSchoolOnly')}
+			{:else}
+				{$t('galaxy.playCastNote')}{#if зіСписків}
+					&nbsp;{$t('galaxy.playCastNoteSchool')}{/if}
+			{/if}
+		</p>
 	{/snippet}
 
-	{#if склад.length > 0}
-		{@render паперовийПерелік(склад, $t('galaxy.playLineup'), 'play-participants-list', усі.length)}
-	{/if}
-
-	{#if додатково.length > 0}
-		{@render паперовийПерелік(
-			додатково,
-			$t('galaxy.playParticipants'),
-			'play-extra-participants-list',
-			усі.length + склад.length
-		)}
-	{/if}
 </section>
 
 <style>
@@ -467,72 +441,6 @@
 		.people-grid {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
-	}
-
-	.filters {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-		margin: 0 0 1rem;
-	}
-
-	.filters__btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		/* 24px — мінімум WCAG 2.2 AA; кнопок буває під десяток у рядок. */
-		min-height: 28px;
-		padding: 0.2rem 0.7rem;
-		border: var(--hairline-width) solid var(--border-main);
-		border-radius: 999px;
-		background: var(--bg-card);
-		color: var(--text-main);
-		font: inherit;
-		font-size: 0.82rem;
-		cursor: pointer;
-		transition:
-			background var(--transition-fast),
-			border-color var(--transition-fast),
-			color var(--transition-fast);
-	}
-
-	.filters__btn:hover:not(:disabled),
-	.filters__btn:focus-visible {
-		border-color: var(--accent-primary);
-		color: var(--text-title);
-	}
-
-	.filters__btn--on {
-		background: var(--accent-primary);
-		border-color: var(--accent-primary);
-		color: var(--text-on-accent);
-	}
-
-	/*
-	 * Номер, у якому ще нікого не назвали, лишається ВИДИМИМ і неактивним: так
-	 * видно і сам уривок, і те, що про нього ще не сказали. Прибрати його —
-	 * означало б приховати половину вечора.
-	 */
-	.filters__btn:disabled {
-		opacity: 0.45;
-		cursor: default;
-	}
-
-	/* Номер, відомий лише зі слів випускника, а не з переліку школи. */
-	.filters__btn--guess {
-		font-style: italic;
-	}
-
-	.filters__count {
-		opacity: 0.7;
-		font-variant-numeric: tabular-nums;
-	}
-
-	.paper__title {
-		margin: 1rem 0 0.3rem;
-		color: var(--text-muted);
-		font-size: 0.85rem;
-		font-weight: 500;
 	}
 
 </style>

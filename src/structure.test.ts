@@ -247,7 +247,9 @@ import { describe, expect, it } from 'vitest';
  *   запис. Реєстр розмірів локальних зображень для запобігання зсуву макета (CLS).
  *   Файл є чистим словником даних (`LOCAL_IMAGE_SIZES`) без логіки; виріс через
  *   реєстрацію розмірів дипломів та афіш фестивалів 2020 та 2021 років
- *   («Вішак-online», «Казки України», «Театр.NET»).
+ *   («Вішак-online», «Казки України», «Театр.NET»). * 2026-12-25: `routes/admin/submissions/+page.svelte` 450 → 455. Аватарка людини в
+ *   рядку заявки: імпорт, тег і обгортка тексту поруч із нею. Пошук людини й сама
+ *   аватарка винесені в `SubmissionAvatar.svelte` та `submissionPerson.ts`.
  */
 
 /** Канонічні межі § 7. Перший збіг виграє, тож порядок значущий. */
@@ -820,7 +822,7 @@ const CEILINGS: Record<string, number> = {
 	'src/lib/components/posters/anniversary-30/Anniversary30CharityCard.svelte': 555,
 	'src/lib/data/posters.ts': 370,
 	'src/lib/components/posters/UartVivcekkiA1Poster.svelte': 825,
-	'src/routes/admin/submissions/+page.svelte': 450,
+	'src/routes/admin/submissions/+page.svelte': 455,
 	'src/lib/components/posters/repertoire-a1/RepertoireA1Sheet.svelte': 580,
 	'src/lib/components/posters/RepertoireNovemberA1Poster.svelte': 425,
 	'src/lib/components/posters/uart-a1/UartA1Variant1.svelte': 475,
@@ -885,7 +887,6 @@ const CEILINGS: Record<string, number> = {
 	 * розірвати `обраний` — один стан на двох компонентів, тобто складність
 	 * дорожча за 35 рядків.
 	 */
-	'src/lib/components/PlayCastSection.svelte': 335,
 	/*
 	 * 2026-09-18: 300 → 355. Плавне перемикання трьох YouTube-профілів при скролі
 	 * (анімація стеку облич, прозорий бейдж без темного кола, пружинний відгук).

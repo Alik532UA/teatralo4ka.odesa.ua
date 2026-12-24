@@ -7,6 +7,7 @@
 	import { resolve } from '$app/paths';
 	import { tick } from 'svelte';
 	import { Loader2, RefreshCw } from '@lucide/svelte';
+	import SubmissionAvatar from '#lib/components/admin/SubmissionAvatar.svelte';
 	import SubmissionDetail from '#lib/components/admin/SubmissionDetail.svelte';
 	import SubmissionsHistoryTab from '#lib/components/admin/SubmissionsHistoryTab.svelte';
 	import {
@@ -310,6 +311,8 @@
 							class:is-selected={selected?.id === item.id}
 							onclick={() => selectItem(item)}
 						>
+							<SubmissionAvatar {item} />
+							<div class="subs-item__body">
 							<div class="subs-item__top">
 								<strong>{item.name}</strong>
 								<span class="badge badge--{item.status}">{STATUS_LABELS[item.status]}</span>
@@ -325,6 +328,7 @@
 								{#if notes.has(item)}
 									<span>{$t('admin.submissions.noteUnsaved')}</span>
 								{/if}
+							</div>
 							</div>
 						</button>
 					{/each}
@@ -423,6 +427,9 @@
 		gap: 0.5rem;
 	}
 	.subs-item {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
 		text-align: left;
 		padding: 0.85rem 1rem;
 		border-radius: 1rem;
@@ -430,6 +437,10 @@
 		background: var(--bg-card);
 		color: var(--text-main);
 		cursor: pointer;
+	}
+	.subs-item__body {
+		flex: 1;
+		min-width: 0;
 	}
 	.subs-item.is-selected {
 		border-color: var(--accent-primary);

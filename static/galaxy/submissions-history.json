@@ -1,5 +1,15 @@
 [
 	{
+		"graduateId": "kira-liubynska",
+		"slug": "kiral",
+		"name": "Кіра Любинська",
+		"variant": "student",
+		"graduationYear": null,
+		"submittedAt": "2026-12-24T22:49:18",
+		"source": "site",
+		"hasProfile": true
+	},
+	{
 		"graduateId": "nataliia-voroniuk",
 		"slug": "nataliia-voroniuk",
 		"name": "Наталія Воронюк",

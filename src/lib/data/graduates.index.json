@@ -5470,21 +5470,74 @@
 	},
 	{
 		"id": "kira-liubynska",
-		"slug": "kira-liubynska",
+		"slug": "kiral",
 		"name": "Кіра Любинська",
 		"graduationYear": null,
 		"kind": "student",
 		"visibility": "linked",
 		"departments": [
-			"theatre"
+			"theatre",
+			"music"
 		],
 		"masters": [
 			{
 				"id": "fedir-tkach"
 			}
 		],
-		"playCount": 2,
-		"profileSize": 640
+		"playCount": 6,
+		"profileSize": 2064,
+		"code": "kiral",
+		"aliases": [
+			"kira-liubynska"
+		],
+		"enrollmentYears": [
+			2023
+		],
+		"hasPhoto": true,
+		"teachers": [
+			{
+				"id": "olha-buinytska",
+				"subjects": [
+					"Гітара"
+				]
+			},
+			{
+				"id": "tetiana-isachkina",
+				"subjects": [
+					"Сценічна мова"
+				]
+			},
+			{
+				"id": "tetiana-stepanchuk",
+				"subjects": [
+					"Грим"
+				]
+			},
+			{
+				"id": "daria-maistrenko",
+				"subjects": [
+					"Хореографія"
+				]
+			},
+			{
+				"id": "fedir-tkach",
+				"subjects": [
+					"Акторська майстерність"
+				]
+			},
+			{
+				"id": "olena-tkach",
+				"subjects": [
+					"Аудіотеатр"
+				]
+			},
+			{
+				"id": "olha-chervoniak",
+				"subjects": [
+					"Вокал"
+				]
+			}
+		]
 	},
 	{
 		"id": "kostiantyn-afanasev",
@@ -11709,7 +11762,7 @@
 				"id": "olha-maiorova"
 			}
 		],
-		"profileSize": 440,
+		"profileSize": 500,
 		"playCount": 0,
 		"hasPhoto": true,
 		"photoCount": 2

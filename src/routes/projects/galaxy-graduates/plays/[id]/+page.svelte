@@ -65,6 +65,8 @@
 			programme={data.play.programme}
 			participants={data.play.participants}
 			extraParticipants={data.play.extraParticipants}
+			participantRoles={data.play.participantRoles}
+			lineups={data.play.lineups}
 		/>
 
 		{#if data.masters.length > 0}
