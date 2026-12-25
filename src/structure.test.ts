@@ -806,6 +806,8 @@ const LIMITS: Array<[RegExp, number]> = [
  * 2026-12-08: `UartVivcekkiA1Poster.svelte` (800 SLOC), `data/posters.ts` (310 -> 325 SLOC).
  *   Новорічна афіша A1 вистави «Вівцеккі та Козулетті» навчального театру «UArt» (3 акценти,
  *   перемикач логотипа школи, окремі блоки вірша та бонусу, горизонтальний нижній ряд розкладу + QR).
+ * 2026-12-25: `MasterGraduateFlow.svelte` (305 -> 306 SLOC). Один `import` спільного приєднання `evenRows`:
+ *   на телефоні потік переносився на ряди з однією людиною в останньому.
  * 2026-12-17: `data/posters.ts` (335 -> 350 SLOC). Додано вечірню афішу A1 «Вівцеккі та Козулетті» (`uart-vivcekki-night-a1`, 15:00 і 17:00).
  * 2026-12-10: `data/posters.ts` (325 -> 335 SLOC), `UartVivcekkiA1Poster.svelte` (800 -> 825 SLOC). Додано метадані й теми для нового документа
  *   «Вівцеккі та Козулетті (Квитки A4)» (`uart-vivcekki-tickets`) — 4 горизонтальні квитки на A4 (24 грудня, 15:00),
@@ -876,7 +878,7 @@ const CEILINGS: Record<string, number> = {
 	'src/lib/components/admin/ArticleCategoryPicker.svelte': 328,
 	'src/routes/residents/adults/[slug]/+page.svelte': 585,
 	'src/lib/components/SearchOverlay.svelte': 350,
-	'src/lib/components/MasterGraduateFlow.svelte': 305,
+	'src/lib/components/MasterGraduateFlow.svelte': 306,
 	/*
 	 * 2026-09-03: 291 → 335. Блок «Хто грав» навчився показувати ТРЕТІЙ різновид
 	 * людини — працівника школи з роллю в номері (`Play.staff`).

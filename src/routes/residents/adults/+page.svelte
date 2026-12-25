@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { evenRows } from '#lib/utils/evenRows';
 	import { t, locale } from 'svelte-i18n';
 	import {
 		Landmark,
@@ -355,19 +356,19 @@
 							</div>
 
 							{#if viewMode === 'cards'}
-								<div class="masters-grid masters-grid--cards" data-testid="residents-adults-masters-list-{group.key}">
+								<div class="masters-grid masters-grid--cards" {@attach evenRows} data-testid="residents-adults-masters-list-{group.key}">
 									{#each group.items as m (m.id)}
 										<MasterCard master={m} {isEn} />
 									{/each}
 								</div>
 							{:else if viewMode === 'gallery'}
-								<div class="masters-grid masters-grid--gallery" data-testid="residents-adults-masters-list-{group.key}">
+								<div class="masters-grid masters-grid--gallery" {@attach evenRows} data-testid="residents-adults-masters-list-{group.key}">
 									{#each group.items as m (m.id)}
 										<MasterPoster master={m} {isEn} />
 									{/each}
 								</div>
 							{:else}
-								<div class="masters-grid masters-grid--compact" data-testid="residents-adults-masters-list-{group.key}">
+								<div class="masters-grid masters-grid--compact" {@attach evenRows} data-testid="residents-adults-masters-list-{group.key}">
 									{#each group.items as m (m.id)}
 										<MasterCompact master={m} {isEn} />
 									{/each}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { evenRows } from '#lib/utils/evenRows';
 	import { onDestroy } from 'svelte';
 	import { Play, Square, Minus, Plus, Volume2, VolumeX } from '@lucide/svelte';
 
@@ -193,7 +194,7 @@
 			</button>
 		</div>
 
-		<div class="presets-row">
+		<div class="presets-row" {@attach evenRows}>
 			{#each PRESETS as p (p.bpm)}
 				<button
 					type="button"

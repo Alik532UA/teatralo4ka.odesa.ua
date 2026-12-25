@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { evenRows } from '#lib/utils/evenRows';
 	import { onMount } from 'svelte';
 	import { Spring } from 'svelte/motion';
 	import { MediaQuery } from 'svelte/reactivity';
@@ -278,7 +279,7 @@
 	data-testid="master-graduate-flow-section"
 >
 	{#if normalizedStudents.length > 0}
-		<ul class="flow-lanes" data-testid="master-graduate-flow-list">
+		<ul class="flow-lanes" {@attach evenRows} data-testid="master-graduate-flow-list">
 			{#each flying as item (item.kind + item.lane + item.person.key)}
 				<li
 					class="lane lane--{item.kind}"

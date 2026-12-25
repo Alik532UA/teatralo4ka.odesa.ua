@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { evenRows } from '#lib/utils/evenRows';
 	import { t, locale } from 'svelte-i18n';
 	import { staticAsset } from '#lib/utils/asset';
 		import { Users, MapPin, ExternalLink } from '@lucide/svelte';
@@ -140,7 +141,7 @@
 					<span class="th-heading__count">{data.total}</span>
 				</div>
 
-				<div class="people-grid" data-testid="theatre-members-list">
+				<div class="people-grid" {@attach evenRows} data-testid="theatre-members-list">
 					{#each data.members as { graduate, member }, idx (graduate.id)}
 						{@const photo = graduate.hasPhoto ? staticAsset(`graduates/${graduate.slug}-192.webp`) : null}
 						<GroupPersonCard

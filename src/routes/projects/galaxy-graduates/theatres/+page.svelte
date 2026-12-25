@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { evenRows } from '#lib/utils/evenRows';
 	import { t, locale } from 'svelte-i18n';
 	import { Users, MapPin } from '@lucide/svelte';
 	import { localizedPath } from '#lib/i18n/routing';
@@ -135,7 +136,7 @@
 	картка на місці), а картка своя. Розбір — у докблоці `GalaxyRegistry`.
 -->
 {#snippet плиткаТеатрів(рядкиПлитки: readonly GalaxyRow[])}
-	<ul class="ths-grid" data-testid="galaxy-theatres-list">
+	<ul class="ths-grid" {@attach evenRows} data-testid="galaxy-theatres-list">
 			{#each рядкиПлитки.map((row) => театриЗаАдресою.get(row.key)!) as театр (театр.slug)}
 				<li>
 					<a

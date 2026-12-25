@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { evenRows } from '#lib/utils/evenRows';
 	import { t, locale } from 'svelte-i18n';
 	import { staticAsset } from '#lib/utils/asset';
 	import { localizedPath } from '#lib/i18n/routing';
@@ -234,7 +235,7 @@
 				<GroupPhotoBanner photos={data.festival.photos ?? []} title={festivalTitle} />
 			{/if}
 
-			<div class="fest-header__badges">
+			<div class="fest-header__badges" {@attach evenRows}>
 				<!--
 					Кожна країна — ВЛАСНА плашка, а не всі в одній через роздільник.
 					Три країни в одному овалі читалися як одне місце; окремі плашки
@@ -327,7 +328,7 @@
 					людина прийшла дивитися фестиваль, і посилання забирало б її зі
 					сторінки, з якої вона щойно почала.
 				-->
-				<div class="people-grid" data-testid="festival-members-list">
+				<div class="people-grid" {@attach evenRows} data-testid="festival-members-list">
 					{#each members as member, idx (member.id)}
 						{@const photoSrc = member.hasPhoto ? staticAsset(`graduates/${member.slug}-192.webp`) : null}
 						<GroupPersonCard
@@ -374,7 +375,7 @@
 					</h2>
 					<span class="section-heading__count">{data.alumni.length}</span>
 				</div>
-				<div class="people-grid" data-testid="festival-alumni-list">
+				<div class="people-grid" {@attach evenRows} data-testid="festival-alumni-list">
 					{#each data.alumni as person, idx (person.id)}
 						{@const photoSrc = person.hasPhoto ? staticAsset(`graduates/${person.slug}-192.webp`) : null}
 						<GroupPersonCard
@@ -417,7 +418,7 @@
 						<h2 id="section-{role.key}-title" class="section-heading__title">{$t(role.label)}</h2>
 						<span class="section-heading__count">{role.people.length + role.masters.length + role.alumni.length}</span>
 					</div>
-					<div class="people-grid" data-testid="festival-{role.key}-list">
+					<div class="people-grid" {@attach evenRows} data-testid="festival-{role.key}-list">
 						{#each role.people as person, idx (person.slug)}
 							<GroupPersonCard
 								name={isEn && person.nameEn ? person.nameEn : person.name}
@@ -514,7 +515,7 @@
 					в картці 150 px вона перетворюється на стіну тексту. Хто це такі,
 					каже сам заголовок розділу.
 				-->
-				<div class="people-grid" data-testid="festival-teachers-list">
+				<div class="people-grid" {@attach evenRows} data-testid="festival-teachers-list">
 					{#each data.masters as master, idx (master.id)}
 						<GroupPersonCard
 							name={isEn ? master.displayNameEn : master.displayName}

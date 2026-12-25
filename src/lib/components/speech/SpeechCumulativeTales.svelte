@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { evenRows } from '#lib/utils/evenRows';
 	import cumulativeData from '#lib/data/stage-speech/cumulative-tales.data.json';
 	import { Wind, BookOpen, Layers, Zap, ArrowLeft, ArrowRight } from '@lucide/svelte';
 
@@ -56,7 +57,7 @@
 
 				<div class="stepper-wrap">
 					<span class="stepper-label">Режим тренування видиху:</span>
-					<div class="stepper-buttons">
+					<div class="stepper-buttons" {@attach evenRows}>
 						{#each cumulativeData.jack.stanzas as _, i (i)}
 							<button
 								type="button"

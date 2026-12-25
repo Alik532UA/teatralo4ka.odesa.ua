@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { evenRows } from '#lib/utils/evenRows';
 	import GraduateAvatarRow from '#lib/components/GraduateAvatarRow.svelte';
 	import GalaxyMarks from './GalaxyMarks.svelte';
 	import CountryFlag from '#lib/components/icons/CountryFlag.svelte';
@@ -128,7 +129,7 @@
 			</span>
 		{/if}
 
-		<span class="grow__marks">
+		<span class="grow__marks" {@attach evenRows}>
 			<!-- Роки підписом — лише коли їх більше за один; чому, див. `yearLabel`. -->
 			{#if grouped && item.yearLabel && item.yearLabel !== String(item.year)}
 				<span class="grow__years">{item.yearLabel}</span>

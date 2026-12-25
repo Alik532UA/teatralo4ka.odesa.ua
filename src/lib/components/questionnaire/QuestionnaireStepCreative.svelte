@@ -14,6 +14,11 @@
 		suggestTeachers
 	} from '#lib/utils/questionnaireHelpers';
 	import { attachAdaptiveChipLimit } from '#lib/utils/adaptiveChipLimit';
+	import FacePicker from '#lib/components/questionnaire/FacePicker.svelte';
+	import { evenRows } from '#lib/utils/evenRows';
+	import { groupTeacherPreset } from '#lib/utils/questionnaireRecords';
+	import TeacherSubjectChips from '#lib/components/questionnaire/TeacherSubjectChips.svelte';
+	import { defaultTeacherSubject, isCourseMaster } from '#lib/utils/teacherSubjects';
 
 	interface Props {
 		variant: SubmissionVariant;
@@ -84,8 +89,12 @@
 	);
 	const teacherSuggestions = $derived(
 		suggestTeachers(teacherQuery, { variant, departments, selectedGroups: groups }).filter(
-			(t) => !isTeacherSelected(t.fullName)
+			// Майстра курсу серед облич немає; пошук за прізвищем його знайде й попередить.
+			(t) => !isTeacherSelected(t.fullName) && (teacherQuery.trim() || !isCourseMaster({ id: t.id, name: t.fullName }, masters))
 		)
+	);
+	const hasGroupTeachers = $derived(
+		groupTeacherPreset(groups, masters).some((p) => teachers.some((t) => t.id === p.id))
 	);
 
 	const initials = (fullName: string) =>
@@ -100,6 +109,8 @@
 		const clean = label.trim();
 		if (!clean || groups.includes(clean)) return;
 		onGroupsChange([...groups, clean]);
+		const preset = groupTeacherPreset([clean], masters).filter((p) => !isTeacherSelected(p.name));
+		if (preset.length > 0) onTeachersChange([...teachers, ...preset]);
 		groupQuery = '';
 	}
 
@@ -110,16 +121,10 @@
 		masterQuery = '';
 	}
 
-	function defaultSubjectFor(subjects?: string[]): string | undefined {
-		const clean = subjects?.filter((s) => s !== 'Участь у виставах' && s !== 'Режисер');
-		const first = clean?.[0] ?? subjects?.[0];
-		return first?.trim() || undefined;
-	}
-
-	function addTeacher(entry: SubmissionTeacherEntry & { subjects?: string[] }) {
+	function addTeacher(entry: SubmissionTeacherEntry) {
 		const clean = entry.name.trim();
 		if (!clean || isTeacherSelected(clean)) return;
-		const subject = entry.subject?.trim() || defaultSubjectFor(entry.subjects);
+		const subject = defaultTeacherSubject(entry.id, isCourseMaster(entry, masters), entry.subject);
 		onTeachersChange([
 			...teachers,
 			{ ...(entry.id ? { id: entry.id } : {}), name: clean, ...(subject ? { subject } : {}) }
@@ -175,6 +180,7 @@
 				<div
 					class="gq__chips gq__chips--compact"
 					{@attach (node) => attachAdaptiveChipLimit(node, Boolean(groupQuery.trim()))}
+					{@attach evenRows}
 				>
 					{#each groupSuggestions as g (g.slug)}
 						<button type="button" class="gq__chip" onclick={() => addGroup(g.name)} data-testid="gq-group-chip-{g.slug}-btn">
@@ -208,18 +214,15 @@
 				</button>
 			</div>
 			{#if masterQuery.trim()}<small class="gq__hint">{$t('questionnaire.masterHint')}</small>{/if}
-			{#if (masters.length === 0 || masterQuery.trim().length > 0) && masterSuggestions.length > 0}
-				<div
-					class="gq__chips gq__chips--compact"
-					class:gq__chips--avatar-rail={!masterQuery.trim()}
-					{@attach (node) => attachAdaptiveChipLimit(node, Boolean(masterQuery.trim()))}
-				>
+			{#if masters.length === 0 && !masterQuery.trim() && masterSuggestions.length > 0}
+				<FacePicker kind="master" people={masterSuggestions} onPick={(p) => addMaster({ id: p.id, name: p.fullName })} />
+			{:else if masterQuery.trim() && masterSuggestions.length > 0}
+				<div class="gq__chips gq__chips--compact" {@attach (node) => attachAdaptiveChipLimit(node, true)}>
 					{#each masterSuggestions as m (m.id)}
 						<button
 							type="button"
 							class="gq__chip gq__chip--avatar"
 							aria-label={m.displayName || m.fullName}
-							title={m.displayName || m.fullName}
 							onclick={() => addMaster({ id: m.id, name: m.fullName })}
 							data-testid="gq-master-chip-{m.id}-btn"
 						>
@@ -237,8 +240,11 @@
 			<label for="gq-teacher-input"><UserCheck size={15} aria-hidden="true" /><span>{$t('questionnaire.teacherLabel')}</span></label>
 			{#if teachers.length > 0}<span class="gq__badge-count">{teachers.length}</span>{/if}
 		</div>
+		{#if hasGroupTeachers}
+			<small class="gq__hint" data-testid="gq-teacher-preset-status">{$t('questionnaire.teacherFromGroup')}</small>
+		{/if}
 		{#if teachers.length > 0}
-			<ul class="gq__items">
+			<ul class="gq__items gq__items--grow">
 				{#each teachers as tc, i (tc.name + i)}
 					<li class="gq__editable-item">
 						<span class="gq__teacher-person">
@@ -247,6 +253,7 @@
 						</span>
 						<button type="button" class="gq__del" aria-label={$t('questionnaire.teacherRemoveAria')} onclick={() => onTeachersChange(teachers.filter((_, idx) => idx !== i))} data-testid="gq-teacher-remove-{i}-btn"><Trash2 size={14} aria-hidden="true" /></button>
 						<input type="text" value={tc.subject ?? ''} oninput={(e) => updateTeacherSubject(i, e.currentTarget.value)} placeholder={$t('questionnaire.teacherSubjectPlaceholder')} aria-label={$t('questionnaire.teacherSubjectAria', { values: { name: tc.name } })} class="gq__input gq__inline-input" />
+						<TeacherSubjectChips teacher={tc} isMaster={isCourseMaster(tc, masters)} index={i} onChange={(subject) => updateTeacherSubject(i, subject)} />
 					</li>
 				{/each}
 			</ul>
@@ -258,19 +265,20 @@
 			</button>
 		</div>
 		{#if teacherQuery.trim()}<small class="gq__hint">{$t('questionnaire.teacherHint')}</small>{/if}
-		{#if teacherSuggestions.length > 0}
-			<div
-				class="gq__chips gq__chips--compact"
-				class:gq__chips--avatar-rail={!teacherQuery.trim()}
-				{@attach (node) => attachAdaptiveChipLimit(node, Boolean(teacherQuery.trim()))}
-			>
+		{#if teacherSuggestions.length > 0 && !teacherQuery.trim()}
+			<FacePicker
+				kind="teacher"
+				people={teacherSuggestions}
+				onPick={(p) => addTeacher({ id: p.id, name: p.fullName, subject: teacherSuggestions.find((s) => s.id === p.id)?.groupSubject })}
+			/>
+		{:else if teacherSuggestions.length > 0}
+			<div class="gq__chips gq__chips--compact" {@attach (node) => attachAdaptiveChipLimit(node, true)}>
 				{#each teacherSuggestions as t (t.id)}
 					<button
 						type="button"
 						class="gq__chip gq__chip--avatar"
 						aria-label={t.displayName || t.fullName}
-						title={t.displayName || t.fullName}
-						onclick={() => addTeacher({ id: t.id, name: t.fullName, subject: t.groupSubject, subjects: t.subjects })}
+						onclick={() => addTeacher({ id: t.id, name: t.fullName, subject: t.groupSubject })}
 						data-testid="gq-teacher-chip-{t.id}-btn"
 					>
 						{@render miniAvatar(t.id, t.fullName)}

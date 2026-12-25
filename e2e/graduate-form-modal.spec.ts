@@ -249,18 +249,21 @@ test.describe('вікно з анкетою', () => {
 			expect(innerScrollCheck.withInnerScrollCount, 'на смартфоні не має бути внутрішніх скролів').toBe(0);
 			expect(innerScrollCheck.visibleChipsCount, 'мають відображатися адаптивні підказки').toBeGreaterThan(0);
 
-			const railCheck = await page.evaluate(() => {
-				const rail = document.querySelector('.gq__chips--avatar-rail');
-				const firstName = rail?.querySelector('.gq__chip-name');
-				return {
-					height: rail?.getBoundingClientRect().height ?? 999,
-					canScrollX: (rail?.scrollWidth ?? 0) > (rail?.clientWidth ?? 0),
-					nameHidden: firstName ? getComputedStyle(firstName).display === 'none' : false
-				};
-			});
-			expect(railCheck.height, 'ряд аватарок має займати один рядок').toBeLessThanOrEqual(56);
-			expect(railCheck.canScrollX, 'ряд аватарок має гортатися по горизонталі').toBe(true);
-			expect(railCheck.nameHidden, 'на смартфоні підказки мають імена').toBe(false);
+			const faces = await page.getByTestId('gq-master-faces-panel').evaluate((rail) => ({
+				height: rail.getBoundingClientRect().height,
+				// Без фото в колі дві літери; довший текст означав би, що повернулися підписи.
+				captioned: [...rail.children].filter((face) => (face.textContent?.trim().length ?? 0) > 2).length,
+				// Ряд, що гортається, показує крайнє коло наполовину: інакше його читають як повний.
+				peeks: rail.scrollWidth <= rail.clientWidth ||
+					[...rail.children].some((face) => {
+						const box = face.getBoundingClientRect();
+						const edge = rail.getBoundingClientRect().right;
+						return box.left < edge - 8 && box.right > edge + 8;
+					})
+			}));
+			expect(faces.height, 'обличчя стоять щонайбільше у два ряди').toBeLessThanOrEqual(112);
+			expect(faces.captioned, 'підписів під обличчями немає — ім’я в тултіпі').toBe(0);
+			expect(faces.peeks, 'видно, що ряд триває вбік').toBe(true);
 
 			await page.locator('[data-testid^="gq-master-chip-"]').first().click();
 			await expect(page.locator('[data-testid^="gq-master-chip-"]')).toHaveCount(0);

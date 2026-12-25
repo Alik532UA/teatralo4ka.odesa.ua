@@ -1,3 +1,4 @@
+import { withoutMasterDuplicates } from '#lib/utils/teacherSubjects';
 import { cleanGroupLabel, getGroupByTitleOrAbbr } from '#lib/data/groups';
 import type { GraduateSubmission, SubmissionDepartment } from '#lib/schemas/submissions';
 
@@ -227,6 +228,7 @@ export function formatSubmissionAsProfileJson(data: GraduateSubmission): string 
 	});
 
 	const submittedAt = formatSubmissionIsoDate(data.createdAt);
+	const teachers = withoutMasterDuplicates(data.teachers ?? [], data.masters ?? []);
 	const profile = {
 		id,
 		slug,
@@ -241,9 +243,9 @@ export function formatSubmissionAsProfileJson(data: GraduateSubmission): string 
 		socials,
 		festivals: [],
 		masters: (data.masters ?? []).map((m) => (m.id ? { id: m.id } : { name: m.name })),
-		...(data.teachers && data.teachers.length > 0
+		...(teachers.length > 0
 			? {
-					teachers: data.teachers.map((t) => {
+					teachers: teachers.map((t) => {
 						const subjects = t.subject
 							? t.subject.split(',').map((s) => s.trim()).filter(Boolean)
 							: [];

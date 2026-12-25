@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { evenRows } from '#lib/utils/evenRows';
 	import { t, locale } from 'svelte-i18n';
 	import { staticAsset } from '#lib/utils/asset';
 	import { localizedPath } from '#lib/i18n/routing';
@@ -146,7 +147,7 @@
 					<span class="section-heading__count">{data.members.length}</span>
 				</div>
 
-				<div class="people-grid" data-testid="group-members-list">
+				<div class="people-grid" {@attach evenRows} data-testid="group-members-list">
 					<!--
 						Випускник відкривається КАРТКОЮ тут, а не переходом у
 						галактику: людина прийшла дивитися групу, і посилання
@@ -198,7 +199,7 @@
 					розрізняє підпис під іменем: у майстра це сама роль, у
 					викладача — предмет.
 				-->
-				<div class="people-grid">
+				<div class="people-grid" {@attach evenRows}>
 					{#each data.masters as master, idx (master.id)}
 						{@const masterPhoto = 'photo' in master && master.photo ? staticAsset(master.photo) : null}
 						<GroupPersonCard

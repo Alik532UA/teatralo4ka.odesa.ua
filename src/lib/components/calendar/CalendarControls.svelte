@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { evenRows } from '#lib/utils/evenRows';
 	import { Expand, Shrink } from '@lucide/svelte';
 	import { ACADEMIC_YEAR_IDS, type AcademicYearId } from '#lib/data/academicYears';
 	import { yearRangeLabel } from '#lib/data/calendarText';
@@ -104,7 +105,7 @@
 	<!-- Список, а не посилання підряд: так читалка каже «4 пункти», а посилання
 	     не стоїть «у реченні» з сусідами (`e2e/link-affordance.spec.ts`). -->
 	<nav aria-label={isEn ? 'Academic year' : 'Навчальний рік'} data-testid="calendar-years-nav">
-		<ul class="calendar-years">
+		<ul class="calendar-years" {@attach evenRows}>
 			{#each ACADEMIC_YEAR_IDS as id (id)}
 				<li>
 					<a

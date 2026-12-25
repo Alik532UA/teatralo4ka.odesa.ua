@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { evenRows } from '#lib/utils/evenRows';
 	import { t } from 'svelte-i18n';
 	import { Users } from '@lucide/svelte';
 	import GroupPersonCard from '#lib/components/GroupPersonCard.svelte';
@@ -323,7 +324,7 @@
 			/>
 		{/if}
 
-		<ul class="people-grid" data-testid="play-cast-list">
+		<ul class="people-grid" {@attach evenRows} data-testid="play-cast-list">
 			{#each видимі as особа, index (особа.key)}
 				<li>
 					<!--

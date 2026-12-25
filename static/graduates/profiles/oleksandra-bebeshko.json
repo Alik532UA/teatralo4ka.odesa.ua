@@ -46,12 +46,6 @@
 	],
 	"teachers": [
 		{
-			"id": "fedir-tkach",
-			"subjects": [
-				"Акторська майстерність"
-			]
-		},
-		{
 			"id": "yevheniia-bondar",
 			"subjects": [
 				"Вокал"

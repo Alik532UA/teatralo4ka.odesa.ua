@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { evenRows } from '#lib/utils/evenRows';
 		import { ChevronLeft, ChevronRight } from '@lucide/svelte';
 		import { staticAsset } from '#lib/utils/asset';
 	import { t } from 'svelte-i18n';
@@ -316,7 +317,7 @@
 		-->
 		<!-- svelte-ignore a11y_interactive_supports_focus -->
 		<div
-			class="banner__dots"
+			class="banner__dots" {@attach evenRows}
 			role="tablist"
 			aria-label={title}
 			{@attach galleryGestures(gestures)}

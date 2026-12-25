@@ -81,13 +81,31 @@
 		{
 			"id": "tetiana-isachkina",
 			"subjects": [
-				"Акторська майстерність"
+				"Сценічна мова"
 			]
 		},
 		{
-			"id": "fedir-tkach",
+			"id": "tetiana-stepanchuk",
 			"subjects": [
-				"Акторська майстерність"
+				"Грим"
+			]
+		},
+		{
+			"id": "daria-maistrenko",
+			"subjects": [
+				"Хореографія"
+			]
+		},
+		{
+			"id": "olena-tkach",
+			"subjects": [
+				"Аудіотеатр"
+			]
+		},
+		{
+			"id": "olha-chervoniak",
+			"subjects": [
+				"Вокал"
 			]
 		}
 	],

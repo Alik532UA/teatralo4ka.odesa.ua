@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { evenRows } from '#lib/utils/evenRows';
 		import { t, locale } from 'svelte-i18n';
 		import { staticAsset } from '#lib/utils/asset';
 	import { localizedPath } from '#lib/i18n/routing';
@@ -242,7 +243,7 @@
 	фахівця. Своя картка тут означала б четвертий вигляд однієї сутності.
 -->
 {#snippet плиткаФахівців(рядкиПлитки: readonly GalaxyRow[])}
-	<div class="people-grid" data-testid="galaxy-masters-list">
+	<div class="people-grid" {@attach evenRows} data-testid="galaxy-masters-list">
 		{#each рядкиПлитки as row, idx (row.key)}
 			{@const фахівець = заАдресою.get(row.key)!}
 			<GroupPersonCard

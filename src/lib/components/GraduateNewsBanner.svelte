@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { evenRows } from '#lib/utils/evenRows';
 	import { t } from 'svelte-i18n';
 	import { ChevronLeft, ChevronRight, Newspaper } from '@lucide/svelte';
 	import { localizedPath } from '#lib/i18n/routing';
@@ -216,7 +217,7 @@
 			</button>
 
 			<div
-				class="news-banner__dots"
+				class="news-banner__dots" {@attach evenRows}
 				role="tablist"
 				aria-label={$t('nav.news', { default: 'Новини' })}
 			>

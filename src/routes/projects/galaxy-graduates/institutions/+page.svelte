@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { evenRows } from '#lib/utils/evenRows';
 	import { t, locale } from 'svelte-i18n';
 	import { Users, MapPin } from '@lucide/svelte';
 	import { localizedPath } from '#lib/i18n/routing';
@@ -136,7 +137,7 @@
 	Спільним лишається зв'язування; розбір — у докблоці `GalaxyRegistry`.
 -->
 {#snippet плиткаЗакладів(рядкиПлитки: readonly GalaxyRow[])}
-	<ul class="insts-grid" data-testid="galaxy-institutions-list">
+	<ul class="insts-grid" {@attach evenRows} data-testid="galaxy-institutions-list">
 			{#each рядкиПлитки.map((row) => закладиЗаАдресою.get(row.key)!) as заклад (заклад.slug)}
 				<li>
 					<a

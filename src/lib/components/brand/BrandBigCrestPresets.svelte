@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { evenRows } from '#lib/utils/evenRows';
 	import { locale } from 'svelte-i18n';
 	import {
 		type CrestConfig,
@@ -22,7 +23,7 @@
 	<!-- 1. Presets Toolbar -->
 	<div class="control-block">
 		<span class="block-label">{isEn ? 'Presets:' : 'Пресети:'}</span>
-		<div class="presets-row">
+		<div class="presets-row" {@attach evenRows}>
 			{#each CREST_PRESETS as preset (preset.id)}
 				<button
 					type="button"

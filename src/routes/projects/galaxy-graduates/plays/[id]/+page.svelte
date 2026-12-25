@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { evenRows } from '#lib/utils/evenRows';
 	import { t, locale } from 'svelte-i18n';
 	import {
 		Globe,
@@ -78,7 +79,7 @@
 					<h2 id="play-masters-title" class="play-heading__title">{$t('galaxy.playMasters')}</h2>
 					<span class="play-heading__count">{data.masters.length}</span>
 				</div>
-				<ul class="people-grid" data-testid="play-masters-list">
+				<ul class="people-grid" {@attach evenRows} data-testid="play-masters-list">
 					{#each data.masters as master, index (master.id)}
 						<li>
 							<GroupPersonCard

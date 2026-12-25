@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { evenRows } from '#lib/utils/evenRows';
 	import { locale } from 'svelte-i18n';
 	import { staticAsset } from '#lib/utils/asset';
 		import { localizedPath } from '#lib/i18n/routing';
@@ -377,7 +378,7 @@
 
 {#if people.length}
 	<ul
-		class="mates"
+		class="mates" {@attach evenRows}
 		class:mates--inline={inline}
 		class:mates--all={showAll}
 		bind:this={holder}

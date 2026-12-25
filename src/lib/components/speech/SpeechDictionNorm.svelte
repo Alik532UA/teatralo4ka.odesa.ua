@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { evenRows } from '#lib/utils/evenRows';
 	import rawExercises from '#lib/data/stage-speech/diction-norm.data.json';
 	import { ArrowLeft, ArrowRight, BookOpen, Volume2 } from '@lucide/svelte';
 
@@ -43,7 +44,7 @@
 
 <div class="diction-hub" data-testid={`${testIdPrefix}-container`}>
 	<nav class="exercise-nav" aria-label="Вибір вправи за звуками">
-		<div class="chips-scroll">
+		<div class="chips-scroll" {@attach evenRows}>
 			{#each exercises as ex, i (ex.id)}
 				<button
 					type="button"

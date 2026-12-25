@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { evenRows } from '#lib/utils/evenRows';
 	import rawSkoromovky from '#lib/data/stage-speech/skoromovky.data.json';
 	import { Search, Shuffle, Check, Copy, Sparkles } from '@lucide/svelte';
 
@@ -80,7 +81,7 @@
 			</button>
 		</div>
 
-		<div class="letters-bar" aria-label="Фільтр за першою літерою">
+		<div class="letters-bar" {@attach evenRows} aria-label="Фільтр за першою літерою">
 			{#each letters as l (l)}
 				<button
 					type="button"

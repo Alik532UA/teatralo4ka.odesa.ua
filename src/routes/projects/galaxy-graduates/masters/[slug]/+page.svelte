@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { evenRows } from '#lib/utils/evenRows';
 		import { t, locale } from 'svelte-i18n';
 		import { staticAsset } from '#lib/utils/asset';
 	import { localizedPath } from '#lib/i18n/routing';
@@ -129,7 +130,7 @@
 		одного рядка подію.
 	-->
 	{#if data.institutions.length > 0}
-		<p class="expert__institutions" data-testid="expert-institutions-row">
+		<p class="expert__institutions" {@attach evenRows} data-testid="expert-institutions-row">
 			<span class="expert__institutions-label">{$t('galaxy.masterOne')}</span>
 			{#each data.institutions as заклад, i (заклад.slug)}
 				{#if i > 0}<span class="expert__institutions-sep" aria-hidden="true">·</span>{/if}
@@ -187,7 +188,7 @@
 		<h2 class="expert__section-title" data-testid="expert-students-title">
 			{$t('galaxy.festivalAlumni')}
 		</h2>
-		<div class="people-grid" data-testid="expert-students-list">
+		<div class="people-grid" {@attach evenRows} data-testid="expert-students-list">
 			{#each data.students as person, idx (person.id)}
 				<GroupPersonCard
 					name={person.name}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { evenRows } from '#lib/utils/evenRows';
 	import type { GalaxyMark } from './galaxyRow';
 
 	/**
@@ -22,7 +23,7 @@
 </script>
 
 {#if marks.length}
-	<span class="marks">
+	<span class="marks" {@attach evenRows}>
 		<!--
 			Ключ — ІНДЕКС, а не `mark.text`: назви курсів у рядку бувають однакові, і
 			текст як ключ валив би сторінку збігом. Індекс тут безпечний, бо набір

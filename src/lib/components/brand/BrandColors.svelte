@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { evenRows } from '#lib/utils/evenRows';
 	import { Check, Copy } from '@lucide/svelte';
 	import { BRAND_COLORS as colors } from '#lib/data/brandStyle';
 
@@ -29,7 +30,7 @@
 		<h2 class="section-title">Фірмові кольори</h2>
 	</div>
 
-	<div class="colors-list" data-testid={`${testIdPrefix}-list`}>
+	<div class="colors-list" {@attach evenRows} data-testid={`${testIdPrefix}-list`}>
 		{#each colors as c (c.hex)}
 			<div class="color-item" data-testid={`${testIdPrefix}-item-${c.hex.replace('#', '')}`}>
 				<div class="swatch" style:background-color={c.hex}>

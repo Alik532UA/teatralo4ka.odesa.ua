@@ -1,11 +1,12 @@
 import { GROUPS } from '#lib/data/groups';
-import { MASTERS } from '#lib/data/masters';
+import { MASTERS, masterSection } from '#lib/data/masters';
 import { PLAYS } from '#lib/data/plays';
 import type {
 	SubmissionDepartment,
 	SubmissionMasterEntry,
 	SubmissionVariant
 } from '#lib/schemas/submissions';
+import { classmateTeachers, getSelectedGroupObjects, recordedMasters } from '#lib/utils/questionnaireRecords';
 
 const NON_TEACHING_CATEGORIES = new Set(['it', 'support']);
 
@@ -61,12 +62,26 @@ export function suggestGroups(
 	return GROUPS.slice(0, 10);
 }
 
-function getSelectedGroupObjects(selectedGroups: string[]) {
-	if (!selectedGroups.length) return [];
-	const wanted = new Set(selectedGroups.map((g) => g.trim().toLowerCase()));
-	return GROUPS.filter((g) => wanted.has(g.name.toLowerCase()));
+/** Напрями музичного відділення, що в картках людей записані окремо. */
+const MUSIC = ['music', 'vocal', 'guitar', 'piano'];
+
+/**
+ * Чи пропонувати людину при таких відділеннях: лише її відділення, тож режисери
+ * бувають тільки в театралів. Вписати прізвищем можна кого завгодно.
+ */
+function fitsDepartments(own: readonly string[] | undefined, chosen: readonly string[]): boolean {
+	if (chosen.length === 0) return true;
+	return Boolean(own?.some((d) => chosen.includes(d) || (chosen.includes('music') && MUSIC.includes(d))));
 }
 
+/** Завідувачка кафедри, яка й далі веде курси, хоч у розділі «Режисери» її немає. */
+const HEAD_WHO_LEADS_COURSES = 'svitlana-ryskina';
+
+/**
+ * Майстри на вибір — лише обраних відділень. Учневі на театральному — нинішні
+ * режисери та Риськіна, на інших — нинішні майстри; випускникові — усі, кого
+ * бодай раз записували майстром. Пошук за прізвищем іде серед усіх викладачів.
+ */
 export function suggestMasters(
 	query: string,
 	options: {
@@ -84,21 +99,22 @@ export function suggestMasters(
 	const groupMasterIds = new Set(
 		getSelectedGroupObjects(options.selectedGroups ?? []).flatMap((g) => g.masters.map((m) => m.id))
 	);
-	const depts = new Set(options.departments ?? []);
-	return [...MASTERS]
-		.sort((a, b) => {
-			const score = (m: (typeof MASTERS)[number]) => {
-				let s = 0;
-				if (groupMasterIds.has(m.id)) s += 1000;
-				if (options.variant === 'student' && m.status === 'active') s += 120;
-				if (m.departments?.some((d) => depts.has(d as SubmissionDepartment))) s += 40;
-				if (m.category === 'directors' || m.category === 'heads') s += 20;
-				if (NON_TEACHING_CATEGORIES.has(m.category ?? '')) s -= 50;
-				return s;
-			};
-			return score(b) - score(a);
-		})
-		.slice(0, 12);
+	const recorded = recordedMasters();
+	const depts = options.departments ?? [];
+	const offered = (m: (typeof MASTERS)[number]) => {
+		if (!fitsDepartments(m.departments, depts)) return false;
+		if (groupMasterIds.has(m.id)) return true;
+		if (options.variant !== 'student') return recorded.has(m.id);
+		if (masterSection(m) === 'directors' || m.id === HEAD_WHO_LEADS_COURSES) return true;
+		// Решта відділень: театральні тут не проходять, бо для них є список вище.
+		const others = depts.filter((d) => d !== 'theatre');
+		return others.length > 0 && fitsDepartments(m.departments, others) && m.status === 'active' && recorded.has(m.id);
+	};
+	const score = (m: (typeof MASTERS)[number]) =>
+		(groupMasterIds.has(m.id) ? 100_000 : 0) +
+		(m.photo ? 500 : 0) +
+		(recorded.get(m.id) ?? 0);
+	return MASTERS.filter(offered).sort((a, b) => score(b) - score(a));
 }
 
 export function suggestTeachers(
@@ -123,9 +139,14 @@ export function suggestTeachers(
 			.slice(0, 12)
 			.map((m) => ({ ...m, groupSubject: groupTeacherSubjects.get(m.id) }));
 	}
-	const depts = new Set(options.departments ?? []);
+	const depts = options.departments ?? [];
+	const classmates = classmateTeachers(options.selectedGroups ?? []);
 	return MASTERS.filter(
 		(m) =>
+			// Обличчя без фото — це дві літери, за якими нікого не впізнати; їх знайде пошук.
+			Boolean(m.photo) &&
+			// Без записаного відділення (Олена Ткач — аудіотеатр) людину не відкидаємо.
+			(!m.departments?.length || fitsDepartments(m.departments, depts)) &&
 			!NON_TEACHING_CATEGORIES.has(m.category ?? '') &&
 			(m.category !== 'administration' || (m.subjects?.length ?? 0) > 0)
 	)
@@ -133,14 +154,16 @@ export function suggestTeachers(
 			const score = (m: (typeof MASTERS)[number]) => {
 				let s = 0;
 				if (groupTeacherSubjects.has(m.id)) s += 1000;
+				const named = classmates.get(m.id) ?? 0;
+				if (named > 0) s += 500 + named * 10;
 				if (options.variant === 'student' && m.status === 'active') s += 120;
-				if (m.departments?.some((d) => depts.has(d as SubmissionDepartment))) s += 50;
+				if (depts.length > 0 && fitsDepartments(m.departments, depts)) s += 50;
 				if ((m.subjects?.length ?? 0) > 0) s += 10;
 				return s;
 			};
 			return score(b) - score(a);
 		})
-		.slice(0, 12)
+		.slice(0, 24)
 		.map((m) => ({
 			...m,
 			groupSubject: groupTeacherSubjects.get(m.id)

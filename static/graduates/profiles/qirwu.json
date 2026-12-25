@@ -65,12 +65,6 @@
 	],
 	"teachers": [
 		{
-			"id": "svitlana-ryskina",
-			"subjects": [
-				"Акторська майстерність"
-			]
-		},
-		{
 			"id": "pavlo-prymak",
 			"subjects": [
 				"Сценічний рух"

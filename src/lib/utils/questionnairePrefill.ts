@@ -1,3 +1,5 @@
+import { groupTeacherPreset } from '#lib/utils/questionnaireRecords';
+import { defaultTeacherSubject, isCourseMaster } from '#lib/utils/teacherSubjects';
 import { graduateAddress, hasProfile, type GraduateIndexEntry, type GraduateTeacher } from '#lib/data/graduates';
 import { getGroupsByMember } from '#lib/data/groups';
 import { MASTERS, relationSubjects } from '#lib/data/masters';
@@ -44,7 +46,8 @@ export function buildExistingAvatarDecisions(
 }
 
 function mapTeachersPrefill(
-	raw: ReadonlyArray<string | GraduateTeacher> | undefined
+	raw: ReadonlyArray<string | GraduateTeacher> | undefined,
+	masters: readonly SubmissionMasterEntry[]
 ): SubmissionTeacherEntry[] {
 	if (!raw?.length) return [];
 	return raw
@@ -54,10 +57,8 @@ function mapTeachersPrefill(
 			const name = found?.fullName ?? (typeof t === 'object' ? t.name : tid) ?? '';
 			if (!name.trim()) return null;
 			const relSubs = typeof t === 'object' ? relationSubjects(t) : [];
-			const fallbackSubs = found?.subjects?.filter(
-				(s) => s !== 'Участь у виставах' && s !== 'Режисер'
-			);
-			const subject = relSubs.length > 0 ? relSubs.join(', ') : fallbackSubs?.[0];
+			const isMaster = isCourseMaster({ id: tid, name }, masters);
+			const subject = relSubs.length > 0 ? relSubs.join(', ') : defaultTeacherSubject(tid, isMaster);
 			return { ...(tid ? { id: tid } : {}), name, ...(subject ? { subject } : {}) };
 		})
 		.filter((t): t is SubmissionTeacherEntry => t !== null);
@@ -93,7 +94,9 @@ export function extractIndexPrefill(person: GraduateIndexEntry, variant: Submiss
 		nickname,
 		groups: getGroupsByMember(person.id).map((g) => g.name),
 		masters,
-		teachers: mapTeachersPrefill(person.teachers)
+		teachers: person.teachers?.length
+			? mapTeachersPrefill(person.teachers, masters)
+			: groupTeacherPreset(getGroupsByMember(person.id).map((g) => g.name), masters)
 	};
 }
 
@@ -102,6 +105,7 @@ export function extractProfilePrefill(profile: {
 	plays?: Array<{ year?: number | null; playId?: string; text: string; role?: string }>;
 	socials?: Array<{ network: string; url: string }>;
 	teachers?: Array<string | GraduateTeacher>;
+	masters?: Array<string | { id?: string; name?: string }>;
 }) {
 	const plays: SubmissionPlayEntry[] | undefined = profile.plays?.length
 		? profile.plays.map((p) => ({
@@ -114,7 +118,10 @@ export function extractProfilePrefill(profile: {
 	const extraSocials = profile.socials
 		?.filter((s) => !['instagram', 'facebook', 'youtube'].includes(s.network))
 		.map((s) => ({ network: s.network, url: s.url }));
-	const teachers = mapTeachersPrefill(profile.teachers);
+	const masters = (profile.masters ?? []).map((m) =>
+		typeof m === 'string' ? { id: m, name: '' } : { ...(m.id ? { id: m.id } : {}), name: m.name ?? '' }
+	);
+	const teachers = mapTeachersPrefill(profile.teachers, masters);
 	return {
 		bio: profile.bio?.length ? profile.bio.join('\n') : undefined,
 		plays,

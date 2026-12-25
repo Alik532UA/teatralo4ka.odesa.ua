@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { evenRows } from '#lib/utils/evenRows';
 	import { resolve } from '$app/paths';
 	import { t, locale } from 'svelte-i18n';
 	import { seo } from '#lib/services/seo.svelte';
@@ -173,7 +174,7 @@
 			</div>
 		</header>
 
-		<div class="exercises-grid">
+		<div class="exercises-grid" {@attach evenRows}>
 			{#each EXERCISES as item (item.id)}
 				<article class="exercise-card" data-testid={`stage-speech-card-${item.id}`}>
 					<div class="card-top">

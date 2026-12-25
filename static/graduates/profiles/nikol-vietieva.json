@@ -27,12 +27,6 @@
 	],
 	"teachers": [
 		{
-			"id": "fedir-tkach",
-			"subjects": [
-				"Акторська майстерність"
-			]
-		},
-		{
 			"id": "svitlana-ryskina",
 			"subjects": [
 				"Сценічна мова"

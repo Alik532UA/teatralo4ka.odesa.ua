@@ -24,7 +24,7 @@
 		],
 		"playCount": 5,
 		"code": "albinaabuladze",
-		"profileSize": 4124,
+		"profileSize": 3965,
 		"teachers": [
 			{
 				"id": "svitlana-ryskina",
@@ -34,15 +34,8 @@
 				]
 			},
 			{
-				"id": "elmir-hanbarov",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
-			{
 				"id": "yevheniia-osadcha",
 				"subjects": [
-					"Акторська майстерність",
 					"Індивідуальна сценічна мова",
 					"Грим"
 				]
@@ -1717,7 +1710,6 @@
 			{
 				"id": "svitlana-ryskina",
 				"subjects": [
-					"Акторська майстерність",
 					"Індивідуальна сценічна мова"
 				]
 			},
@@ -1748,7 +1740,7 @@
 		],
 		"playCount": 5,
 		"code": "anastasiia_gaftkovych",
-		"profileSize": 2696
+		"profileSize": 2645
 	},
 	{
 		"id": "andranik-davtian",
@@ -3186,7 +3178,6 @@
 			{
 				"id": "tetiana-isachkina",
 				"subjects": [
-					"Акторська майстерність",
 					"Сценічна мова"
 				]
 			},
@@ -3210,7 +3201,7 @@
 			}
 		],
 		"playCount": 1,
-		"profileSize": 838
+		"profileSize": 787
 	},
 	{
 		"id": "daria-pakhomova",
@@ -3491,14 +3482,11 @@
 				"id": "tetiana-isachkina"
 			}
 		],
-		"profileSize": 615,
+		"profileSize": 583,
 		"playCount": 0,
 		"teachers": [
 			{
 				"id": "svitlana-vitiuk"
-			},
-			{
-				"id": "fedir-tkach"
 			}
 		]
 	},
@@ -3593,15 +3581,9 @@
 		"aliases": [
 			"diana-domanska"
 		],
-		"profileSize": 2380,
+		"profileSize": 2270,
 		"playCount": 6,
 		"teachers": [
-			{
-				"id": "svitlana-ryskina",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
 			{
 				"id": "pavlo-prymak",
 				"subjects": [
@@ -4623,12 +4605,6 @@
 				]
 			},
 			{
-				"id": "svitlana-ryskina",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
-			{
 				"id": "tetiana-stohul",
 				"subjects": [
 					"Танець"
@@ -4636,7 +4612,7 @@
 			}
 		],
 		"playCount": 3,
-		"profileSize": 1405
+		"profileSize": 1295
 	},
 	{
 		"id": "ivan-shevchenko",
@@ -5062,18 +5038,13 @@
 				"id": "svitlana-ryskina"
 			}
 		],
-		"profileSize": 1150,
+		"profileSize": 1095,
 		"playCount": 2,
 		"code": "kateryna-moliboha",
 		"enrollmentYears": [
 			2020
 		],
-		"hasPhoto": true,
-		"teachers": [
-			{
-				"id": "svitlana-ryskina"
-			}
-		]
+		"hasPhoto": true
 	},
 	{
 		"id": "kateryna-muntian",
@@ -5139,7 +5110,6 @@
 			{
 				"id": "svitlana-ryskina",
 				"subjects": [
-					"Акторська майстерність",
 					"Сценічна мова"
 				]
 			},
@@ -5169,7 +5139,7 @@
 			}
 		],
 		"playCount": 7,
-		"profileSize": 2870
+		"profileSize": 2819
 	},
 	{
 		"id": "kateryna-onopriienko",
@@ -5436,7 +5406,7 @@
 			}
 		],
 		"playCount": 6,
-		"profileSize": 3914,
+		"profileSize": 4115,
 		"enrollmentYears": [
 			2023
 		],
@@ -5445,13 +5415,31 @@
 			{
 				"id": "tetiana-isachkina",
 				"subjects": [
-					"Акторська майстерність"
+					"Сценічна мова"
 				]
 			},
 			{
-				"id": "fedir-tkach",
+				"id": "tetiana-stepanchuk",
 				"subjects": [
-					"Акторська майстерність"
+					"Грим"
+				]
+			},
+			{
+				"id": "daria-maistrenko",
+				"subjects": [
+					"Хореографія"
+				]
+			},
+			{
+				"id": "olena-tkach",
+				"subjects": [
+					"Аудіотеатр"
+				]
+			},
+			{
+				"id": "olha-chervoniak",
+				"subjects": [
+					"Вокал"
 				]
 			}
 		]
@@ -5503,7 +5491,7 @@
 			}
 		],
 		"playCount": 6,
-		"profileSize": 2064,
+		"profileSize": 1959,
 		"code": "kiral",
 		"aliases": [
 			"kira-liubynska"
@@ -5535,12 +5523,6 @@
 				"id": "daria-maistrenko",
 				"subjects": [
 					"Хореографія"
-				]
-			},
-			{
-				"id": "fedir-tkach",
-				"subjects": [
-					"Акторська майстерність"
 				]
 			},
 			{
@@ -6590,7 +6572,10 @@
 		"hasPhoto": true,
 		"teachers": [
 			{
-				"id": "svitlana-ryskina"
+				"id": "svitlana-ryskina",
+				"subjects": [
+					"Сценічна мова"
+				]
 			},
 			{
 				"id": "pavlo-prymak"
@@ -6615,7 +6600,7 @@
 			}
 		],
 		"playCount": 5,
-		"profileSize": 2136
+		"profileSize": 2085
 	},
 	{
 		"id": "marharyta-zhovnenko",
@@ -7003,7 +6988,6 @@
 			{
 				"id": "tetiana-isachkina",
 				"subjects": [
-					"Акторська майстерність",
 					"Сценічна мова"
 				]
 			},
@@ -7027,7 +7011,7 @@
 			}
 		],
 		"playCount": 1,
-		"profileSize": 817
+		"profileSize": 766
 	},
 	{
 		"id": "mariia-poliakova",
@@ -7201,7 +7185,7 @@
 			2014
 		],
 		"code": "imzyhar",
-		"profileSize": 2052,
+		"profileSize": 1830,
 		"playCount": 6,
 		"masters": [
 			{
@@ -7219,18 +7203,6 @@
 				"id": "iryna-ovcharenko",
 				"subjects": [
 					"Вокал"
-				]
-			},
-			{
-				"id": "iryna-kulbaba",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
-			{
-				"id": "hanna-serebriannikova",
-				"subjects": [
-					"Акторська майстерність"
 				]
 			},
 			{
@@ -7460,9 +7432,6 @@
 		"hasPhoto": true,
 		"teachers": [
 			{
-				"id": "svitlana-ryskina"
-			},
-			{
 				"id": "pavlo-prymak"
 			},
 			{
@@ -7485,7 +7454,7 @@
 			}
 		],
 		"playCount": 4,
-		"profileSize": 2209
+		"profileSize": 2099
 	},
 	{
 		"id": "milena-binkovska",
@@ -7986,7 +7955,7 @@
 				"id": "fedir-tkach"
 			}
 		],
-		"profileSize": 2297,
+		"profileSize": 2192,
 		"playCount": 5,
 		"code": "nikolmett",
 		"hasPhoto": true,
@@ -7994,12 +7963,6 @@
 			2022
 		],
 		"teachers": [
-			{
-				"id": "fedir-tkach",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
 			{
 				"id": "svitlana-vitiuk",
 				"subjects": [
@@ -8045,12 +8008,6 @@
 		],
 		"teachers": [
 			{
-				"id": "fedir-tkach",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
-			{
 				"id": "svitlana-ryskina",
 				"subjects": [
 					"Сценічна мова"
@@ -8075,7 +8032,7 @@
 				]
 			}
 		],
-		"profileSize": 1200,
+		"profileSize": 1095,
 		"playCount": 1
 	},
 	{
@@ -8382,12 +8339,6 @@
 		],
 		"teachers": [
 			{
-				"id": "fedir-tkach",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
-			{
 				"id": "yevheniia-bondar",
 				"subjects": [
 					"Вокал"
@@ -8430,7 +8381,7 @@
 				]
 			}
 		],
-		"profileSize": 1857,
+		"profileSize": 1752,
 		"playCount": 2
 	},
 	{
@@ -9423,7 +9374,7 @@
 				"id": "fedir-tkach"
 			}
 		],
-		"profileSize": 3031,
+		"profileSize": 2926,
 		"playCount": 6,
 		"code": "obezuanka",
 		"aliases": [
@@ -9463,9 +9414,6 @@
 			},
 			{
 				"id": "olena-tkach"
-			},
-			{
-				"id": "fedir-tkach"
 			}
 		]
 	},
@@ -9977,12 +9925,6 @@
 		],
 		"teachers": [
 			{
-				"id": "fedir-tkach",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
-			{
 				"id": "iryna-tilniak",
 				"subjects": [
 					"Індивідуальна сценічна мова"
@@ -10019,7 +9961,7 @@
 				]
 			}
 		],
-		"profileSize": 2118,
+		"profileSize": 2013,
 		"playCount": 6
 	},
 	{
@@ -10062,12 +10004,6 @@
 		],
 		"teachers": [
 			{
-				"id": "fedir-tkach",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
-			{
 				"id": "svitlana-ryskina",
 				"subjects": [
 					"Сценічна мова"
@@ -10092,7 +10028,7 @@
 				]
 			}
 		],
-		"profileSize": 1784,
+		"profileSize": 1679,
 		"playCount": 3
 	},
 	{
@@ -10162,7 +10098,6 @@
 			{
 				"id": "fedir-tkach",
 				"subjects": [
-					"Акторська майстерність",
 					"Сценічна мова"
 				]
 			},
@@ -10174,7 +10109,7 @@
 			}
 		],
 		"playCount": 9,
-		"profileSize": 2753
+		"profileSize": 2702
 	},
 	{
 		"id": "sofiya-shatalinska",
@@ -11351,15 +11286,8 @@
 				]
 			},
 			{
-				"id": "elmir-hanbarov",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
-			{
 				"id": "yevheniia-osadcha",
 				"subjects": [
-					"Акторська майстерність",
 					"Грим"
 				]
 			},
@@ -11407,7 +11335,7 @@
 			}
 		],
 		"playCount": 10,
-		"profileSize": 3115,
+		"profileSize": 2956,
 		"hasPhoto": true,
 		"photoCount": 3
 	},
@@ -11983,15 +11911,8 @@
 				]
 			},
 			{
-				"id": "elmir-hanbarov",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
-			{
 				"id": "yevheniia-osadcha",
 				"subjects": [
-					"Акторська майстерність",
 					"Індивідуальна сценічна мова",
 					"Грим"
 				]
@@ -12062,7 +11983,7 @@
 				"id": "tereza-zaurbekova"
 			}
 		],
-		"profileSize": 2541,
+		"profileSize": 2382,
 		"playCount": 8,
 		"enrollmentYears": [
 			2016
@@ -12146,7 +12067,6 @@
 			{
 				"id": "tetiana-isachkina",
 				"subjects": [
-					"Акторська майстерність",
 					"Сценічна мова"
 				]
 			},
@@ -12164,7 +12084,7 @@
 			}
 		],
 		"playCount": 3,
-		"profileSize": 1284
+		"profileSize": 1233
 	},
 	{
 		"id": "yevanhelina-zubynska",
@@ -12524,13 +12444,19 @@
 				"id": "olena-tkach"
 			},
 			{
-				"id": "svitlana-ryskina"
+				"id": "svitlana-ryskina",
+				"subjects": [
+					"Сценічна мова"
+				]
 			},
 			{
-				"id": "yevheniia-osadcha"
+				"id": "yevheniia-osadcha",
+				"subjects": [
+					"Грим"
+				]
 			}
 		],
-		"profileSize": 3323,
+		"profileSize": 3272,
 		"playCount": 10,
 		"masters": [
 			{
@@ -13038,12 +12964,6 @@
 		],
 		"teachers": [
 			{
-				"id": "fedir-tkach",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
-			{
 				"id": "svitlana-ryskina",
 				"subjects": [
 					"Сценічна мова"
@@ -13068,7 +12988,7 @@
 				]
 			}
 		],
-		"profileSize": 1592,
+		"profileSize": 1487,
 		"playCount": 2
 	},
 	{
@@ -13089,12 +13009,6 @@
 		],
 		"teachers": [
 			{
-				"id": "fedir-tkach",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
-			{
 				"id": "svitlana-ryskina",
 				"subjects": [
 					"Сценічна мова"
@@ -13119,7 +13033,7 @@
 				]
 			}
 		],
-		"profileSize": 1092,
+		"profileSize": 987,
 		"playCount": 1
 	},
 	{
@@ -13140,12 +13054,6 @@
 		],
 		"teachers": [
 			{
-				"id": "fedir-tkach",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
-			{
 				"id": "svitlana-ryskina",
 				"subjects": [
 					"Сценічна мова"
@@ -13170,7 +13078,7 @@
 				]
 			}
 		],
-		"profileSize": 1181,
+		"profileSize": 1076,
 		"playCount": 1
 	},
 	{
@@ -13191,12 +13099,6 @@
 		],
 		"teachers": [
 			{
-				"id": "fedir-tkach",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
-			{
 				"id": "svitlana-ryskina",
 				"subjects": [
 					"Сценічна мова"
@@ -13221,7 +13123,7 @@
 				]
 			}
 		],
-		"profileSize": 1529,
+		"profileSize": 1424,
 		"playCount": 2
 	},
 	{
@@ -13242,12 +13144,6 @@
 		],
 		"teachers": [
 			{
-				"id": "fedir-tkach",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
-			{
 				"id": "svitlana-ryskina",
 				"subjects": [
 					"Сценічна мова"
@@ -13272,7 +13168,7 @@
 				]
 			}
 		],
-		"profileSize": 1109,
+		"profileSize": 1004,
 		"playCount": 1
 	},
 	{
@@ -13293,12 +13189,6 @@
 		],
 		"teachers": [
 			{
-				"id": "fedir-tkach",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
-			{
 				"id": "svitlana-ryskina",
 				"subjects": [
 					"Сценічна мова"
@@ -13323,7 +13213,7 @@
 				]
 			}
 		],
-		"profileSize": 1049,
+		"profileSize": 944,
 		"playCount": 1
 	},
 	{
@@ -13344,12 +13234,6 @@
 		],
 		"teachers": [
 			{
-				"id": "fedir-tkach",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
-			{
 				"id": "svitlana-ryskina",
 				"subjects": [
 					"Сценічна мова"
@@ -13374,7 +13258,7 @@
 				]
 			}
 		],
-		"profileSize": 1366,
+		"profileSize": 1261,
 		"playCount": 1
 	},
 	{
@@ -13395,12 +13279,6 @@
 		],
 		"teachers": [
 			{
-				"id": "fedir-tkach",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
-			{
 				"id": "svitlana-ryskina",
 				"subjects": [
 					"Сценічна мова"
@@ -13425,7 +13303,7 @@
 				]
 			}
 		],
-		"profileSize": 1223,
+		"profileSize": 1118,
 		"playCount": 1
 	},
 	{
@@ -13446,12 +13324,6 @@
 		],
 		"teachers": [
 			{
-				"id": "fedir-tkach",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
-			{
 				"id": "svitlana-ryskina",
 				"subjects": [
 					"Сценічна мова"
@@ -13476,7 +13348,7 @@
 				]
 			}
 		],
-		"profileSize": 1210,
+		"profileSize": 1105,
 		"playCount": 1
 	},
 	{
@@ -13497,12 +13369,6 @@
 		],
 		"teachers": [
 			{
-				"id": "fedir-tkach",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
-			{
 				"id": "svitlana-ryskina",
 				"subjects": [
 					"Сценічна мова"
@@ -13527,7 +13393,7 @@
 				]
 			}
 		],
-		"profileSize": 1358,
+		"profileSize": 1253,
 		"playCount": 2
 	},
 	{
@@ -13548,12 +13414,6 @@
 		],
 		"teachers": [
 			{
-				"id": "fedir-tkach",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
-			{
 				"id": "svitlana-ryskina",
 				"subjects": [
 					"Сценічна мова"
@@ -13578,7 +13438,7 @@
 				]
 			}
 		],
-		"profileSize": 1120,
+		"profileSize": 1015,
 		"playCount": 1
 	},
 	{
@@ -13599,12 +13459,6 @@
 		],
 		"teachers": [
 			{
-				"id": "fedir-tkach",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
-			{
 				"id": "svitlana-ryskina",
 				"subjects": [
 					"Сценічна мова"
@@ -13629,7 +13483,7 @@
 				]
 			}
 		],
-		"profileSize": 1569,
+		"profileSize": 1464,
 		"playCount": 2
 	},
 	{
@@ -13650,12 +13504,6 @@
 		],
 		"teachers": [
 			{
-				"id": "fedir-tkach",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
-			{
 				"id": "svitlana-ryskina",
 				"subjects": [
 					"Сценічна мова"
@@ -13680,7 +13528,7 @@
 				]
 			}
 		],
-		"profileSize": 1079,
+		"profileSize": 974,
 		"playCount": 1
 	},
 	{
@@ -13704,12 +13552,6 @@
 		],
 		"teachers": [
 			{
-				"id": "fedir-tkach",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
-			{
 				"id": "svitlana-ryskina",
 				"subjects": [
 					"Сценічна мова"
@@ -13734,7 +13576,7 @@
 				]
 			}
 		],
-		"profileSize": 1268,
+		"profileSize": 1163,
 		"playCount": 2
 	},
 	{
@@ -13755,12 +13597,6 @@
 		],
 		"teachers": [
 			{
-				"id": "fedir-tkach",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
-			{
 				"id": "svitlana-ryskina",
 				"subjects": [
 					"Сценічна мова"
@@ -13785,7 +13621,7 @@
 				]
 			}
 		],
-		"profileSize": 1026,
+		"profileSize": 921,
 		"playCount": 1
 	},
 	{
@@ -13806,12 +13642,6 @@
 		],
 		"teachers": [
 			{
-				"id": "fedir-tkach",
-				"subjects": [
-					"Акторська майстерність"
-				]
-			},
-			{
 				"id": "svitlana-ryskina",
 				"subjects": [
 					"Сценічна мова"
@@ -13836,7 +13666,7 @@
 				]
 			}
 		],
-		"profileSize": 1238,
+		"profileSize": 1133,
 		"playCount": 2
 	},
 	{
@@ -13861,7 +13691,6 @@
 			{
 				"id": "tetiana-isachkina",
 				"subjects": [
-					"Акторська майстерність",
 					"Сценічна мова"
 				]
 			},
@@ -13885,7 +13714,7 @@
 			}
 		],
 		"playCount": 1,
-		"profileSize": 812
+		"profileSize": 761
 	},
 	{
 		"id": "maiia-chernova",
@@ -13909,7 +13738,6 @@
 			{
 				"id": "tetiana-isachkina",
 				"subjects": [
-					"Акторська майстерність",
 					"Сценічна мова"
 				]
 			},
@@ -13933,7 +13761,7 @@
 			}
 		],
 		"playCount": 1,
-		"profileSize": 808
+		"profileSize": 757
 	},
 	{
 		"id": "mariia-yenkova",
@@ -13957,7 +13785,6 @@
 			{
 				"id": "tetiana-isachkina",
 				"subjects": [
-					"Акторська майстерність",
 					"Сценічна мова"
 				]
 			},
@@ -13981,7 +13808,7 @@
 			}
 		],
 		"playCount": 1,
-		"profileSize": 806
+		"profileSize": 755
 	},
 	{
 		"id": "yevheniia-ivashchenko",
@@ -14005,7 +13832,6 @@
 			{
 				"id": "tetiana-isachkina",
 				"subjects": [
-					"Акторська майстерність",
 					"Сценічна мова"
 				]
 			},
@@ -14029,7 +13855,7 @@
 			}
 		],
 		"playCount": 1,
-		"profileSize": 822
+		"profileSize": 771
 	},
 	{
 		"id": "alisiia-lazarenko",
@@ -14053,7 +13879,6 @@
 			{
 				"id": "tetiana-isachkina",
 				"subjects": [
-					"Акторська майстерність",
 					"Сценічна мова"
 				]
 			},
@@ -14077,7 +13902,7 @@
 			}
 		],
 		"playCount": 1,
-		"profileSize": 826
+		"profileSize": 775
 	},
 	{
 		"id": "demian-livitchuk",
@@ -14101,7 +13926,6 @@
 			{
 				"id": "tetiana-isachkina",
 				"subjects": [
-					"Акторська майстерність",
 					"Сценічна мова"
 				]
 			},
@@ -14125,7 +13949,7 @@
 			}
 		],
 		"playCount": 1,
-		"profileSize": 819
+		"profileSize": 768
 	},
 	{
 		"id": "artem-deisadze",
@@ -14149,7 +13973,6 @@
 			{
 				"id": "tetiana-isachkina",
 				"subjects": [
-					"Акторська майстерність",
 					"Сценічна мова"
 				]
 			},
@@ -14173,6 +13996,6 @@
 			}
 		],
 		"playCount": 1,
-		"profileSize": 812
+		"profileSize": 761
 	}
 ]

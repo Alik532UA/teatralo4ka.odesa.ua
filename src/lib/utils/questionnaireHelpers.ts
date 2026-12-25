@@ -1,3 +1,4 @@
+import { withoutMasterDuplicates } from '#lib/utils/teacherSubjects';
 import { GRADUATES, STUDENTS, getGraduationYears, type GraduateIndexEntry } from '#lib/data/graduates';
 import { MASTERS } from '#lib/data/masters';
 import type {
@@ -198,7 +199,7 @@ export function buildSubmissionPayload(
 		bio: f.bio.trim() || undefined,
 		groups: f.groups.length ? f.groups : undefined,
 		masters: f.masters.length ? f.masters : undefined,
-		teachers: f.teachers.length ? f.teachers : undefined,
+		teachers: f.teachers.length ? withoutMasterDuplicates(f.teachers, f.masters) : undefined,
 		extra: f.extra.trim() || undefined,
 		consentSelf: f.variant === 'student' ? f.consentSelf : undefined,
 		consentParents: f.variant === 'student' ? f.consentParents : undefined,

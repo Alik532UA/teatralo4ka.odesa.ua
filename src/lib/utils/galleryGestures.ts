@@ -52,6 +52,13 @@ export interface GalleryGestureOptions {
 const WHEEL_STEP = 60;
 const WHEEL_GAP = 220;
 
+/**
+ * Скільки після прокрутки ПОЗА галереєю колесо ще належить сторінці. Інакше
+ * галерея, під’їхавши під нерухомий курсор, перехоплювала колесо, і дійти до
+ * тексту під нею було не можна.
+ */
+const SCROLL_LATCH = 400;
+
 /** Поріг свайпу, px. Менше — і галерея гортається від тремтіння пальця. */
 const SWIPE_MIN = 40;
 
@@ -63,6 +70,11 @@ export function galleryGestures(options: GalleryGestureOptions): Attachment {
 		let wheelAt = 0;
 		let touchFrom = 0;
 		let touchTo = 0;
+		let outsideAt = -Infinity;
+
+		function onOutsideWheel(e: WheelEvent) {
+			if (!element.contains(e.target as Node)) outsideAt = performance.now();
+		}
 
 		function onWheel(e: WheelEvent) {
 			if (options.count() <= 1) return;
@@ -77,9 +89,14 @@ export function galleryGestures(options: GalleryGestureOptions): Attachment {
 				delta = isShift ? e.deltaY : e.deltaX;
 			}
 
+			const now = performance.now();
+			// Сторінку вже гортали й галерея сама опинилася під курсором.
+			if (now - outsideAt < SCROLL_LATCH) {
+				outsideAt = now;
+				return;
+			}
 			e.preventDefault();
 
-			const now = performance.now();
 			if (now - wheelAt > WHEEL_GAP) wheelAcc = 0;
 			wheelAt = now;
 			wheelAcc += delta;
@@ -112,6 +129,7 @@ export function galleryGestures(options: GalleryGestureOptions): Attachment {
 		// `passive: false` лише для колеса: воно єдине знімає типову поведінку.
 		if (options.wheelMode !== 'none') {
 			element.addEventListener('wheel', onWheel, { passive: false });
+			window.addEventListener('wheel', onOutsideWheel, { passive: true, capture: true });
 		}
 		element.addEventListener('touchstart', onTouchStart, { passive: true });
 		element.addEventListener('touchmove', onTouchMove, { passive: true });
@@ -120,6 +138,7 @@ export function galleryGestures(options: GalleryGestureOptions): Attachment {
 		return () => {
 			if (options.wheelMode !== 'none') {
 				element.removeEventListener('wheel', onWheel);
+				window.removeEventListener('wheel', onOutsideWheel, { capture: true });
 			}
 			element.removeEventListener('touchstart', onTouchStart);
 			element.removeEventListener('touchmove', onTouchMove);
