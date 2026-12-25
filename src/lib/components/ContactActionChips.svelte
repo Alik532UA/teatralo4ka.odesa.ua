@@ -17,6 +17,8 @@
 		layout?: 'row' | 'column';
 		testIdPrefix?: string;
 		onCopy?: (val: string) => void;
+		/** Текст, що вже стоятиме в полі вводу Telegram. Людина надсилає його сама. */
+		draft?: string | null;
 	}
 
 	let {
@@ -26,7 +28,8 @@
 		tone = 'admin',
 		layout = 'row',
 		testIdPrefix = 'contact-action',
-		onCopy
+		onCopy,
+		draft = null
 	}: Props = $props();
 
 	let copiedVal = $state('');
@@ -38,6 +41,8 @@
 			if (copyTimer) clearTimeout(copyTimer);
 		};
 	});
+
+	const withDraft = (href: string) => (draft && href !== '#' ? `${href}?text=${encodeURIComponent(draft)}` : href);
 
 	async function copyText(val: string) {
 		try {
@@ -80,7 +85,7 @@
 			{#if !hiddenSet.has(phone)}
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 				<a
-					href={phoneTelegramHref(phone)}
+					href={withDraft(phoneTelegramHref(phone))}
 					class="cac-guess"
 					target="_blank"
 					rel="external noopener noreferrer"
@@ -99,7 +104,7 @@
 		<li class="cac-row">
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 			<a
-				href={telegramHandleHref(tg)}
+				href={withDraft(telegramHandleHref(tg))}
 				class="cac-chip cac-chip--tg"
 				target="_blank"
 				rel="external noopener noreferrer"

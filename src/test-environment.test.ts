@@ -78,7 +78,8 @@ const З_JSDOM: Record<string, string> = {
 	'src/lib/utils/focusTrap.test.ts': 'фокусовані елементи в справжньому дереві',
 	'src/lib/utils/installImageReveal.test.ts': 'предикат дивиться на живий img і його предків',
 	'src/lib/utils/mailtoLink.test.ts': 'справжня подія кліку та її ланцюжок предків',
-	'src/lib/utils/portalToBody.test.ts': 'переносить вузол у body і прибирає за собою'
+	'src/lib/utils/portalToBody.test.ts': 'переносить вузол у body і прибирає за собою',
+	'src/lib/utils/tooltips.test.ts': 'події вказівника й атрибути title у живому дереві'
 };
 
 /** Власний файл: див. «Чому перевірка не бачить сама себе» вище. */

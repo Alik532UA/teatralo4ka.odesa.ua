@@ -39,6 +39,7 @@
 	import { installViewTransitions } from '#lib/utils/viewTransition';
 	import { installTrail } from '#lib/utils/installTrail';
 	import { installImageReveal } from '#lib/utils/installImageReveal';
+	import { initTooltips } from '#lib/utils/tooltips';
 	import { logService } from '#lib/services/errorLogger';
 	import { standMode } from '#lib/services/standMode.svelte';
 
@@ -57,6 +58,8 @@
 		};
 		window.addEventListener('unhandledrejection', onRejection);
 		window.addEventListener('error', onWindowError);
+		// Кожен `title` на сайті показується нашим тултіпом, а не браузерним.
+		const stopTooltips = initTooltips();
 
 		/*
 		 * Гідрацію завершено: `onMount` кореневого layout іде після всього
@@ -69,6 +72,7 @@
 		return () => {
 			window.removeEventListener('unhandledrejection', onRejection);
 			window.removeEventListener('error', onWindowError);
+			stopTooltips();
 		};
 	});
 

@@ -32,7 +32,9 @@
 		type ContactSortMode
 	} from '#lib/utils/graduateContactsView';
 	import { personRoleBadge } from '#lib/utils/personLabels';
+	import { welcomeMessage } from '#lib/utils/welcomeMessage';
 	import ContactActionChips from '#lib/components/ContactActionChips.svelte';
+	import ContactWelcomeButton from '#lib/components/admin/ContactWelcomeButton.svelte';
 	import ContactEditForm from '#lib/components/admin/ContactEditForm.svelte';
 	import ContactsControls from '#lib/components/admin/ContactsControls.svelte';
 	import ContactsCsvImport from '#lib/components/admin/ContactsCsvImport.svelte';
@@ -279,6 +281,7 @@
 				{#each filtered.slice(0, shown) as item (item.id)}
 					{@const person = resolvePersonByRef(item)}
 					{@const href = profileHref(item)}
+					{@const welcome = welcomeMessage(person)}
 					<article class="ch-card" data-testid="admin-contact-row">
 						<div class="ch-card__top">
 							<div class="ch-person">
@@ -316,6 +319,7 @@
 								</div>
 							</div>
 							<div class="ch-card__btns">
+								{#if welcome}<ContactWelcomeButton text={welcome} />{/if}
 								<button type="button" class="ch-icon-btn" onclick={() => { editingItem = item; showCsvImport = false; }} aria-label={$t('admin.contacts.edit')} title={$t('admin.contacts.edit')}>
 									<Pencil size={15} aria-hidden="true" />
 								</button>
@@ -330,6 +334,7 @@
 							telegrams={item.telegrams}
 							hiddenTelegramPhones={item.hiddenTelegramPhones}
 							testIdPrefix="admin-contact"
+							draft={welcome}
 						/>
 
 						{#if item.note}

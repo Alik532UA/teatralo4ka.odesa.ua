@@ -736,6 +736,53 @@ button {
 	outline-offset: 2px;
 }
 
+/* --- Тултіп замість браузерного (`utils/tooltips.ts`) --- */
+.app-tooltip {
+	position: fixed;
+	inset: auto;
+	margin: 0;
+	width: max-content;
+	max-width: min(22rem, calc(100vw - 16px));
+	padding: 0.4rem 0.7rem;
+	overflow: hidden;
+	border-radius: var(--radius-sm, 8px);
+	background: var(--bg-card);
+	border: var(--hairline-width, 1px) solid var(--border-main);
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+	color: var(--text-title);
+	font-family: var(--font-body);
+	font-size: 0.78rem;
+	font-weight: 600;
+	line-height: 1.35;
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+	text-align: center;
+	pointer-events: none;
+	animation: app-tooltip-in 0.15s ease;
+}
+
+/* Довгий текст (повідомлення цілком) читається зліва, а не стовпчиком по центру. */
+.app-tooltip--long {
+	max-width: min(32rem, calc(100vw - 16px));
+	padding: 0.6rem 0.8rem;
+	font-weight: 500;
+	color: var(--text-main);
+	text-align: start;
+}
+
+@keyframes app-tooltip-in {
+	from {
+		opacity: 0;
+		translate: 0 -4px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.app-tooltip {
+		animation: none;
+	}
+}
+
 /* --- Кнопки поля вводу --- */
 
 /**

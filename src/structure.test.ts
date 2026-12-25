@@ -250,6 +250,11 @@ import { describe, expect, it } from 'vitest';
  *   («Вішак-online», «Казки України», «Театр.NET»). * 2026-12-25: `routes/admin/submissions/+page.svelte` 450 → 455. Аватарка людини в
  *   рядку заявки: імпорт, тег і обгортка тексту поруч із нею. Пошук людини й сама
  *   аватарка винесені в `SubmissionAvatar.svelte` та `submissionPerson.ts`.
+ * 2026-12-25: `routes/admin/contacts/+page.svelte` (404). Кнопка «копіювати повідомлення» й
+ *   чернетка для Telegram: імпорти, тег і проп. Сама кнопка — `ContactWelcomeButton.svelte`,
+ *   тексти — `utils/welcomeMessage.ts`.
+ * 2026-12-25: `routes/+layout.svelte` (303). Увімкнення власного тултіпа: імпорт, виклик і
+ *   зняття. Уся логіка — `utils/tooltips.ts`.
  */
 
 /** Канонічні межі § 7. Перший збіг виграє, тож порядок значущий. */
@@ -823,6 +828,8 @@ const CEILINGS: Record<string, number> = {
 	'src/lib/data/posters.ts': 370,
 	'src/lib/components/posters/UartVivcekkiA1Poster.svelte': 825,
 	'src/routes/admin/submissions/+page.svelte': 455,
+	'src/routes/admin/contacts/+page.svelte': 405,
+	'src/routes/+layout.svelte': 305,
 	'src/lib/components/posters/repertoire-a1/RepertoireA1Sheet.svelte': 580,
 	'src/lib/components/posters/RepertoireNovemberA1Poster.svelte': 425,
 	'src/lib/components/posters/uart-a1/UartA1Variant1.svelte': 475,
