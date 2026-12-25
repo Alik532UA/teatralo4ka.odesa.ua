@@ -1227,7 +1227,7 @@
 					крапки й повний екран. Свій компонент тут був би другим
 					способом робити те саме — і другим місцем, де це ламається.
 				-->
-				<GroupPhotoBanner photos={gallery} title={graduate.name} />
+				<GroupPhotoBanner photos={gallery} title={graduate.name} wheelMode="all" />
 			</div>
 {/snippet}
 

@@ -272,6 +272,10 @@
 	],
 	"charivnyk-krainy-oz-2025": [
 		{
+			"graduateId": "khrystyna-sadoieva",
+			"role": "Левиця"
+		},
+		{
 			"graduateId": "kira-liubynska",
 			"role": "Дороті"
 		},
@@ -577,6 +581,11 @@
 	],
 	"dumky-vholos-2026": [
 		{
+			"graduateId": "khrystyna-sadoieva",
+			"role": "Читання віршів",
+			"fromRegistry": true
+		},
+		{
 			"graduateId": "kira-liubynska",
 			"fromRegistry": true
 		},
@@ -724,6 +733,10 @@
 	"etiudy-2023": [
 		{
 			"graduateId": "anastasiya-haftkovych"
+		},
+		{
+			"graduateId": "khrystyna-sadoieva",
+			"role": "Показ етюдів"
 		},
 		{
 			"graduateId": "sofia-chernova"
@@ -959,6 +972,11 @@
 		}
 	],
 	"ia-pishov-na-viinu-2024": [
+		{
+			"graduateId": "khrystyna-sadoieva",
+			"role": "Читання віршів",
+			"fromRegistry": true
+		},
 		{
 			"graduateId": "kira-liubynska",
 			"fromRegistry": true

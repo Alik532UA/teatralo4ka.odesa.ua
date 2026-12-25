@@ -146,7 +146,8 @@ const БЕЗ_ДЕМОНСТРАЦІЇ = new Set<string>([
 	'obezuanka',
 	'pocherkdushi',
 	'zlatochka',
-	'mykhailo-chyianov'
+	'mykhailo-chyianov',
+	'khrystyna-sadoieva'
 ]);
 
 /** Анкети з непорожньою галереєю: адреса теки → список кадрів (щонайменше ПО_СКІЛЬКИ для двох кіл демонстрації). */

@@ -126,6 +126,7 @@
 					contact={selected.contact}
 					name={selected.name}
 					graduateId={selected.existingGraduateId}
+					personId={person?.id}
 					{onCopy}
 				/>
 			</dd>

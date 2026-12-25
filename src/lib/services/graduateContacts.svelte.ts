@@ -33,6 +33,7 @@ class GraduateContactsService {
 	private listening = false;
 	private cache = new SvelteMap<string, GraduateContact | null>();
 	private inFlight = new Map<string, Promise<void>>();
+	private allJob: Promise<void> | null = null;
 
 	/**
 	 * Синхронізує права переглядача зі стану `authService` в адмінці, щоб
@@ -43,6 +44,7 @@ class GraduateContactsService {
 		if (identityChanged) {
 			this.cache.clear();
 			this.inFlight.clear();
+			this.allJob = null;
 		}
 		this.viewerUid = uid;
 		this.viewerEmail = email;
@@ -152,6 +154,27 @@ class GraduateContactsService {
 			this.cacheContact(item);
 		}
 		return res;
+	}
+
+	/** Уся база один раз за сеанс: щоб звірити контакт із заявки з будь-яким записом. */
+	loadAll(): Promise<void> {
+		this.allJob ??= (async () => {
+			let cursor: unknown;
+			do {
+				cursor = (await this.listPage({ cursor })).nextCursor;
+			} while (cursor);
+		})().catch((error) => {
+			this.allJob = null;
+			errorLogger.logWarning('база контактів не прочиталась цілком', { component: 'graduate-contacts' }, error);
+		});
+		return this.allJob;
+	}
+
+	/** Усе прочитане за сеанс, без повторів (запис лежить і за id, і за graduateId). */
+	get known(): GraduateContact[] {
+		return [...this.cache.values()].filter(
+			(c, i, all): c is GraduateContact => !!c && all.indexOf(c) === i
+		);
 	}
 
 	async save(input: SaveGraduateContactInput): Promise<GraduateContact> {

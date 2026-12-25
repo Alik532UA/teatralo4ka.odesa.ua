@@ -171,5 +171,9 @@ export const GRADUATE_GALLERY_SIZES = {
 	'/graduates/gallery/ylcchk/01.webp': { width: 1280, height: 853 },
 	'/graduates/gallery/mykhailo-chyianov/01.webp': { width: 1036, height: 1280 },
 	'/graduates/gallery/mykhailo-chyianov/02.webp': { width: 1280, height: 933 },
-	'/graduates/gallery/mykhailo-chyianov/03.webp': { width: 1280, height: 882 }
+	'/graduates/gallery/mykhailo-chyianov/03.webp': { width: 1280, height: 882 },
+	'/graduates/gallery/khrystyna-sadoieva/01.webp': { width: 566, height: 612 },
+	'/graduates/gallery/khrystyna-sadoieva/02.webp': { width: 1046, height: 1122 },
+	'/graduates/gallery/khrystyna-sadoieva/03.webp': { width: 1149, height: 912 },
+	'/graduates/gallery/khrystyna-sadoieva/04.webp': { width: 1280, height: 1280 }
 } as const;

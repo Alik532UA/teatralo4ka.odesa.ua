@@ -5435,8 +5435,26 @@
 				"id": "fedir-tkach"
 			}
 		],
-		"playCount": 2,
-		"profileSize": 658
+		"playCount": 6,
+		"profileSize": 3914,
+		"enrollmentYears": [
+			2023
+		],
+		"hasPhoto": true,
+		"teachers": [
+			{
+				"id": "tetiana-isachkina",
+				"subjects": [
+					"Акторська майстерність"
+				]
+			},
+			{
+				"id": "fedir-tkach",
+				"subjects": [
+					"Акторська майстерність"
+				]
+			}
+		]
 	},
 	{
 		"id": "kimiia-mirshafiiei",

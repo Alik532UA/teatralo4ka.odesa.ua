@@ -1,5 +1,15 @@
 [
 	{
+		"graduateId": "khrystyna-sadoieva",
+		"slug": "khrystyna-sadoieva",
+		"name": "Христина Садоєва",
+		"variant": "student",
+		"graduationYear": null,
+		"submittedAt": "2026-12-25T16:53:14",
+		"source": "site",
+		"hasProfile": true
+	},
+	{
 		"graduateId": "kira-liubynska",
 		"slug": "kiral",
 		"name": "Кіра Любинська",

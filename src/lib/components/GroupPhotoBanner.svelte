@@ -12,9 +12,11 @@
 		photos: readonly string[];
 		/** Назва групи: йде в `alt`, у підписи крапок і в заголовок лайтбокса. */
 		title: string;
+		/** `'all'` — звичайне колесо гортає знімки, як на аватарці; типово воно лишається сторінці. */
+		wheelMode?: 'all' | 'horizontal';
 	}
 
-	let { photos, title }: Props = $props();
+	let { photos, title, wheelMode = 'horizontal' }: Props = $props();
 
 	/**
 	 * КОЖЕН знімок показується у ВЛАСНІЙ пропорції — нічого не кадрується.
@@ -213,7 +215,7 @@
 			index = (активний - 1 + photos.length) % photos.length;
 			ручних += 1;
 		},
-		wheelMode: 'horizontal' as const
+		wheelMode
 	});
 
 	function open() {
