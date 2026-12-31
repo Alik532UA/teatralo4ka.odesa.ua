@@ -117,7 +117,7 @@ match /{document=**}               { allow read, write: if false; }
 | `listGroupCodes` | викладач, адмін | `{yearId?}` | легкий каталог кодів груп і предметів (без оцінок, імен і `readers`) для `ChooseGroupsView` |
 | `setMyGroups` | викладач | `{yearId?, selections: [{groupId, subjectKey|slot}]}` | створює/видаляє `assignments` (`pending`) після перевірки існування груп/предметів, перераховує `readers` |
 | `applyChanges` | викладач, адмін | `{opId, changes: Change[]}` | основний запис оцінок (див. нижче) |
-| `claimSlot` | викладач | `{studentId, slot}` | створює документ слоту (`active` або `pending`), оновлює `slotStatus`, `conflicts` |
+| `claimSlot` | викладач | `{studentId, slot}` | вимагає звʼязку з групою (`group.readers`/`masterTeacherIds`/призначення `slot:*`, `A-18`); створює документ слоту (`active` або `pending`), оновлює `slotStatus`, `conflicts`; для `pending` не відкриває `groups.readers` |
 | `setLessonsPerWeek` | викладач предмета, адмін | `{groupId, subjectKey, value}` | зміна + перерахунок `att` |
 | `confirmNoSlots` | майстер, адмін | `{studentId, value}` | `slotsConfirmedNone` |
 | `adminIssuePins` | адмін | `{teacherIds[] | 'all', reveal: true}` | генерує PIN, повертає відкритий текст **один раз** |
@@ -139,9 +139,9 @@ Change = { cellId, sem: 1|2, field: 'att'|'beh'|'ctl'|'work'|'na', value: FieldV
 2. викладач ∈ `cell.writers` (адмін — завжди);
 3. семестр не `frozen` (для викладача);
 4. поле допустиме для `columnsFor(...)`, значення проходить `zod`, діапазони (§02);
-5. LWW: `t >= field.t`;
+5. LWW: `effectiveTs >= field.t`, де `effectiveTs = clamp(t, serverNow + 5 хв)` (`A-17`; перевищення фіксується як `clockClamped: true` в `audit`);
 6. слот: якщо `cell.slotState === 'rejected'` — заборонено.
-Обчислення: `ratingCalc` → `result`; запис транзакцією (читання клітинки → запис), `audit`, `ops/{opId}`.
+Обчислення: `ratingCalc` → `result`; запис клітинки, `ops/{opId}` і `audit` (`cell.change`/`change.rejected`) в **одній** транзакції (`A-20`).
 Відповідь: `[{ cellId, field, status: 'ok' | 'stale' | 'forbidden' | 'invalid' | 'frozen', value?: серверне поточне }]`.
 Ліміти: ≤ 25 змін за виклик, ≤ 60 викликів/хв на викладача (м'який, повертає `resource-exhausted` із `retryAfterMs`).
 

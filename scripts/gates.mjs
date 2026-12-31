@@ -96,6 +96,12 @@ const виявлення = spawnSync(process.execPath, ['scripts/check-test-disc
 });
 if (виявлення.status !== 0) process.exit(виявлення.status ?? 1);
 
+const functionsCheck = spawnSync('npm', ['run', 'check:functions'], {
+	stdio: 'inherit',
+	shell: process.platform === 'win32'
+});
+if (functionsCheck.status !== 0) process.exit(functionsCheck.status ?? 1);
+
 const { status } = spawnSync('npx', ['vitest', 'run', ...гейти], {
 	stdio: 'inherit',
 	shell: process.platform === 'win32'

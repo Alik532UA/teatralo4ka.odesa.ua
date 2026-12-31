@@ -1,7 +1,7 @@
 {
 	"name": "teatralo4ka.odesa.ua",
 	"private": true,
-	"version": "0.0.1050",
+	"version": "0.0.1051",
 	"type": "module",
 	"imports": {
 		"#lib/*": [
@@ -20,7 +20,8 @@
 		"prebuild": "npm run validate-content && npm run build:address-aliases && npm run build:news-cards && npm run build:play-core && npm run build:news-backlinks && npm run build:search-index && npm run build:submissions-history",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync && husky || echo ''",
-		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && npm run check:functions",
+		"check:functions": "node scripts/ratings/check-functions-typecheck.mjs",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"pretest": "node scripts/check-test-discovery.mjs",
 		"test": "vitest run",
@@ -50,9 +51,11 @@
 		"emulators": "node scripts/firebase-cli.mjs emulators:start --project demo-teatralo4ka --only firestore,auth",
 		"build:ratings:functions": "node scripts/ratings/build-functions.mjs",
 		"check:ratings:functions": "tsx scripts/ratings/check-functions.mjs",
+		"test:ratings:functions": "node scripts/ratings/run-functions-tests.mjs",
+		"test:e2e:ratings": "npm run build:ratings:functions && node scripts/ratings/build-e2e.mjs && node scripts/firebase-cli.mjs emulators:exec --config firebase.ratings.json --project demo-ratings --only firestore,auth,functions \"node scripts/ratings/seed-emulator.mjs && npx playwright test --config=playwright.ratings.config.ts\"",
 		"check:ratings:rules": "node scripts/firebase-cli.mjs emulators:exec --config firebase.ratings.json --project demo-ratings --only firestore,auth \"node scripts/ratings/check-rules.mjs\"",
 		"emulators:ratings": "node scripts/firebase-cli.mjs emulators:start --config firebase.ratings.json --project demo-ratings --only firestore,auth,functions",
-		"postbuild": "tsx scripts/generate-sitemap.ts && tsx scripts/check-app-version.ts && tsx scripts/check-inline-handlers.ts && tsx scripts/check-head-owners.ts && tsx scripts/check-bundle-budget.ts && tsx scripts/lighthouse-urls.ts && tsx scripts/check-links.ts && tsx scripts/check-geo.ts && tsx scripts/generate-changelog.ts",
+		"postbuild": "tsx scripts/generate-sitemap.ts && tsx scripts/check-app-version.ts && tsx scripts/check-inline-handlers.ts && tsx scripts/check-head-owners.ts && tsx scripts/check-bundle-budget.ts && node scripts/ratings/check-prod-target.mjs && tsx scripts/lighthouse-urls.ts && tsx scripts/check-links.ts && tsx scripts/check-geo.ts && tsx scripts/generate-changelog.ts",
 		"test:e2e": "npm run build && playwright test",
 		"test:e2e:ui": "playwright test --ui",
 		"crawl:ats": "tsx scripts/crawl-ats-ua.ts",

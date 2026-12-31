@@ -1,7 +1,7 @@
 # Реалізація системи рейтингових оцінок ОТШ (Етапи 0–6) — звіт
 
-> Дата: 2026-12-31. Режим: локальний код + тести. **Жодних** запитів чи змін у `promo-web-hub`,
-> жодних реальних імен учнів/оцінок, жодних комітів або пушів.
+> Дата: 2026-12-31. Режим: локальний код + тести (у попередньому циклі було запушено коміти `bfd248ec`, `2f676ecf`, `2b4761c5`, `9082fc20`, `0b1f8577`).
+> **Жодних** запитів чи змін у `promo-web-hub`, жодних реальних імен учнів/оцінок. Виправлення за `REVIEW-1-fixes.md` не комітилися й не пушилися.
 
 ## 1. Що реалізовано
 
@@ -25,10 +25,10 @@
   - `callable/teacher.ts`: `setMyGroups`, `applyChanges` (ідемпотентність через `ops/{opId}`, LWW за `t`, rate-limit 60/хв, перерахунок у транзакції), `claimSlot`, `setLessonsPerWeek`, `confirmNoSlots`, `generateCardData`.
   - `callable/admin.ts`: `adminIssuePins`, `adminSetTeacher`, `adminSetAssignment`, `adminResolveConflict`, `adminFreezeSemester`, `adminRevokeSessions`, `adminUnlockTeacher`, `adminRecalculate` (dry-run + apply), `adminUpdateSettings`, `adminManageGroup`, `adminManageStudent`, `adminTriggerBackup`.
   - `scheduled/backup.ts`: `scheduledBackup` (03:30 Europe/Kyiv) + `runBackupSnapshot`.
-- Скрипти: `scripts/ratings/seed-emulator.mjs` (вигадана школа, `demo-*` запобіжник), `scripts/ratings/create-admin.mjs`, `scripts/ratings/check-rules.mjs` (SEC-01…05, 10), `scripts/ratings/check-functions.mjs` (SEC-06…12 логіка PIN і відсутність PIN/console.log у коді/журналі).
+- Скрипти: `scripts/ratings/seed-emulator.mjs` (вигадана школа, `demo-*` запобіжник), `scripts/ratings/create-admin.mjs`, `scripts/ratings/check-rules.mjs` (SEC-01…05, 10), `scripts/ratings/test-functions.mjs` (інтеграційні тести на емуляторах: SEC-05…12, 14, 15, F-02/04/07/11), `scripts/ratings/check-functions.mjs` (лише **додатковий статичний/юніт-лінтер** `pin`/`security`/`adminSchemas`, НЕ набір безпекових тестів).
 
 ### Етап 3 — Outbox і UI викладача (`/ratings/`)
-- Прихований маршрут `/ratings` і `/ratings/admin` у `hidden-routes.json`, `hiddenRoutes.ts`, `kit.config.js` (без `/en/ratings/`, `https://*.cloudfunctions.net` у CSP `connect-src`).
+- Прихований маршрут `/ratings` і `/ratings/admin` у `hidden-routes.json`, `hiddenRoutes.ts`, `kit.config.js` (без `/en/ratings/`, точний хост Cloud Functions зі спільного `src/lib/ratings/firebase/ratings-target.json` у CSP `connect-src`).
 - `src/lib/services/analytics.ts` — повне вимкнення GA4 на маршруті `/ratings` (NF-09).
 - `src/lib/ratings/outbox/`: `backoff.ts`, `idbStore.ts`, `flush.ts`, `outbox.test.ts` (8/8 тестів із `fake-indexeddb` і fake timers: коалесценція, debounce 1 с, maxWait 8 с, retry backoff, відновлення `inflight` з тим самим `opId`, ізоляція чужого `tid`, ліміт пакета 25).
 - `src/lib/ratings/firebase/`: `ratingsConfig.ts`, `client.ts` (іменований app `'ratings'`, `persistentLocalCache` + `persistentMultipleTabManager`, запасний `memoryLocalCache`), `api.ts`.

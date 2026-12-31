@@ -58,6 +58,13 @@ export default defineConfig({
 					 * копію; на те, що головна її не тягне, це не впливає — вона
 					 * приходить динамічним імпортом і після першого кадру.
 					 */
+					if (
+						id.includes('node_modules/@firebase/functions') ||
+						id.includes('node_modules/firebase/functions') ||
+						id.includes('node_modules/@firebase/app-check') ||
+						id.includes('node_modules/firebase/app-check')
+					)
+						return 'firebase-ratings';
 					if (id.includes('node_modules/@firebase/') || id.includes('node_modules/firebase/'))
 						return 'firebase';
 					if (id.includes('node_modules/svelte/')) return 'svelte';

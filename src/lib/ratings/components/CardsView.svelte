@@ -99,7 +99,10 @@
 			else triggerBlobDownload(bytes, 'application/pdf', name);
 			statusMsg = `Готово: ${name}`;
 		} catch (e) {
-			errorMsg = e instanceof Error ? e.message : 'Помилка генерації табеля';
+			const msg = e instanceof Error ? e.message : 'Помилка генерації табеля';
+			errorMsg = /Tinos|шрифт/i.test(msg)
+				? 'Шрифти для PDF-табеля (Tinos) ще не додано на сервер або недоступні. Зверніться до адміністратора.'
+				: msg;
 			statusMsg = null;
 		} finally {
 			busy = false;
@@ -139,7 +142,10 @@
 				? `Архів збережено (${files.length} табелів). Пропущено неготових: ${skipped.join(', ')}.`
 				: `Архів збережено (${files.length} табелів).`;
 		} catch (e) {
-			errorMsg = e instanceof Error ? e.message : 'Помилка створення ZIP';
+			const msg = e instanceof Error ? e.message : 'Помилка створення ZIP';
+			errorMsg = /Tinos|шрифт/i.test(msg)
+				? 'Шрифти для PDF-табеля (Tinos) ще не додано на сервер або недоступні. Зверніться до адміністратора.'
+				: msg;
 			statusMsg = null;
 		} finally {
 			busy = false;

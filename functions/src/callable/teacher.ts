@@ -2,7 +2,7 @@ import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { columnsFor, DEFAULT_NA_THRESHOLD, type GroupKind, type LessonsPerWeek, type Semester, type SlotType } from '#lib/ratings/core';
 import { applyChangesPayloadSchema, lessonsPerWeekSchema, slotTypeSchema } from '#lib/ratings/schemas';
-import { assertSafeDocId, db, requireTeacher, requireTeacherOrAdmin, writeAudit } from '../lib/auth.ts';
+import { assertSafeDocId, buildAuditDoc, db, requireTeacher, requireTeacherOrAdmin, writeAudit } from '../lib/auth.ts';
 import {
 	computeFinalYear,
 	isValidFieldForInput,
@@ -13,6 +13,7 @@ import {
 } from '../lib/cells.ts';
 import { TEACHER_CALLABLE_OPTS } from '../lib/env.ts';
 import { recomputeGroupReaders } from '../lib/readers.ts';
+import { clampClientTimestamp } from '../lib/security.ts';
 
 const RATE_WINDOW_MS = 60 * 1000;
 const RATE_MAX_CALLS = 60;
@@ -218,7 +219,6 @@ export const applyChanges = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 		byCell.set(safeCellId, list);
 	}
 
-	const auditItems: Array<Record<string, unknown>> = [];
 	const txOutcome = await firestore.runTransaction(async (tx) => {
 		const opSnap = await tx.get(opRef);
 		if (opSnap.exists) {
@@ -252,6 +252,7 @@ export const applyChanges = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 		const results: ChangeOutcome[] = [];
 		const localAudit: Array<Record<string, unknown>> = [];
 		const pendingWrites: Array<{ ref: FirebaseFirestore.DocumentReference; data: Record<string, unknown> }> = [];
+		const serverNowMs = Date.now();
 
 		for (const [cellId, cellChanges] of byCell.entries()) {
 			const cellSnap = cellMap.get(cellId);
@@ -287,6 +288,8 @@ export const applyChanges = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 					results.push({ cellId, sem: ch.sem, field: ch.field, status: 'frozen' });
 					continue;
 				}
+				const { effectiveTs, clamped } = clampClientTimestamp(ch.t, serverNowMs);
+				const clampMeta = clamped ? { clockClamped: true, rawClientT: ch.t } : {};
 
 				const semKey = ch.sem === 1 ? 's1' : 's2';
 				const currentSem: StoredSemesterCell = (ch.sem === 1 ? s1 : s2)
@@ -298,13 +301,13 @@ export const applyChanges = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 						results.push({ cellId, sem: ch.sem, field: 'na', status: 'invalid' });
 						continue;
 					}
-					if (currentSem.naUpdatedAt !== undefined && ch.t < currentSem.naUpdatedAt) {
+					if (currentSem.naUpdatedAt !== undefined && effectiveTs < currentSem.naUpdatedAt) {
 						results.push({ cellId, sem: ch.sem, field: 'na', status: 'stale', value: currentSem.na });
 						continue;
 					}
 					const prevNa = currentSem.na;
 					currentSem.na = ch.value.na;
-					currentSem.naUpdatedAt = ch.t;
+					currentSem.naUpdatedAt = effectiveTs;
 					const updated = recomputeSemesterCell(currentSem, {
 						groupKind,
 						subjectKind,
@@ -316,7 +319,7 @@ export const applyChanges = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 					if (semKey === 's1') s1 = updated;
 					else s2 = updated;
 					mutated = true;
-					localAudit.push({ cellId, sem: ch.sem, field: 'na', before: prevNa, after: ch.value.na });
+					localAudit.push({ cellId, sem: ch.sem, field: 'na', before: prevNa, after: ch.value.na, ...clampMeta });
 					results.push({ cellId, sem: ch.sem, field: 'na', status: 'ok', value: updated.result });
 					continue;
 				}
@@ -333,7 +336,7 @@ export const applyChanges = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 				}
 
 				const existingField = currentSem[ch.field];
-				if (existingField && ch.t < existingField.t) {
+				if (existingField && effectiveTs < existingField.t) {
 					results.push({ cellId, sem: ch.sem, field: ch.field, status: 'stale', value: existingField });
 					continue;
 				}
@@ -346,7 +349,7 @@ export const applyChanges = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 						results.push({ cellId, sem: ch.sem, field: ch.field, status: 'invalid' });
 						continue;
 					}
-					const stored = stripFieldUndefined(ch.value, ch.t);
+					const stored = stripFieldUndefined(ch.value, effectiveTs);
 					if (stored) currentSem[ch.field] = stored;
 					else delete currentSem[ch.field];
 				} else {
@@ -365,7 +368,7 @@ export const applyChanges = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 				if (semKey === 's1') s1 = updated;
 				else s2 = updated;
 				mutated = true;
-				localAudit.push({ cellId, sem: ch.sem, field: ch.field, before, after: updated[ch.field] ?? null });
+				localAudit.push({ cellId, sem: ch.sem, field: ch.field, before, after: updated[ch.field] ?? null, ...clampMeta });
 				results.push({ cellId, sem: ch.sem, field: ch.field, status: 'ok', value: updated.result });
 			}
 
@@ -387,15 +390,42 @@ export const applyChanges = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 			tx.update(w.ref, w.data);
 		}
 
-		const response = { results, serverTime: Date.now() };
+		const response = { results, serverTime: serverNowMs };
 		tx.set(opRef, {
 			opId,
 			actorId: actorKey,
 			response,
 			at: Timestamp.now(),
-			expireAt: Timestamp.fromMillis(Date.now() + 14 * 24 * 60 * 60 * 1000)
+			expireAt: Timestamp.fromMillis(serverNowMs + 14 * 24 * 60 * 60 * 1000)
 		});
-		auditItems.push(...localAudit);
+
+		// F-11: аудит усередині тієї самої транзакції, що й зміна оцінок.
+		const rejected = results.filter((r) => r.status === 'forbidden' || r.status === 'invalid' || r.status === 'frozen');
+		const actorId = caller.role === 'admin' ? caller.uid : caller.tid;
+		if (localAudit.length > 0) {
+			tx.set(
+				firestore.collection('audit').doc(),
+				buildAuditDoc({
+					actorType: caller.role,
+					actorId,
+					action: 'cell.change',
+					opId,
+					after: localAudit
+				})
+			);
+		}
+		if (rejected.length > 0) {
+			tx.set(
+				firestore.collection('audit').doc(),
+				buildAuditDoc({
+					actorType: caller.role,
+					actorId,
+					action: 'change.rejected',
+					opId,
+					after: rejected.map((r) => ({ cellId: r.cellId, status: r.status }))
+				})
+			);
+		}
 		return { replayed: false as const, response };
 	});
 
@@ -403,28 +433,7 @@ export const applyChanges = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 		return txOutcome.response;
 	}
 
-	const { response } = txOutcome;
-	const rejected = response.results.filter((r) => r.status === 'forbidden' || r.status === 'invalid' || r.status === 'frozen');
-	if (auditItems.length > 0) {
-		await writeAudit({
-			actorType: caller.role,
-			actorId: caller.role === 'admin' ? caller.uid : caller.tid,
-			action: 'cell.change',
-			opId,
-			after: auditItems
-		});
-	}
-	if (rejected.length > 0) {
-		await writeAudit({
-			actorType: caller.role,
-			actorId: caller.role === 'admin' ? caller.uid : caller.tid,
-			action: 'change.rejected',
-			opId,
-			after: rejected.map((r) => ({ cellId: r.cellId, status: r.status }))
-		});
-	}
-
-	return response;
+	return txOutcome.response;
 });
 
 export const claimSlot = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
@@ -476,6 +485,16 @@ export const claimSlot = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 		}
 		const masters: string[] = Array.isArray(group.masterTeacherIds) ? group.masterTeacherIds : [];
 		const groupReaders: string[] = Array.isArray(group.readers) ? group.readers : [];
+		const slotAssignSnap = await tx.get(
+			firestore.collection('assignments').doc(`${caller.tid}_${groupId}_slot:${slot}`)
+		);
+		const hasGroupAccess =
+			groupReaders.includes(caller.tid) ||
+			masters.includes(caller.tid) ||
+			(slotAssignSnap.exists && slotAssignSnap.data()?.status !== 'rejected');
+		if (!hasGroupAccess) {
+			throw new HttpsError('permission-denied', 'Ви не прикріплені до цієї групи');
+		}
 
 		if (cellSnap.exists) {
 			const existingState = cellSnap.data()?.slotState ?? 'active';
@@ -528,8 +547,10 @@ export const claimSlot = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 			readers: [...new Set([...groupReaders, ...statusReaders, caller.tid])]
 		});
 
-		// Синхронізуємо доступ до групи й картки учня для власника слоту.
-		tx.update(groupRef, { readers: FieldValue.arrayUnion(caller.tid) });
+		// F-07: для pending-заявки НЕ відкриваємо читання всієї групи, лише картку учня.
+		if (!alreadyClaimed) {
+			tx.update(groupRef, { readers: FieldValue.arrayUnion(caller.tid) });
+		}
 		tx.update(enrollRef, { readers: FieldValue.arrayUnion(caller.tid) });
 
 		if (alreadyClaimed) {
@@ -563,8 +584,7 @@ export const claimSlot = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 					...withoutSelf,
 					{ teacherId: caller.tid, name: teacherShortName, cellId, state: 'pending', since: Timestamp.now() }
 				],
-				state: 'open',
-				resolution: FieldValue.delete()
+				state: 'open'
 			});
 		}
 

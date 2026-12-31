@@ -78,18 +78,19 @@ export default defineConfig({
 		{
 			name: 'setup',
 			testMatch: /identity\.setup\.ts$/,
+			testIgnore: /ratings\//,
 			use: { ...devices['Desktop Chrome'], locale: 'uk-UA' }
 		},
 		{
 			name: 'chromium',
 			dependencies: ['setup'],
-			testIgnore: /\.setup\.ts$/,
+			testIgnore: [/\.setup\.ts$/, /ratings\//],
 			use: { ...devices['Desktop Chrome'], locale: 'uk-UA' }
 		},
 		{
 			name: 'mobile',
 			dependencies: ['setup'],
-			testIgnore: /\.setup\.ts$/,
+			testIgnore: [/\.setup\.ts$/, /ratings\//],
 			use: { ...devices['Pixel 7'], locale: 'en-US' }
 		}
 	],

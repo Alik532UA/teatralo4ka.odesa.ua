@@ -363,6 +363,24 @@ import adapter from '@sveltejs/adapter-static';
 const hiddenRoutesJson = JSON.parse(
 	readFileSync(new URL('./src/lib/i18n/hidden-routes.json', import.meta.url), 'utf8')
 );
+const ratingsTargetJson = JSON.parse(
+	readFileSync(new URL('./src/lib/ratings/firebase/ratings-target.json', import.meta.url), 'utf8')
+);
+const ratingsFunctionsOrigin = /** @type {`https://${string}.${string}`} */ (
+	`https://${ratingsTargetJson.region}-${ratingsTargetJson.projectId}.cloudfunctions.net`
+);
+// Лише для окремої E2E-збірки (`npm run test:e2e:ratings`): у продакшн-збірці вимкнено (N-02).
+const ratingsEmulatorOrigins =
+	process.env.RATINGS_E2E_EMULATORS === '1'
+		? /** @type {const} */ ([
+				'http://127.0.0.1:8184',
+				'http://127.0.0.1:9196',
+				'http://127.0.0.1:5101',
+				'http://localhost:8184',
+				'http://localhost:9196',
+				'http://localhost:5101'
+			])
+		: /** @type {const} */ ([]);
 const HIDDEN_ENTRIES = [
 	`/${hiddenRoutesJson.betaChecklist}`,
 	'/projects/galaxy-graduates/stats',
@@ -434,7 +452,8 @@ const config = {
 				'connect-src': [
 					'self',
 					'https://*.googleapis.com',
-					'https://*.cloudfunctions.net',
+					ratingsFunctionsOrigin,
+					...ratingsEmulatorOrigins,
 					'https://*.google-analytics.com',
 					'https://*.analytics.google.com',
 					'https://securetoken.google.com',

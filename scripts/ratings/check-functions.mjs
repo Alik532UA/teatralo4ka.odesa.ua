@@ -168,4 +168,8 @@ assert.match(renderSrc, /assetsPromise\s*=\s*null/, 'render.ts must clear failed
 const zipSrc = readFileSync('src/lib/ratings/cards/zip.ts', 'utf8');
 assert.match(zipSrc, /URL\.revokeObjectURL\(url\)/, 'openBlobPreview must revoke object URLs');
 
-console.log(`ALL ratings functions security checks passed (${files.length} files scanned, scrypt+HMAC ~${elapsed}ms).`);
+// 12. Verify CSP in kit.config.js does NOT use wildcard *.cloudfunctions.net (F-09)
+const kitSrc = readFileSync('kit.config.js', 'utf8');
+assert.equal(kitSrc.includes('*.cloudfunctions.net'), false, 'kit.config.js must not allow wildcard *.cloudfunctions.net');
+
+console.log(`ALL ratings functions static/unit checks passed (${files.length} files scanned, scrypt+HMAC ~${elapsed}ms).`);

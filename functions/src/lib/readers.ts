@@ -55,10 +55,10 @@ export async function recomputeGroupReaders(firestore: Firestore, groupId: strin
 		firestore.collection('cells').where('groupId', '==', groupId).get()
 	]);
 
-	// Активні/очікуючі власники слотів також мають право бачити групу й учня, навіть без запису в assignments.
+	// Лише активні власники слотів отримують доступ до групи через слот-клітинку (F-07).
 	for (const doc of cellSnap.docs) {
 		const c = doc.data();
-		if (c.kind === 'slot' && c.slotState !== 'rejected' && typeof c.teacherId === 'string' && activeIds.has(c.teacherId)) {
+		if (c.kind === 'slot' && c.slotState === 'active' && typeof c.teacherId === 'string' && activeIds.has(c.teacherId)) {
 			groupTeachers.push(c.teacherId);
 		}
 	}

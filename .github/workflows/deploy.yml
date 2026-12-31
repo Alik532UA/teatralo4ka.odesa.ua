@@ -144,6 +144,10 @@ jobs:
         id: install
         run: npm ci --prefer-offline --no-audit --fund=false
 
+      - name: Install ratings functions dependencies
+        if: ${{ steps.install.outcome == 'success' }}
+        run: npm ci --prefix functions --prefer-offline --no-audit --fund=false
+
       # --- Незалежні гейти якості (CI-CD-AND-TOOLS-v10 § 1.8) ---
       - name: Types and Svelte check
         if: ${{ steps.install.outcome == 'success' }}
