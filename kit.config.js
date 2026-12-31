@@ -368,6 +368,8 @@ const HIDDEN_ENTRIES = [
 	'/projects/galaxy-graduates/stats',
 	`/${hiddenRoutesJson.teacherGrades}`
 ];
+// Рейтингові оцінки ОТШ: без англійського дзеркала (05 §4, NF-10).
+const RATINGS_ENTRIES = [`/${hiddenRoutesJson.ratings}`, `/${hiddenRoutesJson.ratings}/admin`];
 
 /** @type {import('@sveltejs/kit/vite').Config} */
 const config = {
@@ -432,6 +434,7 @@ const config = {
 				'connect-src': [
 					'self',
 					'https://*.googleapis.com',
+					'https://*.cloudfunctions.net',
 					'https://*.google-analytics.com',
 					'https://*.analytics.google.com',
 					'https://securetoken.google.com',
@@ -511,6 +514,7 @@ const config = {
 				// сторінка, а лише англійське дзеркало, і це найтихіший з варіантів.
 				...HIDDEN_ENTRIES,
 				...HIDDEN_ENTRIES.map((path) => `/en${path}`),
+				...RATINGS_ENTRIES,
 				/*
 				 * Адмінка мови в адресі не має: вона за входом, рендериться на
 				 * клієнті й закрита `Disallow: /admin/` у robots.txt.

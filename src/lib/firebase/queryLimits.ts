@@ -58,3 +58,15 @@ export const ADMIN_CONTACTS_PAGE_SIZE = 200;
 
 /** Лічильник нових заявок на головній адмінки. */
 export const ADMIN_NEW_SUBMISSIONS_LIMIT = 100;
+
+/** Стелі для запитів рейтингової системи (окремий проєкт Firebase). */
+export const RATINGS_GROUPS_LIMIT = 200;
+export const RATINGS_TEACHERS_LIMIT = 300;
+export const RATINGS_SUBJECTS_LIMIT = 100;
+export const RATINGS_ENROLLMENTS_LIMIT = 2000;
+export const RATINGS_CELLS_LIMIT = 10000;
+export const RATINGS_ASSIGNMENTS_LIMIT = 2000;
+export const RATINGS_CONFLICTS_LIMIT = 500;
+export const RATINGS_AUDIT_LIMIT = 150;
+export const RATINGS_SECURITY_LIMIT = 100;
+export const RATINGS_BACKUPS_LIMIT = 20;

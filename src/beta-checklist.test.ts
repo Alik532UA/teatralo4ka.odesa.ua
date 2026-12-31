@@ -316,12 +316,15 @@ describe('чеклист бета-тестування: дані', () => {
 });
 
 describe('чеклист бета-тестування: сторінка поза індексом (§ 4)', () => {
+	// Рейтингова система — окремий українськомовний розділ без `/en/` (docs/rating-system/05-architecture.md §4, NF-10).
+	const UK_ONLY_HIDDEN = new Set(['/ratings', '/ratings/admin']);
+
 	it('адреса є у prerender.entries обома мовами', () => {
 		// § 5.5: зникнути може не сторінка, а лише англійське дзеркало — і це
 		// найтихіший варіант, бо українська версія працює.
-		const missing = HIDDEN_ROUTES.flatMap((route) => [route, `/en${route}`]).filter(
-			(route) => !PRERENDER_ENTRIES.includes(route)
-		);
+		const missing = HIDDEN_ROUTES.flatMap((route) =>
+			UK_ONLY_HIDDEN.has(route) ? [route] : [route, `/en${route}`]
+		).filter((route) => !PRERENDER_ENTRIES.includes(route));
 		expect(missing, 'без запису в entries сторінки просто не буде у build/').toEqual([]);
 	});
 
@@ -338,9 +341,12 @@ describe('чеклист бета-тестування: сторінка поз�
 			expect(HIDDEN_ROUTES).toContain(`/${slug}`);
 		}
 		const listed = /const HIDDEN_ENTRIES = \[([^\]]*)\]/.exec(source)?.[1] ?? '';
-		const parsed = [...listed.matchAll(/['`]([^'`]+)['`]/g)].map((m) =>
-			m[1].replace(/\$\{hiddenRoutesJson\.([a-zA-Z0-9_]+)\}/g, (_, k: string) => hiddenJson[k] ?? '')
-		);
+		const ratingsListed = /const RATINGS_ENTRIES = \[([^\]]*)\]/.exec(source)?.[1] ?? '';
+		const parseList = (raw: string) =>
+			[...raw.matchAll(/['`]([^'`]+)['`]/g)].map((m) =>
+				m[1].replace(/\$\{hiddenRoutesJson\.([a-zA-Z0-9_]+)\}/g, (_, k: string) => hiddenJson[k] ?? '')
+			);
+		const parsed = [...parseList(listed), ...parseList(ratingsListed)];
 		expect(parsed.length, 'HIDDEN_ENTRIES у kit.config.js не знайдено').toBeGreaterThan(0);
 		expect(parsed).toEqual([...HIDDEN_ROUTES]);
 		const prerendered = HIDDEN_ROUTES.filter((r) => !PRERENDER_ENTRIES.includes(r));
@@ -398,6 +404,8 @@ describe('чеклист бета-тестування: сторінка поз�
 			.filter((f) => !f.includes('beta') && !/\.(test|spec)\.ts$/.test(f))
 			// Сам реєстр адресу, звісно, містить — він і є її єдиним джерелом.
 			.filter((f) => f !== 'src/lib/config/hiddenRoutes.ts')
+			// Внутрішні модулі самої рейтингової системи містять шляхи до власних шрифтів/модулів, а не посилання зі сайту.
+			.filter((f) => !f.startsWith('src/lib/ratings/'))
 			.filter((f) => !OWN_ROUTE.test(f) && !REPORT_TEXT.has(f))
 			.filter((f) => HIDDEN_ROUTES.some((route) => readFileSync(f, 'utf8').includes(route)));
 		expect(

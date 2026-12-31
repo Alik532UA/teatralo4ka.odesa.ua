@@ -1,0 +1,66 @@
+import { httpsCallable } from 'firebase/functions';
+import type { LessonsPerWeek, Semester, SlotType } from '../core/index.ts';
+import type { ApplyChangeResult } from '../outbox/flush.ts';
+import type { OutboxFieldKey, OutboxValue } from '../outbox/idbStore.ts';
+import { getRatingsFirebase } from './client.ts';
+
+function callFn<Req, Res>(name: string) {
+	return async (payload: Req): Promise<Res> => {
+		const { functions } = getRatingsFirebase();
+		const fn = httpsCallable<Req, Res>(functions, name);
+		const res = await fn(payload);
+		return res.data;
+	};
+}
+
+export interface LoginResponse {
+	token: string;
+	serverTime: number;
+	profile: {
+		id: string;
+		displayName: string;
+		shortName: string;
+		subjects: string[];
+		profileConfirmedAt: unknown | null;
+	};
+}
+
+export const ratingsApi = {
+	loginWithPin: callFn<{ teacherId: string; pin: string; deviceId: string }, LoginResponse>('loginWithPin'),
+	confirmProfile: callFn<{ ok: boolean }, { ok: boolean }>('confirmProfile'),
+	setMyGroups: callFn<{ yearId: string; selections: Array<{ groupId: string; subjectKey: string }> }, { ok: boolean; groups: string[] }>('setMyGroups'),
+	applyChanges: callFn<
+		{
+			opId: string;
+			changes: Array<{ cellId: string; sem: Semester; field: OutboxFieldKey; value: OutboxValue; t: number }>;
+		},
+		{ results: ApplyChangeResult[]; serverTime: number }
+	>('applyChanges'),
+	claimSlot: callFn<{ studentId: string; slot: SlotType; yearId?: string; title?: string }, { cellId: string; slotState: string; conflict: boolean }>('claimSlot'),
+	setLessonsPerWeek: callFn<{ groupId: string; subjectKey: string; value: LessonsPerWeek }, { ok: boolean; updatedCells: number }>('setLessonsPerWeek'),
+	confirmNoSlots: callFn<{ studentId: string; yearId?: string; value: boolean }, { ok: boolean }>('confirmNoSlots'),
+	generateCardData: callFn<
+		{ groupId: string; studentId?: string; semester: Semester | 'year' },
+		{
+			group: Record<string, unknown>;
+			settings: Record<string, unknown>;
+			subjects: Array<Record<string, unknown>>;
+			teachers: Array<{ id: string; displayName: string; shortName: string }>;
+			enrollments: Array<Record<string, unknown>>;
+			cells: Array<Record<string, unknown>>;
+			openConflicts: Array<{ studentId: string; slot: string }>;
+		}
+	>('generateCardData'),
+	adminIssuePins: callFn<{ teacherIds: string[] | 'all' }, { issued: Array<{ id: string; name: string; pin: string }> }>('adminIssuePins'),
+	adminSetTeacher: callFn<{ teacherId: string; create?: boolean; patch?: Record<string, unknown> }, { ok: boolean }>('adminSetTeacher'),
+	adminSetAssignment: callFn<{ teacherId: string; groupId: string; yearId?: string; subjectKey: string; status: 'active' | 'pending' | 'rejected' | 'delete' }, { ok: boolean }>('adminSetAssignment'),
+	adminResolveConflict: callFn<{ conflictId: string; decision: 'keepActive' | 'both' | 'replace' | 'reject'; winnerTeacherId?: string; note?: string }, { ok: boolean }>('adminResolveConflict'),
+	adminFreezeSemester: callFn<{ yearId: string; semester: Semester; frozen: boolean }, { ok: boolean }>('adminFreezeSemester'),
+	adminRevokeSessions: callFn<{ teacherId: string }, { ok: boolean; count: number }>('adminRevokeSessions'),
+	adminUnlockTeacher: callFn<{ teacherId: string }, { ok: boolean }>('adminUnlockTeacher'),
+	adminRecalculate: callFn<{ yearId?: string; groupId?: string; dryRun: boolean }, { dryRun: boolean; totalCells: number; changedCount: number; diffs: Array<Record<string, unknown>> }>('adminRecalculate'),
+	adminUpdateSettings: callFn<{ target: 'year' | 'cards' | 'ui'; yearId?: string; patch: Record<string, unknown> }, { ok: boolean }>('adminUpdateSettings'),
+	adminManageGroup: callFn<{ group: Record<string, unknown>; generateCells?: boolean }, { ok: boolean }>('adminManageGroup'),
+	adminManageStudent: callFn<{ yearId?: string; groupId: string; studentId: string; last?: string; first?: string; no?: number; status?: 'active' | 'left' }, { ok: boolean }>('adminManageStudent'),
+	adminTriggerBackup: callFn<Record<string, never>, { ok: boolean; path: string; counts: Record<string, number> }>('adminTriggerBackup')
+};

@@ -1,5 +1,8 @@
 {
-  "projects": {
-    "default": "promo-web-hub"
-  }
+	"projects": {
+		"default": "promo-web-hub",
+		"hub": "promo-web-hub",
+		"ratings": "demo-ratings",
+		"staging": "demo-ratings-staging"
+	}
 }

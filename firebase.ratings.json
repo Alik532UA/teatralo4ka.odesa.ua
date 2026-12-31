@@ -1,0 +1,26 @@
+{
+	"firestore": {
+		"rules": "firebase/ratings/firestore.rules",
+		"indexes": "firebase/ratings/firestore.indexes.json"
+	},
+	"functions": {
+		"source": "functions",
+		"runtime": "nodejs22"
+	},
+	"emulators": {
+		"auth": {
+			"port": 9196
+		},
+		"firestore": {
+			"port": 8184
+		},
+		"functions": {
+			"port": 5101
+		},
+		"ui": {
+			"enabled": true,
+			"port": 4130
+		},
+		"singleProjectMode": true
+	}
+}

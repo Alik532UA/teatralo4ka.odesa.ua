@@ -33,8 +33,11 @@ const isTestOrLocal = () => {
 	return isLocal || isWebDriver;
 };
 
-// `dev`, `localhost` та автотести відключають аналітику, щоб тестовий трафік не потрапляв у продакшн.
-const enabled = () => browser && !dev && !isTestOrLocal() && isConfigured;
+const isRatingsRoute = () =>
+	browser && typeof window !== 'undefined' && /^\/(?:en\/)?ratings(?:\/|$)/.test(window.location?.pathname ?? '');
+
+// `dev`, `localhost`, автотести та рейтинговий розділ відключають аналітику (NF-09).
+const enabled = () => browser && !dev && !isTestOrLocal() && !isRatingsRoute() && isConfigured;
 
 export type AnalyticsEvent =
 	| 'section_view'

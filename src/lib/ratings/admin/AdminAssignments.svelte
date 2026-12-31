@@ -1,0 +1,72 @@
+<script lang="ts">
+	import { ratingsApi } from '../firebase/api.ts';
+	import type { AdminRatingsStore } from './adminStore.svelte.ts';
+
+	interface Props {
+		admin: AdminRatingsStore;
+	}
+	let { admin }: Props = $props();
+	let busy = $state(false);
+
+	const pending = $derived(admin.assignments.filter((a) => a.status === 'pending'));
+
+	const duplicates = $derived.by(() => {
+		const map = new Map<string, number>();
+		for (const a of admin.assignments) {
+			if (a.status === 'rejected' || a.kind !== 'subject') continue;
+			const k = `${a.groupId}|${a.subjectKey}`;
+			map.set(k, (map.get(k) ?? 0) + 1);
+		}
+		return new Set([...map.entries()].filter(([, n]) => n > 1).map(([k]) => k));
+	});
+
+	async function setStatus(teacherId: string, groupId: string, subjectKey: string, status: 'active' | 'rejected') {
+		busy = true;
+		try {
+			await ratingsApi.adminSetAssignment({ teacherId, groupId, yearId: admin.yearId, subjectKey, status });
+			await admin.loadAll();
+		} finally {
+			busy = false;
+		}
+	}
+</script>
+
+<section class="rt-stack" data-testid="ratings-admin-assignments-section">
+	<h2 class="rt-title">Призначення</h2>
+
+	{#if pending.length > 0}
+		<div class="rt-card rt-banner--warn rt-stack">
+			<strong>Нові прикріплення на перегляд ({pending.length})</strong>
+			{#each pending as a (a.id)}
+				<div class="rt-between">
+					<span>{admin.teacherName(a.teacherId)} → {admin.groupCode(a.groupId)} · {admin.subjectTitle(a.subjectKey.replace(/^slot:/, ''))}</span>
+					<div class="rt-row">
+						<button type="button" class="rt-btn rt-btn--primary" disabled={busy} data-testid="ratings-asg-ok-{a.id}-btn" onclick={() => setStatus(a.teacherId, a.groupId, a.subjectKey, 'active')}>Підтвердити</button>
+						<button type="button" class="rt-btn rt-btn--danger" disabled={busy} data-testid="ratings-asg-rej-{a.id}-btn" onclick={() => setStatus(a.teacherId, a.groupId, a.subjectKey, 'rejected')}>Відхилити</button>
+					</div>
+				</div>
+			{/each}
+		</div>
+	{/if}
+
+	<div class="rt-table-wrap">
+		<table class="rt-table">
+			<thead><tr><th>Група</th><th>Предмет</th><th>Викладач</th><th>Статус</th></tr></thead>
+			<tbody>
+				{#each admin.assignments as a (a.id)}
+					<tr>
+						<td>{admin.groupCode(a.groupId)}</td>
+						<td>
+							{admin.subjectTitle(a.subjectKey.replace(/^slot:/, ''))}
+							{#if duplicates.has(`${a.groupId}|${a.subjectKey}`)}
+								<span class="rt-badge rt-badge--warn">двоє</span>
+							{/if}
+						</td>
+						<td>{admin.teacherName(a.teacherId)}</td>
+						<td><span class="rt-badge">{a.status}</span></td>
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+	</div>
+</section>

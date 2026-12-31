@@ -176,10 +176,10 @@ describe('правила Firestore не розходяться з кодом', (
 		segments.map((s) => (/^["'].*["']$/.test(s.trim()) ? s.trim().slice(1, -1) : '*')).join('/');
 
 	// Шляхи з коду: `doc(db, …)` — документ, `collection(db, …)` — плюс сегмент-зірочка.
-	function codePaths(): Map<string, string[]> {
+	function codePaths(filter: (file: string) => boolean): Map<string, string[]> {
 		const found = new Map<string, string[]>();
 		for (const file of walk('src')) {
-			if (/\.(test|spec)\.ts$/.test(file)) continue;
+			if (/\.(test|spec)\.ts$/.test(file) || !filter(file)) continue;
 			const text = readFileSync(file, 'utf8');
 			for (const m of text.matchAll(/\b(doc|collection)\(\s*db\s*,([^)]*)\)/g)) {
 				const segments = m[2]
@@ -195,8 +195,8 @@ describe('правила Firestore не розходяться з кодом', (
 	}
 
 	/** Форми шляхів із `match /…` у правилах. Catch-all не рахуємо. */
-	function rulePaths(): string[] {
-		return [...RULES.matchAll(/match\s+\/([^{\s]*(?:\{[^}]+\}[^{\s]*)*)\s*\{/g)]
+	function rulePaths(rulesText: string = RULES): string[] {
+		return [...rulesText.matchAll(/match\s+\/([^{\s]*(?:\{[^}]+\}[^{\s]*)*)\s*\{/g)]
 			.map((m) => m[1])
 			.filter((p) => !p.startsWith('databases') && !p.includes('=**'))
 			.map((p) =>
@@ -208,8 +208,15 @@ describe('правила Firestore не розходяться з кодом', (
 			);
 	}
 
-	const fromCode = codePaths();
-	const fromRules = rulePaths();
+	const isRatingsFile = (file: string) => {
+		const norm = file.replace(/\\/g, '/');
+		return norm.startsWith('src/lib/ratings/') || norm.startsWith('src/routes/ratings/');
+	};
+	const RATINGS_RULES = readFileSync('firebase/ratings/firestore.rules', 'utf8');
+	const fromCode = codePaths((f) => !isRatingsFile(f));
+	const fromRules = rulePaths(RULES);
+	const fromRatingsCode = codePaths(isRatingsFile);
+	const fromRatingsRules = rulePaths(RATINGS_RULES);
 
 	/**
 	 * Порівняння посегментне, а не рядкове.
@@ -247,6 +254,20 @@ describe('правила Firestore не розходяться з кодом', (
 				'як зламана форма, а не як забуті правила:\n  ' +
 				uncovered.join('\n  ')
 		).toEqual([]);
+	});
+
+	it('кожен шлях із рейтингової системи має власне правило в firebase/ratings/firestore.rules', () => {
+		const coveredRatings = (codePath: string) =>
+			fromRatingsRules.some((rulePath) => {
+				const rule = rulePath.split('/');
+				const code = codePath.split('/');
+				if (rule.length !== code.length) return false;
+				return rule.every((seg, i) => seg === '*' || seg === code[i]);
+			});
+		const uncovered = [...fromRatingsCode.entries()]
+			.filter(([path]) => !coveredRatings(path))
+			.map(([path, files]) => `${path} — ${[...new Set(files)].join(', ')}`);
+		expect(uncovered).toEqual([]);
 	});
 
 	/**

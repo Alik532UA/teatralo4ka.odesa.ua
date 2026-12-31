@@ -1,0 +1,181 @@
+<script lang="ts">
+	import { ratingsApi } from '../firebase/api.ts';
+	import type { AdminRatingsStore } from './adminStore.svelte.ts';
+
+	interface Props {
+		admin: AdminRatingsStore;
+	}
+	let { admin }: Props = $props();
+
+	let busy = $state(false);
+	let revealedPins = $state<Array<{ id: string; name: string; pin: string }> | null>(null);
+	let confirmAllText = $state('');
+	let showResetAll = $state(false);
+	let newId = $state('');
+	let newName = $state('');
+	let newSubjects = $state('');
+	let notice = $state<string | null>(null);
+
+	async function issueFor(ids: string[] | 'all') {
+		busy = true;
+		notice = null;
+		try {
+			const res = await ratingsApi.adminIssuePins({ teacherIds: ids });
+			revealedPins = res.issued;
+			showResetAll = false;
+			confirmAllText = '';
+			await admin.loadAll();
+		} finally {
+			busy = false;
+		}
+	}
+
+	async function setActive(teacherId: string, active: boolean) {
+		busy = true;
+		try {
+			await ratingsApi.adminSetTeacher({ teacherId, patch: { active } });
+			notice = active ? 'Викладача активовано' : 'Викладача відключено, сесії відкликано';
+			await admin.loadAll();
+		} finally {
+			busy = false;
+		}
+	}
+
+	async function unlock(teacherId: string) {
+		busy = true;
+		try {
+			await ratingsApi.adminUnlockTeacher({ teacherId });
+			notice = 'Блокування знято';
+		} finally {
+			busy = false;
+		}
+	}
+
+	async function revoke(teacherId: string) {
+		busy = true;
+		try {
+			await ratingsApi.adminRevokeSessions({ teacherId });
+			notice = 'Сесії відкликано';
+		} finally {
+			busy = false;
+		}
+	}
+
+	async function addTeacher(e: Event) {
+		e.preventDefault();
+		if (!newId.trim() || !newName.trim()) return;
+		busy = true;
+		try {
+			await ratingsApi.adminSetTeacher({
+				teacherId: newId.trim(),
+				create: true,
+				patch: {
+					displayName: newName.trim(),
+					shortName: newName.trim(),
+					subjects: newSubjects.split(',').map((s) => s.trim()).filter(Boolean),
+					active: true
+				}
+			});
+			newId = '';
+			newName = '';
+			newSubjects = '';
+			await admin.loadAll();
+		} finally {
+			busy = false;
+		}
+	}
+
+	function downloadPinsCsv() {
+		if (!revealedPins) return;
+		const rows = ['id,name,pin', ...revealedPins.map((p) => `"${p.id}","${p.name.replace(/"/g, '""')}","${p.pin}"`)];
+		const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+		const url = URL.createObjectURL(blob);
+		const a = document.createElement('a');
+		a.href = url;
+		a.download = 'ratings-pins.csv';
+		a.click();
+		setTimeout(() => URL.revokeObjectURL(url), 5000);
+	}
+</script>
+
+<section class="rt-stack" data-testid="ratings-admin-teachers-section">
+	<div class="rt-between">
+		<h2 class="rt-title">Викладачі й PIN</h2>
+		<button type="button" class="rt-btn rt-btn--danger" data-testid="ratings-admin-reset-all-btn" onclick={() => (showResetAll = !showResetAll)}>
+			Скинути PIN усім
+		</button>
+	</div>
+
+	{#if notice}<p class="rt-banner" data-testid="ratings-admin-teachers-message">{notice}</p>{/if}
+
+	{#if showResetAll}
+		<div class="rt-card rt-banner--err rt-stack" data-testid="ratings-admin-reset-all-panel">
+			<strong>Усі старі PIN перестануть діяти, усі викладачі вийдуть із системи.</strong>
+			<p class="rt-muted" style="margin:0;">Для підтвердження введіть слово <code>ПІДТВЕРДЖУЮ</code>:</p>
+			<div class="rt-row">
+				<input type="text" class="rt-input" style="max-width:220px;" bind:value={confirmAllText} data-testid="ratings-admin-reset-confirm-input" />
+				<button type="button" class="rt-btn rt-btn--danger" disabled={busy || confirmAllText !== 'ПІДТВЕРДЖУЮ'} data-testid="ratings-admin-reset-confirm-btn" onclick={() => issueFor('all')}>
+					Підтвердити скидання
+				</button>
+			</div>
+		</div>
+	{/if}
+
+	{#if revealedPins}
+		<div class="rt-card rt-banner--warn rt-stack" data-testid="ratings-admin-pin-reveal-panel">
+			<div class="rt-between">
+				<strong>PIN показано ОДИН РАЗ — збережіть або роздрукуйте зараз!</strong>
+				<div class="rt-row rt-no-print">
+					<button type="button" class="rt-btn" data-testid="ratings-admin-pins-csv-btn" onclick={downloadPinsCsv}>CSV</button>
+					<button type="button" class="rt-btn" data-testid="ratings-admin-pins-print-btn" onclick={() => window.print()}>Друк карток</button>
+					<button type="button" class="rt-btn rt-btn--primary" data-testid="ratings-admin-pins-dismiss-btn" onclick={() => (revealedPins = null)}>Закрити</button>
+				</div>
+			</div>
+			<div class="rt-pin-grid">
+				{#each revealedPins as p (p.id)}
+					<div class="rt-pin-card">
+						<div class="rt-muted">ОТШ · Рейтинги</div>
+						<div style="font-weight:700;margin:0.25rem 0;">{p.name}</div>
+						<div style="font-family:monospace;font-size:1.6rem;letter-spacing:0.2em;" data-testid="ratings-admin-pin-value-{p.id}">{p.pin}</div>
+					</div>
+				{/each}
+			</div>
+		</div>
+	{/if}
+
+	<form class="rt-card rt-row" onsubmit={addTeacher} data-testid="ratings-admin-add-teacher-form">
+		<input type="text" class="rt-input" style="max-width:160px;" placeholder="slug (id)" bind:value={newId} data-testid="ratings-admin-new-tid-input" />
+		<input type="text" class="rt-input" style="max-width:220px;" placeholder="Прізвище Ім'я" bind:value={newName} data-testid="ratings-admin-new-tname-input" />
+		<input type="text" class="rt-input" style="max-width:220px;" placeholder="Предмети (через кому)" bind:value={newSubjects} data-testid="ratings-admin-new-tsubj-input" />
+		<button type="submit" class="rt-btn rt-btn--primary" disabled={busy} data-testid="ratings-admin-add-teacher-btn">Додати</button>
+	</form>
+
+	<div class="rt-table-wrap">
+		<table class="rt-table">
+			<thead><tr><th>Ім'я</th><th>Предмети</th><th>Статус</th><th>PIN</th><th>Дії</th></tr></thead>
+			<tbody>
+				{#each admin.teachers as t (t.id)}
+					<tr>
+						<td><strong>{t.displayName}</strong><div class="rt-muted">{t.id}</div></td>
+						<td>{t.subjects.map((k) => admin.subjectTitle(k)).join(', ') || '—'}</td>
+						<td>
+							{#if t.active}<span class="rt-badge rt-badge--ok">активний</span>{:else}<span class="rt-badge rt-badge--err">відключено</span>{/if}
+							{#if t.profileNeedsFix}<span class="rt-badge rt-badge--warn">уточнити</span>{/if}
+						</td>
+						<td>{t.hasPin ? 'є' : 'немає'}</td>
+						<td>
+							<div class="rt-row">
+								<button type="button" class="rt-btn" disabled={busy} data-testid="ratings-admin-issue-{t.id}-btn" onclick={() => issueFor([t.id])}>PIN</button>
+								<button type="button" class="rt-btn" disabled={busy} data-testid="ratings-admin-unlock-{t.id}-btn" onclick={() => unlock(t.id)}>Розблок.</button>
+								<button type="button" class="rt-btn" disabled={busy} data-testid="ratings-admin-revoke-{t.id}-btn" onclick={() => revoke(t.id)}>Вийти скрізь</button>
+								<button type="button" class="rt-btn rt-btn--danger" disabled={busy} data-testid="ratings-admin-toggle-active-{t.id}-btn" onclick={() => setActive(t.id, !t.active)}>
+									{t.active ? 'Відключити' : 'Активувати'}
+								</button>
+							</div>
+						</td>
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+	</div>
+</section>

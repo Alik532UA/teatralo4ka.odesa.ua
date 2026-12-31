@@ -1,0 +1,72 @@
+{
+	"indexes": [
+		{
+			"collectionGroup": "cells",
+			"queryScope": "COLLECTION",
+			"fields": [
+				{ "fieldPath": "yearId", "order": "ASCENDING" },
+				{ "fieldPath": "groupId", "order": "ASCENDING" },
+				{ "fieldPath": "readers", "arrayConfig": "CONTAINS" }
+			]
+		},
+		{
+			"collectionGroup": "cells",
+			"queryScope": "COLLECTION",
+			"fields": [
+				{ "fieldPath": "yearId", "order": "ASCENDING" },
+				{ "fieldPath": "studentId", "order": "ASCENDING" },
+				{ "fieldPath": "readers", "arrayConfig": "CONTAINS" }
+			]
+		},
+		{
+			"collectionGroup": "enrollments",
+			"queryScope": "COLLECTION",
+			"fields": [
+				{ "fieldPath": "groupId", "order": "ASCENDING" },
+				{ "fieldPath": "readers", "arrayConfig": "CONTAINS" },
+				{ "fieldPath": "no", "order": "ASCENDING" }
+			]
+		},
+		{
+			"collectionGroup": "assignments",
+			"queryScope": "COLLECTION",
+			"fields": [
+				{ "fieldPath": "teacherId", "order": "ASCENDING" },
+				{ "fieldPath": "yearId", "order": "ASCENDING" }
+			]
+		},
+		{
+			"collectionGroup": "audit",
+			"queryScope": "COLLECTION",
+			"fields": [
+				{ "fieldPath": "groupId", "order": "ASCENDING" },
+				{ "fieldPath": "at", "order": "DESCENDING" }
+			]
+		},
+		{
+			"collectionGroup": "audit",
+			"queryScope": "COLLECTION",
+			"fields": [
+				{ "fieldPath": "actorId", "order": "ASCENDING" },
+				{ "fieldPath": "at", "order": "DESCENDING" }
+			]
+		},
+		{
+			"collectionGroup": "audit",
+			"queryScope": "COLLECTION",
+			"fields": [
+				{ "fieldPath": "studentId", "order": "ASCENDING" },
+				{ "fieldPath": "at", "order": "DESCENDING" }
+			]
+		},
+		{
+			"collectionGroup": "conflicts",
+			"queryScope": "COLLECTION",
+			"fields": [
+				{ "fieldPath": "state", "order": "ASCENDING" },
+				{ "fieldPath": "yearId", "order": "ASCENDING" }
+			]
+		}
+	],
+	"fieldOverrides": []
+}

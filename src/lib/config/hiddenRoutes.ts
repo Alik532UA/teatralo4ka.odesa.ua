@@ -51,7 +51,13 @@ export const HIDDEN_ROUTES = [
 	 * й як повідомити адміністратору, що все готово. Рішення автора: сторінка
 	 * закрита так само, як чеклист, тобто лише за прямим посиланням.
 	 */
-	`/${hiddenRoutesJson.teacherGrades}`
+	`/${hiddenRoutesJson.teacherGrades}`,
+	/*
+	 * 2026-12-31: система рейтингових оцінок ОТШ (A-07, 05 §4).
+	 * Прихований розділ без індексації, без посилань із сайту й без англійського дзеркала.
+	 */
+	`/${hiddenRoutesJson.ratings}`,
+	`/${hiddenRoutesJson.ratings}/admin`
 ] as const;
 
 export type HiddenRoute = (typeof HIDDEN_ROUTES)[number];

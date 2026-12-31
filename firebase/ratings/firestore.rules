@@ -1,0 +1,131 @@
+rules_version = '2';
+
+// Правила доступу до бази рейтингової системи ОТШ (04-auth-and-security.md §4).
+// Принципи:
+//   • Жодного клієнтського запису: усі мутації виконуються лише через Cloud Functions (Admin SDK).
+//   • Доступ виключно за custom claims + миттєва перевірка active/sv у teacherAuth/{tid}.
+//   • Наявність авторизації сама по собі ніде не є достатньою умовою доступу.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.role == 'admin';
+    }
+
+    function tid() {
+      return request.auth.token.tid;
+    }
+
+    function teacherAuthData() {
+      return get(/databases/$(database)/documents/teacherAuth/$(tid())).data;
+    }
+
+    function isTeacher() {
+      return request.auth != null
+        && request.auth.token.role == 'teacher'
+        && request.auth.token.tid is string
+        && teacherAuthData().active == true
+        && teacherAuthData().sv == request.auth.token.sv;
+    }
+
+    // Публічний список активних викладачів із заданим PIN (лише id і name).
+    match /public/loginRoster {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Оцінки, зарахування, групи, статуси слотів — лише за readers[].
+    match /cells/{id} {
+      allow read: if isAdmin() || (isTeacher() && tid() in resource.data.readers);
+      allow write: if false;
+    }
+
+    match /enrollments/{id} {
+      allow read: if isAdmin() || (isTeacher() && tid() in resource.data.readers);
+      allow write: if false;
+    }
+
+    match /groups/{id} {
+      allow read: if isAdmin() || (isTeacher() && tid() in resource.data.readers);
+      allow write: if false;
+    }
+
+    match /slotStatus/{id} {
+      allow read: if isAdmin() || (isTeacher() && tid() in resource.data.readers);
+      allow write: if false;
+    }
+
+    match /assignments/{id} {
+      allow read: if isAdmin() || (isTeacher() && resource.data.teacherId == tid());
+      allow write: if false;
+    }
+
+    match /teachers/{id} {
+      allow read: if isAdmin() || (isTeacher() && id == tid());
+      allow write: if false;
+    }
+
+    // Довідники й налаштування — доступні всім автентифікованим ролям системи.
+    match /years/{id} {
+      allow read: if isAdmin() || isTeacher();
+      allow write: if false;
+    }
+
+    match /subjects/{id} {
+      allow read: if isAdmin() || isTeacher();
+      allow write: if false;
+    }
+
+    match /conversionTables/{id} {
+      allow read: if isAdmin() || isTeacher();
+      allow write: if false;
+    }
+
+    match /settings/{id} {
+      allow read: if isAdmin() || isTeacher();
+      allow write: if false;
+    }
+
+    // Приватні та службові адмін-колекції.
+    match /students/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /conflicts/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /audit/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /securityEvents/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /backups/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Закриті серверні колекції.
+    match /teacherAuth/{id} {
+      allow read, write: if false;
+    }
+
+    match /loginAttempts/{id} {
+      allow read, write: if false;
+    }
+
+    match /ops/{id} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
