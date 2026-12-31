@@ -37,7 +37,10 @@ export const ratingsApi = {
 	loginWithPin: callFn<{ teacherId: string; pin: string; deviceId: string }, LoginResponse>('loginWithPin'),
 	confirmProfile: callFn<{ ok: boolean }, { ok: boolean }>('confirmProfile'),
 	listGroupCodes: callFn<{ yearId?: string }, { groups: GroupCatalogEntry[] }>('listGroupCodes'),
-	setMyGroups: callFn<{ yearId: string; selections: Array<{ groupId: string; subjectKey: string }> }, { ok: boolean; groups: string[] }>('setMyGroups'),
+	setMyGroups: callFn<
+		{ yearId: string; selections: Array<{ groupId: string; subjectKey: string }> },
+		{ ok: boolean; groups: string[]; ignoredRejected?: string[] }
+	>('setMyGroups'),
 	applyChanges: callFn<
 		{
 			opId: string;

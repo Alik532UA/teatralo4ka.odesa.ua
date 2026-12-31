@@ -28,6 +28,7 @@
 
 	let showExplain = $state(false);
 	let lpwBusy = $state(false);
+	let lpwError = $state<string | null>(null);
 
 	const subjectKind: SubjectKind = $derived(
 		cell.kind === 'slot' ? (cell.slot === 'indSpeech' ? 'slotIndSpeech' : 'slotElective') : 'group'
@@ -68,12 +69,15 @@
 
 	async function changeLpw(next: LessonsPerWeek) {
 		lpwBusy = true;
+		lpwError = null;
 		try {
 			await ratingsApi.setLessonsPerWeek({
 				groupId: group.id,
 				subjectKey: cell.subjectKey,
 				value: next
 			});
+		} catch (e) {
+			lpwError = e instanceof Error ? e.message : 'Не вдалося змінити кількість уроків на тиждень.';
 		} finally {
 			lpwBusy = false;
 		}
@@ -117,6 +121,10 @@
 		<div style="padding:0 1rem 1rem;">
 			{#if frozen}
 				<p class="rt-banner rt-banner--warn" data-testid="ratings-frozen-banner">Семестр закрито для змін.</p>
+			{/if}
+
+			{#if lpwError}
+				<p class="rt-banner rt-banner--err" role="alert" style="margin:0 0 0.35rem;">{lpwError}</p>
 			{/if}
 
 			{#if canEdit && cell.kind === 'subject'}

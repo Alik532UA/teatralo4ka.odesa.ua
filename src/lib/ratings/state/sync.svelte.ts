@@ -74,6 +74,14 @@ export class SyncController {
 		return this.overlay.get(makeOutboxKey(this.activeTid, cellId, sem, field));
 	}
 
+	private applyRecords(recs: OutboxRecord[]): void {
+		this.records = recs;
+		this.overlay.clear();
+		for (const r of recs) {
+			this.overlay.set(r.key, r.value);
+		}
+	}
+
 	async init(): Promise<() => void> {
 		this.online = typeof navigator !== 'undefined' ? navigator.onLine : true;
 		try {
@@ -102,11 +110,7 @@ export class SyncController {
 			},
 			withLeaderLock,
 			onUpdate: (recs) => {
-				this.records = recs;
-				this.overlay.clear();
-				for (const r of recs) {
-					this.overlay.set(r.key, r.value);
-				}
+				this.applyRecords(recs);
 				this.channel?.postMessage({ type: 'updated' });
 			}
 		});
@@ -116,10 +120,17 @@ export class SyncController {
 			this.channel.onmessage = () => {
 				if (this.activeTid && this.store) {
 					void this.store.getByTid(this.activeTid).then((recs) => {
-						this.records = recs;
+						this.applyRecords(recs);
 					});
 				}
 			};
+		}
+
+		// Закриваємо гонку: якщо session.start() встановив activeTid до завершення openIdbOutboxStore(),
+		// синхронізуємо рушій одразу після ініціалізації.
+		if (this.activeTid !== null) {
+			await this.engine.setActiveTeacher(this.activeTid);
+			this.foreignRecords = await this.engine.getForeignRecords(this.activeTid);
 		}
 
 		const onOnline = () => {
@@ -162,7 +173,10 @@ export class SyncController {
 
 	async setActiveTeacher(tid: string | null): Promise<void> {
 		this.activeTid = tid;
-		if (!this.engine) return;
+		if (!this.engine) {
+			if (!tid) this.applyRecords([]);
+			return;
+		}
 		await this.engine.setActiveTeacher(tid);
 		this.foreignRecords = await this.engine.getForeignRecords(tid);
 	}

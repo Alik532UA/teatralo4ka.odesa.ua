@@ -16,6 +16,7 @@
 	let saving = $state(false);
 	let savedNote = $state<string | null>(null);
 	let loadError = $state<string | null>(null);
+	let saveError = $state<string | null>(null);
 	let selected = $state<Record<string, boolean>>({});
 
 	const mySubjects = $derived(session.profile?.subjects ?? []);
@@ -51,13 +52,18 @@
 
 	async function toggle(groupId: string, subjectKey: string) {
 		const k = `${groupId}|${subjectKey}`;
-		selected = { ...selected, [k]: !selected[k] };
-		await persist();
+		const prev = Boolean(selected[k]);
+		selected = { ...selected, [k]: !prev };
+		const ok = await persist();
+		if (!ok) {
+			selected = { ...selected, [k]: prev };
+		}
 	}
 
-	async function persist() {
+	async function persist(): Promise<boolean> {
 		saving = true;
 		savedNote = null;
+		saveError = null;
 		try {
 			const selections = Object.entries(selected)
 				.filter(([, v]) => v)
@@ -65,8 +71,19 @@
 					const [groupId, subjectKey] = k.split('|');
 					return { groupId, subjectKey };
 				});
-			await ratingsApi.setMyGroups({ yearId: store.yearId, selections });
+			const res = await ratingsApi.setMyGroups({ yearId: store.yearId, selections });
+			if (res.ignoredRejected && res.ignoredRejected.length > 0) {
+				const nextSelected = { ...selected };
+				for (const key of res.ignoredRejected) nextSelected[key] = false;
+				selected = nextSelected;
+				saveError = 'Частину обраних призначень раніше відхилено адміністратором — зверніться до нього для відновлення.';
+				return false;
+			}
 			savedNote = 'Збережено';
+			return true;
+		} catch (e) {
+			saveError = e instanceof Error ? e.message : 'Не вдалося зберегти вибір груп. Перевірте зʼєднання.';
+			return false;
 		} finally {
 			saving = false;
 		}
@@ -83,6 +100,9 @@
 	</p>
 	{#if loadError}
 		<p class="rt-banner rt-banner--warn" style="margin:0;" data-testid="ratings-groups-error">{loadError}</p>
+	{/if}
+	{#if saveError}
+		<p class="rt-banner rt-banner--err" role="alert" style="margin:0;" data-testid="ratings-groups-save-error">{saveError}</p>
 	{/if}
 
 	<input
@@ -113,20 +133,39 @@
 		</div>
 	{/each}
 
-	<div class="rt-card" style="margin:0;">
-		<strong>Індивідуальне сценічне мовлення / Предмет за вибором — інші групи</strong>
-		<div class="rt-row" style="margin-top:0.5rem;">
-			{#each allGroups as g (g.id)}
-				<label class="rt-row" style="min-height:44px;cursor:pointer;" data-testid="ratings-slot-group-label-{g.code}">
-					<input
-						type="checkbox"
-						checked={Boolean(selected[`${g.id}|slot:elective`])}
-						onchange={() => toggle(g.id, 'slot:elective')}
-						data-testid="ratings-slot-group-checkbox-{g.code}"
-					/>
-					{g.code}
-				</label>
-			{/each}
+	<div class="rt-card rt-stack" style="margin:0;">
+		<strong>Індивідуальні предмети (слоти) — інші групи</strong>
+		<div>
+			<div class="rt-muted" style="font-size:0.85rem;margin-bottom:0.25rem;">Сценічне мовлення (індивідуальне)</div>
+			<div class="rt-row">
+				{#each allGroups as g (g.id)}
+					<label class="rt-row" style="min-height:44px;cursor:pointer;" data-testid="ratings-ind-speech-group-label-{g.code}">
+						<input
+							type="checkbox"
+							checked={Boolean(selected[`${g.id}|slot:indSpeech`])}
+							onchange={() => toggle(g.id, 'slot:indSpeech')}
+							data-testid="ratings-ind-speech-group-checkbox-{g.code}"
+						/>
+						{g.code}
+					</label>
+				{/each}
+			</div>
+		</div>
+		<div>
+			<div class="rt-muted" style="font-size:0.85rem;margin-bottom:0.25rem;">Предмет за вибором</div>
+			<div class="rt-row">
+				{#each allGroups as g (g.id)}
+					<label class="rt-row" style="min-height:44px;cursor:pointer;" data-testid="ratings-slot-group-label-{g.code}">
+						<input
+							type="checkbox"
+							checked={Boolean(selected[`${g.id}|slot:elective`])}
+							onchange={() => toggle(g.id, 'slot:elective')}
+							data-testid="ratings-slot-group-checkbox-{g.code}"
+						/>
+						{g.code}
+					</label>
+				{/each}
+			</div>
 		</div>
 	</div>
 

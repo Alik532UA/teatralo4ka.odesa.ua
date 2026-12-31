@@ -25,7 +25,7 @@ const db = getFirestore();
 const auth = getAuth();
 
 function hashPin(pin, saltBase64) {
-	const derived = scryptSync(pin, Buffer.from(saltBase64, 'base64'), 32, { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 });
+	const derived = scryptSync(pin, Buffer.from(saltBase64, 'base64'), 32, { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 });
 	return createHmac('sha256', PEPPER).update(derived).digest('base64');
 }
 

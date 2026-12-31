@@ -32,7 +32,11 @@
 			.filter((e) => e.groupId === group.id && e.status === 'active')
 			.map((e) => ({
 				e,
-				ready: store.studentReadiness(e.studentId, group, semester === 'year' ? 2 : semester, tid, sync).ready
+				ready:
+					semester === 'year'
+						? store.studentReadiness(e.studentId, group, 1, tid, sync).ready &&
+							store.studentReadiness(e.studentId, group, 2, tid, sync).ready
+						: store.studentReadiness(e.studentId, group, semester, tid, sync).ready
 			}))
 	);
 
@@ -109,6 +113,7 @@
 		try {
 			const data = await ratingsApi.generateCardData({ groupId: group.id, semester });
 			const files: Array<{ name: string; bytes: Uint8Array }> = [];
+			const usedNames = new Map<string, number>();
 			const skipped: string[] = [];
 			for (const s of students) {
 				if (!s.ready) {
@@ -116,7 +121,11 @@
 					continue;
 				}
 				const bytes = await buildPdfFor(s.e.studentId, s.e.displayName, data);
-				files.push({ name: cardPdfFileName(group.code, s.e.displayName, group.department === 'M'), bytes });
+				const baseName = cardPdfFileName(group.code, s.e.displayName, group.department === 'M');
+				const count = (usedNames.get(baseName) ?? 0) + 1;
+				usedNames.set(baseName, count);
+				const uniqueName = count === 1 ? baseName : baseName.replace(/\.pdf$/i, ` (${count}).pdf`);
+				files.push({ name: uniqueName, bytes });
 			}
 			if (files.length === 0) {
 				errorMsg = 'Жодного готового учня для архіву.';

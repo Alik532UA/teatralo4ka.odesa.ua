@@ -13,6 +13,13 @@
 		admin.audit.filter((a) => !actionFilter.trim() || a.action.includes(actionFilter.trim()))
 	);
 
+	function fmtActor(actorType: string, actorId: string): string {
+		if (actorType === 'admin') return 'адміністратор';
+		if (actorType === 'system') return 'система';
+		if (actorId === 'unknown') return 'невідомий';
+		return `${actorType}: ${admin.teacherName(actorId)}`;
+	}
+
 	function fmtTime(raw: unknown): string {
 		if (raw && typeof raw === 'object' && 'toDate' in raw && typeof (raw as { toDate: () => Date }).toDate === 'function') {
 			return (raw as { toDate: () => Date }).toDate().toLocaleString('uk-UA');
@@ -34,7 +41,7 @@
 					{#each filteredAudit as a (a.id)}
 						<tr>
 							<td>{fmtTime(a.at)}</td>
-							<td>{a.actorType}: {admin.teacherName(a.actorId)}</td>
+							<td>{fmtActor(a.actorType, a.actorId)}</td>
 							<td><code>{a.action}</code></td>
 							<td class="rt-muted">{a.groupId ? admin.groupCode(a.groupId) : ''} {a.after ? JSON.stringify(a.after).slice(0, 100) : ''}</td>
 						</tr>

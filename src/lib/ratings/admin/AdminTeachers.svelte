@@ -15,16 +15,25 @@
 	let newName = $state('');
 	let newSubjects = $state('');
 	let notice = $state<string | null>(null);
+	let errorMsg = $state<string | null>(null);
+
+	function csvCell(raw: string): string {
+		const neutralized = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+		return `"${neutralized.replace(/"/g, '""')}"`;
+	}
 
 	async function issueFor(ids: string[] | 'all') {
 		busy = true;
 		notice = null;
+		errorMsg = null;
 		try {
 			const res = await ratingsApi.adminIssuePins({ teacherIds: ids });
 			revealedPins = res.issued;
 			showResetAll = false;
 			confirmAllText = '';
 			await admin.loadAll();
+		} catch (e) {
+			errorMsg = e instanceof Error ? e.message : 'Не вдалося видати PIN.';
 		} finally {
 			busy = false;
 		}
@@ -32,10 +41,13 @@
 
 	async function setActive(teacherId: string, active: boolean) {
 		busy = true;
+		errorMsg = null;
 		try {
 			await ratingsApi.adminSetTeacher({ teacherId, patch: { active } });
 			notice = active ? 'Викладача активовано' : 'Викладача відключено, сесії відкликано';
 			await admin.loadAll();
+		} catch (e) {
+			errorMsg = e instanceof Error ? e.message : 'Не вдалося змінити статус викладача.';
 		} finally {
 			busy = false;
 		}
@@ -43,9 +55,12 @@
 
 	async function unlock(teacherId: string) {
 		busy = true;
+		errorMsg = null;
 		try {
 			await ratingsApi.adminUnlockTeacher({ teacherId });
 			notice = 'Блокування знято';
+		} catch (e) {
+			errorMsg = e instanceof Error ? e.message : 'Не вдалося зняти блокування.';
 		} finally {
 			busy = false;
 		}
@@ -53,9 +68,12 @@
 
 	async function revoke(teacherId: string) {
 		busy = true;
+		errorMsg = null;
 		try {
 			await ratingsApi.adminRevokeSessions({ teacherId });
 			notice = 'Сесії відкликано';
+		} catch (e) {
+			errorMsg = e instanceof Error ? e.message : 'Не вдалося відкликати сесії.';
 		} finally {
 			busy = false;
 		}
@@ -65,6 +83,7 @@
 		e.preventDefault();
 		if (!newId.trim() || !newName.trim()) return;
 		busy = true;
+		errorMsg = null;
 		try {
 			await ratingsApi.adminSetTeacher({
 				teacherId: newId.trim(),
@@ -79,7 +98,10 @@
 			newId = '';
 			newName = '';
 			newSubjects = '';
+			notice = 'Викладача додано';
 			await admin.loadAll();
+		} catch (err) {
+			errorMsg = err instanceof Error ? err.message : 'Не вдалося додати викладача.';
 		} finally {
 			busy = false;
 		}
@@ -87,8 +109,8 @@
 
 	function downloadPinsCsv() {
 		if (!revealedPins) return;
-		const rows = ['id,name,pin', ...revealedPins.map((p) => `"${p.id}","${p.name.replace(/"/g, '""')}","${p.pin}"`)];
-		const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+		const rows = ['id,name,pin', ...revealedPins.map((p) => `${csvCell(p.id)},${csvCell(p.name)},${csvCell(p.pin)}`)];
+		const blob = new Blob([`\uFEFF${rows.join('\n')}`], { type: 'text/csv;charset=utf-8' });
 		const url = URL.createObjectURL(blob);
 		const a = document.createElement('a');
 		a.href = url;
@@ -107,6 +129,7 @@
 	</div>
 
 	{#if notice}<p class="rt-banner" data-testid="ratings-admin-teachers-message">{notice}</p>{/if}
+	{#if errorMsg}<p class="rt-banner rt-banner--err" role="alert" data-testid="ratings-admin-teachers-error">{errorMsg}</p>{/if}
 
 	{#if showResetAll}
 		<div class="rt-card rt-banner--err rt-stack" data-testid="ratings-admin-reset-all-panel">

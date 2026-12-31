@@ -149,7 +149,8 @@
 						data-testid="ratings-att-missed-input"
 						oninput={(e) => {
 							const v = (e.currentTarget as HTMLInputElement).value;
-							if (v !== '') onchange(fieldFromMissed(Number(v)));
+							const n = Number(v);
+							if (v !== '' && Number.isFinite(n)) onchange(fieldFromMissed(n));
 						}}
 						{onblur}
 					/>
@@ -191,7 +192,8 @@
 				data-testid="ratings-{field}-percent-input"
 				oninput={(e) => {
 					const raw = (e.currentTarget as HTMLInputElement).value;
-					if (raw !== '') onchange(fieldFromPercent(Number(raw)));
+					const n = Number(raw);
+					if (raw !== '' && Number.isFinite(n)) onchange(fieldFromPercent(n));
 				}}
 				{onblur}
 			/>

@@ -108,6 +108,7 @@ export const setMyGroups = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 	}
 
 	const touchedGroups = new Set<string>();
+	const ignoredRejected: string[] = [];
 	const batch = firestore.batch();
 
 	for (const doc of existingSnap.docs) {
@@ -119,6 +120,9 @@ export const setMyGroups = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 				touchedGroups.add(String(data.groupId));
 			}
 		} else {
+			if (data.status === 'rejected') {
+				ignoredRejected.push(`${String(data.groupId)}|${String(data.subjectKey)}`);
+			}
 			wanted.delete(doc.id);
 		}
 	}
@@ -146,9 +150,9 @@ export const setMyGroups = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 		actorType: 'teacher',
 		actorId: caller.tid,
 		action: 'assignment.selfSet',
-		after: { count: validSelections.length, groups: [...touchedGroups] }
+		after: { count: validSelections.length, groups: [...touchedGroups], ignoredRejected: ignoredRejected.length }
 	});
-	return { ok: true, groups: [...touchedGroups] };
+	return { ok: true, groups: [...touchedGroups], ignoredRejected };
 });
 
 export interface ChangeOutcome {
@@ -436,6 +440,7 @@ export const claimSlot = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 	const groupId = assertSafeDocId(enrollData.groupId, 'groupId');
 	const groupRef = firestore.collection('groups').doc(groupId);
 	const groupSnap = await groupRef.get();
+	if (!groupSnap.exists) throw new HttpsError('not-found', 'Групу не знайдено');
 	const group = groupSnap.data() ?? {};
 	const masters: string[] = Array.isArray(group.masterTeacherIds) ? group.masterTeacherIds : [];
 	const groupReaders: string[] = Array.isArray(group.readers) ? group.readers : [];
@@ -505,17 +510,21 @@ export const claimSlot = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 		tx.update(enrollRef, { readers: FieldValue.arrayUnion(caller.tid) });
 
 		if (alreadyClaimed) {
-			const prevClaimants: Array<Record<string, unknown>> = Array.isArray(conflictSnap.data()?.claimants)
-				? conflictSnap.data()?.claimants
-				: [
-						{
-							teacherId: status?.activeTeacherId,
-							name: status?.activeTeacherName,
-							cellId: `${yearId}_${studentId}_${slot}_${status?.activeTeacherId}`,
-							state: 'active',
-							since: Timestamp.now()
-						}
-					];
+			const existingClaimants = Array.isArray(conflictSnap.data()?.claimants)
+				? (conflictSnap.data()?.claimants as Array<Record<string, unknown>>)
+				: [];
+			const prevClaimants: Array<Record<string, unknown>> =
+				existingClaimants.length > 0
+					? existingClaimants
+					: [
+							{
+								teacherId: status?.activeTeacherId,
+								name: status?.activeTeacherName,
+								cellId: `${yearId}_${studentId}_${slot}_${status?.activeTeacherId}`,
+								state: 'active',
+								since: Timestamp.now()
+							}
+						];
 			const withoutSelf = prevClaimants.filter((c) => c.teacherId !== caller.tid);
 			tx.set(firestore.collection('conflicts').doc(conflictId), {
 				id: conflictId,

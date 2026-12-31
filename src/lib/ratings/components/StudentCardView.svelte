@@ -20,7 +20,10 @@
 	let { group, studentId, tid, semester, store, sync, serverClock, onBack, onSelectStudent, onSemester }: Props = $props();
 
 	let expandedId = $state<string>('');
+	let lastStudentId = $state<string>('');
 	let slotBusy = $state(false);
+	let noSlotsBusy = $state(false);
+	let actionError = $state<string | null>(null);
 	let electiveTitle = $state('');
 
 	const activeStudents = $derived(
@@ -40,6 +43,12 @@
 	const isMaster = $derived(store.isMasterOf(group, tid));
 
 	$effect(() => {
+		if (studentId !== lastStudentId) {
+			lastStudentId = studentId;
+			expandedId = cells[0]?.id ?? '';
+			actionError = null;
+			return;
+		}
 		if (!expandedId && cells.length > 0) {
 			expandedId = cells[0].id;
 		}
@@ -51,6 +60,7 @@
 
 	async function claim(slot: SlotType) {
 		slotBusy = true;
+		actionError = null;
 		try {
 			await ratingsApi.claimSlot({
 				studentId,
@@ -59,18 +69,28 @@
 				...(slot === 'elective' && electiveTitle.trim() ? { title: electiveTitle.trim() } : {})
 			});
 			electiveTitle = '';
+		} catch (e) {
+			actionError = e instanceof Error ? e.message : 'Не вдалося зайняти слот. Спробуйте ще раз.';
 		} finally {
 			slotBusy = false;
 		}
 	}
 
 	async function toggleNoSlots() {
-		if (!enrollment) return;
-		await ratingsApi.confirmNoSlots({
-			studentId,
-			yearId: group.yearId,
-			value: !enrollment.slotsConfirmedNone
-		});
+		if (!enrollment || noSlotsBusy) return;
+		noSlotsBusy = true;
+		actionError = null;
+		try {
+			await ratingsApi.confirmNoSlots({
+				studentId,
+				yearId: group.yearId,
+				value: !enrollment.slotsConfirmedNone
+			});
+		} catch (e) {
+			actionError = e instanceof Error ? e.message : 'Не вдалося оновити статус слотів.';
+		} finally {
+			noSlotsBusy = false;
+		}
 	}
 </script>
 
@@ -114,9 +134,12 @@
 
 	<div class="rt-card rt-stack" data-testid="ratings-slots-section">
 		<strong>Індивідуальні предмети (слоти)</strong>
+		{#if actionError}
+			<p class="rt-banner rt-banner--err" role="alert" style="margin:0;">{actionError}</p>
+		{/if}
 		{#each ['indSpeech', 'elective'] as slotKey (slotKey)}
 			{@const st = statusFor(slotKey as SlotType)}
-			{@const mine = cells.some((c) => c.kind === 'slot' && c.slot === slotKey && c.teacherId === tid)}
+			{@const mine = cells.some((c) => c.kind === 'slot' && c.slot === slotKey && c.teacherId === tid && c.slotState !== 'rejected')}
 			<div class="rt-between" style="padding:0.4rem 0;border-top:1px solid rgba(128,128,128,0.2);">
 				<div>
 					<strong>{slotKey === 'indSpeech' ? 'Сценічне мовлення (індивідуальне)' : 'Предмет за вибором'}</strong>
@@ -161,6 +184,7 @@
 				type="button"
 				class="rt-btn"
 				class:rt-btn--active={enrollment.slotsConfirmedNone}
+				disabled={noSlotsBusy}
 				aria-pressed={enrollment.slotsConfirmedNone}
 				data-testid="ratings-confirm-no-slots-btn"
 				onclick={toggleNoSlots}

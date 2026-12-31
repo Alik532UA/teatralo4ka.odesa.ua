@@ -59,7 +59,8 @@
 				class="rt-btn rt-btn--danger"
 				data-testid="ratings-clear-foreign-btn"
 				onclick={async () => {
-					for (const r of sync.foreignRecords) await sync.discard(r.key);
+					const snapshot = [...sync.foreignRecords];
+					for (const r of snapshot) await sync.discard(r.key);
 				}}
 			>
 				Видалити чужі

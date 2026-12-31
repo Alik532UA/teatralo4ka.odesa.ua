@@ -29,9 +29,10 @@ function parseInput(val, isBeh) {
 	if (val === '-' || val === '—') return { kind: 'dash' };
 	const n = Number(String(val).replace('%', '').replace(',', '.').trim());
 	if (!Number.isFinite(n)) return { kind: 'empty' };
+	const intVal = Math.round(n);
 	return isBeh
-		? { kind: 'num', src: 'grade', grade: Math.round(n) }
-		: { kind: 'num', src: 'percent', percent: Math.round(n) };
+		? { kind: 'num', src: 'grade', grade: Math.min(12, Math.max(0, intVal)) }
+		: { kind: 'num', src: 'percent', percent: Math.min(100, Math.max(0, intVal)) };
 }
 
 function normShown(shown) {

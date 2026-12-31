@@ -5,6 +5,22 @@
 
 export const MAX_LOCK_SEC = 900; // 15 хвилин (04 §3.1)
 
+/** Порівняння двох результатів семестру за значеннями полів (незалежно від порядку ключів Firestore). */
+export function sameSemesterResult(
+	a: { state?: string; inputsCount?: number; value?: number; reason?: string; rawGrade?: number } | null | undefined,
+	b: { state?: string; inputsCount?: number; value?: number; reason?: string; rawGrade?: number } | null | undefined
+): boolean {
+	if (!a && !b) return true;
+	if (!a || !b) return false;
+	return (
+		a.state === b.state &&
+		a.inputsCount === b.inputsCount &&
+		a.value === b.value &&
+		a.reason === b.reason &&
+		a.rawGrade === b.rawGrade
+	);
+}
+
 /** Експоненційна затримка після невдалих спроб PIN: 1, 2, 4, …, 900 с (04 §3.1). */
 export function computeBackoffSec(fails: number): number {
 	if (!Number.isFinite(fails) || fails <= 0) return 0;

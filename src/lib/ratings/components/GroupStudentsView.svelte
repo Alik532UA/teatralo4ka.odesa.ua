@@ -36,13 +36,14 @@
 	let tab = $state<'all' | 'missing'>('all');
 	const isMaster = $derived(store.isMasterOf(group, tid));
 
-	const mySubjectKeys = $derived(
-		isMaster
+	const mySubjectKeys = $derived.by(() => {
+		const keys = isMaster
 			? group.subjects.map((s) => s.key)
 			: store.assignments
-					.filter((a) => a.groupId === group.id && a.status !== 'rejected' && a.kind === 'subject')
-					.map((a) => a.subjectKey)
-	);
+					.filter((a) => a.groupId === group.id && a.status !== 'rejected')
+					.map((a) => a.subjectKey.replace(/^slot:/, ''));
+		return [...new Set(keys)];
+	});
 	let selectedSubject = $state('');
 	const activeSubject = $derived(selectedSubject || mySubjectKeys[0] || '');
 
@@ -108,6 +109,7 @@
 		{/if}
 		<GroupTableMode
 			{group}
+			{tid}
 			subjectKey={activeSubject}
 			{semester}
 			{store}

@@ -1,4 +1,4 @@
-import { getApps, initializeApp, type FirebaseApp } from 'firebase/app';
+import { deleteApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
 import {
 	browserLocalPersistence,
@@ -97,7 +97,7 @@ export async function applySessionPersistence(sharedDevice: boolean): Promise<vo
 /** Очищення локального кешу Firestore при виході на чужому пристрої (04 §3.2, §6). */
 export async function wipeRatingsLocalCache(): Promise<void> {
 	if (!cached) return;
-	const db = cached.db;
+	const { db, app } = cached;
 	cached = null;
 	emulatorsConnected = false;
 	try {
@@ -105,5 +105,10 @@ export async function wipeRatingsLocalCache(): Promise<void> {
 		await clearIndexedDbPersistence(db);
 	} catch {
 		// Якщо IndexedDB недоступний або інша вкладка відкрита — ігноруємо без падіння.
+	}
+	try {
+		await deleteApp(app);
+	} catch {
+		// Ігноруємо помилку повторного видалення застосунку.
 	}
 }

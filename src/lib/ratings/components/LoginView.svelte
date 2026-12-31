@@ -122,7 +122,6 @@
 				autocomplete="one-time-code"
 				autocapitalize="characters"
 				spellcheck="false"
-				maxlength="6"
 				placeholder="______"
 				value={pin}
 				oninput={onPinInput}

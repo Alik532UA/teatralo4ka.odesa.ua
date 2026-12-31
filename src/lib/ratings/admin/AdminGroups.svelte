@@ -13,6 +13,7 @@
 	let stuLast = $state('');
 	let stuFirst = $state('');
 	let busy = $state(false);
+	let errorMsg = $state<string | null>(null);
 
 	const activeGroup = $derived(admin.groups.find((g) => g.id === selectedGroupId) ?? admin.groups[0] ?? null);
 	const groupStudents = $derived(
@@ -25,8 +26,13 @@
 		e.preventDefault();
 		if (!newCode.trim()) return;
 		busy = true;
+		errorMsg = null;
 		try {
 			const code = newCode.trim();
+			if (/[\\/]/.test(code)) {
+				errorMsg = 'Код групи не може містити символи / або \\.';
+				return;
+			}
 			const id = `${admin.yearId}_${code}`;
 			await ratingsApi.adminManageGroup({
 				group: {
@@ -44,6 +50,8 @@
 			});
 			newCode = '';
 			await admin.loadAll();
+		} catch (err) {
+			errorMsg = err instanceof Error ? err.message : 'Не вдалося створити групу.';
 		} finally {
 			busy = false;
 		}
@@ -53,6 +61,7 @@
 		e.preventDefault();
 		if (!activeGroup || !stuLast.trim() || !stuFirst.trim()) return;
 		busy = true;
+		errorMsg = null;
 		try {
 			const studentId = `s_${Date.now().toString(36)}`;
 			await ratingsApi.adminManageStudent({
@@ -68,6 +77,8 @@
 			stuLast = '';
 			stuFirst = '';
 			await admin.loadAll();
+		} catch (err) {
+			errorMsg = err instanceof Error ? err.message : 'Не вдалося додати учня.';
 		} finally {
 			busy = false;
 		}
@@ -76,6 +87,7 @@
 
 <section class="rt-stack" data-testid="ratings-admin-groups-section">
 	<h2 class="rt-title">Групи й учні</h2>
+	{#if errorMsg}<p class="rt-banner rt-banner--err" role="alert">{errorMsg}</p>{/if}
 
 	<form class="rt-card rt-row" onsubmit={createGroup}>
 		<input type="text" class="rt-input" style="max-width:140px;" placeholder="Код (напр. 3Т-5)" bind:value={newCode} data-testid="ratings-admin-new-gcode-input" />

@@ -89,9 +89,11 @@
 		const onPop = () => readUrlState();
 		window.addEventListener('popstate', onPop);
 
+		let unmounted = false;
 		let stopSync: (() => void) | undefined;
 		void sync.init().then((fn) => {
-			stopSync = fn;
+			if (unmounted) fn();
+			else stopSync = fn;
 		});
 
 		const stopAuth = session.start((tid) => {
@@ -104,6 +106,7 @@
 		});
 
 		return () => {
+			unmounted = true;
 			window.removeEventListener('popstate', onPop);
 			stopSync?.();
 			stopAuth();
@@ -138,6 +141,12 @@
 {#if !session.offlineSupported}
 	<div class="rt-banner rt-banner--warn" data-testid="ratings-no-offline-banner">
 		Ваш браузер працює без локального сховища (офлайн-режим недоступний).
+	</div>
+{/if}
+
+{#if store.error}
+	<div class="rt-banner rt-banner--err" role="alert" data-testid="ratings-store-error">
+		{store.error}
 	</div>
 {/if}
 

@@ -6,7 +6,12 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { computeBackoffSec, extractClientIp, isSafeDocId } from '../../functions/src/lib/security.ts';
+import {
+	computeBackoffSec,
+	extractClientIp,
+	isSafeDocId,
+	sameSemesterResult
+} from '../../functions/src/lib/security.ts';
 import {
 	cardsSettingsPatchSchema,
 	groupUpsertSchema,
@@ -120,5 +125,33 @@ for (const col of ['years', 'settings', 'subjects', 'teachers', 'students', 'gro
 	assert.match(backupSrc, new RegExp(`'${col}'`), `backup.ts must include ${col}`);
 }
 assert.equal(/'teacherAuth'/.test(backupSrc.replace(/\/\/.*$/gm, '')), false, 'backup.ts must NOT dump teacherAuth hashes');
+
+// 9. Parity & regression invariants across seed and admin functions
+const seedSrc = readFileSync('scripts/ratings/seed-emulator.mjs', 'utf8');
+assert.match(seedSrc, /N:\s*32768/, 'seed-emulator.mjs scrypt N must match pin.ts (32768)');
+const adminSrc = readFileSync('functions/src/callable/admin.ts', 'utf8');
+assert.match(adminSrc, /sameSemesterResult/, 'adminRecalculate must compare results semantically');
+assert.equal(
+	sameSemesterResult(
+		{ state: 'num', value: 10, inputsCount: 2, rawGrade: 10 },
+		{ inputsCount: 2, rawGrade: 10, state: 'num', value: 10 }
+	),
+	true,
+	'sameSemesterResult must ignore Firestore field ordering'
+);
+assert.equal(
+	sameSemesterResult(
+		{ state: 'num', value: 10, inputsCount: 2, rawGrade: 10 },
+		{ state: 'num', value: 9, inputsCount: 2, rawGrade: 9 }
+	),
+	false
+);
+assert.match(adminSrc, /already-exists/, 'adminSetTeacher create mode must reject duplicate teacherId');
+assert.match(adminSrc, /conflict\.state\s*!==\s*'open'/, 'adminResolveConflict must guard open state');
+
+// 10. CSV formula injection guard in AdminTeachers.svelte
+const teachersUiSrc = readFileSync('src/lib/ratings/admin/AdminTeachers.svelte', 'utf8');
+assert.match(teachersUiSrc, /csvCell/, 'AdminTeachers CSV export must neutralize formula prefixes');
+assert.match(teachersUiSrc, /\\uFEFF/, 'AdminTeachers CSV export must include UTF-8 BOM');
 
 console.log(`ALL ratings functions security checks passed (${files.length} files scanned, scrypt+HMAC ~${elapsed}ms).`);

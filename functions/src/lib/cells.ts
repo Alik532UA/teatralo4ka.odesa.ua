@@ -90,6 +90,8 @@ export function recomputeSemesterCell(
 	return current;
 }
 
+export { sameSemesterResult } from './security.ts';
+
 export function computeFinalYear(
 	s1: StoredSemesterCell | null | undefined,
 	s2: StoredSemesterCell | null | undefined

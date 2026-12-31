@@ -10,7 +10,13 @@ import {
 	yearSettingsPatchSchema
 } from '../lib/adminSchemas.ts';
 import { assertSafeDocId, db, rebuildLoginRoster, requireAdmin, writeAudit } from '../lib/auth.ts';
-import { computeFinalYear, recomputeSemesterCell, subjectKindFromCell, type StoredSemesterCell } from '../lib/cells.ts';
+import {
+	computeFinalYear,
+	recomputeSemesterCell,
+	sameSemesterResult,
+	subjectKindFromCell,
+	type StoredSemesterCell
+} from '../lib/cells.ts';
 import { ADMIN_CALLABLE_OPTS, getPinPepper, PIN_PEPPER } from '../lib/env.ts';
 import { generatePin, generateSalt, hashPin } from '../lib/pin.ts';
 import { recomputeGroupReaders, recomputeTeacherReaders } from '../lib/readers.ts';
@@ -100,6 +106,10 @@ export const adminSetTeacher = onCall(ADMIN_CALLABLE_OPTS, async (request) => {
 	const ref = firestore.collection('teachers').doc(teacherId);
 
 	if (raw.create) {
+		const existing = await ref.get();
+		if (existing.exists) {
+			throw new HttpsError('already-exists', `Викладач із ID ${teacherId} уже існує`);
+		}
 		await ref.set({
 			id: teacherId,
 			displayName: patch.displayName ?? teacherId,
@@ -133,7 +143,11 @@ export const adminSetTeacher = onCall(ADMIN_CALLABLE_OPTS, async (request) => {
 		}
 		await recomputeTeacherReaders(firestore, teacherId);
 	} else if (patch.active === true) {
-		await firestore.collection('teacherAuth').doc(teacherId).set({ active: true }, { merge: true });
+		const aRef = firestore.collection('teacherAuth').doc(teacherId);
+		const aSnap = await aRef.get();
+		if (aSnap.exists && aSnap.data()?.pinHash) {
+			await aRef.update({ active: true });
+		}
 		await recomputeTeacherReaders(firestore, teacherId);
 	}
 
@@ -213,7 +227,8 @@ export const adminResolveConflict = onCall(ADMIN_CALLABLE_OPTS, async (request) 
 	}
 	// `targetTeacherId` — канонічна назва; `winnerTeacherId` лишається для зворотної сумісності.
 	const targetRaw = raw.targetTeacherId ?? raw.winnerTeacherId;
-	const targetTeacherId = typeof targetRaw === 'string' && targetRaw.trim() ? targetRaw.trim() : undefined;
+	const targetTeacherId =
+		typeof targetRaw === 'string' && targetRaw.trim() ? assertSafeDocId(targetRaw, 'targetTeacherId') : undefined;
 	const note = typeof raw.note === 'string' ? raw.note.trim().slice(0, 500) : '';
 
 	const firestore = db();
@@ -221,6 +236,9 @@ export const adminResolveConflict = onCall(ADMIN_CALLABLE_OPTS, async (request) 
 	const cSnap = await cRef.get();
 	if (!cSnap.exists) throw new HttpsError('not-found', 'Суперечність не знайдено');
 	const conflict = cSnap.data() ?? {};
+	if (conflict.state !== 'open') {
+		throw new HttpsError('failed-precondition', 'Суперечність уже вирішено');
+	}
 	const claimants: Array<{ teacherId: string; name: string; cellId: string; state: string }> = Array.isArray(conflict.claimants)
 		? conflict.claimants
 		: [];
@@ -390,7 +408,8 @@ export const adminRecalculate = onCall(ADMIN_CALLABLE_OPTS, async (request) => {
 	for (const doc of cellsSnap.docs) {
 		const c = doc.data();
 		const g = groupMap.get(String(c.groupId));
-		const groupKind: GroupKind = g?.kind === 'E' ? 'E' : 'T';
+		if (!g) continue;
+		const groupKind: GroupKind = g.kind === 'E' ? 'E' : 'T';
 		const subjectKind = subjectKindFromCell(c);
 		const lpw: LessonsPerWeek = c.lessonsPerWeek === 1 || c.lessonsPerWeek === 3 ? c.lessonsPerWeek : 2;
 		const s1Prev = (c.s1 as StoredSemesterCell | null) ?? null;
@@ -402,11 +421,11 @@ export const adminRecalculate = onCall(ADMIN_CALLABLE_OPTS, async (request) => {
 			? recomputeSemesterCell(s2Prev, { groupKind, subjectKind, subjectKey: String(c.subjectKey), semester: 2, lessonsPerWeek: lpw, naThreshold })
 			: null;
 		let changed = false;
-		if (s1 && JSON.stringify(s1.result) !== JSON.stringify(s1Prev?.result)) {
+		if (s1 && !sameSemesterResult(s1.result, s1Prev?.result)) {
 			diffs.push({ cellId: doc.id, groupId: String(c.groupId), subjectKey: String(c.subjectKey), sem: 1, before: s1Prev?.result, after: s1.result });
 			changed = true;
 		}
-		if (s2 && JSON.stringify(s2.result) !== JSON.stringify(s2Prev?.result)) {
+		if (s2 && !sameSemesterResult(s2.result, s2Prev?.result)) {
 			diffs.push({ cellId: doc.id, groupId: String(c.groupId), subjectKey: String(c.subjectKey), sem: 2, before: s2Prev?.result, after: s2.result });
 			changed = true;
 		}
@@ -512,6 +531,8 @@ export const adminManageGroup = onCall(ADMIN_CALLABLE_OPTS, async (request) => {
 			}
 			await batch.commit();
 		}
+		const activeCount = enrollSnap.docs.filter((d) => d.data().status !== 'left').length;
+		await firestore.collection('groups').doc(groupId).update({ studentCount: activeCount });
 	}
 	await recomputeGroupReaders(firestore, groupId);
 	await writeAudit({ actorType: 'admin', actorId: admin.uid, action: 'group.save', groupId });
@@ -539,12 +560,20 @@ export const adminManageStudent = onCall(ADMIN_CALLABLE_OPTS, async (request) =>
 
 	const firestore = db();
 	const displayName = `${last} ${first}`.trim();
-	const groupSnap = await firestore.collection('groups').doc(groupId).get();
+	const groupRef = firestore.collection('groups').doc(groupId);
+	const groupSnap = await groupRef.get();
 	if (!groupSnap.exists) throw new HttpsError('not-found', 'Групу не знайдено');
 	const group = groupSnap.data() ?? {};
 
-	await firestore.collection('students').doc(studentId).set(
-		{ id: studentId, last, first, createdAt: Timestamp.now() },
+	const stuRef = firestore.collection('students').doc(studentId);
+	const stuSnap = await stuRef.get();
+	await stuRef.set(
+		{
+			id: studentId,
+			last,
+			first,
+			...(stuSnap.exists ? { updatedAt: Timestamp.now() } : { createdAt: Timestamp.now() })
+		},
 		{ merge: true }
 	);
 	await firestore.collection('enrollments').doc(`${yearId}_${studentId}`).set(
@@ -560,6 +589,13 @@ export const adminManageStudent = onCall(ADMIN_CALLABLE_OPTS, async (request) =>
 		},
 		{ merge: true }
 	);
+	const groupEnrolls = await firestore
+		.collection('enrollments')
+		.where('groupId', '==', groupId)
+		.where('status', '==', 'active')
+		.select()
+		.get();
+	await groupRef.update({ studentCount: groupEnrolls.size });
 	await writeAudit({ actorType: 'admin', actorId: admin.uid, action: 'student.save', groupId, studentId });
 	return { ok: true };
 });

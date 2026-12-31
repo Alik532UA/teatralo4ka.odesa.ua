@@ -7,6 +7,7 @@
 	}
 	let { admin }: Props = $props();
 	let busy = $state(false);
+	let errorMsg = $state<string | null>(null);
 
 	const pending = $derived(admin.assignments.filter((a) => a.status === 'pending'));
 
@@ -22,9 +23,12 @@
 
 	async function setStatus(teacherId: string, groupId: string, subjectKey: string, status: 'active' | 'rejected') {
 		busy = true;
+		errorMsg = null;
 		try {
 			await ratingsApi.adminSetAssignment({ teacherId, groupId, yearId: admin.yearId, subjectKey, status });
 			await admin.loadAll();
+		} catch (e) {
+			errorMsg = e instanceof Error ? e.message : 'Не вдалося оновити призначення.';
 		} finally {
 			busy = false;
 		}
@@ -33,6 +37,7 @@
 
 <section class="rt-stack" data-testid="ratings-admin-assignments-section">
 	<h2 class="rt-title">Призначення</h2>
+	{#if errorMsg}<p class="rt-banner rt-banner--err" role="alert">{errorMsg}</p>{/if}
 
 	{#if pending.length > 0}
 		<div class="rt-card rt-banner--warn rt-stack">

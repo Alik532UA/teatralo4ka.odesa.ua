@@ -10,6 +10,7 @@
 
 	let busy = $state(false);
 	let notice = $state<string | null>(null);
+	let errorMsg = $state<string | null>(null);
 	let recalcPreview = $state<{ totalCells: number; changedCount: number; diffs: Array<Record<string, unknown>> } | null>(null);
 	let integrityList = $state<string[] | null>(null);
 	let naThresholdDraft = $state<number | null>(null);
@@ -24,22 +25,36 @@
 
 	async function toggleFreeze(sem: 1 | 2, frozen: boolean) {
 		busy = true;
+		errorMsg = null;
 		try {
 			await ratingsApi.adminFreezeSemester({ yearId: admin.yearId, semester: sem, frozen });
 			notice = `Семестр ${sem} ${frozen ? 'закрито' : 'відкрито'}`;
 			await admin.loadAll();
+		} catch (e) {
+			errorMsg = e instanceof Error ? e.message : 'Не вдалося змінити стан семестру.';
 		} finally {
 			busy = false;
 		}
 	}
 
 	async function saveSettings() {
+		if (!Number.isInteger(naThreshold) || naThreshold < 1 || naThreshold > 12) {
+			errorMsg = 'Поріг NA має бути цілим числом від 1 до 12.';
+			return;
+		}
+		if (!director.trim() || !deputy.trim()) {
+			errorMsg = 'Імена директора та заступника не можуть бути порожніми.';
+			return;
+		}
 		busy = true;
+		errorMsg = null;
 		try {
 			await ratingsApi.adminUpdateSettings({ target: 'year', yearId: admin.yearId, patch: { naThreshold } });
-			await ratingsApi.adminUpdateSettings({ target: 'cards', patch: { director, deputy } });
+			await ratingsApi.adminUpdateSettings({ target: 'cards', patch: { director: director.trim(), deputy: deputy.trim() } });
 			notice = 'Налаштування збережено';
 			await admin.loadAll();
+		} catch (e) {
+			errorMsg = e instanceof Error ? e.message : 'Не вдалося зберегти налаштування.';
 		} finally {
 			busy = false;
 		}
@@ -47,6 +62,7 @@
 
 	async function runRecalc(dryRun: boolean) {
 		busy = true;
+		errorMsg = null;
 		try {
 			const res = await ratingsApi.adminRecalculate({ yearId: admin.yearId, dryRun });
 			recalcPreview = res;
@@ -54,6 +70,8 @@
 				? `Попередній перегляд: зміниться ${res.changedCount} із ${res.totalCells} клітинок.`
 				: `Перераховано! Змінено ${res.changedCount} клітинок.`;
 			if (!dryRun) await admin.loadAll();
+		} catch (e) {
+			errorMsg = e instanceof Error ? e.message : 'Не вдалося виконати перерахунок.';
 		} finally {
 			busy = false;
 		}
@@ -61,10 +79,13 @@
 
 	async function runBackup() {
 		busy = true;
+		errorMsg = null;
 		try {
 			const res = await ratingsApi.adminTriggerBackup({});
 			notice = `Резерв створено: ${res.path}`;
 			await admin.loadAll();
+		} catch (e) {
+			errorMsg = e instanceof Error ? e.message : 'Не вдалося створити резервну копію.';
 		} finally {
 			busy = false;
 		}
@@ -75,6 +96,7 @@
 	<section class="rt-stack" data-testid="ratings-admin-settings-section">
 		<h2 class="rt-title">Налаштування року ({admin.yearId})</h2>
 		{#if notice}<p class="rt-banner">{notice}</p>{/if}
+		{#if errorMsg}<p class="rt-banner rt-banner--err" role="alert">{errorMsg}</p>{/if}
 
 		<div class="rt-card rt-stack">
 			<strong>Заморожування семестрів</strong>
@@ -104,6 +126,7 @@
 	<section class="rt-stack" data-testid="ratings-admin-tools-section">
 		<h2 class="rt-title">Інструменти</h2>
 		{#if notice}<p class="rt-banner">{notice}</p>{/if}
+		{#if errorMsg}<p class="rt-banner rt-banner--err" role="alert">{errorMsg}</p>{/if}
 
 		<div class="rt-card rt-stack">
 			<strong>Перерахунок підсумкових</strong>

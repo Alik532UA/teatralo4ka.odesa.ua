@@ -14,129 +14,34 @@ import {
 	computeStudentReadiness,
 	computeYear,
 	type FieldValue,
-	type GroupKind,
-	type LessonsPerWeek,
 	type ReadinessResult,
 	type Semester,
 	type SemesterFieldsInput,
 	type SemesterResult,
-	type SlotState,
-	type SlotType,
 	type SubjectKind
 } from '../core/index.ts';
 import { getRatingsFirebase } from '../firebase/client.ts';
 import type { OutboxFieldKey } from '../outbox/idbStore.ts';
+import {
+	parseSem,
+	type AssignmentRecord,
+	type CellRecord,
+	type EnrollmentRecord,
+	type GroupRecord,
+	type SlotStatusRecord,
+	type SubjectRecord
+} from './dataTypes.ts';
 import type { SyncController } from './sync.svelte.ts';
 
-export interface GroupRecord {
-	id: string;
-	yearId: string;
-	code: string;
-	department: string;
-	kind: GroupKind;
-	masterTeacherIds: string[];
-	subjects: Array<{ key: string; lessonsPerWeek: LessonsPerWeek; order: number }>;
-	slots: { indSpeech: boolean; elective: boolean };
-	studentCount: number;
-	readers: string[];
-}
-
-export interface EnrollmentRecord {
-	yearId: string;
-	studentId: string;
-	groupId: string;
-	no: number;
-	displayName: string;
-	status: 'active' | 'left';
-	slotsConfirmedNone: boolean;
-}
-
-export interface StoredSemData {
-	na: boolean;
-	att?: FieldValue;
-	beh?: FieldValue;
-	ctl?: FieldValue;
-	work?: FieldValue;
-	result?: SemesterResult;
-}
-
-export interface CellRecord {
-	id: string;
-	yearId: string;
-	groupId: string;
-	studentId: string;
-	subjectKey: string;
-	kind: 'subject' | 'slot';
-	slot?: SlotType;
-	slotIndex?: number;
-	teacherId?: string;
-	slotState?: SlotState;
-	title?: string;
-	lessonsPerWeek: LessonsPerWeek;
-	readers: string[];
-	writers: string[];
-	s1: StoredSemData | null;
-	s2: StoredSemData | null;
-}
-
-export interface SlotStatusRecord {
-	id: string;
-	groupId: string;
-	studentId: string;
-	slot: SlotType;
-	filled: boolean;
-	activeTeacherId: string | null;
-	activeTeacherName: string | null;
-	claimants: number;
-	hasConflict: boolean;
-}
-
-export interface AssignmentRecord {
-	id: string;
-	teacherId: string;
-	groupId: string;
-	yearId: string;
-	subjectKey: string;
-	kind: 'subject' | 'slot';
-	status: 'active' | 'pending' | 'rejected';
-}
-
-export interface SubjectRecord {
-	key: string;
-	title: string;
-	short: string;
-	cardTitle: string;
-	kind: SubjectKind;
-	order: number;
-}
-
-function parseField(raw: unknown): FieldValue | undefined {
-	if (!raw || typeof raw !== 'object') return undefined;
-	const r = raw as Record<string, unknown>;
-	if (r.src === 'missed' || r.src === 'percent' || r.src === 'grade') {
-		return {
-			kind: 'num',
-			src: r.src,
-			...(typeof r.missed === 'number' ? { missed: r.missed } : {}),
-			...(typeof r.percent === 'number' ? { percent: r.percent } : {}),
-			...(typeof r.grade === 'number' ? { grade: r.grade } : {})
-		};
-	}
-	return undefined;
-}
-
-function parseSem(raw: unknown): StoredSemData | null {
-	if (!raw || typeof raw !== 'object') return null;
-	const r = raw as Record<string, unknown>;
-	return {
-		na: Boolean(r.na),
-		att: parseField(r.att),
-		beh: parseField(r.beh),
-		ctl: parseField(r.ctl),
-		work: parseField(r.work),
-		result: r.result as SemesterResult | undefined
-	};
-}
+export type {
+	AssignmentRecord,
+	CellRecord,
+	EnrollmentRecord,
+	GroupRecord,
+	SlotStatusRecord,
+	StoredSemData,
+	SubjectRecord
+} from './dataTypes.ts';
 
 export class TeacherDataStore {
 	yearId = $state('2026-2027');
@@ -148,6 +53,7 @@ export class TeacherDataStore {
 	enrollments = $state<EnrollmentRecord[]>([]);
 	cells = $state<CellRecord[]>([]);
 	slotStatuses = $state<SlotStatusRecord[]>([]);
+	error = $state<string | null>(null);
 	lastChangeToast = $state<string | null>(null);
 
 	private baseUnsubs: Unsubscribe[] = [];
@@ -167,33 +73,54 @@ export class TeacherDataStore {
 
 	subscribeTeacher(tid: string): void {
 		this.unsubscribeAll();
+		this.error = null;
 		const { db } = getRatingsFirebase();
+		const onErr = (err: Error) => {
+			this.error =
+				err.message.includes('permission') || err.message.includes('PERMISSION_DENIED')
+					? 'Немає доступу або сесію відкликано — оновіть сторінку або увійдіть знову.'
+					: 'Не вдалося оновити дані з сервера. Перевірте зʼєднання.';
+		};
 
 		this.baseUnsubs.push(
-			onSnapshot(doc(db, 'years', this.yearId), (snap) => {
-				if (!snap.exists()) return;
-				const d = snap.data();
-				this.naThreshold = Number(d.naThreshold ?? DEFAULT_NA_THRESHOLD);
-				this.semFrozen = {
-					1: Boolean(d.semesters?.['1']?.frozen),
-					2: Boolean(d.semesters?.['2']?.frozen)
-				};
-			}),
-			onSnapshot(query(collection(db, 'subjects'), limit(RATINGS_SUBJECTS_LIMIT)), (snap) => {
-				this.subjects = snap.docs
-					.map((d) => d.data() as SubjectRecord)
-					.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-			}),
-			onSnapshot(query(collection(db, 'groups'), where('readers', 'array-contains', tid), limit(RATINGS_GROUPS_LIMIT)), (snap) => {
-				this.groups = snap.docs
-					.map((d) => ({ ...(d.data() as Omit<GroupRecord, 'id'>), id: d.id }) as GroupRecord)
-					.sort((a, b) => a.code.localeCompare(b.code, 'uk'));
-			}),
+			onSnapshot(
+				doc(db, 'years', this.yearId),
+				(snap) => {
+					if (!snap.exists()) return;
+					const d = snap.data();
+					this.naThreshold = Number(d.naThreshold ?? DEFAULT_NA_THRESHOLD);
+					this.semFrozen = {
+						1: Boolean(d.semesters?.['1']?.frozen),
+						2: Boolean(d.semesters?.['2']?.frozen)
+					};
+				},
+				onErr
+			),
+			onSnapshot(
+				query(collection(db, 'subjects'), limit(RATINGS_SUBJECTS_LIMIT)),
+				(snap) => {
+					this.subjects = snap.docs
+						.map((d) => d.data() as SubjectRecord)
+						.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+				},
+				onErr
+			),
+			onSnapshot(
+				query(collection(db, 'groups'), where('readers', 'array-contains', tid), limit(RATINGS_GROUPS_LIMIT)),
+				(snap) => {
+					this.groups = snap.docs
+						.map((d) => ({ ...(d.data() as Omit<GroupRecord, 'id'>), id: d.id }) as GroupRecord)
+						.sort((a, b) => a.code.localeCompare(b.code, 'uk'));
+					this.error = null;
+				},
+				onErr
+			),
 			onSnapshot(
 				query(collection(db, 'assignments'), where('teacherId', '==', tid), where('yearId', '==', this.yearId), limit(RATINGS_ASSIGNMENTS_LIMIT)),
 				(snap) => {
 					this.assignments = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<AssignmentRecord, 'id'>) }));
-				}
+				},
+				onErr
 			)
 		);
 	}
@@ -202,6 +129,12 @@ export class TeacherDataStore {
 		for (const u of this.groupUnsubs) u();
 		this.groupUnsubs = [];
 		const { db } = getRatingsFirebase();
+		const onErr = (err: Error) => {
+			this.error =
+				err.message.includes('permission') || err.message.includes('PERMISSION_DENIED')
+					? 'Немає доступу до цієї групи — можливо, призначення змінено.'
+					: 'Не вдалося завантажити дані групи. Перевірте зʼєднання.';
+		};
 
 		this.groupUnsubs.push(
 			onSnapshot(
@@ -210,7 +143,8 @@ export class TeacherDataStore {
 					this.enrollments = snap.docs
 						.map((d) => d.data() as EnrollmentRecord)
 						.sort((a, b) => a.no - b.no);
-				}
+				},
+				onErr
 			),
 			onSnapshot(
 				query(collection(db, 'cells'), where('groupId', '==', groupId), where('readers', 'array-contains', tid), limit(RATINGS_CELLS_LIMIT)),
@@ -225,13 +159,15 @@ export class TeacherDataStore {
 						} as CellRecord;
 					});
 					this.cells = next;
-				}
+				},
+				onErr
 			),
 			onSnapshot(
 				query(collection(db, 'slotStatus'), where('groupId', '==', groupId), where('readers', 'array-contains', tid), limit(RATINGS_ENROLLMENTS_LIMIT)),
 				(snap) => {
 					this.slotStatuses = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<SlotStatusRecord, 'id'>) }));
-				}
+				},
+				onErr
 			)
 		);
 	}

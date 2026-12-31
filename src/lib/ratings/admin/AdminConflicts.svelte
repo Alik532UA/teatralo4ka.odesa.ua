@@ -10,11 +10,13 @@
 	let filter = $state<'open' | 'resolved'>('open');
 	let noteById = $state<Record<string, string>>({});
 	let busy = $state(false);
+	let errorMsg = $state<string | null>(null);
 
 	const rows = $derived(admin.conflicts.filter((c) => c.state === filter));
 
 	async function resolve(conflictId: string, decision: 'keepActive' | 'both' | 'replace' | 'reject', targetTeacherId?: string) {
 		busy = true;
+		errorMsg = null;
 		try {
 			await ratingsApi.adminResolveConflict({
 				conflictId,
@@ -23,6 +25,8 @@
 				note: noteById[conflictId] ?? ''
 			});
 			await admin.loadAll();
+		} catch (e) {
+			errorMsg = e instanceof Error ? e.message : 'Не вдалося вирішити суперечність.';
 		} finally {
 			busy = false;
 		}
@@ -37,6 +41,8 @@
 			<button type="button" class="rt-btn" class:rt-btn--active={filter === 'resolved'} data-testid="ratings-conflicts-resolved-btn" onclick={() => (filter = 'resolved')}>Закриті</button>
 		</div>
 	</div>
+
+	{#if errorMsg}<p class="rt-banner rt-banner--err" role="alert">{errorMsg}</p>{/if}
 
 	{#if rows.length === 0}
 		<p class="rt-muted">Немає {filter === 'open' ? 'відкритих' : 'закритих'} суперечностей.</p>

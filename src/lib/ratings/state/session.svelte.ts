@@ -70,37 +70,42 @@ export class RatingsSession {
 				onTeacherChange?.(null);
 				return;
 			}
-			const tokenRes = await user.getIdTokenResult();
-			if (tokenRes.claims.role === 'admin') {
-				this.isAdmin = true;
-				this.tid = null;
-				this.profile = null;
-				this.ready = true;
-				onTeacherChange?.(null);
-				return;
-			}
-			const tid = typeof tokenRes.claims.tid === 'string' ? tokenRes.claims.tid : null;
-			this.tid = tid;
-			this.isAdmin = false;
-			if (tid) {
-				try {
-					const snap = await getDoc(doc(db, 'teachers', tid));
-					if (snap.exists()) {
-						const d = snap.data();
-						this.profile = {
-							id: tid,
-							displayName: String(d.displayName ?? tid),
-							shortName: String(d.shortName ?? tid),
-							subjects: Array.isArray(d.subjects) ? d.subjects.map(String) : [],
-							profileConfirmedAt: d.profileConfirmedAt ?? null
-						};
-					}
-				} catch {
-					// Офлайн або відкликаний токен — лишаємо попередній стан
+			try {
+				const tokenRes = await user.getIdTokenResult();
+				if (tokenRes.claims.role === 'admin') {
+					this.isAdmin = true;
+					this.tid = null;
+					this.profile = null;
+					this.ready = true;
+					onTeacherChange?.(null);
+					return;
 				}
+				const tid = typeof tokenRes.claims.tid === 'string' ? tokenRes.claims.tid : null;
+				this.tid = tid;
+				this.isAdmin = false;
+				if (tid) {
+					try {
+						const snap = await getDoc(doc(db, 'teachers', tid));
+						if (snap.exists()) {
+							const d = snap.data();
+							this.profile = {
+								id: tid,
+								displayName: String(d.displayName ?? tid),
+								shortName: String(d.shortName ?? tid),
+								subjects: Array.isArray(d.subjects) ? d.subjects.map(String) : [],
+								profileConfirmedAt: d.profileConfirmedAt ?? null
+							};
+						}
+					} catch {
+						// Офлайн або відкликаний токен — лишаємо попередній стан
+					}
+				}
+				this.ready = true;
+				onTeacherChange?.(tid);
+			} catch {
+				// Тимчасова помилка мережі/токена не повинна залишати нескінченний спінер.
+				this.ready = true;
 			}
-			this.ready = true;
-			onTeacherChange?.(tid);
 		});
 
 		return () => {
