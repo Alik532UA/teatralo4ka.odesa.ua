@@ -63,6 +63,15 @@ export const HIDDEN_ROUTES = [
 export type HiddenRoute = (typeof HIDDEN_ROUTES)[number];
 
 /**
+ * Приховані розділи лише українською мовою без `/en/` дзеркала (05-architecture.md §4, NF-10).
+ * Єдине джерело для `beta-checklist.test.ts` і `scripts/generate-sitemap.ts`.
+ */
+export const UK_ONLY_HIDDEN_ROUTES: ReadonlySet<string> = new Set([
+	`/${hiddenRoutesJson.ratings}`,
+	`/${hiddenRoutesJson.ratings}/admin`
+]);
+
+/**
  * Чи ця адреса — службова, з урахуванням мовного префікса.
  *
  * `/en/beta-test-checklists/` — та сама сторінка, що й `/beta-test-checklists/`,

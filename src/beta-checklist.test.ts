@@ -9,7 +9,7 @@ import {
 	BETA_UNCOVERED_ROUTES,
 	COVERAGE_ORDER
 } from './lib/data/betaChecklist';
-import { HIDDEN_ROUTES } from './lib/config/hiddenRoutes';
+import { HIDDEN_ROUTES, UK_ONLY_HIDDEN_ROUTES } from './lib/config/hiddenRoutes';
 
 /**
  * Інваріанти чеклиста бета-тестування (BETA-CHECKLIST-v9 § 5).
@@ -316,14 +316,11 @@ describe('чеклист бета-тестування: дані', () => {
 });
 
 describe('чеклист бета-тестування: сторінка поза індексом (§ 4)', () => {
-	// Рейтингова система — окремий українськомовний розділ без `/en/` (docs/rating-system/05-architecture.md §4, NF-10).
-	const UK_ONLY_HIDDEN = new Set(['/ratings', '/ratings/admin']);
-
 	it('адреса є у prerender.entries обома мовами', () => {
 		// § 5.5: зникнути може не сторінка, а лише англійське дзеркало — і це
 		// найтихіший варіант, бо українська версія працює.
 		const missing = HIDDEN_ROUTES.flatMap((route) =>
-			UK_ONLY_HIDDEN.has(route) ? [route] : [route, `/en${route}`]
+			UK_ONLY_HIDDEN_ROUTES.has(route) ? [route] : [route, `/en${route}`]
 		).filter((route) => !PRERENDER_ENTRIES.includes(route));
 		expect(missing, 'без запису в entries сторінки просто не буде у build/').toEqual([]);
 	});

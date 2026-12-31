@@ -258,6 +258,7 @@ export default ts.config(
 		 */
 		ignores: [
 			'build/',
+			'functions/lib/',
 			'.claude/',
 			'.svelte-kit/',
 			'node_modules/',

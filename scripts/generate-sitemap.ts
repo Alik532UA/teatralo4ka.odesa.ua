@@ -3,7 +3,7 @@ import path from 'path';
 import config from '../kit.config.js';
 import { LOCALES, localeFromPath, localeAlternates } from '../src/lib/i18n/routing';
 import { isRedirectPage } from '../src/lib/config/redirects';
-import { HIDDEN_ROUTES, isHiddenRoute } from '../src/lib/config/hiddenRoutes';
+import { HIDDEN_ROUTES, UK_ONLY_HIDDEN_ROUTES, isHiddenRoute } from '../src/lib/config/hiddenRoutes';
 import { isUnlistedMasterPath, unlistedMastersCount } from '../src/lib/config/mastersVisibility';
 import {
 	isUnlistedGraduatePath,
@@ -84,8 +84,10 @@ function checkHiddenPages(builtPaths: string[]) {
 	const built = new Set(builtPaths.map((p) => (p === '' ? '/' : `/${p}`)));
 	const bad: string[] = [];
 
-	// Обидві мови: зникнути може не сторінка, а лише англійське дзеркало.
-	const expected = HIDDEN_ROUTES.flatMap((route) => [route, `/en${route}`]);
+	// Обидві мови (крім явно перелічених UK-only службових розділів).
+	const expected = HIDDEN_ROUTES.flatMap((route) =>
+		UK_ONLY_HIDDEN_ROUTES.has(route) ? [route] : [route, `/en${route}`]
+	);
 
 	for (const route of expected) {
 		if (!built.has(route)) {

@@ -1,4 +1,6 @@
-export const ssr = false;
+// ssr = true щоб у статичному HTML завжди були <title> та <meta name="robots" content="noindex, nofollow">.
+// Усі звернення до Firebase, IndexedDB і браузерних API виконуються виключно після onMount.
+export const ssr = true;
 export const prerender = true;
 export const trailingSlash = 'always';
 
