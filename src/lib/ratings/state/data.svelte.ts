@@ -185,7 +185,9 @@ export class TeacherDataStore {
 					.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 			}),
 			onSnapshot(query(collection(db, 'groups'), where('readers', 'array-contains', tid), limit(RATINGS_GROUPS_LIMIT)), (snap) => {
-				this.groups = snap.docs.map((d) => d.data() as GroupRecord).sort((a, b) => a.code.localeCompare(b.code, 'uk'));
+				this.groups = snap.docs
+					.map((d) => ({ ...(d.data() as Omit<GroupRecord, 'id'>), id: d.id }) as GroupRecord)
+					.sort((a, b) => a.code.localeCompare(b.code, 'uk'));
 			}),
 			onSnapshot(
 				query(collection(db, 'assignments'), where('teacherId', '==', tid), where('yearId', '==', this.yearId), limit(RATINGS_ASSIGNMENTS_LIMIT)),

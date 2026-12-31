@@ -1,12 +1,12 @@
 import { getAuth } from 'firebase-admin/auth';
 import { Timestamp } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
-import { db, requireTeacher, writeAudit, writeSecurityEvent } from '../lib/auth.ts';
+import { db, extractClientIp, requireTeacher, writeAudit, writeSecurityEvent } from '../lib/auth.ts';
 import { getPinPepper, PIN_PEPPER, TEACHER_CALLABLE_OPTS } from '../lib/env.ts';
 import { dummyPinCheck, hashIp, isValidPinFormat, normalizePin, verifyPin } from '../lib/pin.ts';
+import { computeBackoffSec, isSafeDocId } from '../lib/security.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const MAX_LOCK_SEC = 900; // 15 хвилин (04 §3.1)
 const IP_WINDOW_MS = 10 * 60 * 1000;
 const IP_MAX_FAILS = 30;
 const IP_LOCK_MS = 60 * 1000;
@@ -22,14 +22,13 @@ export const loginWithPin = onCall(
 		const pinRaw = typeof raw.pin === 'string' ? raw.pin : '';
 		const deviceId = typeof raw.deviceId === 'string' ? raw.deviceId.slice(0, 64) : 'unknown';
 
-		if (!teacherId || teacherId.length > 80 || !isValidPinFormat(pinRaw)) {
+		if (!isSafeDocId(teacherId, 80) || !isValidPinFormat(pinRaw)) {
 			throw new HttpsError('permission-denied', 'Невірний PIN');
 		}
 
 		const pin = normalizePin(pinRaw);
 		const pepper = getPinPepper();
-		const ipHeader = String(request.rawRequest?.ip ?? request.rawRequest?.headers?.['x-forwarded-for'] ?? '');
-		const ipHash = hashIp(ipHeader, pepper);
+		const ipHash = hashIp(extractClientIp(request.rawRequest), pepper);
 		const firestore = db();
 
 		const authRef = firestore.collection('teacherAuth').doc(teacherId);
@@ -53,26 +52,24 @@ export const loginWithPin = onCall(
 			// М'який ліміт по IP
 			const ipData = ipSnap.data() ?? {};
 			const ipWindowStart = ipData.windowStart instanceof Timestamp ? ipData.windowStart.toMillis() : 0;
-			const ipFails = nowMs - ipWindowStart < IP_WINDOW_MS ? Number(ipData.fails ?? 0) : 0;
+			const withinIpWindow = nowMs - ipWindowStart < IP_WINDOW_MS;
+			const ipFails = withinIpWindow ? Number(ipData.fails ?? 0) : 0;
 			if (ipFails >= IP_MAX_FAILS) {
 				return { kind: 'ip-limited' as const, retryAfterMs: IP_LOCK_MS, serverTime: nowMs };
 			}
 
 			const authData = authSnap.data();
 			if (!authSnap.exists || !authData?.pinHash || !authData?.pinSalt) {
+				// Захист від створення необмеженої кількості документів `loginAttempts/{randomId}`:
+				// для неіснуючого teacherId лічимо затримку в межах `_ip_${ipHash}`.
 				dummyPinCheck(pin, pepper);
-				const prevLastFail = attempts.lastFailAt instanceof Timestamp ? attempts.lastFailAt.toMillis() : 0;
-				const prevFails = nowMs - prevLastFail > DAY_MS ? 0 : Number(attempts.fails ?? 0);
-				const fails = prevFails + 1;
-				const delaySec = Math.min(2 ** (fails - 1), MAX_LOCK_SEC);
-				tx.set(attemptsRef, {
-					fails,
-					lastFailAt: Timestamp.fromMillis(nowMs),
-					lockedUntil: Timestamp.fromMillis(nowMs + delaySec * 1000)
-				});
+				const prevUnknown = withinIpWindow ? Number(ipData.unknownFails ?? 0) : 0;
+				const fails = prevUnknown + 1;
+				const delaySec = computeBackoffSec(fails);
 				tx.set(ipLimitRef, {
 					fails: ipFails + 1,
-					windowStart: Timestamp.fromMillis(nowMs - ipWindowStart < IP_WINDOW_MS ? ipWindowStart : nowMs)
+					unknownFails: fails,
+					windowStart: Timestamp.fromMillis(withinIpWindow ? ipWindowStart : nowMs)
 				});
 				return { kind: 'fail' as const, retryAfterMs: delaySec * 1000, fails, serverTime: nowMs, missing: true };
 			}
@@ -84,7 +81,7 @@ export const loginWithPin = onCall(
 				const prevLastFail = attempts.lastFailAt instanceof Timestamp ? attempts.lastFailAt.toMillis() : 0;
 				const prevFails = nowMs - prevLastFail > DAY_MS ? 0 : Number(attempts.fails ?? 0);
 				const fails = prevFails + 1;
-				const delaySec = Math.min(2 ** (fails - 1), MAX_LOCK_SEC);
+				const delaySec = computeBackoffSec(fails);
 				tx.set(attemptsRef, {
 					fails,
 					lastFailAt: Timestamp.fromMillis(nowMs),
@@ -92,7 +89,8 @@ export const loginWithPin = onCall(
 				});
 				tx.set(ipLimitRef, {
 					fails: ipFails + 1,
-					windowStart: Timestamp.fromMillis(nowMs - ipWindowStart < IP_WINDOW_MS ? ipWindowStart : nowMs)
+					unknownFails: withinIpWindow ? Number(ipData.unknownFails ?? 0) : 0,
+					windowStart: Timestamp.fromMillis(withinIpWindow ? ipWindowStart : nowMs)
 				});
 				return {
 					kind: 'fail' as const,
@@ -116,7 +114,7 @@ export const loginWithPin = onCall(
 		if (outcome.kind === 'fail') {
 			await writeAudit({
 				actorType: 'teacher',
-				actorId: teacherId,
+				actorId: outcome.missing ? 'unknown' : teacherId,
 				action: 'login.fail',
 				deviceId,
 				after: { fails: outcome.fails }
@@ -124,7 +122,12 @@ export const loginWithPin = onCall(
 			if (outcome.revoked) {
 				await writeSecurityEvent({ type: 'revokedLogin', teacherId, ipHash, count: 1 });
 			} else if (outcome.fails >= 10) {
-				await writeSecurityEvent({ type: 'lockout', teacherId, ipHash, count: outcome.fails });
+				await writeSecurityEvent({
+					type: 'lockout',
+					...(outcome.missing ? {} : { teacherId }),
+					ipHash,
+					count: outcome.fails
+				});
 			}
 			throw new HttpsError('permission-denied', 'Невірний PIN', {
 				retryAfterMs: outcome.retryAfterMs

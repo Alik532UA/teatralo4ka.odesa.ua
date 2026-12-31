@@ -1,0 +1,46 @@
+/**
+ * Чисті (без залежностей від firebase-admin / firebase-functions) утиліти безпеки.
+ * Використовуються як у Cloud Functions, так і в `scripts/ratings/check-functions.mjs`.
+ */
+
+export const MAX_LOCK_SEC = 900; // 15 хвилин (04 §3.1)
+
+/** Експоненційна затримка після невдалих спроб PIN: 1, 2, 4, …, 900 с (04 §3.1). */
+export function computeBackoffSec(fails: number): number {
+	if (!Number.isFinite(fails) || fails <= 0) return 0;
+	return Math.min(2 ** (Math.floor(fails) - 1), MAX_LOCK_SEC);
+}
+
+/** Перевірка, що рядок є безпечним ID документа Firestore (без `/`, `\`, `.`, `..`, `__.*__`). */
+export function isSafeDocId(value: unknown, maxLen = 120): value is string {
+	if (typeof value !== 'string') return false;
+	const trimmed = value.trim();
+	return (
+		trimmed.length > 0 &&
+		trimmed.length <= maxLen &&
+		!/[\\/]/.test(trimmed) &&
+		trimmed !== '.' &&
+		trimmed !== '..' &&
+		!/^__.*__$/.test(trimmed)
+	);
+}
+
+/**
+ * Безпечне визначення IP клієнта: беремо `rawRequest.ip`, а за його відсутності —
+ * крайній правий елемент `x-forwarded-for` (доданий проксі), а не підроблюваний перший.
+ */
+export function extractClientIp(rawRequest?: {
+	ip?: string;
+	headers?: Record<string, string | string[] | undefined>;
+}): string {
+	if (typeof rawRequest?.ip === 'string' && rawRequest.ip.trim()) {
+		return rawRequest.ip.trim().slice(0, 64);
+	}
+	const xff = rawRequest?.headers?.['x-forwarded-for'];
+	const raw = Array.isArray(xff) ? xff[xff.length - 1] : xff;
+	if (typeof raw === 'string' && raw.trim()) {
+		const parts = raw.split(',').map((s) => s.trim()).filter(Boolean);
+		if (parts.length > 0) return parts[parts.length - 1].slice(0, 64);
+	}
+	return 'unknown';
+}

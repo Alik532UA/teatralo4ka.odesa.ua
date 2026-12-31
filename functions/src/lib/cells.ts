@@ -23,6 +23,7 @@ export interface StoredField {
 
 export interface StoredSemesterCell {
 	na: boolean;
+	naUpdatedAt?: number;
 	att?: StoredField;
 	beh?: StoredField;
 	ctl?: StoredField;

@@ -1,12 +1,42 @@
 /**
- * Перевірка правил для `package.json` → `check:ratings:functions`.
- * Перевіряє логіку PIN/backoff, scrypt+HMAC, timingSafeEqual та відсутність PIN/імен у логах (SEC-06…12).
+ * Перевірка правил безпеки для `package.json` → `check:ratings:functions`.
+ * Тестує РЕАЛЬНІ функції `pin.ts`, `auth.ts` (backoff, IP-парсинг, safe doc IDs),
+ * а також статичні інваріанти безпеки для всіх `functions/src/**` (SEC-06…12).
  */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { dummyPinCheck, generatePin, generateSalt, hashIp, hashPin, isValidPinFormat, normalizePin, verifyPin } from '../../functions/src/lib/pin.ts';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { computeBackoffSec, extractClientIp, isSafeDocId } from '../../functions/src/lib/security.ts';
+import {
+	cardsSettingsPatchSchema,
+	groupUpsertSchema,
+	safeDocIdSchema,
+	teacherPatchSchema,
+	uiSettingsPatchSchema,
+	yearSettingsPatchSchema
+} from '../../functions/src/lib/adminSchemas.ts';
+import {
+	dummyPinCheck,
+	generatePin,
+	generateSalt,
+	hashIp,
+	hashPin,
+	isValidPinFormat,
+	normalizePin,
+	verifyPin
+} from '../../functions/src/lib/pin.ts';
 
 const PEPPER = 'test-pepper-only-for-unit-verification';
+
+function collectTs(dir) {
+	const out = [];
+	for (const entry of readdirSync(dir, { withFileTypes: true })) {
+		const full = join(dir, entry.name);
+		if (entry.isDirectory()) out.push(...collectTs(full));
+		else if (entry.name.endsWith('.ts')) out.push(full);
+	}
+	return out;
+}
 
 // 1. PIN format & generator
 for (let i = 0; i < 50; i += 1) {
@@ -18,7 +48,7 @@ for (let i = 0; i < 50; i += 1) {
 assert.equal(normalizePin('ab-cd 23'), 'ABCD23');
 assert.equal(isValidPinFormat('ABC01O'), false);
 
-// 2. scrypt + HMAC + timingSafeEqual
+// 2. scrypt (N=32768) + HMAC + timingSafeEqual
 const salt = generateSalt();
 const pin = 'AB23CD';
 const start = Date.now();
@@ -30,23 +60,65 @@ assert.equal(verifyPin('ZZZZZZ', salt, hash, PEPPER), false);
 assert.equal(verifyPin(pin, salt, hash, 'wrong-pepper'), false);
 assert.ok(hash !== pin && !hash.includes(pin));
 
-// 3. Dummy check runs without throwing
+// 3. Dummy check runs without throwing (SEC-07)
 dummyPinCheck('ABCDEF', PEPPER);
 
-// 4. IP hash is deterministic and does not contain raw IP
-const rawIp = '203.0.113.42';
-const ipH = hashIp(rawIp, PEPPER);
+// 4. IP extraction & hashing (rightmost x-forwarded-for proxy entry)
+assert.equal(extractClientIp({ ip: '198.51.100.10' }), '198.51.100.10');
+assert.equal(
+	extractClientIp({ headers: { 'x-forwarded-for': '203.0.113.1, 198.51.100.9' } }),
+	'198.51.100.9'
+);
+assert.equal(extractClientIp({}), 'unknown');
+const ipH = hashIp('203.0.113.42', PEPPER);
 assert.equal(ipH.length, 16);
 assert.equal(ipH.includes('203'), false);
 
-// 5. Backoff sequence matches 04 §3.1 (1, 2, 4, 8, ..., 900s)
-const seq = Array.from({ length: 12 }, (_, idx) => Math.min(2 ** idx, 900));
+// 5. isSafeDocId rejects path injection & reserved Firestore IDs
+assert.equal(isSafeDocId('t_valid-1'), true);
+for (const bad of ['', '   ', 'a/b', 'a\\b', '.', '..', '__reserved__', 'x'.repeat(121)]) {
+	assert.equal(isSafeDocId(bad), false, `Expected isSafeDocId=false for ${JSON.stringify(bad)}`);
+}
+
+// 5b. Admin Zod schemas reject unexpected keys & unsafe IDs
+assert.equal(safeDocIdSchema.safeParse('2026-2027_6Т-18').success, true);
+assert.equal(safeDocIdSchema.safeParse('bad/id').success, false);
+assert.equal(groupUpsertSchema.safeParse({ id: '2026-2027_3Т-5', kind: 'T' }).success, true);
+assert.equal(groupUpsertSchema.safeParse({ id: 'g1', unexpected: true }).success, false);
+assert.equal(teacherPatchSchema.safeParse({ displayName: 'Тестовий Викладач', active: true }).success, true);
+assert.equal(teacherPatchSchema.safeParse({ role: 'admin' }).success, false);
+assert.equal(yearSettingsPatchSchema.safeParse({ naThreshold: 4 }).success, true);
+assert.equal(yearSettingsPatchSchema.safeParse({ naThreshold: 13 }).success, false);
+assert.equal(cardsSettingsPatchSchema.safeParse({ director: 'Ім’я ПРІЗВИЩЕ', includeNA: false }).success, true);
+assert.equal(uiSettingsPatchSchema.safeParse({ otherSubjects: 'hidden' }).success, true);
+assert.equal(uiSettingsPatchSchema.safeParse({ otherSubjects: 'invalid' }).success, false);
+
+// 6. Real computeBackoffSec matches 04 §3.1 (1, 2, 4, 8, ..., 900s)
+assert.equal(computeBackoffSec(0), 0);
+const seq = Array.from({ length: 12 }, (_, idx) => computeBackoffSec(idx + 1));
 assert.deepEqual(seq, [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 900, 900]);
 
-// 6. Static check: adminIssuePins and loginWithPin never log/audit plaintext PIN
-const adminSrc = readFileSync('functions/src/callable/admin.ts', 'utf8');
-const authSrc = readFileSync('functions/src/callable/auth.ts', 'utf8');
-assert.equal(/console\.log/.test(adminSrc + authSrc), false, 'no console.log in functions');
-assert.equal(/writeAudit\([^)]*\bpin\s*:/i.test(adminSrc + authSrc), false, 'never write plaintext pin to audit');
+// 7. Static security scan across ALL functions/src/**/*.ts
+const files = collectTs('functions/src');
+assert.ok(files.length >= 9, 'expected functions/src files');
+for (const file of files) {
+	const src = readFileSync(file, 'utf8');
+	assert.equal(/console\.log\s*\(/.test(src), false, `no console.log in ${file}`);
+	assert.equal(/writeAudit\([^)]*\bpin\s*:/i.test(src), false, `never audit plaintext pin in ${file}`);
+	assert.equal(/\bany\b/.test(src.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/'[^']*'|"[^"]*"/g, '')), false, `no bare any in ${file}`);
+}
 
-console.log(`ALL ratings functions security checks passed (scrypt+HMAC ~${elapsed}ms).`);
+// 8. Ensure scrypt N=32768, atomic ops/{opId} check, and complete backup collections
+const pinSrc = readFileSync('functions/src/lib/pin.ts', 'utf8');
+assert.match(pinSrc, /N:\s*32768/, 'scrypt N must match spec (32768)');
+const teacherSrc = readFileSync('functions/src/callable/teacher.ts', 'utf8');
+assert.match(teacherSrc, /existingActor\s*!==\s*actorKey/, 'applyChanges must verify opId actor ownership');
+assert.match(teacherSrc, /naUpdatedAt/, 'applyChanges must enforce LWW on na');
+assert.match(teacherSrc, /export const listGroupCodes/, 'listGroupCodes callable must exist');
+const backupSrc = readFileSync('functions/src/scheduled/backup.ts', 'utf8');
+for (const col of ['years', 'settings', 'subjects', 'teachers', 'students', 'groups', 'enrollments', 'assignments', 'slotStatus', 'cells', 'conflicts']) {
+	assert.match(backupSrc, new RegExp(`'${col}'`), `backup.ts must include ${col}`);
+}
+assert.equal(/'teacherAuth'/.test(backupSrc.replace(/\/\/.*$/gm, '')), false, 'backup.ts must NOT dump teacherAuth hashes');
+
+console.log(`ALL ratings functions security checks passed (${files.length} files scanned, scrypt+HMAC ~${elapsed}ms).`);

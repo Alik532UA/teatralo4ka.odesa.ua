@@ -158,6 +158,7 @@ export const semesterResultSchema = z.object({
 
 export const semesterCellSchema = z.object({
 	na: z.boolean(),
+	naUpdatedAt: z.number().int().min(0).optional(),
 	att: storedFieldSchema.optional(),
 	beh: storedFieldSchema.optional(),
 	ctl: storedFieldSchema.optional(),
@@ -225,3 +226,5 @@ export const conflictDocSchema = z.object({
 		})
 		.optional()
 });
+
+

@@ -76,6 +76,7 @@ export class RatingsSession {
 				this.tid = null;
 				this.profile = null;
 				this.ready = true;
+				onTeacherChange?.(null);
 				return;
 			}
 			const tid = typeof tokenRes.claims.tid === 'string' ? tokenRes.claims.tid : null;
@@ -141,12 +142,19 @@ export class RatingsSession {
 			this.tid = teacherId;
 			return true;
 		} catch (err: unknown) {
-			const e = err as { message?: string; details?: { retryAfterMs?: number } };
+			const e = err as { code?: string; message?: string; details?: { retryAfterMs?: number } };
 			const retryMs = Number(e?.details?.retryAfterMs ?? 0);
 			if (retryMs > 0) {
 				this.startCountdown(teacherId, retryMs);
 			}
-			this.loginError = 'Невірний PIN';
+			const code = e?.code ?? '';
+			if (code.includes('resource-exhausted')) {
+				this.loginError = 'Забагато спроб. Зачекайте завершення відліку.';
+			} else if (code.includes('unavailable') || code.includes('deadline-exceeded') || code.includes('network')) {
+				this.loginError = 'Немає звʼязку з сервером. Спробуйте ще раз.';
+			} else {
+				this.loginError = 'Невірний PIN';
+			}
 			return false;
 		} finally {
 			this.busy = false;

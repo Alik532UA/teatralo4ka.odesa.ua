@@ -1,7 +1,7 @@
 import { createHmac, randomBytes, randomInt, scryptSync, timingSafeEqual } from 'node:crypto';
 import { PIN_ALPHABET } from '../../../src/lib/ratings/schemas/index.ts';
 
-const SCRYPT_PARAMS = { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
+const SCRYPT_PARAMS = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 const KEYLEN = 32;
 
 /** Нормалізація введеного PIN (верхній регістр, без пробілів і дефісів). */

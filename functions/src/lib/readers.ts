@@ -49,16 +49,24 @@ export async function recomputeGroupReaders(firestore: Firestore, groupId: strin
 		}
 	}
 
-	const allGroupReaders = uniq([...activeMasters, ...groupTeachers]);
-
-	const writes: Array<{ ref: FirebaseFirestore.DocumentReference; data: Record<string, unknown> }> = [];
-	writes.push({ ref: groupRef, data: { readers: allGroupReaders } });
-
 	const [enrollSnap, slotSnap, cellSnap] = await Promise.all([
 		firestore.collection('enrollments').where('groupId', '==', groupId).get(),
 		firestore.collection('slotStatus').where('groupId', '==', groupId).get(),
 		firestore.collection('cells').where('groupId', '==', groupId).get()
 	]);
+
+	// Активні/очікуючі власники слотів також мають право бачити групу й учня, навіть без запису в assignments.
+	for (const doc of cellSnap.docs) {
+		const c = doc.data();
+		if (c.kind === 'slot' && c.slotState !== 'rejected' && typeof c.teacherId === 'string' && activeIds.has(c.teacherId)) {
+			groupTeachers.push(c.teacherId);
+		}
+	}
+
+	const allGroupReaders = uniq([...activeMasters, ...groupTeachers]);
+
+	const writes: Array<{ ref: FirebaseFirestore.DocumentReference; data: Record<string, unknown> }> = [];
+	writes.push({ ref: groupRef, data: { readers: allGroupReaders } });
 
 	for (const doc of enrollSnap.docs) {
 		writes.push({ ref: doc.ref, data: { readers: allGroupReaders } });
@@ -69,7 +77,10 @@ export async function recomputeGroupReaders(firestore: Firestore, groupId: strin
 	for (const doc of cellSnap.docs) {
 		const c = doc.data();
 		if (c.kind === 'slot') {
-			const owner = typeof c.teacherId === 'string' && activeIds.has(c.teacherId) ? [c.teacherId] : [];
+			const owner =
+				c.slotState !== 'rejected' && typeof c.teacherId === 'string' && activeIds.has(c.teacherId)
+					? [c.teacherId]
+					: [];
 			writes.push({
 				ref: doc.ref,
 				data: {

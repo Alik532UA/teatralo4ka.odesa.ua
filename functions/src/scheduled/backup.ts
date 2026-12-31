@@ -4,7 +4,20 @@ import { logger } from 'firebase-functions';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { REGION } from '../lib/env.ts';
 
-const BACKUP_COLLECTIONS = ['years', 'groups', 'enrollments', 'assignments', 'cells', 'conflicts'] as const;
+// `teacherAuth` навмисно НЕ включається в JSON-бекап (хеші PIN ізольовано).
+const BACKUP_COLLECTIONS = [
+	'years',
+	'settings',
+	'subjects',
+	'teachers',
+	'students',
+	'groups',
+	'enrollments',
+	'assignments',
+	'slotStatus',
+	'cells',
+	'conflicts'
+] as const;
 
 export async function runBackupSnapshot(kind: 'scheduled' | 'manual') {
 	const firestore = getFirestore();

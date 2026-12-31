@@ -13,13 +13,13 @@
 
 	const rows = $derived(admin.conflicts.filter((c) => c.state === filter));
 
-	async function resolve(conflictId: string, decision: 'keepActive' | 'both' | 'replace' | 'reject', winnerTeacherId?: string) {
+	async function resolve(conflictId: string, decision: 'keepActive' | 'both' | 'replace' | 'reject', targetTeacherId?: string) {
 		busy = true;
 		try {
 			await ratingsApi.adminResolveConflict({
 				conflictId,
 				decision,
-				winnerTeacherId,
+				targetTeacherId,
 				note: noteById[conflictId] ?? ''
 			});
 			await admin.loadAll();

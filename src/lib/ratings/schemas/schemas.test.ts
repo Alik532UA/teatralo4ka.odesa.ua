@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyChangesPayloadSchema, fieldValueSchema, pinSchema } from './index.ts';
+import { applyChangesPayloadSchema, fieldValueSchema, pinSchema, semesterCellSchema } from './index.ts';
 
 describe('rating schemas', () => {
 	it('normalizes valid 6-char PIN and rejects forbidden alphabet chars', () => {
@@ -34,5 +34,15 @@ describe('rating schemas', () => {
 				changes: Array.from({ length: 26 }, () => one)
 			}).success
 		).toBe(false);
+	});
+
+	it('accepts optional naUpdatedAt timestamp on semesterCellSchema', () => {
+		expect(
+			semesterCellSchema.safeParse({
+				na: true,
+				naUpdatedAt: 1700000000000,
+				result: { state: 'NA', reason: 'flag', inputsCount: 0 }
+			}).success
+		).toBe(true);
 	});
 });

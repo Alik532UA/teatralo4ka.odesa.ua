@@ -6,6 +6,7 @@ if (getApps().length === 0) {
 
 export { loginWithPin, confirmProfile } from './callable/auth.ts';
 export {
+	listGroupCodes,
 	setMyGroups,
 	applyChanges,
 	claimSlot,

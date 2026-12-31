@@ -1,10 +1,7 @@
 <script lang="ts">
-	import { collection, getDocs, limit, query, where } from 'firebase/firestore';
-	import { RATINGS_GROUPS_LIMIT } from '#lib/firebase/queryLimits';
 	import { onMount } from 'svelte';
-	import { ratingsApi } from '../firebase/api.ts';
-	import { getRatingsFirebase } from '../firebase/client.ts';
-	import type { GroupRecord, TeacherDataStore } from '../state/data.svelte.ts';
+	import { ratingsApi, type GroupCatalogEntry } from '../firebase/api.ts';
+	import type { TeacherDataStore } from '../state/data.svelte.ts';
 	import type { RatingsSession } from '../state/session.svelte.ts';
 
 	interface Props {
@@ -14,10 +11,11 @@
 	}
 	let { session, store, onDone }: Props = $props();
 
-	let allGroups = $state<GroupRecord[]>([]);
+	let allGroups = $state<GroupCatalogEntry[]>([]);
 	let search = $state('');
 	let saving = $state(false);
 	let savedNote = $state<string | null>(null);
+	let loadError = $state<string | null>(null);
 	let selected = $state<Record<string, boolean>>({});
 
 	const mySubjects = $derived(session.profile?.subjects ?? []);
@@ -29,14 +27,18 @@
 		}
 		selected = initial;
 		try {
-			// Для вибору груп читаємо лише ті групи, що вже доступні, + публічно прив'язані до проєкту
-			const { db } = getRatingsFirebase();
-			const snap = await getDocs(
-				query(collection(db, 'groups'), where('yearId', '==', store.yearId), limit(RATINGS_GROUPS_LIMIT))
-			);
-			allGroups = snap.docs.map((d) => d.data() as GroupRecord).sort((a, b) => a.code.localeCompare(b.code, 'uk'));
+			// Використовуємо легкий callable-довідник без оцінок, імен учнів і readers.
+			const res = await ratingsApi.listGroupCodes({ yearId: store.yearId });
+			allGroups = res.groups;
 		} catch {
-			allGroups = [...store.groups];
+			loadError = 'Не вдалося завантажити повний перелік груп — показано лише поточні.';
+			allGroups = store.groups.map((g) => ({
+				id: g.id,
+				yearId: g.yearId,
+				code: g.code,
+				kind: g.kind,
+				subjects: g.subjects
+			}));
 		}
 	});
 
@@ -79,6 +81,9 @@
 	<p class="rt-muted" style="margin:0;">
 		Позначте групи, у яких ви ведете свої предмети. Доступ з'являється одразу.
 	</p>
+	{#if loadError}
+		<p class="rt-banner rt-banner--warn" style="margin:0;" data-testid="ratings-groups-error">{loadError}</p>
+	{/if}
 
 	<input
 		type="search"

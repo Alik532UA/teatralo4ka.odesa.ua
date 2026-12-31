@@ -1,5 +1,8 @@
 import { getFirestore, Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { HttpsError, type CallableRequest } from 'firebase-functions/v2/https';
+import { extractClientIp, isSafeDocId } from './security.ts';
+
+export { extractClientIp, isSafeDocId };
 
 export interface TeacherCaller {
 	role: 'teacher';
@@ -18,6 +21,14 @@ export type AnyCaller = TeacherCaller | AdminCaller;
 
 export function db(): Firestore {
 	return getFirestore();
+}
+
+/** Перевірка безпечного ідентифікатора документа Firestore (захист від ін'єкції шляху). */
+export function assertSafeDocId(value: unknown, label: string): string {
+	if (!isSafeDocId(value)) {
+		throw new HttpsError('invalid-argument', `Невірний ${label}`);
+	}
+	return value.trim();
 }
 
 /** Перевірка адміністратора на сервері (04 §3.3). */

@@ -1,8 +1,8 @@
-import { Timestamp } from 'firebase-admin/firestore';
+import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { columnsFor, DEFAULT_NA_THRESHOLD, type GroupKind, type LessonsPerWeek, type Semester, type SlotType } from '#lib/ratings/core';
 import { applyChangesPayloadSchema, lessonsPerWeekSchema, slotTypeSchema } from '#lib/ratings/schemas';
-import { db, requireTeacher, requireTeacherOrAdmin, writeAudit } from '../lib/auth.ts';
+import { assertSafeDocId, db, requireTeacher, requireTeacherOrAdmin, writeAudit } from '../lib/auth.ts';
 import {
 	computeFinalYear,
 	isValidFieldForInput,
@@ -16,20 +16,85 @@ import { recomputeGroupReaders } from '../lib/readers.ts';
 
 const RATE_WINDOW_MS = 60 * 1000;
 const RATE_MAX_CALLS = 60;
+const VALID_SLOT_KEYS = new Set(['slot:indSpeech', 'slot:elective']);
+
+/**
+ * Легкий довідник кодів груп і предметів для екрану вибору груп (`ChooseGroupsView`).
+ * Не містить оцінок, імен учнів або списків `readers`.
+ */
+export const listGroupCodes = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
+	await requireTeacherOrAdmin(request);
+	const raw = (request.data ?? {}) as { yearId?: unknown };
+	const yearId = raw.yearId === undefined ? '2026-2027' : assertSafeDocId(raw.yearId, 'yearId');
+	const snap = await db().collection('groups').where('yearId', '==', yearId).get();
+	const groups = snap.docs
+		.map((d) => {
+			const g = d.data();
+			return {
+				id: d.id,
+				yearId: String(g.yearId ?? yearId),
+				code: String(g.code ?? d.id),
+				kind: g.kind === 'E' ? 'E' : 'T',
+				subjects: Array.isArray(g.subjects)
+					? g.subjects.map((s: Record<string, unknown>) => ({
+							key: String(s.key ?? ''),
+							lessonsPerWeek: s.lessonsPerWeek === 1 || s.lessonsPerWeek === 3 ? s.lessonsPerWeek : 2,
+							order: Number(s.order ?? 0)
+						}))
+					: []
+			};
+		})
+		.sort((a, b) => a.code.localeCompare(b.code, 'uk'));
+	return { groups };
+});
 
 export const setMyGroups = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 	const caller = await requireTeacher(request);
 	const payload = (request.data ?? {}) as {
-		yearId?: string;
-		selections?: Array<{ groupId: string; subjectKey: string }>;
+		yearId?: unknown;
+		selections?: Array<{ groupId?: unknown; subjectKey?: unknown }>;
 	};
-	const yearId = typeof payload.yearId === 'string' && payload.yearId ? payload.yearId : '2026-2027';
+	const yearId = payload.yearId === undefined ? '2026-2027' : assertSafeDocId(payload.yearId, 'yearId');
 	const selections = Array.isArray(payload.selections) ? payload.selections : [];
 	if (selections.length > 200) {
 		throw new HttpsError('invalid-argument', 'Забагато призначень');
 	}
 
 	const firestore = db();
+	const validSelections: Array<{ groupId: string; subjectKey: string }> = [];
+	const groupIdsToCheck = new Set<string>();
+	for (const s of selections) {
+		const groupId = assertSafeDocId(s?.groupId, 'groupId');
+		const subjectKey = assertSafeDocId(s?.subjectKey, 'subjectKey');
+		validSelections.push({ groupId, subjectKey });
+		groupIdsToCheck.add(groupId);
+	}
+
+	// Перевіряємо, що всі обрані групи існують у цьому навчальному році, а subjectKey дозволений.
+	const groupSnaps = await Promise.all(
+		[...groupIdsToCheck].map((gid) => firestore.collection('groups').doc(gid).get())
+	);
+	const groupSubjects = new Map<string, Set<string>>();
+	for (const snap of groupSnaps) {
+		if (!snap.exists) {
+			throw new HttpsError('not-found', `Групу ${snap.id} не знайдено`);
+		}
+		const data = snap.data() ?? {};
+		if (String(data.yearId ?? '') !== yearId) {
+			throw new HttpsError('invalid-argument', `Група ${snap.id} належить іншому навчальному року`);
+		}
+		const keys = new Set<string>(
+			Array.isArray(data.subjects) ? data.subjects.map((subj: Record<string, unknown>) => String(subj.key ?? '')) : []
+		);
+		groupSubjects.set(snap.id, keys);
+	}
+
+	for (const sel of validSelections) {
+		if (!VALID_SLOT_KEYS.has(sel.subjectKey) && !groupSubjects.get(sel.groupId)?.has(sel.subjectKey)) {
+			throw new HttpsError('invalid-argument', `Предмет ${sel.subjectKey} відсутній у групі ${sel.groupId}`);
+		}
+	}
+
 	const existingSnap = await firestore
 		.collection('assignments')
 		.where('teacherId', '==', caller.tid)
@@ -37,8 +102,7 @@ export const setMyGroups = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 		.get();
 
 	const wanted = new Map<string, { groupId: string; subjectKey: string }>();
-	for (const s of selections) {
-		if (!s?.groupId || !s?.subjectKey) continue;
+	for (const s of validSelections) {
 		const id = `${caller.tid}_${s.groupId}_${s.subjectKey}`;
 		wanted.set(id, s);
 	}
@@ -82,7 +146,7 @@ export const setMyGroups = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 		actorType: 'teacher',
 		actorId: caller.tid,
 		action: 'assignment.selfSet',
-		after: { count: selections.length, groups: [...touchedGroups] }
+		after: { count: validSelections.length, groups: [...touchedGroups] }
 	});
 	return { ok: true, groups: [...touchedGroups] };
 });
@@ -102,15 +166,11 @@ export const applyChanges = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 		throw new HttpsError('invalid-argument', 'Невірний формат пакету змін');
 	}
 
-	const { opId, changes } = parsed.data;
+	const { opId: rawOpId, changes } = parsed.data;
+	const opId = assertSafeDocId(rawOpId, 'opId');
+	const actorKey = caller.role === 'admin' ? `admin:${caller.uid}` : caller.tid;
 	const firestore = db();
 	const opRef = firestore.collection('ops').doc(opId);
-
-	// Ідемпотентність: повторний opId повертає вже збережений результат.
-	const opSnap = await opRef.get();
-	if (opSnap.exists) {
-		return opSnap.data()?.response;
-	}
 
 	// М'який rate-limit (60 викликів/хв на викладача).
 	if (caller.role === 'teacher') {
@@ -133,57 +193,70 @@ export const applyChanges = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 		}
 	}
 
-	const results: ChangeOutcome[] = [];
-	const auditItems: Array<Record<string, unknown>> = [];
-	const groupCache = new Map<string, FirebaseFirestore.DocumentData>();
-	const yearCache = new Map<string, FirebaseFirestore.DocumentData>();
-
-	// Групуємо зміни за cellId для мінімальної кількості транзакцій.
+	// Групуємо зміни за cellId і виконуємо весь пакет разом з ops/{opId} в ОДНІЙ транзакції
+	// для справжньої атомарності та ідемпотентності під час паралельних ретраїв.
 	const byCell = new Map<string, typeof changes>();
 	for (const ch of changes) {
-		const list = byCell.get(ch.cellId) ?? [];
-		list.push(ch);
-		byCell.set(ch.cellId, list);
+		const safeCellId = assertSafeDocId(ch.cellId, 'cellId');
+		const list = byCell.get(safeCellId) ?? [];
+		list.push({ ...ch, cellId: safeCellId });
+		byCell.set(safeCellId, list);
 	}
 
-	for (const [cellId, cellChanges] of byCell.entries()) {
-		const cellRef = firestore.collection('cells').doc(cellId);
-		const outcomes = await firestore.runTransaction(async (tx) => {
-			const cellSnap = await tx.get(cellRef);
-			if (!cellSnap.exists) {
-				return cellChanges.map((ch) => ({
-					cellId,
-					sem: ch.sem,
-					field: ch.field,
-					status: 'invalid' as const
-				}));
+	const auditItems: Array<Record<string, unknown>> = [];
+	const txOutcome = await firestore.runTransaction(async (tx) => {
+		const opSnap = await tx.get(opRef);
+		if (opSnap.exists) {
+			const existingActor = String(opSnap.data()?.actorId ?? '');
+			if (existingActor !== actorKey) {
+				throw new HttpsError('permission-denied', 'opId належить іншому користувачеві');
+			}
+			return { replayed: true as const, response: opSnap.data()?.response as { results: ChangeOutcome[]; serverTime: number } };
+		}
+
+		const cellIds = [...byCell.keys()];
+		const cellSnaps = await Promise.all(cellIds.map((id) => tx.get(firestore.collection('cells').doc(id))));
+		const cellMap = new Map(cellSnaps.map((s) => [s.id, s]));
+
+		const groupIds = new Set<string>();
+		const yearIds = new Set<string>();
+		for (const s of cellSnaps) {
+			if (!s.exists) continue;
+			const d = s.data() ?? {};
+			if (typeof d.groupId === 'string') groupIds.add(d.groupId);
+			if (typeof d.yearId === 'string') yearIds.add(d.yearId);
+		}
+
+		const [groupSnaps, yearSnaps] = await Promise.all([
+			Promise.all([...groupIds].map((id) => tx.get(firestore.collection('groups').doc(id)))),
+			Promise.all([...yearIds].map((id) => tx.get(firestore.collection('years').doc(id))))
+		]);
+		const groupCache = new Map(groupSnaps.map((s) => [s.id, s.data() ?? {}]));
+		const yearCache = new Map(yearSnaps.map((s) => [s.id, s.data() ?? {}]));
+
+		const results: ChangeOutcome[] = [];
+		const localAudit: Array<Record<string, unknown>> = [];
+		const pendingWrites: Array<{ ref: FirebaseFirestore.DocumentReference; data: Record<string, unknown> }> = [];
+
+		for (const [cellId, cellChanges] of byCell.entries()) {
+			const cellSnap = cellMap.get(cellId);
+			if (!cellSnap || !cellSnap.exists) {
+				for (const ch of cellChanges) {
+					results.push({ cellId, sem: ch.sem, field: ch.field, status: 'invalid' });
+				}
+				continue;
 			}
 			const cell = cellSnap.data() ?? {};
 			const writers: string[] = Array.isArray(cell.writers) ? cell.writers : [];
 			if (caller.role === 'teacher' && (!writers.includes(caller.tid) || cell.slotState === 'rejected')) {
-				return cellChanges.map((ch) => ({
-					cellId,
-					sem: ch.sem,
-					field: ch.field,
-					status: 'forbidden' as const
-				}));
+				for (const ch of cellChanges) {
+					results.push({ cellId, sem: ch.sem, field: ch.field, status: 'forbidden' });
+				}
+				continue;
 			}
 
-			const groupId = String(cell.groupId);
-			let group = groupCache.get(groupId);
-			if (!group) {
-				const gSnap = await tx.get(firestore.collection('groups').doc(groupId));
-				group = gSnap.data() ?? {};
-				groupCache.set(groupId, group);
-			}
-			const yearId = String(cell.yearId);
-			let year = yearCache.get(yearId);
-			if (!year) {
-				const ySnap = await tx.get(firestore.collection('years').doc(yearId));
-				year = ySnap.data() ?? {};
-				yearCache.set(yearId, year);
-			}
-
+			const group = groupCache.get(String(cell.groupId)) ?? {};
+			const year = yearCache.get(String(cell.yearId)) ?? {};
 			const groupKind: GroupKind = group.kind === 'E' ? 'E' : 'T';
 			const subjectKind = subjectKindFromCell(cell);
 			const lpw: LessonsPerWeek = cell.lessonsPerWeek === 1 || cell.lessonsPerWeek === 3 ? cell.lessonsPerWeek : 2;
@@ -192,12 +265,11 @@ export const applyChanges = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 			let s1 = (cell.s1 as StoredSemesterCell | null) ?? null;
 			let s2 = (cell.s2 as StoredSemesterCell | null) ?? null;
 			let mutated = false;
-			const localOutcomes: ChangeOutcome[] = [];
 
 			for (const ch of cellChanges) {
 				const frozen = Boolean(year.semesters?.[String(ch.sem)]?.frozen);
 				if (frozen && caller.role === 'teacher') {
-					localOutcomes.push({ cellId, sem: ch.sem, field: ch.field, status: 'frozen' });
+					results.push({ cellId, sem: ch.sem, field: ch.field, status: 'frozen' });
 					continue;
 				}
 
@@ -208,11 +280,16 @@ export const applyChanges = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 
 				if (ch.field === 'na') {
 					if (!('na' in ch.value)) {
-						localOutcomes.push({ cellId, sem: ch.sem, field: 'na', status: 'invalid' });
+						results.push({ cellId, sem: ch.sem, field: 'na', status: 'invalid' });
+						continue;
+					}
+					if (currentSem.naUpdatedAt !== undefined && ch.t < currentSem.naUpdatedAt) {
+						results.push({ cellId, sem: ch.sem, field: 'na', status: 'stale', value: currentSem.na });
 						continue;
 					}
 					const prevNa = currentSem.na;
 					currentSem.na = ch.value.na;
+					currentSem.naUpdatedAt = ch.t;
 					const updated = recomputeSemesterCell(currentSem, {
 						groupKind,
 						subjectKind,
@@ -224,8 +301,8 @@ export const applyChanges = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 					if (semKey === 's1') s1 = updated;
 					else s2 = updated;
 					mutated = true;
-					auditItems.push({ cellId, sem: ch.sem, field: 'na', before: prevNa, after: ch.value.na });
-					localOutcomes.push({ cellId, sem: ch.sem, field: 'na', status: 'ok', value: updated.result });
+					localAudit.push({ cellId, sem: ch.sem, field: 'na', before: prevNa, after: ch.value.na });
+					results.push({ cellId, sem: ch.sem, field: 'na', status: 'ok', value: updated.result });
 					continue;
 				}
 
@@ -236,13 +313,13 @@ export const applyChanges = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 					semester: ch.sem as Semester
 				});
 				if (!allowedCols.includes(ch.field)) {
-					localOutcomes.push({ cellId, sem: ch.sem, field: ch.field, status: 'invalid' });
+					results.push({ cellId, sem: ch.sem, field: ch.field, status: 'invalid' });
 					continue;
 				}
 
 				const existingField = currentSem[ch.field];
 				if (existingField && ch.t < existingField.t) {
-					localOutcomes.push({ cellId, sem: ch.sem, field: ch.field, status: 'stale', value: existingField });
+					results.push({ cellId, sem: ch.sem, field: ch.field, status: 'stale', value: existingField });
 					continue;
 				}
 
@@ -251,14 +328,14 @@ export const applyChanges = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 					delete currentSem[ch.field];
 				} else if ('kind' in ch.value) {
 					if (!isValidFieldForInput(ch.field, ch.value)) {
-						localOutcomes.push({ cellId, sem: ch.sem, field: ch.field, status: 'invalid' });
+						results.push({ cellId, sem: ch.sem, field: ch.field, status: 'invalid' });
 						continue;
 					}
 					const stored = stripFieldUndefined(ch.value, ch.t);
 					if (stored) currentSem[ch.field] = stored;
 					else delete currentSem[ch.field];
 				} else {
-					localOutcomes.push({ cellId, sem: ch.sem, field: ch.field, status: 'invalid' });
+					results.push({ cellId, sem: ch.sem, field: ch.field, status: 'invalid' });
 					continue;
 				}
 
@@ -273,34 +350,46 @@ export const applyChanges = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 				if (semKey === 's1') s1 = updated;
 				else s2 = updated;
 				mutated = true;
-				auditItems.push({ cellId, sem: ch.sem, field: ch.field, before, after: updated[ch.field] ?? null });
-				localOutcomes.push({ cellId, sem: ch.sem, field: ch.field, status: 'ok', value: updated.result });
+				localAudit.push({ cellId, sem: ch.sem, field: ch.field, before, after: updated[ch.field] ?? null });
+				results.push({ cellId, sem: ch.sem, field: ch.field, status: 'ok', value: updated.result });
 			}
 
 			if (mutated) {
-				tx.update(cellRef, {
-					s1,
-					s2,
-					final: computeFinalYear(s1, s2),
-					updatedAt: Timestamp.now(),
-					updatedBy: caller.role === 'admin' ? `admin:${caller.uid}` : caller.tid
+				pendingWrites.push({
+					ref: cellSnap.ref,
+					data: {
+						s1,
+						s2,
+						final: computeFinalYear(s1, s2),
+						updatedAt: Timestamp.now(),
+						updatedBy: actorKey
+					}
 				});
 			}
-			return localOutcomes;
-		});
-		results.push(...outcomes);
-	}
+		}
 
-	const response = { results, serverTime: Date.now() };
-	await opRef.set({
-		opId,
-		actorId: caller.role === 'admin' ? `admin:${caller.uid}` : caller.tid,
-		response,
-		at: Timestamp.now(),
-		expireAt: Timestamp.fromMillis(Date.now() + 14 * 24 * 60 * 60 * 1000)
+		for (const w of pendingWrites) {
+			tx.update(w.ref, w.data);
+		}
+
+		const response = { results, serverTime: Date.now() };
+		tx.set(opRef, {
+			opId,
+			actorId: actorKey,
+			response,
+			at: Timestamp.now(),
+			expireAt: Timestamp.fromMillis(Date.now() + 14 * 24 * 60 * 60 * 1000)
+		});
+		auditItems.push(...localAudit);
+		return { replayed: false as const, response };
 	});
 
-	const rejected = results.filter((r) => r.status === 'forbidden' || r.status === 'invalid' || r.status === 'frozen');
+	if (txOutcome.replayed) {
+		return txOutcome.response;
+	}
+
+	const { response } = txOutcome;
+	const rejected = response.results.filter((r) => r.status === 'forbidden' || r.status === 'invalid' || r.status === 'frozen');
 	if (auditItems.length > 0) {
 		await writeAudit({
 			actorType: caller.role,
@@ -326,21 +415,27 @@ export const applyChanges = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 export const claimSlot = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 	const caller = await requireTeacher(request);
 	const raw = (request.data ?? {}) as { studentId?: unknown; slot?: unknown; yearId?: unknown; title?: unknown };
-	const studentId = typeof raw.studentId === 'string' ? raw.studentId.trim() : '';
+	const studentId = assertSafeDocId(raw.studentId, 'studentId');
 	const slotParsed = slotTypeSchema.safeParse(raw.slot);
-	const yearId = typeof raw.yearId === 'string' && raw.yearId ? raw.yearId : '2026-2027';
+	const yearId = raw.yearId === undefined ? '2026-2027' : assertSafeDocId(raw.yearId, 'yearId');
 	const title = typeof raw.title === 'string' ? raw.title.trim().slice(0, 60) : undefined;
 
-	if (!studentId || !slotParsed.success) {
+	if (!slotParsed.success) {
 		throw new HttpsError('invalid-argument', 'Невірні дані слоту');
 	}
 	const slot: SlotType = slotParsed.data;
 	const firestore = db();
 
-	const enrollSnap = await firestore.collection('enrollments').doc(`${yearId}_${studentId}`).get();
+	const enrollRef = firestore.collection('enrollments').doc(`${yearId}_${studentId}`);
+	const enrollSnap = await enrollRef.get();
 	if (!enrollSnap.exists) throw new HttpsError('not-found', 'Учня не знайдено');
-	const groupId = String(enrollSnap.data()?.groupId);
-	const groupSnap = await firestore.collection('groups').doc(groupId).get();
+	const enrollData = enrollSnap.data() ?? {};
+	if (String(enrollData.yearId ?? yearId) !== yearId) {
+		throw new HttpsError('invalid-argument', 'Учень не належить до вказаного року');
+	}
+	const groupId = assertSafeDocId(enrollData.groupId, 'groupId');
+	const groupRef = firestore.collection('groups').doc(groupId);
+	const groupSnap = await groupRef.get();
 	const group = groupSnap.data() ?? {};
 	const masters: string[] = Array.isArray(group.masterTeacherIds) ? group.masterTeacherIds : [];
 	const groupReaders: string[] = Array.isArray(group.readers) ? group.readers : [];
@@ -392,7 +487,6 @@ export const claimSlot = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 			updatedBy: caller.tid
 		});
 
-		const nextClaimants = Number(status?.claimants ?? 0) + 1;
 		tx.set(firestore.collection('slotStatus').doc(slotStatusId), {
 			yearId,
 			groupId,
@@ -401,13 +495,17 @@ export const claimSlot = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 			filled: true,
 			activeTeacherId: alreadyClaimed ? status?.activeTeacherId : caller.tid,
 			activeTeacherName: alreadyClaimed ? status?.activeTeacherName : teacherShortName,
-			claimants: nextClaimants,
+			claimants: Number(status?.claimants ?? 0) + 1,
 			hasConflict: alreadyClaimed,
 			readers: [...new Set([...groupReaders, caller.tid])]
 		});
 
+		// Синхронізуємо доступ до групи й картки учня для власника слоту.
+		tx.update(groupRef, { readers: FieldValue.arrayUnion(caller.tid) });
+		tx.update(enrollRef, { readers: FieldValue.arrayUnion(caller.tid) });
+
 		if (alreadyClaimed) {
-			const prevClaimants = Array.isArray(conflictSnap.data()?.claimants)
+			const prevClaimants: Array<Record<string, unknown>> = Array.isArray(conflictSnap.data()?.claimants)
 				? conflictSnap.data()?.claimants
 				: [
 						{
@@ -418,6 +516,7 @@ export const claimSlot = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 							since: Timestamp.now()
 						}
 					];
+			const withoutSelf = prevClaimants.filter((c) => c.teacherId !== caller.tid);
 			tx.set(firestore.collection('conflicts').doc(conflictId), {
 				id: conflictId,
 				yearId,
@@ -425,10 +524,11 @@ export const claimSlot = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 				studentId,
 				slot,
 				claimants: [
-					...prevClaimants,
+					...withoutSelf,
 					{ teacherId: caller.tid, name: teacherShortName, cellId, state: 'pending', since: Timestamp.now() }
 				],
-				state: 'open'
+				state: 'open',
+				resolution: FieldValue.delete()
 			});
 		}
 
@@ -450,10 +550,10 @@ export const claimSlot = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 export const setLessonsPerWeek = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 	const caller = await requireTeacherOrAdmin(request);
 	const raw = (request.data ?? {}) as { groupId?: unknown; subjectKey?: unknown; value?: unknown };
-	const groupId = typeof raw.groupId === 'string' ? raw.groupId : '';
-	const subjectKey = typeof raw.subjectKey === 'string' ? raw.subjectKey : '';
+	const groupId = assertSafeDocId(raw.groupId, 'groupId');
+	const subjectKey = assertSafeDocId(raw.subjectKey, 'subjectKey');
 	const valueParsed = lessonsPerWeekSchema.safeParse(raw.value);
-	if (!groupId || !subjectKey || !valueParsed.success) {
+	if (!valueParsed.success) {
 		throw new HttpsError('invalid-argument', 'Невірні дані');
 	}
 	const lpw = valueParsed.data;
@@ -470,13 +570,15 @@ export const setLessonsPerWeek = onCall(TEACHER_CALLABLE_OPTS, async (request) =
 	const groupSnap = await groupRef.get();
 	if (!groupSnap.exists) throw new HttpsError('not-found', 'Групу не знайдено');
 	const group = groupSnap.data() ?? {};
+	const rawSubjects = Array.isArray(group.subjects) ? (group.subjects as Array<Record<string, unknown>>) : [];
+	if (!rawSubjects.some((s) => s.key === subjectKey)) {
+		throw new HttpsError('invalid-argument', 'Предмет відсутній у групі');
+	}
 	const yearSnap = await firestore.collection('years').doc(String(group.yearId)).get();
 	const naThreshold = Number(yearSnap.data()?.naThreshold ?? DEFAULT_NA_THRESHOLD);
 	const groupKind: GroupKind = group.kind === 'E' ? 'E' : 'T';
 
-	const subjects = Array.isArray(group.subjects)
-		? group.subjects.map((s: Record<string, unknown>) => (s.key === subjectKey ? { ...s, lessonsPerWeek: lpw } : s))
-		: [];
+	const subjects = rawSubjects.map((s) => (s.key === subjectKey ? { ...s, lessonsPerWeek: lpw } : s));
 	await groupRef.update({ subjects });
 
 	const cellsSnap = await firestore
@@ -485,38 +587,40 @@ export const setLessonsPerWeek = onCall(TEACHER_CALLABLE_OPTS, async (request) =
 		.where('subjectKey', '==', subjectKey)
 		.get();
 
-	const batch = firestore.batch();
-	for (const doc of cellsSnap.docs) {
-		const c = doc.data();
-		const s1 = c.s1
-			? recomputeSemesterCell(c.s1 as StoredSemesterCell, {
-					groupKind,
-					subjectKind: subjectKindFromCell(c),
-					subjectKey,
-					semester: 1,
-					lessonsPerWeek: lpw,
-					naThreshold
-				})
-			: null;
-		const s2 = c.s2
-			? recomputeSemesterCell(c.s2 as StoredSemesterCell, {
-					groupKind,
-					subjectKind: subjectKindFromCell(c),
-					subjectKey,
-					semester: 2,
-					lessonsPerWeek: lpw,
-					naThreshold
-				})
-			: null;
-		batch.update(doc.ref, {
-			lessonsPerWeek: lpw,
-			s1,
-			s2,
-			final: computeFinalYear(s1, s2),
-			updatedAt: Timestamp.now()
-		});
+	for (let i = 0; i < cellsSnap.docs.length; i += 400) {
+		const batch = firestore.batch();
+		for (const doc of cellsSnap.docs.slice(i, i + 400)) {
+			const c = doc.data();
+			const s1 = c.s1
+				? recomputeSemesterCell(c.s1 as StoredSemesterCell, {
+						groupKind,
+						subjectKind: subjectKindFromCell(c),
+						subjectKey,
+						semester: 1,
+						lessonsPerWeek: lpw,
+						naThreshold
+					})
+				: null;
+			const s2 = c.s2
+				? recomputeSemesterCell(c.s2 as StoredSemesterCell, {
+						groupKind,
+						subjectKind: subjectKindFromCell(c),
+						subjectKey,
+						semester: 2,
+						lessonsPerWeek: lpw,
+						naThreshold
+					})
+				: null;
+			batch.update(doc.ref, {
+				lessonsPerWeek: lpw,
+				s1,
+				s2,
+				final: computeFinalYear(s1, s2),
+				updatedAt: Timestamp.now()
+			});
+		}
+		await batch.commit();
 	}
-	await batch.commit();
 
 	await writeAudit({
 		actorType: caller.role,
@@ -532,8 +636,8 @@ export const setLessonsPerWeek = onCall(TEACHER_CALLABLE_OPTS, async (request) =
 export const confirmNoSlots = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 	const caller = await requireTeacherOrAdmin(request);
 	const raw = (request.data ?? {}) as { studentId?: unknown; yearId?: unknown; value?: unknown };
-	const studentId = typeof raw.studentId === 'string' ? raw.studentId : '';
-	const yearId = typeof raw.yearId === 'string' && raw.yearId ? raw.yearId : '2026-2027';
+	const studentId = assertSafeDocId(raw.studentId, 'studentId');
+	const yearId = raw.yearId === undefined ? '2026-2027' : assertSafeDocId(raw.yearId, 'yearId');
 	const value = Boolean(raw.value);
 	const firestore = db();
 
@@ -563,8 +667,8 @@ export const confirmNoSlots = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 export const generateCardData = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 	const caller = await requireTeacherOrAdmin(request);
 	const raw = (request.data ?? {}) as { groupId?: unknown; studentId?: unknown; semester?: unknown };
-	const groupId = typeof raw.groupId === 'string' ? raw.groupId : '';
-	const studentId = typeof raw.studentId === 'string' ? raw.studentId : undefined;
+	const groupId = assertSafeDocId(raw.groupId, 'groupId');
+	const studentId = raw.studentId === undefined ? undefined : assertSafeDocId(raw.studentId, 'studentId');
 	const sem = raw.semester === 1 || raw.semester === 2 || raw.semester === 'year' ? raw.semester : 1;
 
 	const firestore = db();

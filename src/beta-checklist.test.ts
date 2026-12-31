@@ -401,8 +401,12 @@ describe('чеклист бета-тестування: сторінка поз�
 			.filter((f) => !f.includes('beta') && !/\.(test|spec)\.ts$/.test(f))
 			// Сам реєстр адресу, звісно, містить — він і є її єдиним джерелом.
 			.filter((f) => f !== 'src/lib/config/hiddenRoutes.ts')
-			// Внутрішні модулі самої рейтингової системи містять шляхи до власних шрифтів/модулів, а не посилання зі сайту.
-			.filter((f) => !f.startsWith('src/lib/ratings/'))
+			// Два точні файли рейтингової системи, де `/ratings` — не посилання зі сайту,
+			// а шлях до шрифту (`/ratings/fonts/...`) та відносний імпорт (`./ratingsConfig.ts`).
+			.filter(
+				(f) =>
+					f !== 'src/lib/ratings/cards/render.ts' && f !== 'src/lib/ratings/firebase/client.ts'
+			)
 			.filter((f) => !OWN_ROUTE.test(f) && !REPORT_TEXT.has(f))
 			.filter((f) => HIDDEN_ROUTES.some((route) => readFileSync(f, 'utf8').includes(route)));
 		expect(

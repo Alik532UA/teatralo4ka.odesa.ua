@@ -13,6 +13,8 @@
 | Зловживання витратами (спам викликів) | App Check enforce, `maxInstances`, бюджетне сповіщення, ліміти запитів |
 | Витік персональних даних неповнолітніх | Мінімізація, регіон ЄС, імена лише в `enrollments`, без трекерів, журнал без імен |
 | Блокування чужого входу (DoS через помилкові PIN) | Стеля 15 хв; «довірені пристрої» не потребують PIN; адмін бачить блокування й знімає його |
+| Спам `loginAttempts/{randomId}` для неіснуючих ID | Для неіснуючого `teacherId` документ не створюється — затримка й лічильник ідуть у `_ip_${ipHash}` |
+| Горизонтальна ескалація через `setMyGroups` (`A-12`) | Компроміс UX: `pending` одразу дає доступ лише до валідних груп/предметів; усі зміни фіксуються в `audit`, адмін бачить нові прикріплення і може миттєво відхилити (`rejected`) |
 
 Нижня межа: кожна вимога цього файлу має автоматичний тест (§9).
 
@@ -112,7 +114,8 @@ match /{document=**}               { allow read, write: if false; }
 |---|---|---|---|
 | `loginWithPin` | будь-хто | `{teacherId, pin, deviceId}` | §3.1 |
 | `confirmProfile` | викладач | `{ok: boolean}` | виставляє `profileConfirmedAt`; `ok=false` → подія «потрібна допомога» адміну |
-| `setMyGroups` | викладач | `{groups: [{groupId, subjectKey|slot}]}` | створює/видаляє `assignments` (`pending`), перераховує `readers` |
+| `listGroupCodes` | викладач, адмін | `{yearId?}` | легкий каталог кодів груп і предметів (без оцінок, імен і `readers`) для `ChooseGroupsView` |
+| `setMyGroups` | викладач | `{yearId?, selections: [{groupId, subjectKey|slot}]}` | створює/видаляє `assignments` (`pending`) після перевірки існування груп/предметів, перераховує `readers` |
 | `applyChanges` | викладач, адмін | `{opId, changes: Change[]}` | основний запис оцінок (див. нижче) |
 | `claimSlot` | викладач | `{studentId, slot}` | створює документ слоту (`active` або `pending`), оновлює `slotStatus`, `conflicts` |
 | `setLessonsPerWeek` | викладач предмета, адмін | `{groupId, subjectKey, value}` | зміна + перерахунок `att` |

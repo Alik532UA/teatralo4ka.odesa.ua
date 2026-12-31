@@ -48,22 +48,23 @@
 - `scripts/ratings/golden.mjs` (звіт `golden-diffs.md` без імен учнів, класифікація `manual-constant` / `partial-dash` / `UNEXPLAINED`).
 - Перевірено на синтетичному JSON: 2/2 збіг (100.00%).
 
-## 2. СУПЕРЕЧНОСТІ (потребують рішення архітектора/власника)
+## 2. Виправлені суперечності й зауваження рев'ю (2026-12-31)
 
-1. **`src/beta-checklist.test.ts` vs `05-architecture.md §4` / `NF-10` (двомовність прихованих маршрутів):**
-   - Інваріант `src/beta-checklist.test.ts` вимагає, щоб КОЖЕН запис у `HIDDEN_ROUTES` був у `HIDDEN_ENTRIES` у `kit.config.js` і пререндерився **обома мовами** (`/ratings` і `/en/ratings`).
-   - Специфікація `05 §4` та `NF-10` явно забороняє створювати `/en/ratings/`.
-   - **Поточний стан:** `ratings` та `ratings/admin` додані у `hidden-routes.json`, `hiddenRoutes.ts` і окремий `RATINGS_ENTRIES` у `kit.config.js` (без `/en/`), сам `src/beta-checklist.test.ts` **не** ослаблено. Потрібне рішення архітектора: додати названий виняток `UK_ONLY_HIDDEN` у `beta-checklist.test.ts` або змінити політику.
-2. **Пошук підрядка `/ratings` у `src/beta-checklist.test.ts`:**
-   - Гейт «сторінка не з'являється в меню» шукає буквальне `.includes('/ratings')` по всьому `src/`, тому дає хибне спрацювання на `src/lib/ratings/cards/render.ts` (`fetch('/ratings/fonts/...')`) і `src/lib/ratings/firebase/client.ts` (`'./ratingsConfig.ts'`). Це не посилання зі сайту.
-3. **`ChooseGroupsView.svelte` — первинний список груп для нового викладача:**
-   - За правилами `04 §4` колекцію `groups` може читати лише той, хто вже є в `group.readers`. Новий викладач без жодного прикріплення отримає `permission-denied` при запиті всіх груп за `yearId`. У UI зараз є fallback на `store.groups`. Рекомендація архітектору: додати легкий довідник `public/groupCatalog` або callable `listGroupCodes` (без оцінок та імен учнів).
-4. **Шрифт Tinos (`static/ratings/fonts/`):**
-   - Завантаження `Tinos-Regular.ttf` / `Tinos-Bold.ttf` з GitHub у поточному середовищі завершилось обривом з'єднання (`The connection was closed unexpectedly`). `@fontsource/tinos` (6.0.2, Apache 2.0) доступний у npm, але містить `.woff2`; для `pdf-lib`/`fontkit` потрібні файли `.ttf` (`Tinos-Regular.ttf`, `Tinos-Bold.ttf`) + `LICENSE.txt` у `static/ratings/fonts/`.
-5. **Параметр `scrypt` (`N=16384` замість `N=32768`):**
-   - Локально `N=16384` дав ~55 мс (орієнтовно 100–140 мс на мінімальному CPU Cloud Functions, що вкладається в ціль `80–200 мс` із `04 §2`).
-6. **Node 25.4.0 локально vs `engine-strict=true`:**
-   - Встановлення пакетів виконувалося з `npm_config_engine_strict=false` для цієї команди (аналогічно `scripts/firebase-cli.mjs`), `.npmrc` і `engines.node` не змінювались.
+1. **`UK_ONLY_HIDDEN_ROUTES` (`A-15`):**
+   - Винесено єдине джерело `/ratings` і `/ratings/admin` у `src/lib/config/hiddenRoutes.ts` для `src/beta-checklist.test.ts` і `scripts/generate-sitemap.ts`.
+   - Широкий фільтр `!f.startsWith('src/lib/ratings/')` у `src/beta-checklist.test.ts` замінено точним винятком лише для 2 файлів без посилань (`src/lib/ratings/cards/render.ts` і `src/lib/ratings/firebase/client.ts`).
+2. **`ChooseGroupsView.svelte` (`A-16`):**
+   - Додано callable `listGroupCodes` (повертає лише `id`, `yearId`, `code`, `kind`, `subjects` без оцінок, імен учнів і `readers`); `ChooseGroupsView.svelte` тепер використовує її замість прямого запиту до `groups`.
+3. **Посилення безпеки й атомарності Cloud Functions:**
+   - `loginWithPin`: `scrypt` повернуто до `N=32768` (за `04 §2`), експортовано `computeBackoffSec` (тестується реально в `check-functions.mjs`), `extractClientIp` бере крайній правий IP із `x-forwarded-for`, неіснуючі `teacherId` більше не створюють `loginAttempts/{randomId}`.
+   - `applyChanges`: увесь пакет і `ops/{opId}` виконуються в одній транзакції з перевіркою `existingActor === actorKey`; додано LWW (`naUpdatedAt`) для поля `na`.
+   - `setMyGroups` / `claimSlot` / `confirmNoSlots` / `setLessonsPerWeek` / `generateCardData`: `assertSafeDocId` на всіх ID, перевірка існування груп і предметів, оновлення `group.readers` / `enrollments.readers` і `readers.ts` для власників слотів, очищення `resolution` при повторному відкритті конфлікту, батчинг `setLessonsPerWeek` по 400.
+   - `admin.ts`: Zod-валідація для `adminManageGroup`, `adminSetTeacher`, `adminUpdateSettings`; `targetTeacherId` + перевірка присутності в `claimants` для `adminResolveConflict`; прямий `doc(groupId).get()` в `adminRecalculate`; транзакційне `sv++`; батчинг по 400 без `cRef.get()` у циклі.
+   - `backup.ts`: розширено список колекцій (`years`, `settings`, `subjects`, `teachers`, `students`, `groups`, `enrollments`, `assignments`, `slotStatus`, `cells`, `conflicts`) без `teacherAuth`.
+   - `adminStore.svelte.ts`: фільтр `where('yearId', '==', this.yearId)` для річних колекцій і гарантований `id: d.id`; `session.svelte.ts`: очищення стану викладача при вході адміна й точніші повідомлення для lockout / мережевих помилок.
+4. **Відкриті зовнішні пункти (потребують середовища/власника):**
+   - Файли шрифтів `Tinos-Regular.ttf`, `Tinos-Bold.ttf`, `LICENSE.txt` у `static/ratings/fonts/` (недоступні без зовнішнього завантаження).
+   - Node 25.4.0 локально vs `engine-strict=true` (встановлення виконувалося без зміни `.npmrc`).
 
 ## 3. Що НЕ виконано / потребує дій власника
 

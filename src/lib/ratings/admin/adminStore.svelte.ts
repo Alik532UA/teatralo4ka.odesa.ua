@@ -1,4 +1,4 @@
-import { collection, doc, getDoc, getDocs, limit, orderBy, query } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
 import {
 	RATINGS_ASSIGNMENTS_LIMIT,
 	RATINGS_AUDIT_LIMIT,
@@ -123,11 +123,11 @@ export class AdminRatingsStore {
 				getDoc(doc(db, 'settings', 'cards')),
 				getDocs(query(collection(db, 'teachers'), limit(RATINGS_TEACHERS_LIMIT))),
 				getDocs(query(collection(db, 'subjects'), limit(RATINGS_SUBJECTS_LIMIT))),
-				getDocs(query(collection(db, 'groups'), limit(RATINGS_GROUPS_LIMIT))),
-				getDocs(query(collection(db, 'enrollments'), limit(RATINGS_ENROLLMENTS_LIMIT))),
-				getDocs(query(collection(db, 'cells'), limit(RATINGS_CELLS_LIMIT))),
-				getDocs(query(collection(db, 'assignments'), limit(RATINGS_ASSIGNMENTS_LIMIT))),
-				getDocs(query(collection(db, 'conflicts'), limit(RATINGS_CONFLICTS_LIMIT))),
+				getDocs(query(collection(db, 'groups'), where('yearId', '==', this.yearId), limit(RATINGS_GROUPS_LIMIT))),
+				getDocs(query(collection(db, 'enrollments'), where('yearId', '==', this.yearId), limit(RATINGS_ENROLLMENTS_LIMIT))),
+				getDocs(query(collection(db, 'cells'), where('yearId', '==', this.yearId), limit(RATINGS_CELLS_LIMIT))),
+				getDocs(query(collection(db, 'assignments'), where('yearId', '==', this.yearId), limit(RATINGS_ASSIGNMENTS_LIMIT))),
+				getDocs(query(collection(db, 'conflicts'), where('yearId', '==', this.yearId), limit(RATINGS_CONFLICTS_LIMIT))),
 				getDocs(query(collection(db, 'audit'), orderBy('at', 'desc'), limit(RATINGS_AUDIT_LIMIT))),
 				getDocs(query(collection(db, 'securityEvents'), orderBy('at', 'desc'), limit(RATINGS_SECURITY_LIMIT))),
 				getDocs(query(collection(db, 'backups'), orderBy('at', 'desc'), limit(RATINGS_BACKUPS_LIMIT)))
@@ -141,7 +141,7 @@ export class AdminRatingsStore {
 				.map((d) => d.data() as SubjectRecord)
 				.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 			this.groups = gSnap.docs
-				.map((d) => d.data() as GroupRecord)
+				.map((d) => ({ ...(d.data() as Omit<GroupRecord, 'id'>), id: d.id }) as GroupRecord)
 				.sort((a, b) => a.code.localeCompare(b.code, 'uk'));
 			this.enrollments = eSnap.docs.map((d) => d.data() as EnrollmentRecord);
 			this.cells = cellSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<CellRecord, 'id'>) }));

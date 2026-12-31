@@ -25,9 +25,18 @@ export interface LoginResponse {
 	};
 }
 
+export interface GroupCatalogEntry {
+	id: string;
+	yearId: string;
+	code: string;
+	kind: 'E' | 'T';
+	subjects: Array<{ key: string; lessonsPerWeek: LessonsPerWeek; order: number }>;
+}
+
 export const ratingsApi = {
 	loginWithPin: callFn<{ teacherId: string; pin: string; deviceId: string }, LoginResponse>('loginWithPin'),
 	confirmProfile: callFn<{ ok: boolean }, { ok: boolean }>('confirmProfile'),
+	listGroupCodes: callFn<{ yearId?: string }, { groups: GroupCatalogEntry[] }>('listGroupCodes'),
 	setMyGroups: callFn<{ yearId: string; selections: Array<{ groupId: string; subjectKey: string }> }, { ok: boolean; groups: string[] }>('setMyGroups'),
 	applyChanges: callFn<
 		{
@@ -54,7 +63,7 @@ export const ratingsApi = {
 	adminIssuePins: callFn<{ teacherIds: string[] | 'all' }, { issued: Array<{ id: string; name: string; pin: string }> }>('adminIssuePins'),
 	adminSetTeacher: callFn<{ teacherId: string; create?: boolean; patch?: Record<string, unknown> }, { ok: boolean }>('adminSetTeacher'),
 	adminSetAssignment: callFn<{ teacherId: string; groupId: string; yearId?: string; subjectKey: string; status: 'active' | 'pending' | 'rejected' | 'delete' }, { ok: boolean }>('adminSetAssignment'),
-	adminResolveConflict: callFn<{ conflictId: string; decision: 'keepActive' | 'both' | 'replace' | 'reject'; winnerTeacherId?: string; note?: string }, { ok: boolean }>('adminResolveConflict'),
+	adminResolveConflict: callFn<{ conflictId: string; decision: 'keepActive' | 'both' | 'replace' | 'reject'; targetTeacherId?: string; winnerTeacherId?: string; note?: string }, { ok: boolean }>('adminResolveConflict'),
 	adminFreezeSemester: callFn<{ yearId: string; semester: Semester; frozen: boolean }, { ok: boolean }>('adminFreezeSemester'),
 	adminRevokeSessions: callFn<{ teacherId: string }, { ok: boolean; count: number }>('adminRevokeSessions'),
 	adminUnlockTeacher: callFn<{ teacherId: string }, { ok: boolean }>('adminUnlockTeacher'),
