@@ -1,3 +1,4 @@
+import { SvelteSet } from 'svelte/reactivity';
 import { DUTIES, REQUIRED_VIDEO_IDS, type GuideRole } from '#lib/data/teacherGuide';
 import {
 	afterFill,
@@ -76,7 +77,7 @@ export class TeacherGuideController {
 
 	/** «Так, я переглянув(ла) кожне відео» у вікні підтвердження: позначає решту й іде далі. */
 	confirmVideos(): void {
-		const watched = [...new Set([...this.state.watched, ...REQUIRED_VIDEO_IDS])];
+		const watched = [...new SvelteSet([...this.state.watched, ...REQUIRED_VIDEO_IDS])];
 		this.commit({ watched, step: 'access' });
 	}
 
