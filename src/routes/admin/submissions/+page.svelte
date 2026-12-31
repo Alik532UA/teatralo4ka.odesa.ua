@@ -62,7 +62,6 @@
 			history: historyState
 		});
 		const target = qs ? `${resolve('/admin/submissions')}?${qs}` : resolve('/admin/submissions');
-		// eslint-disable-next-line svelte/no-navigation-without-resolve -- базовий шлях додано через resolve(), query зібрано через buildSubmissionsUrlQuery
 		goto(target, { state: {}, shallow: true, replace: true });
 	}
 

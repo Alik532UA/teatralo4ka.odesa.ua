@@ -44,7 +44,14 @@ import hiddenRoutesJson from '../i18n/hidden-routes.json' with { type: 'json' };
  */
 export const HIDDEN_ROUTES = [
 	`/${hiddenRoutesJson.betaChecklist}`,
-	'/projects/galaxy-graduates/stats'
+	'/projects/galaxy-graduates/stats',
+	/*
+	 * 2026-12-31: покроковий опитувальник для викладачів («Оцінки й табелі»).
+	 * Адресу дають руками в повідомленні викладачам: доступ, відео, що заповнити
+	 * й як повідомити адміністратору, що все готово. Рішення автора: сторінка
+	 * закрита так само, як чеклист, тобто лише за прямим посиланням.
+	 */
+	`/${hiddenRoutesJson.teacherGrades}`
 ] as const;
 
 export type HiddenRoute = (typeof HIDDEN_ROUTES)[number];

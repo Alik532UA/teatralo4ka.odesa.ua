@@ -1,0 +1,244 @@
+/*
+ * Спільні стилі кроків опитувальника для викладачів. Префікс `tg-`, щоб не
+ * зачепити решту сайту: файл глобальний, бо кроків кілька, а кнопки й списки в
+ * них однакові. Кольори лише з токенів теми; цілі дотику не менші за 44 px.
+ *
+ * Принцип: на екрані одне питання або одна дія. Усе, що не потрібне для
+ * наступного натискання, або скорочене до рядка, або сховане в розкривний блок.
+ */
+.tg-step {
+	display: grid;
+	gap: 1rem;
+	padding: clamp(1rem, 4cqi, 1.75rem);
+	border: var(--hairline-width) solid var(--border-main);
+	border-radius: 0.75rem;
+	background: var(--bg-card);
+	font-size: 1.05rem;
+}
+
+.tg-step h2 {
+	margin: 0;
+	color: var(--text-title);
+	font-size: clamp(1.25rem, 3vw, 1.6rem);
+	line-height: 1.25;
+}
+
+.tg-step h2:focus {
+	outline: none;
+}
+
+.tg-step h2:focus-visible {
+	outline: 2px solid var(--accent-primary);
+	outline-offset: 4px;
+}
+
+.tg-step h3 {
+	margin: 0.25rem 0 0;
+	color: var(--text-title);
+	font-size: 1.05rem;
+}
+
+.tg-lead,
+.tg-note,
+.tg-status {
+	margin: 0;
+	color: var(--text-muted);
+	line-height: 1.5;
+}
+
+.tg-status {
+	font-size: 0.9rem;
+}
+
+.tg-note {
+	padding: 0.65rem 0.9rem;
+	border: var(--hairline-width) solid var(--border-main);
+	border-radius: 0.5rem;
+	background: var(--bg-surface);
+	color: var(--text-main);
+	font-size: 0.95rem;
+}
+
+/* Відповіді на питання: стовпчик кнопок на всю ширину, щоб влучити пальцем. */
+.tg-choices {
+	display: grid;
+	gap: 0.6rem;
+}
+
+.tg-choices .tg-btn {
+	justify-content: flex-start;
+	min-height: 52px;
+	padding-inline: 1.1rem;
+	text-align: left;
+}
+
+/* Низ кроку: «Назад» ліворуч, головна дія праворуч. */
+.tg-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	margin-top: 0.25rem;
+}
+
+.tg-actions--end {
+	justify-content: flex-end;
+}
+
+.tg-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.4rem;
+	min-height: 44px;
+	padding: 0.5rem 1.25rem;
+	border: 2px solid var(--border-main);
+	border-radius: 0.5rem;
+	background: var(--bg-surface);
+	color: var(--text-main);
+	font: inherit;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.tg-btn--primary {
+	border-color: var(--accent-primary);
+	background: var(--accent-primary);
+	color: var(--text-on-accent);
+	font-weight: 600;
+}
+
+.tg-btn--ghost {
+	border-color: transparent;
+	background: none;
+	color: var(--text-muted);
+}
+
+.tg-btn[aria-pressed='true'] {
+	border-color: var(--accent-primary);
+	background: color-mix(in srgb, var(--accent-primary) 16%, var(--bg-surface));
+	font-weight: 700;
+}
+
+.tg-btn:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+/*
+ * «М'яко неактивна»: виглядає вимкненою, але натискається й пояснює, чого
+ * бракує (вікно підтвердження або підказка). Справжня `disabled` мовчить, а
+ * людина, яка боїться натиснути зайве, не знає, що робити далі. `aria-disabled`
+ * каже те саме дикторові, лишаючи кнопку досяжною з клавіатури.
+ */
+.tg-btn[aria-disabled='true'] {
+	opacity: 0.55;
+}
+
+.tg-link {
+	color: var(--accent-text);
+	text-decoration: underline;
+}
+
+.tg-check {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.6rem;
+	min-height: 44px;
+	padding: 0.4rem 0;
+	line-height: 1.5;
+	cursor: pointer;
+}
+
+.tg-check input {
+	flex: none;
+	width: 1.4rem;
+	height: 1.4rem;
+	margin-top: 0.1rem;
+	accent-color: var(--accent-primary);
+}
+
+.tg-list {
+	display: grid;
+	gap: 0.5rem;
+	margin: 0;
+	padding-left: 1.25rem;
+	list-style: disc;
+	line-height: 1.5;
+}
+
+.tg-list li {
+	font-weight: 400;
+}
+
+.tg-cards {
+	display: grid;
+	gap: 0.6rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.tg-card {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 0.15rem 0.75rem;
+	padding: 0.75rem 1rem;
+	border: var(--hairline-width) solid var(--border-main);
+	border-radius: 0.5rem;
+	background: var(--bg-surface);
+	color: var(--text-main);
+	text-decoration: none;
+}
+
+.tg-card strong {
+	color: var(--accent-text);
+	text-decoration: underline;
+}
+
+/* Текст для зчитувача: показує, що посилання відкриється в новій вкладці. */
+.tg-sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* Розкривні блоки: усе другорядне, що не потрібне для наступного кроку. */
+.tg-more summary {
+	display: flex;
+	align-items: center;
+	min-height: 44px;
+	color: var(--accent-text);
+	cursor: pointer;
+	list-style: none;
+	text-decoration: underline;
+}
+
+.tg-more summary::-webkit-details-marker {
+	display: none;
+}
+
+/* Стрілочка: видно, що блок розгортається, і куди він розгорнувся. */
+.tg-more summary::before {
+	content: '';
+	flex: none;
+	width: 0.5rem;
+	height: 0.5rem;
+	margin-right: 0.65rem;
+	border-right: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	transform: rotate(-45deg);
+}
+
+.tg-more[open] > summary::before {
+	transform: rotate(45deg);
+}
+
+.tg-warning {
+	color: var(--warning-color);
+}

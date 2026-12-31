@@ -363,7 +363,11 @@ import adapter from '@sveltejs/adapter-static';
 const hiddenRoutesJson = JSON.parse(
 	readFileSync(new URL('./src/lib/i18n/hidden-routes.json', import.meta.url), 'utf8')
 );
-const HIDDEN_ENTRIES = [`/${hiddenRoutesJson.betaChecklist}`, '/projects/galaxy-graduates/stats'];
+const HIDDEN_ENTRIES = [
+	`/${hiddenRoutesJson.betaChecklist}`,
+	'/projects/galaxy-graduates/stats',
+	`/${hiddenRoutesJson.teacherGrades}`
+];
 
 /** @type {import('@sveltejs/kit/vite').Config} */
 const config = {
