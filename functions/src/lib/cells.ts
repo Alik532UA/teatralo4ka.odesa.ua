@@ -113,13 +113,17 @@ export function stripFieldUndefined(field: FieldValue, t: number): StoredField |
 
 export function isValidFieldForInput(field: FieldKey, value: FieldValue): boolean {
 	if (value.kind === 'empty') return true;
-	if (field === 'beh') return value.src === 'grade' && value.grade !== undefined && value.grade >= 0 && value.grade <= 12;
+	const validGrade = (g: number | undefined) => g !== undefined && Number.isInteger(g) && g >= 0 && g <= 12;
+	const validPct = (p: number | undefined) => p !== undefined && Number.isInteger(p) && p >= 0 && p <= 100;
+	if (field === 'beh') return value.src === 'grade' && validGrade(value.grade);
 	if (field === 'att') {
-		if (value.src === 'missed') return value.missed !== undefined && value.missed >= 0;
-		if (value.src === 'percent') return value.percent !== undefined && value.percent >= 0 && value.percent <= 100;
-		return value.grade !== undefined && value.grade >= 0 && value.grade <= 12;
+		if (value.src === 'missed') {
+			return value.missed !== undefined && Number.isInteger(value.missed) && value.missed >= 0 && value.missed <= 200;
+		}
+		if (value.src === 'percent') return validPct(value.percent);
+		return validGrade(value.grade);
 	}
-	if (value.src === 'percent') return value.percent !== undefined && value.percent >= 0 && value.percent <= 100;
-	if (value.src === 'grade') return value.grade !== undefined && value.grade >= 0 && value.grade <= 12;
+	if (value.src === 'percent') return validPct(value.percent);
+	if (value.src === 'grade') return validGrade(value.grade);
 	return false;
 }

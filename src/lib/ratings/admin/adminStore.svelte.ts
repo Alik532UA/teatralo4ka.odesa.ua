@@ -157,6 +157,22 @@ export class AdminRatingsStore {
 		}
 	}
 
+	clear(): void {
+		this.yearDoc = null;
+		this.cardsSettings = {};
+		this.teachers = [];
+		this.subjects = [];
+		this.groups = [];
+		this.enrollments = [];
+		this.cells = [];
+		this.assignments = [];
+		this.conflicts = [];
+		this.audit = [];
+		this.securityEvents = [];
+		this.backups = [];
+		this.error = null;
+	}
+
 	fillPercent(semester: 1 | 2): number {
 		const groupCells = this.cells.filter((c) => c.kind === 'subject');
 		if (groupCells.length === 0) return 0;

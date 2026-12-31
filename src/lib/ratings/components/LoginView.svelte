@@ -81,7 +81,7 @@
 		{#if loadingRoster}
 			<p class="rt-muted" data-testid="ratings-roster-spinner">Завантаження списку…</p>
 		{:else if rosterError}
-			<p class="rt-banner rt-banner--err" data-testid="ratings-roster-error">{rosterError}</p>
+			<p class="rt-banner rt-banner--err" role="alert" data-testid="ratings-roster-error">{rosterError}</p>
 		{:else if filtered.length === 0}
 			<p class="rt-muted" data-testid="ratings-roster-empty-text">Нікого не знайдено.</p>
 		{:else}

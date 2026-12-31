@@ -8,6 +8,7 @@
 	let { admin, semester }: Props = $props();
 
 	let copied = $state<string | null>(null);
+	let copyError = $state<string | null>(null);
 
 	function cellPct(groupId: string, subjectKey: string): number {
 		const list = admin.cells.filter((c) => c.groupId === groupId && c.subjectKey === subjectKey && c.kind === 'subject');
@@ -38,14 +39,21 @@
 			missing.length > 0
 				? `Група ${groupCode} (${semester} сем.): не завершено — ${missing.join(', ')}.`
 				: `Група ${groupCode} (${semester} сем.): усе заповнено!`;
-		await navigator.clipboard?.writeText(text);
-		copied = groupCode;
-		setTimeout(() => (copied = null), 2000);
+		copyError = null;
+		try {
+			if (!navigator.clipboard?.writeText) throw new Error('clipboard unavailable');
+			await navigator.clipboard.writeText(text);
+			copied = groupCode;
+			setTimeout(() => (copied = null), 2000);
+		} catch {
+			copyError = 'Не вдалося скопіювати нагадування в буфер обміну.';
+		}
 	}
 </script>
 
 <section class="rt-stack" data-testid="ratings-admin-stats-section">
 	<h2 class="rt-title">Заповнення ({semester} семестр)</h2>
+	{#if copyError}<p class="rt-banner rt-banner--err" role="alert">{copyError}</p>{/if}
 	<div class="rt-table-wrap">
 		<table class="rt-table">
 			<thead>

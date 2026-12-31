@@ -48,10 +48,16 @@
 		}
 		busy = true;
 		errorMsg = null;
+		const thresholdChanged = naThreshold !== Number(admin.yearDoc?.naThreshold ?? 4);
 		try {
 			await ratingsApi.adminUpdateSettings({ target: 'year', yearId: admin.yearId, patch: { naThreshold } });
 			await ratingsApi.adminUpdateSettings({ target: 'cards', patch: { director: director.trim(), deputy: deputy.trim() } });
-			notice = 'Налаштування збережено';
+			naThresholdDraft = null;
+			directorDraft = null;
+			deputyDraft = null;
+			notice = thresholdChanged
+				? 'Налаштування збережено. Не забудьте виконати перерахунок підсумкових у розділі «Інструменти».'
+				: 'Налаштування збережено';
 			await admin.loadAll();
 		} catch (e) {
 			errorMsg = e instanceof Error ? e.message : 'Не вдалося зберегти налаштування.';

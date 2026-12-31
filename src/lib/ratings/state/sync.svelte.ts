@@ -118,9 +118,10 @@ export class SyncController {
 		if (typeof BroadcastChannel !== 'undefined') {
 			this.channel = new BroadcastChannel('ratings-outbox');
 			this.channel.onmessage = () => {
-				if (this.activeTid && this.store) {
-					void this.store.getByTid(this.activeTid).then((recs) => {
-						this.applyRecords(recs);
+				const tid = this.activeTid;
+				if (tid && this.store) {
+					void this.store.getByTid(tid).then((recs) => {
+						if (this.activeTid === tid) this.applyRecords(recs);
 					});
 				}
 			};
@@ -129,8 +130,10 @@ export class SyncController {
 		// Закриваємо гонку: якщо session.start() встановив activeTid до завершення openIdbOutboxStore(),
 		// синхронізуємо рушій одразу після ініціалізації.
 		if (this.activeTid !== null) {
-			await this.engine.setActiveTeacher(this.activeTid);
-			this.foreignRecords = await this.engine.getForeignRecords(this.activeTid);
+			const tid = this.activeTid;
+			await this.engine.setActiveTeacher(tid);
+			const foreign = await this.engine.getForeignRecords(tid);
+			if (this.activeTid === tid) this.foreignRecords = foreign;
 		}
 
 		const onOnline = () => {
@@ -168,17 +171,21 @@ export class SyncController {
 			if (this.pollTimer !== null) clearInterval(this.pollTimer);
 			this.channel?.close();
 			this.engine?.dispose();
+			this.channel = null;
+			this.engine = null;
+			this.store = null;
 		};
 	}
 
 	async setActiveTeacher(tid: string | null): Promise<void> {
 		this.activeTid = tid;
 		if (!this.engine) {
-			if (!tid) this.applyRecords([]);
+			this.applyRecords([]);
 			return;
 		}
 		await this.engine.setActiveTeacher(tid);
-		this.foreignRecords = await this.engine.getForeignRecords(tid);
+		const foreign = await this.engine.getForeignRecords(tid);
+		if (this.activeTid === tid) this.foreignRecords = foreign;
 	}
 
 	async enqueue(params: { cellId: string; sem: Semester; field: OutboxFieldKey; value: OutboxValue; t: number }): Promise<void> {

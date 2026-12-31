@@ -128,6 +128,9 @@ export class TeacherDataStore {
 	subscribeGroup(groupId: string, tid: string): void {
 		for (const u of this.groupUnsubs) u();
 		this.groupUnsubs = [];
+		this.enrollments = [];
+		this.cells = [];
+		this.slotStatuses = [];
 		const { db } = getRatingsFirebase();
 		const onErr = (err: Error) => {
 			this.error =
@@ -248,5 +251,11 @@ export class TeacherDataStore {
 		for (const u of this.groupUnsubs) u();
 		this.baseUnsubs = [];
 		this.groupUnsubs = [];
+		this.groups = [];
+		this.assignments = [];
+		this.enrollments = [];
+		this.cells = [];
+		this.slotStatuses = [];
+		this.error = null;
 	}
 }

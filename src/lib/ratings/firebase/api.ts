@@ -66,13 +66,13 @@ export const ratingsApi = {
 	adminIssuePins: callFn<{ teacherIds: string[] | 'all' }, { issued: Array<{ id: string; name: string; pin: string }> }>('adminIssuePins'),
 	adminSetTeacher: callFn<{ teacherId: string; create?: boolean; patch?: Record<string, unknown> }, { ok: boolean }>('adminSetTeacher'),
 	adminSetAssignment: callFn<{ teacherId: string; groupId: string; yearId?: string; subjectKey: string; status: 'active' | 'pending' | 'rejected' | 'delete' }, { ok: boolean }>('adminSetAssignment'),
-	adminResolveConflict: callFn<{ conflictId: string; decision: 'keepActive' | 'both' | 'replace' | 'reject'; targetTeacherId?: string; winnerTeacherId?: string; note?: string }, { ok: boolean }>('adminResolveConflict'),
+	adminResolveConflict: callFn<{ conflictId: string; decision: 'keepActive' | 'both' | 'replace' | 'reject'; targetTeacherId?: string; winnerTeacherId?: string; note?: string }, { ok: boolean; state?: 'open' | 'resolved' }>('adminResolveConflict'),
 	adminFreezeSemester: callFn<{ yearId: string; semester: Semester; frozen: boolean }, { ok: boolean }>('adminFreezeSemester'),
 	adminRevokeSessions: callFn<{ teacherId: string }, { ok: boolean; count: number }>('adminRevokeSessions'),
 	adminUnlockTeacher: callFn<{ teacherId: string }, { ok: boolean }>('adminUnlockTeacher'),
 	adminRecalculate: callFn<{ yearId?: string; groupId?: string; dryRun: boolean }, { dryRun: boolean; totalCells: number; changedCount: number; diffs: Array<Record<string, unknown>> }>('adminRecalculate'),
 	adminUpdateSettings: callFn<{ target: 'year' | 'cards' | 'ui'; yearId?: string; patch: Record<string, unknown> }, { ok: boolean }>('adminUpdateSettings'),
-	adminManageGroup: callFn<{ group: Record<string, unknown>; generateCells?: boolean }, { ok: boolean }>('adminManageGroup'),
+	adminManageGroup: callFn<{ group: Record<string, unknown>; create?: boolean; generateCells?: boolean }, { ok: boolean }>('adminManageGroup'),
 	adminManageStudent: callFn<{ yearId?: string; groupId: string; studentId: string; last?: string; first?: string; no?: number; status?: 'active' | 'left' }, { ok: boolean }>('adminManageStudent'),
 	adminTriggerBackup: callFn<Record<string, never>, { ok: boolean; path: string; counts: Record<string, number> }>('adminTriggerBackup')
 };

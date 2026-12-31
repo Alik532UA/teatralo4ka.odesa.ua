@@ -147,11 +147,25 @@ assert.equal(
 	false
 );
 assert.match(adminSrc, /already-exists/, 'adminSetTeacher create mode must reject duplicate teacherId');
+assert.match(adminSrc, /ref\.create\(/, 'adminSetTeacher create mode must use atomic ref.create');
+assert.match(adminSrc, /groupRef\.create\(/, 'adminManageGroup create mode must use atomic groupRef.create');
 assert.match(adminSrc, /conflict\.state\s*!==\s*'open'/, 'adminResolveConflict must guard open state');
+assert.match(adminSrc, /runTransaction[\s\S]*slotStatus/, 'adminResolveConflict must run in a transaction');
+assert.match(adminSrc, /prevFinalYear !== nextFinal\.year/, 'adminRecalculate must detect stale final year values');
+assert.match(teacherSrc, /existingState === 'rejected'/, 'claimSlot must reject re-claiming a rejected slot');
 
 // 10. CSV formula injection guard in AdminTeachers.svelte
 const teachersUiSrc = readFileSync('src/lib/ratings/admin/AdminTeachers.svelte', 'utf8');
 assert.match(teachersUiSrc, /csvCell/, 'AdminTeachers CSV export must neutralize formula prefixes');
 assert.match(teachersUiSrc, /\\uFEFF/, 'AdminTeachers CSV export must include UTF-8 BOM');
+
+// 11. Outbox and PDF safety invariants
+const flushSrc = readFileSync('src/lib/ratings/outbox/flush.ts', 'utf8');
+assert.match(flushSrc, /rec\.opId\s*=\s*undefined/, 'retryRejected must clear opId to avoid replaying cached rejection');
+assert.match(flushSrc, /if\s*\(!latest\s*\|\|\s*latest\.seq\s*!==\s*r\.seq\)/, 'flushNow must not resurrect discarded records');
+const renderSrc = readFileSync('src/lib/ratings/cards/render.ts', 'utf8');
+assert.match(renderSrc, /assetsPromise\s*=\s*null/, 'render.ts must clear failed assetsPromise for retry');
+const zipSrc = readFileSync('src/lib/ratings/cards/zip.ts', 'utf8');
+assert.match(zipSrc, /URL\.revokeObjectURL\(url\)/, 'openBlobPreview must revoke object URLs');
 
 console.log(`ALL ratings functions security checks passed (${files.length} files scanned, scrypt+HMAC ~${elapsed}ms).`);

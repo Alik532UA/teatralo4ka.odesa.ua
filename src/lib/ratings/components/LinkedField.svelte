@@ -29,6 +29,11 @@
 
 	const computed = $derived(computeFieldView(field, value, lessonsPerWeek, CONVERSION_TABLES_V1));
 	const stops = $derived(field === 'att' ? attendancePercentStops(lessonsPerWeek, CONVERSION_TABLES_V1) : []);
+	const draftGrade = $derived(
+		draftPercent !== null
+			? computeFieldView(field, fieldFromPercent(draftPercent), lessonsPerWeek, CONVERSION_TABLES_V1).grade
+			: computed.grade
+	);
 
 	const effectivePercent = $derived(
 		draftPercent !== null
@@ -173,7 +178,7 @@
 				{disabled}
 				value={effectivePercent}
 				aria-label="{label} у відсотках"
-				aria-valuetext="{effectivePercent} відсотків, оцінка {computed.grade ?? 'не задано'}"
+				aria-valuetext="{effectivePercent} відсотків, оцінка {draftGrade ?? 'не задано'}"
 				data-testid="ratings-{field}-percent-slider"
 				oninput={onSliderInput}
 				onchange={onSliderCommit}

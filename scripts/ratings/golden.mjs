@@ -26,8 +26,9 @@ const groups = Array.isArray(raw.groups) ? raw.groups : [];
 
 function parseInput(val, isBeh) {
 	if (val === undefined || val === null || val === '') return { kind: 'empty' };
-	if (val === '-' || val === '—') return { kind: 'dash' };
-	const n = Number(String(val).replace('%', '').replace(',', '.').trim());
+	const trimmed = String(val).trim();
+	if (trimmed === '-' || trimmed === '—') return { kind: 'dash' };
+	const n = Number(trimmed.replace('%', '').replace(',', '.').trim());
 	if (!Number.isFinite(n)) return { kind: 'empty' };
 	const intVal = Math.round(n);
 	return isBeh

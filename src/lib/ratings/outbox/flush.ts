@@ -150,6 +150,7 @@ export class OutboxEngine {
 		const rec = await this.store.get(key);
 		if (!rec || rec.state !== 'rejected') return;
 		rec.state = 'queued';
+		rec.opId = undefined;
 		rec.reason = undefined;
 		rec.nextAt = this.now();
 		rec.tries = 0;
@@ -191,7 +192,9 @@ export class OutboxEngine {
 					r.opId = opId;
 					await this.store.put(r);
 				}
-				this.onUpdate?.(await this.store.getByTid(tid));
+				if (this.currentTid === tid) {
+					this.onUpdate?.(await this.store.getByTid(tid));
+				}
 
 				try {
 					const results = await this.sender.send(
@@ -200,9 +203,9 @@ export class OutboxEngine {
 					);
 					const toRemove: string[] = [];
 					for (const r of due) {
-						// Перевірка: чи не з'явилася новіша зміна цього поля під час відправки.
+						// Перевірка: чи не з'явилася новіша зміна або чи не видалив користувач запис під час відправки.
 						const latest = await this.store.get(r.key);
-						if (latest && latest.seq !== r.seq) continue;
+						if (!latest || latest.seq !== r.seq) continue;
 						const outcome = results.find(
 							(res) => res.cellId === r.cellId && res.sem === r.sem && res.field === r.field
 						);
@@ -219,7 +222,7 @@ export class OutboxEngine {
 					const retryTime = this.now();
 					for (const r of due) {
 						const latest = await this.store.get(r.key);
-						if (latest && latest.seq !== r.seq) continue;
+						if (!latest || latest.seq !== r.seq) continue;
 						const tries = r.tries + 1;
 						r.state = 'queued';
 						r.tries = tries;

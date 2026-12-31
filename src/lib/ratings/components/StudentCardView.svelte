@@ -47,6 +47,7 @@
 			lastStudentId = studentId;
 			expandedId = cells[0]?.id ?? '';
 			actionError = null;
+			electiveTitle = '';
 			return;
 		}
 		if (!expandedId && cells.length > 0) {

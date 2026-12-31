@@ -21,19 +21,25 @@ let assetsPromise: Promise<LoadedAssets> | null = null;
 async function loadAssets(): Promise<LoadedAssets> {
 	if (!assetsPromise) {
 		assetsPromise = (async () => {
-			const [regRes, boldRes, logoRes] = await Promise.all([
-				fetch('/ratings/fonts/Tinos-Regular.ttf'),
-				fetch('/ratings/fonts/Tinos-Bold.ttf'),
-				fetch('/calendar/calendar-masks-logo.png').catch(() => null)
-			]);
-			if (!regRes.ok || !boldRes.ok) {
-				throw new Error('Не вдалося завантажити шрифти Tinos (/ratings/fonts/).');
+			try {
+				const [regRes, boldRes, logoRes] = await Promise.all([
+					fetch('/ratings/fonts/Tinos-Regular.ttf'),
+					fetch('/ratings/fonts/Tinos-Bold.ttf'),
+					fetch('/calendar/calendar-masks-logo.png').catch(() => null)
+				]);
+				if (!regRes.ok || !boldRes.ok) {
+					throw new Error('Не вдалося завантажити шрифти Tinos (/ratings/fonts/).');
+				}
+				return {
+					regular: await regRes.arrayBuffer(),
+					bold: await boldRes.arrayBuffer(),
+					logoPng: logoRes && logoRes.ok ? await logoRes.arrayBuffer() : null
+				};
+			} catch (err) {
+				// Дозволяємо повторну спробу після тимчасової помилки мережі.
+				assetsPromise = null;
+				throw err;
 			}
-			return {
-				regular: await regRes.arrayBuffer(),
-				bold: await boldRes.arrayBuffer(),
-				logoPng: logoRes && logoRes.ok ? await logoRes.arrayBuffer() : null
-			};
 		})();
 	}
 	return assetsPromise;

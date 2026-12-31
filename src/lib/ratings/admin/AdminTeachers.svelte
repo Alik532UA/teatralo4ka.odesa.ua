@@ -41,6 +41,7 @@
 
 	async function setActive(teacherId: string, active: boolean) {
 		busy = true;
+		notice = null;
 		errorMsg = null;
 		try {
 			await ratingsApi.adminSetTeacher({ teacherId, patch: { active } });
@@ -55,6 +56,7 @@
 
 	async function unlock(teacherId: string) {
 		busy = true;
+		notice = null;
 		errorMsg = null;
 		try {
 			await ratingsApi.adminUnlockTeacher({ teacherId });
@@ -68,6 +70,7 @@
 
 	async function revoke(teacherId: string) {
 		busy = true;
+		notice = null;
 		errorMsg = null;
 		try {
 			await ratingsApi.adminRevokeSessions({ teacherId });
@@ -81,16 +84,23 @@
 
 	async function addTeacher(e: Event) {
 		e.preventDefault();
-		if (!newId.trim() || !newName.trim()) return;
+		const id = newId.trim();
+		const name = newName.trim();
+		if (!id || !name) return;
+		if (/[\\/]/.test(id) || id === '.' || id === '..' || /^__.*__$/.test(id)) {
+			errorMsg = 'ID викладача містить недопустимі символи.';
+			return;
+		}
 		busy = true;
+		notice = null;
 		errorMsg = null;
 		try {
 			await ratingsApi.adminSetTeacher({
-				teacherId: newId.trim(),
+				teacherId: id,
 				create: true,
 				patch: {
-					displayName: newName.trim(),
-					shortName: newName.trim(),
+					displayName: name,
+					shortName: name,
 					subjects: newSubjects.split(',').map((s) => s.trim()).filter(Boolean),
 					active: true
 				}

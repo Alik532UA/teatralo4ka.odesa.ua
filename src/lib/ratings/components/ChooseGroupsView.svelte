@@ -51,16 +51,17 @@
 	);
 
 	async function toggle(groupId: string, subjectKey: string) {
+		if (saving) return;
 		const k = `${groupId}|${subjectKey}`;
 		const prev = Boolean(selected[k]);
 		selected = { ...selected, [k]: !prev };
-		const ok = await persist();
-		if (!ok) {
+		const res = await persist();
+		if (!res.ok || res.ignoredRejected.includes(k)) {
 			selected = { ...selected, [k]: prev };
 		}
 	}
 
-	async function persist(): Promise<boolean> {
+	async function persist(): Promise<{ ok: boolean; ignoredRejected: string[] }> {
 		saving = true;
 		savedNote = null;
 		saveError = null;
@@ -72,18 +73,19 @@
 					return { groupId, subjectKey };
 				});
 			const res = await ratingsApi.setMyGroups({ yearId: store.yearId, selections });
-			if (res.ignoredRejected && res.ignoredRejected.length > 0) {
+			const ignored = res.ignoredRejected ?? [];
+			if (ignored.length > 0) {
 				const nextSelected = { ...selected };
-				for (const key of res.ignoredRejected) nextSelected[key] = false;
+				for (const key of ignored) nextSelected[key] = false;
 				selected = nextSelected;
 				saveError = 'Частину обраних призначень раніше відхилено адміністратором — зверніться до нього для відновлення.';
-				return false;
+				return { ok: true, ignoredRejected: ignored };
 			}
 			savedNote = 'Збережено';
-			return true;
+			return { ok: true, ignoredRejected: [] };
 		} catch (e) {
 			saveError = e instanceof Error ? e.message : 'Не вдалося зберегти вибір груп. Перевірте зʼєднання.';
-			return false;
+			return { ok: false, ignoredRejected: [] };
 		} finally {
 			saving = false;
 		}
@@ -122,6 +124,7 @@
 					<label class="rt-row" style="min-height:44px;cursor:pointer;" data-testid="ratings-assign-label-{g.code}-{subj.key}">
 						<input
 							type="checkbox"
+							disabled={saving}
 							checked={Boolean(selected[`${g.id}|${subj.key}`])}
 							onchange={() => toggle(g.id, subj.key)}
 							data-testid="ratings-assign-checkbox-{g.code}-{subj.key}"
@@ -142,6 +145,7 @@
 					<label class="rt-row" style="min-height:44px;cursor:pointer;" data-testid="ratings-ind-speech-group-label-{g.code}">
 						<input
 							type="checkbox"
+							disabled={saving}
 							checked={Boolean(selected[`${g.id}|slot:indSpeech`])}
 							onchange={() => toggle(g.id, 'slot:indSpeech')}
 							data-testid="ratings-ind-speech-group-checkbox-{g.code}"
@@ -158,6 +162,7 @@
 					<label class="rt-row" style="min-height:44px;cursor:pointer;" data-testid="ratings-slot-group-label-{g.code}">
 						<input
 							type="checkbox"
+							disabled={saving}
 							checked={Boolean(selected[`${g.id}|slot:elective`])}
 							onchange={() => toggle(g.id, 'slot:elective')}
 							data-testid="ratings-slot-group-checkbox-{g.code}"

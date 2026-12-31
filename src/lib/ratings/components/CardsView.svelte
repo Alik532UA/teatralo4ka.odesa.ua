@@ -128,6 +128,7 @@
 				files.push({ name: uniqueName, bytes });
 			}
 			if (files.length === 0) {
+				statusMsg = null;
 				errorMsg = 'Жодного готового учня для архіву.';
 				return;
 			}
@@ -158,7 +159,7 @@
 	</div>
 
 	{#if statusMsg}<p class="rt-banner" data-testid="ratings-cards-status">{statusMsg}</p>{/if}
-	{#if errorMsg}<p class="rt-banner rt-banner--err" data-testid="ratings-cards-error">{errorMsg}</p>{/if}
+	{#if errorMsg}<p class="rt-banner rt-banner--err" role="alert" data-testid="ratings-cards-error">{errorMsg}</p>{/if}
 
 	<div class="rt-stack">
 		{#each students as s (s.e.studentId)}

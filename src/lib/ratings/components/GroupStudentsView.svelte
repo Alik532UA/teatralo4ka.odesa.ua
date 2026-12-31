@@ -45,7 +45,9 @@
 		return [...new Set(keys)];
 	});
 	let selectedSubject = $state('');
-	const activeSubject = $derived(selectedSubject || mySubjectKeys[0] || '');
+	const activeSubject = $derived(
+		mySubjectKeys.includes(selectedSubject) ? selectedSubject : (mySubjectKeys[0] ?? '')
+	);
 
 	const rows = $derived(
 		store.enrollments

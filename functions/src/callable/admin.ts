@@ -38,7 +38,7 @@ export const adminIssuePins = onCall(
 			const snap = await firestore.collection('teachers').where('active', '==', true).get();
 			ids = snap.docs.map((d) => d.id);
 		} else if (Array.isArray(raw.teacherIds)) {
-			ids = raw.teacherIds.map((x) => assertSafeDocId(x, 'teacherId'));
+			ids = [...new Set(raw.teacherIds.map((x) => assertSafeDocId(x, 'teacherId')))];
 		} else {
 			throw new HttpsError('invalid-argument', 'Вкажіть teacherIds або "all"');
 		}
@@ -106,31 +106,43 @@ export const adminSetTeacher = onCall(ADMIN_CALLABLE_OPTS, async (request) => {
 	const ref = firestore.collection('teachers').doc(teacherId);
 
 	if (raw.create) {
-		const existing = await ref.get();
-		if (existing.exists) {
-			throw new HttpsError('already-exists', `Викладач із ID ${teacherId} уже існує`);
+		try {
+			await ref.create({
+				id: teacherId,
+				displayName: patch.displayName ?? teacherId,
+				shortName: patch.shortName ?? patch.displayName ?? teacherId,
+				subjects: patch.subjects ?? [],
+				active: patch.active ?? true,
+				hasPin: false,
+				profileConfirmedAt: null,
+				createdAt: Timestamp.now(),
+				updatedAt: Timestamp.now()
+			});
+		} catch (err) {
+			const code = (err as { code?: unknown } | null)?.code;
+			if (code === 6 || code === 'already-exists') {
+				throw new HttpsError('already-exists', `Викладач із ID ${teacherId} уже існує`);
+			}
+			throw err;
 		}
-		await ref.set({
-			id: teacherId,
-			displayName: patch.displayName ?? teacherId,
-			shortName: patch.shortName ?? patch.displayName ?? teacherId,
-			subjects: patch.subjects ?? [],
-			active: patch.active ?? true,
-			hasPin: false,
-			profileConfirmedAt: null,
-			createdAt: Timestamp.now(),
-			updatedAt: Timestamp.now()
-		});
 	} else {
 		const update: Record<string, unknown> = { updatedAt: Timestamp.now() };
 		if (patch.displayName !== undefined) update.displayName = patch.displayName;
 		if (patch.shortName !== undefined) update.shortName = patch.shortName;
 		if (patch.subjects !== undefined) update.subjects = patch.subjects;
 		if (patch.active !== undefined) update.active = patch.active;
-		await ref.update(update);
+		try {
+			await ref.update(update);
+		} catch (err) {
+			const code = (err as { code?: unknown } | null)?.code;
+			if (code === 5 || code === 'not-found') {
+				throw new HttpsError('not-found', `Викладача з ID ${teacherId} не знайдено`);
+			}
+			throw err;
+		}
 	}
 
-	if (patch.active === false) {
+	if (!raw.create && patch.active === false) {
 		const aRef = firestore.collection('teacherAuth').doc(teacherId);
 		await firestore.runTransaction(async (tx) => {
 			const aSnap = await tx.get(aRef);
@@ -142,7 +154,7 @@ export const adminSetTeacher = onCall(ADMIN_CALLABLE_OPTS, async (request) => {
 			// Ігноруємо відсутній Auth-запис
 		}
 		await recomputeTeacherReaders(firestore, teacherId);
-	} else if (patch.active === true) {
+	} else if (!raw.create && patch.active === true) {
 		const aRef = firestore.collection('teacherAuth').doc(teacherId);
 		const aSnap = await aRef.get();
 		if (aSnap.exists && aSnap.data()?.pinHash) {
@@ -233,89 +245,104 @@ export const adminResolveConflict = onCall(ADMIN_CALLABLE_OPTS, async (request) 
 
 	const firestore = db();
 	const cRef = firestore.collection('conflicts').doc(conflictId);
-	const cSnap = await cRef.get();
-	if (!cSnap.exists) throw new HttpsError('not-found', 'Суперечність не знайдено');
-	const conflict = cSnap.data() ?? {};
-	if (conflict.state !== 'open') {
-		throw new HttpsError('failed-precondition', 'Суперечність уже вирішено');
-	}
-	const claimants: Array<{ teacherId: string; name: string; cellId: string; state: string }> = Array.isArray(conflict.claimants)
-		? conflict.claimants
-		: [];
+	const statusRef = firestore.collection('slotStatus').doc(conflictId);
 
-	if ((decision === 'replace' || decision === 'reject') && (!targetTeacherId || !claimants.some((c) => c.teacherId === targetTeacherId))) {
-		throw new HttpsError('invalid-argument', 'Вказаного викладача немає серед претендентів');
-	}
-
-	let activeTeacherId: string | null = null;
-	let activeTeacherName: string | null = null;
-	const updatedClaimants = claimants.map((cl, idx) => {
-		let nextState: string;
-		if (decision === 'both') {
-			nextState = 'active';
-			if (idx === 0) {
-				activeTeacherId = cl.teacherId;
-				activeTeacherName = cl.name;
-			}
-		} else if (decision === 'keepActive') {
-			nextState = cl.state === 'active' ? 'active' : 'rejected';
-			if (nextState === 'active') {
-				activeTeacherId = cl.teacherId;
-				activeTeacherName = cl.name;
-			}
-		} else if (decision === 'replace') {
-			nextState = cl.teacherId === targetTeacherId ? 'active' : 'rejected';
-			if (nextState === 'active') {
-				activeTeacherId = cl.teacherId;
-				activeTeacherName = cl.name;
-			}
-		} else {
-			nextState = cl.teacherId === targetTeacherId ? 'rejected' : cl.state;
-			if (nextState === 'active') {
-				activeTeacherId = cl.teacherId;
-				activeTeacherName = cl.name;
-			}
+	const resolvedMeta = await firestore.runTransaction(async (tx) => {
+		const [cSnap, statusSnap] = await Promise.all([tx.get(cRef), tx.get(statusRef)]);
+		if (!cSnap.exists) throw new HttpsError('not-found', 'Суперечність не знайдено');
+		const conflict = cSnap.data() ?? {};
+		if (conflict.state !== 'open') {
+			throw new HttpsError('failed-precondition', 'Суперечність уже вирішено');
 		}
-		return { ...cl, state: nextState };
-	});
+		const claimants: Array<{ teacherId: string; name: string; cellId: string; state: string }> = Array.isArray(conflict.claimants)
+			? conflict.claimants
+			: [];
 
-	const batch = firestore.batch();
-	updatedClaimants.forEach((cl, idx) => {
-		batch.update(firestore.collection('cells').doc(cl.cellId), {
-			slotState: cl.state,
-			slotIndex: decision === 'both' ? idx + 1 : 1,
-			updatedAt: Timestamp.now()
+		if ((decision === 'replace' || decision === 'reject') && (!targetTeacherId || !claimants.some((c) => c.teacherId === targetTeacherId))) {
+			throw new HttpsError('invalid-argument', 'Вказаного викладача немає серед претендентів');
+		}
+
+		let activeTeacherId: string | null = null;
+		let activeTeacherName: string | null = null;
+		let activeIndex = 0;
+		const updatedClaimants = claimants.map((cl) => {
+			let nextState: string;
+			if (decision === 'both') {
+				// Раніше відхиленого претендента не воскрешаємо.
+				nextState = cl.state === 'rejected' ? 'rejected' : 'active';
+			} else if (decision === 'keepActive') {
+				nextState = cl.state === 'active' ? 'active' : 'rejected';
+			} else if (decision === 'replace') {
+				nextState = cl.teacherId === targetTeacherId ? 'active' : 'rejected';
+			} else {
+				nextState = cl.teacherId === targetTeacherId ? 'rejected' : cl.state;
+			}
+			if (nextState === 'active' && activeTeacherId === null) {
+				activeTeacherId = cl.teacherId;
+				activeTeacherName = cl.name;
+			}
+			return { ...cl, state: nextState };
 		});
-	});
-	batch.update(cRef, {
-		claimants: updatedClaimants,
-		state: 'resolved',
-		resolution: {
-			by: `admin:${admin.uid}`,
-			at: Timestamp.now(),
-			decision,
-			note
+
+		const remaining = updatedClaimants.filter((c) => c.state !== 'rejected');
+		const stillHasPending = remaining.some((c) => c.state === 'pending');
+		const keepOpen =
+			decision === 'reject' &&
+			(remaining.length > 1 || (activeTeacherId === null && stillHasPending));
+
+		for (const cl of updatedClaimants) {
+			const nextSlotIndex = cl.state === 'active' ? (activeIndex += 1) : 1;
+			tx.update(firestore.collection('cells').doc(cl.cellId), {
+				slotState: cl.state,
+				slotIndex: decision === 'both' ? nextSlotIndex : 1,
+				updatedAt: Timestamp.now()
+			});
 		}
+
+		tx.update(cRef, {
+			claimants: updatedClaimants,
+			state: keepOpen ? 'open' : 'resolved',
+			...(keepOpen
+				? {}
+				: {
+						resolution: {
+							by: `admin:${admin.uid}`,
+							at: Timestamp.now(),
+							decision,
+							note
+						}
+					})
+		});
+
+		if (statusSnap.exists) {
+			tx.update(statusRef, {
+				hasConflict: keepOpen,
+				activeTeacherId,
+				activeTeacherName,
+				filled: activeTeacherId !== null,
+				claimants: remaining.length
+			});
+		}
+
+		return {
+			groupId: String(conflict.groupId),
+			studentId: String(conflict.studentId),
+			slot: String(conflict.slot),
+			keepOpen
+		};
 	});
-	batch.update(firestore.collection('slotStatus').doc(conflictId), {
-		hasConflict: false,
-		activeTeacherId,
-		activeTeacherName,
-		filled: updatedClaimants.some((c) => c.state === 'active'),
-		claimants: updatedClaimants.filter((c) => c.state !== 'rejected').length
-	});
-	await batch.commit();
-	await recomputeGroupReaders(firestore, String(conflict.groupId));
+
+	await recomputeGroupReaders(firestore, resolvedMeta.groupId);
 	await writeAudit({
 		actorType: 'admin',
 		actorId: admin.uid,
 		action: 'slot.resolve',
-		groupId: String(conflict.groupId),
-		studentId: String(conflict.studentId),
-		subjectKey: String(conflict.slot),
-		after: { decision, targetTeacherId: targetTeacherId ?? null, note }
+		groupId: resolvedMeta.groupId,
+		studentId: resolvedMeta.studentId,
+		subjectKey: resolvedMeta.slot,
+		after: { decision, targetTeacherId: targetTeacherId ?? null, keepOpen: resolvedMeta.keepOpen, note }
 	});
-	return { ok: true };
+	return { ok: true, state: resolvedMeta.keepOpen ? 'open' : 'resolved' };
 });
 
 export const adminFreezeSemester = onCall(ADMIN_CALLABLE_OPTS, async (request) => {
@@ -420,6 +447,11 @@ export const adminRecalculate = onCall(ADMIN_CALLABLE_OPTS, async (request) => {
 		const s2 = s2Prev
 			? recomputeSemesterCell(s2Prev, { groupKind, subjectKind, subjectKey: String(c.subjectKey), semester: 2, lessonsPerWeek: lpw, naThreshold })
 			: null;
+		const nextFinal = computeFinalYear(s1, s2);
+		const prevFinalYear =
+			c.final && typeof c.final === 'object' && 'year' in c.final
+				? (c.final as { year?: unknown }).year
+				: undefined;
 		let changed = false;
 		if (s1 && !sameSemesterResult(s1.result, s1Prev?.result)) {
 			diffs.push({ cellId: doc.id, groupId: String(c.groupId), subjectKey: String(c.subjectKey), sem: 1, before: s1Prev?.result, after: s1.result });
@@ -429,8 +461,12 @@ export const adminRecalculate = onCall(ADMIN_CALLABLE_OPTS, async (request) => {
 			diffs.push({ cellId: doc.id, groupId: String(c.groupId), subjectKey: String(c.subjectKey), sem: 2, before: s2Prev?.result, after: s2.result });
 			changed = true;
 		}
+		if (!changed && prevFinalYear !== nextFinal.year) {
+			diffs.push({ cellId: doc.id, groupId: String(c.groupId), subjectKey: String(c.subjectKey), sem: 2, before: { year: prevFinalYear ?? null }, after: nextFinal });
+			changed = true;
+		}
 		if (changed) {
-			updates.push({ ref: doc.ref, data: { s1, s2, final: computeFinalYear(s1, s2), updatedAt: Timestamp.now() } });
+			updates.push({ ref: doc.ref, data: { s1, s2, final: nextFinal, updatedAt: Timestamp.now() } });
 		}
 	}
 
@@ -476,7 +512,7 @@ export const adminUpdateSettings = onCall(ADMIN_CALLABLE_OPTS, async (request) =
 
 export const adminManageGroup = onCall(ADMIN_CALLABLE_OPTS, async (request) => {
 	const admin = requireAdmin(request);
-	const raw = (request.data ?? {}) as { group?: unknown; generateCells?: boolean };
+	const raw = (request.data ?? {}) as { group?: unknown; create?: boolean; generateCells?: boolean };
 	const parsed = groupUpsertSchema.safeParse(raw.group);
 	if (!parsed.success) {
 		throw new HttpsError('invalid-argument', 'Невірний формат даних групи');
@@ -484,7 +520,26 @@ export const adminManageGroup = onCall(ADMIN_CALLABLE_OPTS, async (request) => {
 	const g = parsed.data;
 	const groupId = g.id;
 	const firestore = db();
-	await firestore.collection('groups').doc(groupId).set(g, { merge: true });
+	const groupRef = firestore.collection('groups').doc(groupId);
+	if (raw.create) {
+		try {
+			await groupRef.create({
+				...g,
+				studentCount: g.studentCount ?? 0,
+				readers: g.readers ?? []
+			});
+		} catch (err) {
+			const code = (err as { code?: unknown } | null)?.code;
+			if (code === 6 || code === 'already-exists') {
+				throw new HttpsError('already-exists', `Група із ID ${groupId} уже існує`);
+			}
+			throw err;
+		}
+	} else {
+		// Не перезаписуємо серверні лічильники та списки доступу через merge.
+		const { readers: _readers, studentCount: _studentCount, ...patch } = g;
+		await groupRef.set(patch, { merge: true });
+	}
 
 	if (raw.generateCells && Array.isArray(g.subjects) && g.subjects.length > 0) {
 		const [enrollSnap, existingCellsSnap] = await Promise.all([
@@ -555,8 +610,14 @@ export const adminManageStudent = onCall(ADMIN_CALLABLE_OPTS, async (request) =>
 	const yearId = raw.yearId === undefined ? groupId.split('_')[0] || '2026-2027' : assertSafeDocId(raw.yearId, 'yearId');
 	const last = typeof raw.last === 'string' ? raw.last.trim().slice(0, 80) : '';
 	const first = typeof raw.first === 'string' ? raw.first.trim().slice(0, 80) : '';
-	const no = Number.isInteger(raw.no) && Number(raw.no) >= 1 && Number(raw.no) <= 500 ? Number(raw.no) : 1;
-	const status = raw.status === 'left' ? 'left' : 'active';
+	if (!Number.isInteger(raw.no) || Number(raw.no) < 1 || Number(raw.no) > 500) {
+		throw new HttpsError('invalid-argument', 'Номер учня має бути цілим числом від 1 до 500');
+	}
+	const no = Number(raw.no);
+	if (raw.status !== undefined && raw.status !== 'active' && raw.status !== 'left') {
+		throw new HttpsError('invalid-argument', 'Невірний статус учня');
+	}
+	const status = raw.status ?? 'active';
 
 	const firestore = db();
 	const displayName = `${last} ${first}`.trim();
@@ -566,7 +627,8 @@ export const adminManageStudent = onCall(ADMIN_CALLABLE_OPTS, async (request) =>
 	const group = groupSnap.data() ?? {};
 
 	const stuRef = firestore.collection('students').doc(studentId);
-	const stuSnap = await stuRef.get();
+	const enrollRef = firestore.collection('enrollments').doc(`${yearId}_${studentId}`);
+	const [stuSnap, enrollSnap] = await Promise.all([stuRef.get(), enrollRef.get()]);
 	await stuRef.set(
 		{
 			id: studentId,
@@ -576,7 +638,7 @@ export const adminManageStudent = onCall(ADMIN_CALLABLE_OPTS, async (request) =>
 		},
 		{ merge: true }
 	);
-	await firestore.collection('enrollments').doc(`${yearId}_${studentId}`).set(
+	await enrollRef.set(
 		{
 			yearId,
 			studentId,
@@ -584,7 +646,7 @@ export const adminManageStudent = onCall(ADMIN_CALLABLE_OPTS, async (request) =>
 			no,
 			displayName: displayName || studentId,
 			status,
-			slotsConfirmedNone: false,
+			...(enrollSnap.exists ? {} : { slotsConfirmedNone: false }),
 			readers: Array.isArray(group.readers) ? group.readers : []
 		},
 		{ merge: true }

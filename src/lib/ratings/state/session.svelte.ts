@@ -33,6 +33,8 @@ export class RatingsSession {
 
 	private unsubAuth: (() => void) | null = null;
 	private countdownTimer: ReturnType<typeof setInterval> | null = null;
+	private authSeq = 0;
+	private teacherChangeCb: ((tid: string | null) => void) | undefined = undefined;
 
 	get deviceId(): string {
 		let id = storage.get(KEY_DEVICE);
@@ -57,27 +59,43 @@ export class RatingsSession {
 		const storedOffset = Number(storage.get(KEY_OFFSET) ?? '0');
 		if (Number.isFinite(storedOffset)) this.clockOffsetMs = storedOffset;
 		this.sharedDevice = storage.get(KEY_SHARED) === '1';
+		this.teacherChangeCb = onTeacherChange;
 
+		this.attachAuthListener();
+
+		return () => {
+			this.authSeq += 1;
+			this.unsubAuth?.();
+			this.unsubAuth = null;
+			this.teacherChangeCb = undefined;
+			this.clearCountdown();
+		};
+	}
+
+	private attachAuthListener(): void {
+		this.unsubAuth?.();
 		const { auth, db, offlineSupported } = getRatingsFirebase();
 		this.offlineSupported = offlineSupported;
 
 		this.unsubAuth = onAuthStateChanged(auth, async (user) => {
+			const seq = ++this.authSeq;
 			if (!user) {
 				this.tid = null;
 				this.profile = null;
 				this.isAdmin = false;
 				this.ready = true;
-				onTeacherChange?.(null);
+				this.teacherChangeCb?.(null);
 				return;
 			}
 			try {
 				const tokenRes = await user.getIdTokenResult();
+				if (seq !== this.authSeq) return;
 				if (tokenRes.claims.role === 'admin') {
 					this.isAdmin = true;
 					this.tid = null;
 					this.profile = null;
 					this.ready = true;
-					onTeacherChange?.(null);
+					this.teacherChangeCb?.(null);
 					return;
 				}
 				const tid = typeof tokenRes.claims.tid === 'string' ? tokenRes.claims.tid : null;
@@ -86,6 +104,7 @@ export class RatingsSession {
 				if (tid) {
 					try {
 						const snap = await getDoc(doc(db, 'teachers', tid));
+						if (seq !== this.authSeq) return;
 						if (snap.exists()) {
 							const d = snap.data();
 							this.profile = {
@@ -100,18 +119,14 @@ export class RatingsSession {
 						// Офлайн або відкликаний токен — лишаємо попередній стан
 					}
 				}
+				if (seq !== this.authSeq) return;
 				this.ready = true;
-				onTeacherChange?.(tid);
+				this.teacherChangeCb?.(tid);
 			} catch {
 				// Тимчасова помилка мережі/токена не повинна залишати нескінченний спінер.
-				this.ready = true;
+				if (seq === this.authSeq) this.ready = true;
 			}
 		});
-
-		return () => {
-			this.unsubAuth?.();
-			this.clearCountdown();
-		};
 	}
 
 	restoreLockout(teacherId: string): void {
@@ -174,10 +189,13 @@ export class RatingsSession {
 	}
 
 	async logout(): Promise<void> {
+		this.authSeq += 1;
 		const { auth } = getRatingsFirebase();
 		await signOut(auth);
 		if (this.sharedDevice) {
 			await wipeRatingsLocalCache();
+			// Повторно прив'язуємо слухач Auth до нового екземпляра Firebase після deleteApp().
+			this.attachAuthListener();
 		}
 		this.tid = null;
 		this.profile = null;

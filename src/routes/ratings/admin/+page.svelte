@@ -73,7 +73,7 @@
 			<button type="button" class="rt-btn" class:rt-btn--active={semester === 1} data-testid="ratings-admin-sem-1-btn" onclick={() => (semester = 1)}>I сем.</button>
 			<button type="button" class="rt-btn" class:rt-btn--active={semester === 2} data-testid="ratings-admin-sem-2-btn" onclick={() => (semester = 2)}>II сем.</button>
 			<button type="button" class="rt-btn rt-btn--ghost" data-testid="ratings-admin-refresh-btn" onclick={() => admin.loadAll()}>Оновити</button>
-			<button type="button" class="rt-btn rt-btn--ghost" data-testid="ratings-admin-logout-btn" onclick={() => session.logout()}>Вийти</button>
+			<button type="button" class="rt-btn rt-btn--ghost" data-testid="ratings-admin-logout-btn" onclick={async () => { admin.clear(); await session.logout(); }}>Вийти</button>
 		</div>
 	{/if}
 </header>
@@ -87,7 +87,7 @@
 		<input id="rt-admin-email" type="email" class="rt-input" required bind:value={email} data-testid="ratings-admin-email-input" />
 		<label for="rt-admin-pass">Пароль</label>
 		<input id="rt-admin-pass" type="password" class="rt-input" required bind:value={password} data-testid="ratings-admin-password-input" />
-		{#if authErr}<p class="rt-banner rt-banner--err">{authErr}</p>{/if}
+		{#if authErr}<p class="rt-banner rt-banner--err" role="alert">{authErr}</p>{/if}
 		<button type="submit" class="rt-btn rt-btn--primary" data-testid="ratings-admin-login-btn">Увійти</button>
 	</form>
 {:else}
@@ -103,7 +103,7 @@
 		{/each}
 	</nav>
 
-	{#if admin.error}<p class="rt-banner rt-banner--err">{admin.error}</p>{/if}
+	{#if admin.error}<p class="rt-banner rt-banner--err" role="alert">{admin.error}</p>{/if}
 
 	{#if admin.loading && admin.groups.length === 0}
 		<p class="rt-muted">Завантаження даних…</p>

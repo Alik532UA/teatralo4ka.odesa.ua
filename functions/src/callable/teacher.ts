@@ -109,14 +109,14 @@ export const setMyGroups = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 
 	const touchedGroups = new Set<string>();
 	const ignoredRejected: string[] = [];
-	const batch = firestore.batch();
+	const ops: Array<{ type: 'delete'; ref: FirebaseFirestore.DocumentReference } | { type: 'set'; ref: FirebaseFirestore.DocumentReference; data: Record<string, unknown> }> = [];
 
 	for (const doc of existingSnap.docs) {
 		const data = doc.data();
 		if (!wanted.has(doc.id)) {
 			// Викладач зняв галочку лише для своїх pending/teacher-створених призначень.
 			if (data.createdBy === 'teacher' && data.status !== 'rejected') {
-				batch.delete(doc.ref);
+				ops.push({ type: 'delete', ref: doc.ref });
 				touchedGroups.add(String(data.groupId));
 			}
 		} else {
@@ -129,20 +129,31 @@ export const setMyGroups = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 
 	for (const [id, sel] of wanted.entries()) {
 		const isSlot = sel.subjectKey.startsWith('slot:');
-		batch.set(firestore.collection('assignments').doc(id), {
-			teacherId: caller.tid,
-			groupId: sel.groupId,
-			yearId,
-			subjectKey: sel.subjectKey,
-			kind: isSlot ? 'slot' : 'subject',
-			status: 'pending',
-			createdBy: 'teacher',
-			createdAt: Timestamp.now()
+		ops.push({
+			type: 'set',
+			ref: firestore.collection('assignments').doc(id),
+			data: {
+				teacherId: caller.tid,
+				groupId: sel.groupId,
+				yearId,
+				subjectKey: sel.subjectKey,
+				kind: isSlot ? 'slot' : 'subject',
+				status: 'pending',
+				createdBy: 'teacher',
+				createdAt: Timestamp.now()
+			}
 		});
 		touchedGroups.add(sel.groupId);
 	}
 
-	await batch.commit();
+	for (let i = 0; i < ops.length; i += 400) {
+		const batch = firestore.batch();
+		for (const op of ops.slice(i, i + 400)) {
+			if (op.type === 'delete') batch.delete(op.ref);
+			else batch.set(op.ref, op.data);
+		}
+		await batch.commit();
+	}
 	for (const groupId of touchedGroups) {
 		await recomputeGroupReaders(firestore, groupId);
 	}
@@ -431,20 +442,6 @@ export const claimSlot = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 	const firestore = db();
 
 	const enrollRef = firestore.collection('enrollments').doc(`${yearId}_${studentId}`);
-	const enrollSnap = await enrollRef.get();
-	if (!enrollSnap.exists) throw new HttpsError('not-found', 'Учня не знайдено');
-	const enrollData = enrollSnap.data() ?? {};
-	if (String(enrollData.yearId ?? yearId) !== yearId) {
-		throw new HttpsError('invalid-argument', 'Учень не належить до вказаного року');
-	}
-	const groupId = assertSafeDocId(enrollData.groupId, 'groupId');
-	const groupRef = firestore.collection('groups').doc(groupId);
-	const groupSnap = await groupRef.get();
-	if (!groupSnap.exists) throw new HttpsError('not-found', 'Групу не знайдено');
-	const group = groupSnap.data() ?? {};
-	const masters: string[] = Array.isArray(group.masterTeacherIds) ? group.masterTeacherIds : [];
-	const groupReaders: string[] = Array.isArray(group.readers) ? group.readers : [];
-
 	const teacherSnap = await firestore.collection('teachers').doc(caller.tid).get();
 	const teacherShortName = String(teacherSnap.data()?.shortName ?? caller.tid);
 
@@ -453,17 +450,43 @@ export const claimSlot = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 	const conflictId = `${yearId}_${studentId}_${slot}`;
 
 	const result = await firestore.runTransaction(async (tx) => {
-		const [cellSnap, statusSnap, conflictSnap] = await Promise.all([
+		const enrollSnap = await tx.get(enrollRef);
+		if (!enrollSnap.exists) throw new HttpsError('not-found', 'Учня не знайдено');
+		const enrollData = enrollSnap.data() ?? {};
+		if (String(enrollData.yearId ?? yearId) !== yearId) {
+			throw new HttpsError('invalid-argument', 'Учень не належить до вказаного року');
+		}
+		if (enrollData.status === 'left') {
+			throw new HttpsError('failed-precondition', 'Учень уже вибув із групи');
+		}
+		const groupId = assertSafeDocId(enrollData.groupId, 'groupId');
+		const groupRef = firestore.collection('groups').doc(groupId);
+
+		const [groupSnap, cellSnap, statusSnap, conflictSnap] = await Promise.all([
+			tx.get(groupRef),
 			tx.get(firestore.collection('cells').doc(cellId)),
 			tx.get(firestore.collection('slotStatus').doc(slotStatusId)),
 			tx.get(firestore.collection('conflicts').doc(conflictId))
 		]);
+		if (!groupSnap.exists) throw new HttpsError('not-found', 'Групу не знайдено');
+		const group = groupSnap.data() ?? {};
+		const slotsCfg = group.slots as Record<string, unknown> | undefined;
+		if (slotsCfg && slotsCfg[slot] === false) {
+			throw new HttpsError('failed-precondition', 'Цей слот вимкнено для групи');
+		}
+		const masters: string[] = Array.isArray(group.masterTeacherIds) ? group.masterTeacherIds : [];
+		const groupReaders: string[] = Array.isArray(group.readers) ? group.readers : [];
 
 		if (cellSnap.exists) {
-			return { cellId, slotState: cellSnap.data()?.slotState ?? 'active', conflict: false };
+			const existingState = cellSnap.data()?.slotState ?? 'active';
+			if (existingState === 'rejected') {
+				throw new HttpsError('failed-precondition', 'Вашу заявку на цей слот раніше відхилив адміністратор');
+			}
+			return { groupId, cellId, slotState: existingState, conflict: false };
 		}
 
 		const status = statusSnap.data();
+		const statusReaders: string[] = Array.isArray(status?.readers) ? status.readers : [];
 		const alreadyClaimed = Boolean(status?.filled && status?.activeTeacherId && status.activeTeacherId !== caller.tid);
 		const slotState = alreadyClaimed ? 'pending' : 'active';
 		const readers = [...new Set([caller.tid, ...masters])];
@@ -502,7 +525,7 @@ export const claimSlot = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 			activeTeacherName: alreadyClaimed ? status?.activeTeacherName : teacherShortName,
 			claimants: Number(status?.claimants ?? 0) + 1,
 			hasConflict: alreadyClaimed,
-			readers: [...new Set([...groupReaders, caller.tid])]
+			readers: [...new Set([...groupReaders, ...statusReaders, caller.tid])]
 		});
 
 		// Синхронізуємо доступ до групи й картки учня для власника слоту.
@@ -510,9 +533,13 @@ export const claimSlot = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 		tx.update(enrollRef, { readers: FieldValue.arrayUnion(caller.tid) });
 
 		if (alreadyClaimed) {
-			const existingClaimants = Array.isArray(conflictSnap.data()?.claimants)
-				? (conflictSnap.data()?.claimants as Array<Record<string, unknown>>)
-				: [];
+			const existingConflict = conflictSnap.data();
+			const existingClaimants =
+				existingConflict?.state === 'open' && Array.isArray(existingConflict.claimants)
+					? (existingConflict.claimants as Array<Record<string, unknown>>)
+					: Array.isArray(existingConflict?.claimants)
+						? (existingConflict.claimants as Array<Record<string, unknown>>).filter((c) => c.state !== 'rejected')
+						: [];
 			const prevClaimants: Array<Record<string, unknown>> =
 				existingClaimants.length > 0
 					? existingClaimants
@@ -541,19 +568,19 @@ export const claimSlot = onCall(TEACHER_CALLABLE_OPTS, async (request) => {
 			});
 		}
 
-		return { cellId, slotState, conflict: alreadyClaimed };
+		return { groupId, cellId, slotState, conflict: alreadyClaimed };
 	});
 
 	await writeAudit({
 		actorType: 'teacher',
 		actorId: caller.tid,
 		action: 'slot.claim',
-		groupId,
+		groupId: result.groupId,
 		studentId,
 		subjectKey: slot,
-		after: result
+		after: { cellId: result.cellId, slotState: result.slotState, conflict: result.conflict }
 	});
-	return result;
+	return { cellId: result.cellId, slotState: result.slotState, conflict: result.conflict };
 });
 
 export const setLessonsPerWeek = onCall(TEACHER_CALLABLE_OPTS, async (request) => {

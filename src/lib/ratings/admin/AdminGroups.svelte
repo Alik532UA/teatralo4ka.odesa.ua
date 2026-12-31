@@ -35,6 +35,7 @@
 			}
 			const id = `${admin.yearId}_${code}`;
 			await ratingsApi.adminManageGroup({
+				create: true,
 				group: {
 					id,
 					yearId: admin.yearId,
@@ -43,9 +44,7 @@
 					kind: newKind,
 					masterTeacherIds: [],
 					subjects: [{ key: 'acting', lessonsPerWeek: 2, order: 10 }],
-					slots: { indSpeech: true, elective: true },
-					studentCount: 0,
-					readers: []
+					slots: { indSpeech: true, elective: true }
 				}
 			});
 			newCode = '';

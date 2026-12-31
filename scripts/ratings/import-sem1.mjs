@@ -42,8 +42,9 @@ const groups = Array.isArray(raw.groups) ? raw.groups : [];
 
 function parseInputCell(val, isBeh = false) {
 	if (val === undefined || val === null || val === '') return { kind: 'empty' };
-	if (val === '-' || val === '—') return { kind: 'dash' };
-	const num = Number(String(val).replace('%', '').replace(',', '.').trim());
+	const trimmed = String(val).trim();
+	if (trimmed === '-' || trimmed === '—') return { kind: 'dash' };
+	const num = Number(trimmed.replace('%', '').replace(',', '.').trim());
 	if (!Number.isFinite(num)) return { kind: 'empty' };
 	const intVal = Math.round(num);
 	if (isBeh) return { kind: 'num', src: 'grade', grade: Math.min(12, Math.max(0, intVal)) };
@@ -156,6 +157,7 @@ for (let i = 0; i < prepared.length; i += batchSize) {
 						state: c.result.state,
 						inputsCount: c.result.inputsCount,
 						...(c.result.value !== undefined ? { value: c.result.value } : {}),
+						...(c.result.rawGrade !== undefined ? { rawGrade: c.result.rawGrade } : {}),
 						...(c.result.reason !== undefined ? { reason: c.result.reason } : {})
 					}
 				},

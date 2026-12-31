@@ -29,7 +29,10 @@ export function openBlobPreview(bytes: Uint8Array, filename: string): void {
 	const url = URL.createObjectURL(blob);
 	const win = window.open(url, '_blank', 'noopener');
 	if (!win) {
+		URL.revokeObjectURL(url);
 		// Запасний шлях для iOS Safari, якщо спливаюче вікно заблоковано
 		triggerBlobDownload(bytes, 'application/pdf', filename);
+		return;
 	}
+	setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }

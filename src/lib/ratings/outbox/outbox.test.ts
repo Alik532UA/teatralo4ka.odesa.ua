@@ -181,4 +181,80 @@ describe('OutboxEngine with IndexedDB and fake timers (05 §6)', () => {
 		expect(updates.filter((u) => u.state === 'rejected')).toHaveLength(MAX_BATCH_SIZE);
 		store.close?.();
 	});
+
+	it('retryRejected clears opId so server does not replay a cached rejection', async () => {
+		const store = await openIdbOutboxStore(`test-outbox-${dbSeq}`);
+		let attempt = 0;
+		const seenOpIds: string[] = [];
+		const send = vi.fn<OutboxSender['send']>(async (opId, changes) => {
+			seenOpIds.push(opId);
+			attempt += 1;
+			return changes.map((c) => ({
+				cellId: c.cellId,
+				sem: c.sem,
+				field: c.field,
+				status: attempt === 1 ? ('frozen' as const) : ('ok' as const)
+			}));
+		});
+		const engine = new OutboxEngine({ store, sender: { send } });
+		await engine.setActiveTeacher('t1');
+		await engine.enqueue({ tid: 't1', cellId: 'c1', sem: 1, field: 'work', value: fieldFromPercent(80), t: 100 });
+		await vi.advanceTimersByTimeAsync(COMMIT_DELAY_MS + 10);
+		await drain();
+		expect(seenOpIds).toHaveLength(1);
+		await engine.retryRejected('t1|c1|1|work');
+		await vi.advanceTimersByTimeAsync(10);
+		await drain();
+		expect(seenOpIds).toHaveLength(2);
+		expect(seenOpIds[1]).not.toBe(seenOpIds[0]);
+		expect(await store.getByTid('t1')).toHaveLength(0);
+		store.close?.();
+	});
+
+	it('does not resurrect a record discarded while inflight', async () => {
+		const store = await openIdbOutboxStore(`test-outbox-${dbSeq}`);
+		let rejectReq!: (err: Error) => void;
+		const send = vi.fn<OutboxSender['send']>(
+			() =>
+				new Promise((_, rej) => {
+					rejectReq = rej;
+				})
+		);
+		const engine = new OutboxEngine({ store, sender: { send } });
+		await engine.setActiveTeacher('t1');
+		await engine.enqueue({ tid: 't1', cellId: 'c1', sem: 1, field: 'work', value: fieldFromPercent(80), t: 100 });
+		await vi.advanceTimersByTimeAsync(COMMIT_DELAY_MS + 10);
+		await drain();
+		expect(send).toHaveBeenCalledTimes(1);
+		await engine.discardRecord('t1|c1|1|work');
+		rejectReq(new Error('network error'));
+		await drain();
+		expect(await store.getByTid('t1')).toHaveLength(0);
+		store.close?.();
+	});
+
+	it('does not emit previous teacher records when flushed after switching teachers', async () => {
+		const store = await openIdbOutboxStore(`test-outbox-${dbSeq}`);
+		let resolveReq!: (res: Awaited<ReturnType<OutboxSender['send']>>) => void;
+		const send = vi.fn<OutboxSender['send']>(
+			() =>
+				new Promise((res) => {
+					resolveReq = res;
+				})
+		);
+		const emissions: OutboxRecord[][] = [];
+		const engine = new OutboxEngine({ store, sender: { send }, onUpdate: (r) => emissions.push(r) });
+		await engine.setActiveTeacher('t1');
+		await engine.enqueue({ tid: 't1', cellId: 'c1', sem: 1, field: 'work', value: fieldFromPercent(80), t: 100 });
+		await vi.advanceTimersByTimeAsync(COMMIT_DELAY_MS + 10);
+		await drain();
+		await engine.setActiveTeacher('t2');
+		const beforeResolve = emissions.length;
+		resolveReq([{ cellId: 'c1', sem: 1, field: 'work', status: 'ok' }]);
+		await drain();
+		for (const recs of emissions.slice(beforeResolve)) {
+			expect(recs.every((r) => r.tid === 't2')).toBe(true);
+		}
+		store.close?.();
+	});
 });
