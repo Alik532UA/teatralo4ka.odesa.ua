@@ -77,7 +77,7 @@ export const THREE_LESSONS_WEEK_TABLE: readonly LessonAbsenceRow[] = [
 	{ missedLessons: 13, percentage: 35, grade: 5 },
 	{ missedLessons: 14, percentage: 30, grade: 4 },
 	{ missedLessons: 15, percentage: 25, grade: 3 },
-	{ missedLessons: 16, percentage: 25, grade: 3 },
+	{ missedLessons: 16, percentage: 20, grade: 3 },
 	{ missedLessons: 17, percentage: 15, grade: 2 }
 ] as const;
 
