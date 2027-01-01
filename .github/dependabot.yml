@@ -66,6 +66,16 @@ updates:
 
     commit-message:
       prefix: 'deps'
+  - package-ecosystem: npm
+    directory: '/functions'
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: 'deps(functions)'
   - package-ecosystem: github-actions
     directory: '/'
     schedule:

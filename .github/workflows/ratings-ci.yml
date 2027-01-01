@@ -1,0 +1,93 @@
+name: Ratings CI
+
+on:
+  push:
+    branches: [main, dev]
+    paths:
+      - 'src/lib/ratings/**'
+      - 'src/routes/ratings/**'
+      - 'functions/**'
+      - 'firebase/ratings/**'
+      - 'scripts/ratings/**'
+      - 'e2e/ratings/**'
+      - 'src/lib/firebase/**'
+      - 'kit.config.js'
+      - 'vite.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.nvmrc'
+      - 'firebase.ratings*.json'
+      - 'playwright.ratings.config.ts'
+      - '.github/workflows/ratings-ci.yml'
+  pull_request:
+    paths:
+      - 'src/lib/ratings/**'
+      - 'src/routes/ratings/**'
+      - 'functions/**'
+      - 'firebase/ratings/**'
+      - 'scripts/ratings/**'
+      - 'e2e/ratings/**'
+      - 'src/lib/firebase/**'
+      - 'kit.config.js'
+      - 'vite.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.nvmrc'
+      - 'firebase.ratings*.json'
+      - 'playwright.ratings.config.ts'
+      - '.github/workflows/ratings-ci.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ratings-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Відпечаток залежностей
+        id: deps
+        run: echo "hash=$(node scripts/deps-hash.mjs)" >> "$GITHUB_OUTPUT"
+      - name: Cache npm
+        uses: actions/cache@v6
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ steps.deps.outputs.hash }}
+          restore-keys: npm-${{ runner.os }}-
+      - name: Install root dependencies
+        run: npm ci --prefer-offline --no-audit --fund=false
+      - name: Install functions dependencies
+        run: npm ci --prefix functions --prefer-offline --no-audit --fund=false
+      - name: Check ratings Firestore rules
+        if: ${{ !cancelled() }}
+        run: npm run check:ratings:rules
+      - name: Test ratings Cloud Functions
+        if: ${{ !cancelled() }}
+        run: npm run test:ratings:functions
+      - name: Install Playwright chromium
+        if: ${{ !cancelled() }}
+        run: npx playwright install --with-deps chromium
+      - name: Run ratings E2E tests
+        if: ${{ !cancelled() }}
+        run: npm run test:e2e:ratings
+      - name: Upload Playwright traces on failure
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ratings-playwright-results
+          path: test-results/
+          retention-days: 7

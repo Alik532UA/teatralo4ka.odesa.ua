@@ -5,6 +5,7 @@ import {
 	browserSessionPersistence,
 	connectAuthEmulator,
 	getAuth,
+	indexedDBLocalPersistence,
 	setPersistence,
 	type Auth
 } from 'firebase/auth';
@@ -40,6 +41,7 @@ export interface RatingsFirebaseBundle {
 
 let cached: RatingsFirebaseBundle | null = null;
 let emulatorsConnected = false;
+let appliedPersistenceMode: 'session' | 'local' = 'local';
 
 /**
  * Лінива ініціалізація іменованого Firebase-застосунку `ratings` (05 §5).
@@ -90,8 +92,20 @@ export function getRatingsFirebase(): RatingsFirebaseBundle {
 }
 
 export async function applySessionPersistence(sharedDevice: boolean): Promise<void> {
+	const desired: 'session' | 'local' = sharedDevice ? 'session' : 'local';
+	if (appliedPersistenceMode === desired) return;
 	const { auth } = getRatingsFirebase();
-	await setPersistence(auth, sharedDevice ? browserSessionPersistence : browserLocalPersistence);
+	if (sharedDevice) {
+		await setPersistence(auth, browserSessionPersistence);
+		appliedPersistenceMode = 'session';
+		return;
+	}
+	try {
+		await setPersistence(auth, indexedDBLocalPersistence);
+	} catch {
+		await setPersistence(auth, browserLocalPersistence);
+	}
+	appliedPersistenceMode = 'local';
 }
 
 /** Очищення локального кешу Firestore при виході на чужому пристрої (04 §3.2, §6). */
@@ -100,6 +114,7 @@ export async function wipeRatingsLocalCache(): Promise<void> {
 	const { db, app } = cached;
 	cached = null;
 	emulatorsConnected = false;
+	appliedPersistenceMode = 'local';
 	try {
 		await terminate(db);
 		await clearIndexedDbPersistence(db);

@@ -58,6 +58,7 @@ export class TeacherDataStore {
 
 	private baseUnsubs: Unsubscribe[] = [];
 	private groupUnsubs: Unsubscribe[] = [];
+	private activeTid: string | null = null;
 
 	subjectTitle(key: string): string {
 		return this.subjects.find((s) => s.key === key)?.title ?? key;
@@ -72,7 +73,13 @@ export class TeacherDataStore {
 	}
 
 	subscribeTeacher(tid: string): void {
-		this.unsubscribeAll();
+		if (this.activeTid && this.activeTid !== tid) {
+			this.unsubscribeAll();
+		} else {
+			for (const u of this.baseUnsubs) u();
+			this.baseUnsubs = [];
+		}
+		this.activeTid = tid;
 		this.error = null;
 		const { db } = getRatingsFirebase();
 		const onErr = (err: Error) => {
@@ -126,6 +133,7 @@ export class TeacherDataStore {
 	}
 
 	subscribeGroup(groupId: string, tid: string): void {
+		this.activeTid = tid;
 		for (const u of this.groupUnsubs) u();
 		this.groupUnsubs = [];
 		this.enrollments = [];
@@ -251,6 +259,7 @@ export class TeacherDataStore {
 		for (const u of this.groupUnsubs) u();
 		this.baseUnsubs = [];
 		this.groupUnsubs = [];
+		this.activeTid = null;
 		this.groups = [];
 		this.assignments = [];
 		this.enrollments = [];

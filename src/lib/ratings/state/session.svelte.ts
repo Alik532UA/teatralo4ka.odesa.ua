@@ -9,6 +9,42 @@ const KEY_OFFSET = 'ratings_clock_offset';
 const KEY_DEVICE = 'ratings_device_id';
 const KEY_SHARED = 'ratings_shared_device';
 const KEY_LOCKOUT_PREFIX = 'ratings_lockout_';
+const KEY_PROFILE_PREFIX = 'ratings_profile_';
+
+function readCachedProfile(tid: string): TeacherProfile | null {
+	try {
+		const raw = storage.get(`${KEY_PROFILE_PREFIX}${tid}`);
+		if (!raw) return null;
+		const parsed = JSON.parse(raw) as Partial<TeacherProfile>;
+		if (parsed.id !== tid || typeof parsed.displayName !== 'string') return null;
+		return {
+			id: tid,
+			displayName: parsed.displayName,
+			shortName: typeof parsed.shortName === 'string' ? parsed.shortName : parsed.displayName,
+			subjects: Array.isArray(parsed.subjects) ? parsed.subjects.map(String) : [],
+			profileConfirmedAt: parsed.profileConfirmedAt ?? null
+		};
+	} catch {
+		return null;
+	}
+}
+
+function writeCachedProfile(profile: TeacherProfile): void {
+	try {
+		storage.set(`${KEY_PROFILE_PREFIX}${profile.id}`, JSON.stringify(profile));
+	} catch {
+		// Ігноруємо помилки сховища
+	}
+}
+
+function clearCachedProfile(tid: string | null): void {
+	if (!tid) return;
+	try {
+		storage.remove(`${KEY_PROFILE_PREFIX}${tid}`);
+	} catch {
+		// Ігноруємо помилки сховища
+	}
+}
 
 export interface TeacherProfile {
 	id: string;
@@ -22,6 +58,7 @@ export class RatingsSession {
 	ready = $state(false);
 	tid = $state<string | null>(null);
 	profile = $state<TeacherProfile | null>(null);
+	profileError = $state<string | null>(null);
 	isAdmin = $state(false);
 	offlineSupported = $state(true);
 	clockOffsetMs = $state(0);
@@ -101,23 +138,13 @@ export class RatingsSession {
 				const tid = typeof tokenRes.claims.tid === 'string' ? tokenRes.claims.tid : null;
 				this.tid = tid;
 				this.isAdmin = false;
+				this.profileError = null;
 				if (tid) {
-					try {
-						const snap = await getDoc(doc(db, 'teachers', tid));
-						if (seq !== this.authSeq) return;
-						if (snap.exists()) {
-							const d = snap.data();
-							this.profile = {
-								id: tid,
-								displayName: String(d.displayName ?? tid),
-								shortName: String(d.shortName ?? tid),
-								subjects: Array.isArray(d.subjects) ? d.subjects.map(String) : [],
-								profileConfirmedAt: d.profileConfirmedAt ?? null
-							};
-						}
-					} catch {
-						// Офлайн або відкликаний токен — лишаємо попередній стан
+					if (!this.sharedDevice && !this.profile) {
+						const cached = readCachedProfile(tid);
+						if (cached) this.profile = cached;
 					}
+					await this.loadTeacherProfile(db, tid, seq);
 				}
 				if (seq !== this.authSeq) return;
 				this.ready = true;
@@ -159,6 +186,8 @@ export class RatingsSession {
 			const { auth } = getRatingsFirebase();
 			await signInWithCustomToken(auth, res.token);
 			this.profile = res.profile;
+			this.profileError = null;
+			if (!shared) writeCachedProfile(res.profile);
 			this.tid = teacherId;
 			return true;
 		} catch (err: unknown) {
@@ -185,11 +214,55 @@ export class RatingsSession {
 		await ratingsApi.confirmProfile({ ok });
 		if (ok && this.profile) {
 			this.profile = { ...this.profile, profileConfirmedAt: Date.now() };
+			if (!this.sharedDevice) writeCachedProfile(this.profile);
+		}
+	}
+
+	async retryProfile(): Promise<void> {
+		if (!this.tid) return;
+		const { db } = getRatingsFirebase();
+		const seq = this.authSeq;
+		this.profileError = null;
+		await this.loadTeacherProfile(db, this.tid, seq);
+	}
+
+	private async loadTeacherProfile(db: ReturnType<typeof getRatingsFirebase>['db'], tid: string, seq: number): Promise<void> {
+		for (let attempt = 0; attempt < 2; attempt += 1) {
+			try {
+				const snap = await getDoc(doc(db, 'teachers', tid));
+				if (seq !== this.authSeq) return;
+				if (snap.exists()) {
+					const d = snap.data();
+					const profile: TeacherProfile = {
+						id: tid,
+						displayName: String(d.displayName ?? tid),
+						shortName: String(d.shortName ?? tid),
+						subjects: Array.isArray(d.subjects) ? d.subjects.map(String) : [],
+						profileConfirmedAt: d.profileConfirmedAt ?? null
+					};
+					this.profile = profile;
+					this.profileError = null;
+					if (!this.sharedDevice) writeCachedProfile(profile);
+				} else if (!this.profile) {
+					this.profileError = 'Профіль викладача не знайдено. Зверніться до адміністратора.';
+				}
+				return;
+			} catch {
+				if (attempt === 0) {
+					await new Promise((resolve) => setTimeout(resolve, 400));
+					if (seq !== this.authSeq) return;
+					continue;
+				}
+				if (seq === this.authSeq && !this.profile) {
+					this.profileError = 'Не вдалося завантажити профіль. Перевірте зʼєднання та спробуйте ще раз.';
+				}
+			}
 		}
 	}
 
 	async logout(): Promise<void> {
 		this.authSeq += 1;
+		clearCachedProfile(this.tid);
 		const { auth } = getRatingsFirebase();
 		await signOut(auth);
 		if (this.sharedDevice) {
@@ -199,6 +272,7 @@ export class RatingsSession {
 		}
 		this.tid = null;
 		this.profile = null;
+		this.profileError = null;
 		this.isAdmin = false;
 	}
 

@@ -110,6 +110,187 @@ test.describe('Рейтинги ОТШ — викладач і адмін', () =
 		await expect(page.getByTestId('ratings-slots-section')).toBeVisible();
 	});
 
+	test('slow network shows optimistic update and completes sync', async ({ page }, testInfo) => {
+		const studentId = testInfo.project.name === 'mobile-375' ? '6xx18_s4' : '6xx18_s3';
+		const targetPct = testInfo.project.name === 'mobile-375' ? '79' : '77';
+		let delayedCalls = 0;
+
+		await page.route('**/applyChanges', async (route) => {
+			delayedCalls += 1;
+			await new Promise((resolve) => setTimeout(resolve, 1500));
+			await route.continue();
+		});
+
+		await page.goto('/ratings/');
+		await page.getByTestId('ratings-teacher-btn-test-master-t').click();
+		await page.getByTestId('ratings-pin-input').fill('TEST23');
+		await page.getByTestId('ratings-submit-pin-btn').click();
+		await expect(page.getByTestId('ratings-my-groups-title')).toBeVisible();
+
+		await page.getByTestId('ratings-group-card-6Т-18').click();
+		await page.getByTestId(`ratings-student-row-${studentId}`).click();
+		const workInput = page.getByTestId('ratings-work-percent-input');
+		await workInput.fill(targetPct);
+		await workInput.blur();
+
+		await expect(page.getByTestId('ratings-field-work-value')).toContainText(`${targetPct} %`);
+		await expect(page.getByTestId('ratings-sync-status')).not.toContainText('Усе збережено');
+		await expect(page.getByTestId('ratings-sync-status')).toContainText('Усе збережено', { timeout: 20_000 });
+		expect(delayedCalls).toBeGreaterThan(0);
+
+		await page.unroute('**/applyChanges');
+		await page.reload();
+		await expect(page.getByTestId('ratings-student-card-section')).toBeVisible({ timeout: 20_000 });
+		await expect(page.getByTestId('ratings-work-percent-input')).toHaveValue(targetPct, { timeout: 20_000 });
+	});
+
+	test('closing tab mid-sync persists inflight record and flushes on reopen', async ({ browser }, testInfo) => {
+		const studentId = testInfo.project.name === 'mobile-375' ? '6xx18_s2' : '6xx18_s1';
+		const targetPct = testInfo.project.name === 'mobile-375' ? '84' : '83';
+		const ctx = await browser.newContext();
+		await blockAnalytics(ctx);
+		try {
+			const page1 = await ctx.newPage();
+			let releaseHold: (() => void) | null = null;
+			const holdPromise = new Promise<void>((resolve) => {
+				releaseHold = resolve;
+			});
+			let interceptedResolve: (() => void) | null = null;
+			const interceptedPromise = new Promise<void>((resolve) => {
+				interceptedResolve = resolve;
+			});
+
+			await page1.route('**/applyChanges', async (route) => {
+				interceptedResolve?.();
+				await holdPromise;
+				await route.abort('connectionaborted').catch(() => {});
+			});
+
+			await page1.goto('/ratings/');
+			await page1.getByTestId('ratings-teacher-btn-test-master-t').click();
+			await page1.getByTestId('ratings-pin-input').fill('TEST23');
+			await page1.getByTestId('ratings-submit-pin-btn').click();
+			await expect(page1.getByTestId('ratings-my-groups-title')).toBeVisible();
+
+			await page1.getByTestId('ratings-group-card-6Т-18').click();
+			await page1.getByTestId(`ratings-student-row-${studentId}`).click();
+			const workInput = page1.getByTestId('ratings-work-percent-input');
+			await workInput.fill(targetPct);
+			await workInput.blur();
+
+			await interceptedPromise;
+			await expect(page1.getByTestId('ratings-sync-status')).not.toContainText('Усе збережено');
+			await page1.close();
+			releaseHold?.();
+
+			const page2 = await ctx.newPage();
+			await page2.goto('/ratings/');
+			await expect(page2.getByTestId('ratings-my-groups-title')).toBeVisible();
+			await expect(page2.getByTestId('ratings-sync-status')).toContainText('Усе збережено', { timeout: 20_000 });
+			await page2.getByTestId('ratings-group-card-6Т-18').click();
+			await page2.getByTestId(`ratings-student-row-${studentId}`).click();
+			await expect(page2.getByTestId('ratings-work-percent-input')).toHaveValue(targetPct);
+		} finally {
+			await ctx.close();
+		}
+	});
+
+	test('two tabs sync live updates without conflicts or duplicate banners', async ({ page, context }, testInfo) => {
+		const studentId = testInfo.project.name === 'mobile-375' ? '6xx18_s2' : '6xx18_s1';
+		const targetPct = testInfo.project.name === 'mobile-375' ? '93' : '91';
+		await page.goto('/ratings/');
+		await page.getByTestId('ratings-teacher-btn-test-master-t').click();
+		await page.getByTestId('ratings-pin-input').fill('TEST23');
+		await page.getByTestId('ratings-submit-pin-btn').click();
+		await expect(page.getByTestId('ratings-my-groups-title')).toBeVisible();
+		await page.getByTestId('ratings-group-card-6Т-18').click();
+		await page.getByTestId(`ratings-student-row-${studentId}`).click();
+		await expect(page.getByTestId('ratings-work-percent-input')).toBeVisible();
+
+		const page2 = await context.newPage();
+		await page2.goto('/ratings/');
+		await expect(page2.getByTestId('ratings-my-groups-title')).toBeVisible();
+		await page2.getByTestId('ratings-group-card-6Т-18').click();
+		await page2.getByTestId(`ratings-student-row-${studentId}`).click();
+
+		const input1 = page.getByTestId('ratings-work-percent-input');
+		await expect(input1).toBeVisible({ timeout: 10_000 });
+		await input1.fill(targetPct);
+		await input1.blur();
+		await expect(page.getByTestId('ratings-sync-status')).toContainText('Усе збережено', { timeout: 20_000 });
+
+		await expect(page2.getByTestId('ratings-work-percent-input')).toHaveValue(targetPct, { timeout: 15_000 });
+		await expect(page2.getByTestId('ratings-rejected-banner')).toBeHidden();
+		await expect(page2.getByTestId('ratings-foreign-banner')).toBeHidden();
+		await page2.close();
+	});
+
+	test('full slot conflict flow via teacher and admin UI', async ({ browser }, testInfo) => {
+		const studentId = testInfo.project.name === 'mobile-375' ? '6xx18_s6' : '6xx18_s5';
+		const conflictId = `2026-2027_${studentId}_indSpeech`;
+		const noteText = `Рішення E2E (${testInfo.project.name})`;
+
+		const t1Ctx = await browser.newContext();
+		const t2Ctx = await browser.newContext();
+		const adminCtx = await browser.newContext();
+		await blockAnalytics(t1Ctx);
+		await blockAnalytics(t2Ctx);
+		await blockAnalytics(adminCtx);
+		try {
+			// Викладач 1 першим займає слот indSpeech
+			const t1Page = await t1Ctx.newPage();
+			await t1Page.goto('/ratings/');
+			await t1Page.getByTestId('ratings-teacher-btn-test-speech').click();
+			await t1Page.getByTestId('ratings-pin-input').fill('TEST67');
+			await t1Page.getByTestId('ratings-submit-pin-btn').click();
+			await expect(t1Page.getByTestId('ratings-my-groups-title')).toBeVisible();
+			await t1Page.getByTestId('ratings-group-card-6Т-18').click();
+			await t1Page.getByTestId(`ratings-student-row-${studentId}`).click();
+			await t1Page.getByTestId('ratings-claim-slot-indSpeech-btn').click();
+			await expect(t1Page.getByTestId('ratings-slots-section')).toContainText('ваш', { timeout: 15_000 });
+
+			// Викладач 2 подає запит на той самий слот → створюється суперечність
+			const t2Page = await t2Ctx.newPage();
+			await t2Page.goto('/ratings/');
+			await t2Page.getByTestId('ratings-teacher-btn-test-master-t').click();
+			await t2Page.getByTestId('ratings-pin-input').fill('TEST23');
+			await t2Page.getByTestId('ratings-submit-pin-btn').click();
+			await expect(t2Page.getByTestId('ratings-my-groups-title')).toBeVisible();
+			await t2Page.getByTestId('ratings-group-card-6Т-18').click();
+			await t2Page.getByTestId(`ratings-student-row-${studentId}`).click();
+			await expect(t2Page.getByTestId('ratings-claim-slot-indSpeech-btn')).toContainText('Внести своє / запит');
+			await t2Page.getByTestId('ratings-claim-slot-indSpeech-btn').click();
+			await expect(t2Page.getByTestId('ratings-slots-section')).toContainText('ваш', { timeout: 15_000 });
+
+			// Адмін бачить суперечність у UI та вирішує її
+			const adminPage = await adminCtx.newPage();
+			await adminPage.goto('/ratings/admin/');
+			await adminPage.getByTestId('ratings-admin-email-input').fill('admin@demo.test');
+			await adminPage.getByTestId('ratings-admin-password-input').fill('EmulatorAdminPassword123!');
+			await adminPage.getByTestId('ratings-admin-login-btn').click();
+			await expect(adminPage.getByTestId('ratings-admin-overview-section')).toBeVisible();
+
+			await adminPage.getByTestId('ratings-admin-tab-conflicts-btn').click();
+			const card = adminPage.getByTestId(`ratings-conflict-card-${conflictId}`);
+			await expect(card).toBeVisible({ timeout: 15_000 });
+			await expect(card).toContainText('open');
+
+			await adminPage.getByTestId(`ratings-cf-note-${conflictId}-input`).fill(noteText);
+			await adminPage.getByTestId(`ratings-cf-keep-${conflictId}-btn`).click();
+			await expect(card).toBeHidden({ timeout: 15_000 });
+
+			await adminPage.getByTestId('ratings-conflicts-resolved-btn').click();
+			const resolvedCard = adminPage.getByTestId(`ratings-conflict-card-${conflictId}`);
+			await expect(resolvedCard).toBeVisible({ timeout: 15_000 });
+			await expect(resolvedCard).toContainText('keepActive');
+			await expect(resolvedCard).toContainText(noteText);
+		} finally {
+			await t1Ctx.close();
+			await t2Ctx.close();
+			await adminCtx.close();
+		}
+	});
+
 	test('admin reset-all revokes active teacher session across two contexts', async ({ browser }) => {
 		const teacherCtx = await browser.newContext();
 		const adminCtx = await browser.newContext();

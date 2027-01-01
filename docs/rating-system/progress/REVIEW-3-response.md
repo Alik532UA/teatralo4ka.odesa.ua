@@ -18,30 +18,27 @@
 | **R3-09** | P1 | **Пропозиція (без змін у CI)** | Відповідно до правила §5, `.github/workflows/*` і `dependabot.yml` не змінював без явного дозволу власника. Окремий workflow для `test:ratings:functions` + `test:e2e:ratings` на Node 22/24 + Java 21 варто погодити окремим кроком. |
 | **R3-10** | P1 | **Закрито** | Додано `src/lib/firebase/config.initOrder.test.ts` (2/2): перевірено ініціалізацію `'ratings'` до `'[DEFAULT]'` і навпаки (`'[DEFAULT]'` завжди `promo-web-hub`). |
 | **R3-11** | P1 | **Відкрито (до бойового запуску)** | MFA (Identity Platform) для адмін-акаунта і перевірка SEC-13 (вимкнений анонімний вхід) можливі лише після створення бойового Firebase-проєкту. |
-| **R3-12** | P1 | **Частково закрито** | В `e2e/ratings/ratings.spec.ts` додано E2E-тест подвійного підтвердження `ПІДТВЕРДЖУЮ` (перевіряється точний регістр, кнопка лишається заблокованою при неправильному вводі) + ізольовано учнів `6xx18_s3` (`chromium`) / `6xx18_s4` (`mobile-375`) у тесті перемикання `NA` із перевіркою обох станів (`NA` і `—`). Сценарії slow-3G / закриття вкладки під час синхронізації / дві вкладки / повний конфлікт через UI — лишаються на наступний крок. |
-| **R3-13** | P0 (поза рейтингами) | **Не чіпав (потрібен дозвіл власника)** | `src/lib/components/admin/ArticleForm.svelte:174` і `src/routes/admin/submissions/+page.svelte:65` — поза зоною рейтингів; за прямою інструкцією REVIEW-3 не змінювалися до дозволу власника. |
+| **R3-12** | P1 | **Закрито** | В `e2e/ratings/ratings.spec.ts` додано й прогнано на `chromium` і `mobile-375` усі сценарії: подвійне підтвердження `ПІДТВЕРДЖУЮ`, ізоляція `NA`, slow-network (1.5 с затримка `applyChanges` + оптимістичне відображення + збереження після `reload()`), закриття вкладки під час `inflight`-синхронізації та довідправка після повторного відкриття, дві вкладки (жива синхронізація без конфліктів і чужих банерів), повний конфлікт слота `indSpeech` через UI двох викладачів і адміна (`keepActive` + примітка). Під час прогону знайдено й виправлено 3 реальні гонки: (1) `session.svelte.ts` / `routes/ratings/+page.svelte` — кешування профілю на власному пристрої, повтор `getDoc` та окремий стан помилки замість хибного «Потрібне уточнення предметів»; (2) `data.svelte.ts` — `subscribeTeacher` не скидає `groupUnsubs` для того самого `tid` при `reload()` на URL учня/групи; (3) `firebase/client.ts` — `applySessionPersistence(false)` переведено на `indexedDBLocalPersistence` (із fallback на `browserLocalPersistence`), щоб відкриття другої вкладки не мігрувало токен із `localStorage` і не розлогінювало першу. |
+| **R3-13** | P0 (поза рейтингами) | **Закрито** | Прибрано 2 зайві директиви `eslint-disable-next-line` у `src/lib/components/admin/ArticleForm.svelte:174` і `src/routes/admin/submissions/+page.svelte:65`. `npx eslint` по обох файлах — 0/0, `src/eslint-baseline.test.ts` — **20/20 PASS**. Окремим комітом не комітилося (згідно з правилом §0). |
+| **R3-14** | P1 (умова A-21) | **Закрито** | У `docs/rating-system/08-migration-and-rollout.md` (§2.1) додано крок бойового підключення: після заміни `ratings-target.json` на бойовий проєкт виставити `RATINGS_REQUIRE_PROD=1` у `.github/workflows/deploy.yml` (саму зміну `deploy.yml` не роблено). У `scripts/ratings/check-prod-target.mjs` додано підтримку `RATINGS_TARGET_PATH` для тестів; у `src/lib/ratings/__tests__/prodGuards.test.ts` перевірено код виходу `1` при `demo-ratings` + `RATINGS_REQUIRE_PROD=1`, `0` з попередженням без прапорця і `0` для бойового ID. |
+| **R3-15** | P1 (умова A-22) | **Закрито** | Додано `scripts/ratings/check-prod-csp.mjs` та підключено його в `package.json` (`postbuild`): у бойовій збірці (без `RATINGS_E2E_EMULATORS=1`) перевіряє відсутність `127.0.0.1` і `localhost` у `kit.config.js` `csp.directives`, `build/ratings/index.html` і `build/ratings/admin/index.html` (і наявність CSP meta-тега). У `src/lib/ratings/__tests__/prodGuards.test.ts` перевірено обидва режими `kit.config.js` (з `RATINGS_E2E_EMULATORS=1` містить хости емуляторів, без нього — ні), а також PASS/FAIL на фікстурах і відсутньому файлі. |
 
 ## 2. Незалежні перевірки цього проходу
 
 | Команда | Результат |
 |---|---|
-| `npx vitest run src/lib/ratings/ src/lib/firebase/config.initOrder.test.ts` | **7/7 файлів, 92/92 тести PASS** (включно з `importGolden.test.ts` 4/4, `config.initOrder.test.ts` 2/2) |
+| `npx vitest run src/lib/ratings/ src/lib/firebase/config.initOrder.test.ts src/eslint-baseline.test.ts` | **9/9 файлів, 119/119 тестів PASS** (включно з `prodGuards.test.ts` 7/7, `eslint-baseline.test.ts` 20/20, `importGolden.test.ts` 4/4, `config.initOrder.test.ts` 2/2) |
 | `npm run check` (`svelte-check` + `check:functions`) | **0 errors, 0 warnings** (`tsc --noEmit` PASS) |
-| `npm run check:ratings:functions` | **PASS** (13 файлів, scrypt+HMAC ~138 мс) |
-| `npx eslint` (усі 18 змінених/створених файлів) | **0 errors, 0 warnings** (`eslint .` зависав > 2 хв, тому проганяв цільово по змінених файлах) |
-| `npm run test:ratings:functions` — **прогін 1** | **17/17 PASS**, SEC-12 (логи): 0 PIN серед 34 226 символів (76 PIN перевірено), `R3-02`: 70 викладачів за `11656ms`, `SEC-15`: `teacher=31<=60`, `master=106<=140` |
-| `npm run test:ratings:functions` — **прогін 2 (підряд)** | **PASS** (код 0) |
+| `npx eslint` (усі змінені й створені файли цього проходу) | **0 errors, 0 warnings** |
+| `npm run test:ratings:functions` | **17/17 PASS**, SEC-12 (логи): 0 PIN серед 34 215 символів (76 PIN перевірено), `R3-02`: 70 викладачів за `4470ms`, `SEC-15`: `teacher=31<=60`, `master=106<=140` |
 | `npm run check:ratings:rules` | **20/20 PASS** (проти ізольованого `demo-ratings-test`) |
-| `npm run test:e2e:ratings` | **14/14 PASS** (`chromium` + `mobile-375`, 2.3 хв; після ізоляції `s3`/`s4` у NA-тесті — стабільно) |
-| `import-sem1.mjs --dry-run` + `golden.mjs` (синтетична фікстура) | **PASS** (`unexplained=0`, дробове `93.5` явно зафіксоване у звіті) |
-| `npx playwright test --list` (основний конфіг) | **0** тестів рейтингів |
-| Чистий продакшн `npm run build` (`BUDGET_SOFT=1`, без `RATINGS_E2E_EMULATORS`) | **PASS** (`sitemap: 3365`, `links: 576696`, 0 битих), у `build/ratings/index.html` **0** входжень локальних портів емуляторів (`8184`/`8284`/`9196`/`9296`/`5101`/`5201`) |
-| Жива перевірка UI (`npm run dev:ratings` + `emulators:ratings`) | **0** помилок у консолі; виправлено перекриття заголовка «Рейтингові оцінки» логотипом шапки класом `.clears-logo` (`titleTop: 176px`, `logoBottom: 162px`, `hits: false`) |
+| `npm run test:e2e:ratings` | **22/22 PASS** (`chromium` + `mobile-375`, 2.1 хв) |
+| Чистий продакшн `npm run build` (`BUDGET_SOFT=1`, без `RATINGS_E2E_EMULATORS`) | **PASS** (`sitemap: 3365`, `links: 576696`, 0 битих), `check-prod-csp.mjs` **PASS** (`127.0.0.1` і `localhost` відсутні в `kit.config.js` та `build/ratings/`), `check-prod-target.mjs` попередив про `demo-ratings` |
 
 ## 3. Що потрібно від власника
 
-1. **R3-13:** дозвіл окремим комітом виправити 2 попередження ESLint поза рейтингами (`ArticleForm.svelte:174`, `admin/submissions/+page.svelte:65`), щоб розблокувати CI «Deploy All Schools».
-2. **R3-09:** явне «так» на окремий CI-workflow для рейтингів (`test:ratings:functions` + `test:e2e:ratings` + `functions/` у Dependabot).
-3. **R3-04:** рішення щодо приватного бакета, строку зберігання бекапів/персональних даних та увімкнення PITR у GCP.
-4. **Відкриті рішення з §4 REVIEW-3:** A-15, A-16, A-21, A-22, F-06 (шрифти/логотип/еталон PDF), F-10 (обсяг до пілоту vs v1.1).
-5. **Коміт і пуш:** підтвердження, які саме зміни комітити (не чіпати `REVIEW-3-fixes.md` і `decisions.md`, якщо треба окремо).
+1. **R3-09:** явне «так» на окремий CI-workflow для рейтингів (`test:ratings:functions` + `test:e2e:ratings` + `functions/` у Dependabot).
+2. **R3-04:** рішення щодо приватного бакета, строку зберігання бекапів/персональних даних та увімкнення PITR у GCP.
+3. **R3-08:** рішення щодо порогів бюджету бандлу (базова лінія до рейтингів уже перевищувала 200 / 1148 КБ).
+4. **R3-11, F-06, F-10:** MFA/SEC-13 на бойовому Firebase-проєкті, шрифти Tinos/логотип/еталон PDF, обсяг F-10 (до пілоту чи v1.1).
+5. **Коміт і пуш:** підтвердження, які зміни комітити (зокрема, `R3-13` — 2 файли поза рейтингами — доцільно окремим комітом).

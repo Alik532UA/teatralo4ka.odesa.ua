@@ -6,6 +6,8 @@ on:
     paths:
       - 'package.json'
       - 'package-lock.json'
+      - 'functions/package.json'
+      - 'functions/package-lock.json'
       - 'tools/**/package.json'
       - 'tools/**/package-lock.json'
       - '.github/workflows/deps-audit.yml'
@@ -13,6 +15,8 @@ on:
     paths:
       - 'package.json'
       - 'package-lock.json'
+      - 'functions/package.json'
+      - 'functions/package-lock.json'
       - 'tools/**/package.json'
       - 'tools/**/package-lock.json'
   schedule:
@@ -50,6 +54,13 @@ jobs:
       - name: Audit dependencies
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run audit:ci
+      - id: install-functions
+        if: ${{ !cancelled() }}
+        run: npm ci --prefix functions --ignore-scripts --prefer-offline --no-audit --fund=false
+      - name: Audit functions dependencies
+        if: ${{ !cancelled() && steps.install-functions.outcome == 'success' }}
+        working-directory: functions
+        run: node ../scripts/check-audit.mjs
       - name: Check outdated packages (advisory)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |

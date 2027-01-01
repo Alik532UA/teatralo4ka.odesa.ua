@@ -38,7 +38,7 @@
 			}
 			showResetAll = false;
 			confirmAllText = '';
-			await admin.loadAll();
+			await admin.refreshTeachers();
 		} catch (e) {
 			errorMsg = e instanceof Error ? e.message : 'Не вдалося видати PIN.';
 		} finally {
@@ -53,7 +53,7 @@
 		try {
 			await ratingsApi.adminSetTeacher({ teacherId, patch: { active } });
 			notice = active ? 'Викладача активовано' : 'Викладача відключено, сесії відкликано';
-			await admin.loadAll();
+			await admin.refreshTeachers();
 		} catch (e) {
 			errorMsg = e instanceof Error ? e.message : 'Не вдалося змінити статус викладача.';
 		} finally {
@@ -116,7 +116,7 @@
 			newName = '';
 			newSubjects = '';
 			notice = 'Викладача додано';
-			await admin.loadAll();
+			await admin.refreshTeachers();
 		} catch (err) {
 			errorMsg = err instanceof Error ? err.message : 'Не вдалося додати викладача.';
 		} finally {

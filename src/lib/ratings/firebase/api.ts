@@ -4,10 +4,10 @@ import type { ApplyChangeResult } from '../outbox/flush.ts';
 import type { OutboxFieldKey, OutboxValue } from '../outbox/idbStore.ts';
 import { getRatingsFirebase } from './client.ts';
 
-function callFn<Req, Res>(name: string) {
+function callFn<Req, Res>(name: string, timeoutMs = 20_000) {
 	return async (payload: Req): Promise<Res> => {
 		const { functions } = getRatingsFirebase();
-		const fn = httpsCallable<Req, Res>(functions, name);
+		const fn = httpsCallable<Req, Res>(functions, name, { timeout: timeoutMs });
 		const res = await fn(payload);
 		return res.data;
 	};
@@ -66,7 +66,7 @@ export const ratingsApi = {
 	adminIssuePins: callFn<
 		{ teacherIds: string[] | 'all' },
 		{ issued: Array<{ id: string; name: string; pin: string }>; failed?: Array<{ id: string; reason: string }>; skipped?: string[] }
-	>('adminIssuePins'),
+	>('adminIssuePins', 300_000),
 	adminSetTeacher: callFn<{ teacherId: string; create?: boolean; patch?: Record<string, unknown> }, { ok: boolean }>('adminSetTeacher'),
 	adminSetAssignment: callFn<{ teacherId: string; groupId: string; yearId?: string; subjectKey: string; status: 'active' | 'pending' | 'rejected' | 'delete' }, { ok: boolean }>('adminSetAssignment'),
 	adminResolveConflict: callFn<
@@ -79,12 +79,12 @@ export const ratingsApi = {
 	adminRecalculate: callFn<
 		{ yearId?: string; groupId?: string; dryRun: boolean; expectedDiffHash?: string },
 		{ dryRun: boolean; totalCells: number; changedCount: number; diffHash?: string; diffs: Array<Record<string, unknown>> }
-	>('adminRecalculate'),
+	>('adminRecalculate', 300_000),
 	adminUpdateSettings: callFn<{ target: 'year' | 'cards' | 'ui'; yearId?: string; patch: Record<string, unknown> }, { ok: boolean }>('adminUpdateSettings'),
 	adminManageGroup: callFn<{ group: Record<string, unknown>; create?: boolean; generateCells?: boolean }, { ok: boolean }>('adminManageGroup'),
 	adminManageStudent: callFn<
 		{ yearId?: string; groupId: string; studentId: string; last?: string; first?: string; no?: number; status?: 'active' | 'left' },
 		{ ok: boolean; createdCells?: number }
 	>('adminManageStudent'),
-	adminTriggerBackup: callFn<Record<string, never>, { ok: boolean; path: string; counts: Record<string, number> }>('adminTriggerBackup')
+	adminTriggerBackup: callFn<Record<string, never>, { ok: boolean; path: string; counts: Record<string, number> }>('adminTriggerBackup', 300_000)
 };

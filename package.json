@@ -1,7 +1,7 @@
 {
 	"name": "teatralo4ka.odesa.ua",
 	"private": true,
-	"version": "0.0.1053",
+	"version": "0.0.1054",
 	"type": "module",
 	"imports": {
 		"#lib/*": [
@@ -56,7 +56,7 @@
 		"check:ratings:rules": "node scripts/firebase-cli.mjs emulators:exec --config firebase.ratings.test.json --project demo-ratings-test --only firestore,auth \"node scripts/ratings/check-rules.mjs\"",
 		"emulators:ratings": "node scripts/firebase-cli.mjs emulators:start --config firebase.ratings.json --project demo-ratings --only firestore,auth,functions",
 		"dev:ratings": "node scripts/ratings/dev-ratings.mjs",
-		"postbuild": "tsx scripts/generate-sitemap.ts && tsx scripts/check-app-version.ts && tsx scripts/check-inline-handlers.ts && tsx scripts/check-head-owners.ts && tsx scripts/check-bundle-budget.ts && node scripts/ratings/check-prod-target.mjs && tsx scripts/lighthouse-urls.ts && tsx scripts/check-links.ts && tsx scripts/check-geo.ts && tsx scripts/generate-changelog.ts",
+		"postbuild": "tsx scripts/generate-sitemap.ts && tsx scripts/check-app-version.ts && tsx scripts/check-inline-handlers.ts && tsx scripts/check-head-owners.ts && tsx scripts/check-bundle-budget.ts && node scripts/ratings/check-prod-target.mjs && node scripts/ratings/check-prod-csp.mjs && tsx scripts/lighthouse-urls.ts && tsx scripts/check-links.ts && tsx scripts/check-geo.ts && tsx scripts/generate-changelog.ts",
 		"test:e2e": "npm run build && playwright test",
 		"test:e2e:ui": "playwright test --ui",
 		"crawl:ats": "tsx scripts/crawl-ats-ua.ts",

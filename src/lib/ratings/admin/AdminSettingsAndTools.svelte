@@ -29,7 +29,7 @@
 		try {
 			await ratingsApi.adminFreezeSemester({ yearId: admin.yearId, semester: sem, frozen });
 			notice = `Семестр ${sem} ${frozen ? 'закрито' : 'відкрито'}`;
-			await admin.loadAll();
+			await admin.refreshYear();
 		} catch (e) {
 			errorMsg = e instanceof Error ? e.message : 'Не вдалося змінити стан семестру.';
 		} finally {
@@ -58,7 +58,7 @@
 			notice = thresholdChanged
 				? 'Налаштування збережено. Не забудьте виконати перерахунок підсумкових у розділі «Інструменти».'
 				: 'Налаштування збережено';
-			await admin.loadAll();
+			await admin.refreshYear();
 		} catch (e) {
 			errorMsg = e instanceof Error ? e.message : 'Не вдалося зберегти налаштування.';
 		} finally {
@@ -93,7 +93,7 @@
 		try {
 			const res = await ratingsApi.adminTriggerBackup({});
 			notice = `Резерв створено: ${res.path}`;
-			await admin.loadAll();
+			await admin.refreshBackups();
 		} catch (e) {
 			errorMsg = e instanceof Error ? e.message : 'Не вдалося створити резервну копію.';
 		} finally {

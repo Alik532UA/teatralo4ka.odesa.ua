@@ -15,6 +15,8 @@ import { SvelteSet } from 'svelte/reactivity';
 import { getRatingsFirebase } from '../firebase/client.ts';
 import type { AssignmentRecord, CellRecord, EnrollmentRecord, GroupRecord, SubjectRecord } from '../state/data.svelte.ts';
 
+type RatingsDb = ReturnType<typeof getRatingsFirebase>['db'];
+
 export interface AdminTeacherRow {
 	id: string;
 	displayName: string;
@@ -155,6 +157,54 @@ export class AdminRatingsStore {
 		} finally {
 			this.loading = false;
 		}
+	}
+
+	/**
+	 * Точкові оновлення після дрібних адмін-дій. Повний `loadAll()` читає весь рік
+	 * (клітинки, записи, журнал…): на реальних даних це тисячі читань Firestore й
+	 * кілька секунд заблокованого інтерфейсу — на зміну одного прапорця «семестр
+	 * закритий». Тож тут перечитується лише те, що дія справді змінила, плюс журнал.
+	 */
+	private async refreshParts(read: (db: RatingsDb) => Promise<void>): Promise<void> {
+		this.error = null;
+		try {
+			const { db } = getRatingsFirebase();
+			await read(db);
+			const auSnap = await getDocs(query(collection(db, 'audit'), orderBy('at', 'desc'), limit(RATINGS_AUDIT_LIMIT)));
+			this.audit = auSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<AdminAuditRow, 'id'>) }));
+		} catch (e) {
+			this.error = e instanceof Error ? e.message : 'Не вдалося оновити дані адмін-панелі.';
+		}
+	}
+
+	/** Рік і налаштування карток: після закриття/відкриття семестру та збереження налаштувань. */
+	async refreshYear(): Promise<void> {
+		await this.refreshParts(async (db) => {
+			const [ySnap, cSetSnap] = await Promise.all([
+				getDoc(doc(db, 'years', this.yearId)),
+				getDoc(doc(db, 'settings', 'cards'))
+			]);
+			this.yearDoc = ySnap.exists() ? (ySnap.data() as Record<string, unknown>) : null;
+			this.cardsSettings = cSetSnap.exists() ? (cSetSnap.data() as Record<string, unknown>) : {};
+		});
+	}
+
+	/** Викладачі: після видачі PIN, вмикання/вимикання та додавання викладача. */
+	async refreshTeachers(): Promise<void> {
+		await this.refreshParts(async (db) => {
+			const tSnap = await getDocs(query(collection(db, 'teachers'), limit(RATINGS_TEACHERS_LIMIT)));
+			this.teachers = tSnap.docs
+				.map((d) => ({ id: d.id, ...(d.data() as Omit<AdminTeacherRow, 'id'>) }))
+				.sort((a, b) => a.displayName.localeCompare(b.displayName, 'uk'));
+		});
+	}
+
+	/** Резервні копії: після ручного запуску копіювання. */
+	async refreshBackups(): Promise<void> {
+		await this.refreshParts(async (db) => {
+			const bkSnap = await getDocs(query(collection(db, 'backups'), orderBy('at', 'desc'), limit(RATINGS_BACKUPS_LIMIT)));
+			this.backups = bkSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<AdminBackupRow, 'id'>) }));
+		});
 	}
 
 	clear(): void {

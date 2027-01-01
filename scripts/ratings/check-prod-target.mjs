@@ -1,8 +1,7 @@
 import { readFileSync } from 'node:fs';
 
-const target = JSON.parse(
-	readFileSync('src/lib/ratings/firebase/ratings-target.json', 'utf8')
-);
+const targetPath = process.env.RATINGS_TARGET_PATH || 'src/lib/ratings/firebase/ratings-target.json';
+const target = JSON.parse(readFileSync(targetPath, 'utf8'));
 const projectId = String(target.projectId ?? '');
 const isDemo = projectId.startsWith('demo-');
 

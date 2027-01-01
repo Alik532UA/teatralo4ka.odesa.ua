@@ -169,7 +169,18 @@
 	<p class="rt-muted" data-testid="ratings-loading-spinner">Завантаження…</p>
 {:else if !session.tid}
 	<LoginView {session} onSuccess={() => navigate('groups')} />
-{:else if !session.profile?.profileConfirmedAt}
+{:else if !session.profile}
+	{#if session.profileError}
+		<div class="rt-card rt-stack" data-testid="ratings-profile-load-error">
+			<p class="rt-banner rt-banner--err" role="alert" style="margin:0;">{session.profileError}</p>
+			<button type="button" class="rt-btn rt-btn--primary" data-testid="ratings-profile-retry-btn" onclick={() => session.retryProfile()}>
+				Спробувати ще раз
+			</button>
+		</div>
+	{:else}
+		<p class="rt-muted" data-testid="ratings-profile-loading-spinner">Завантаження профілю…</p>
+	{/if}
+{:else if !session.profile.profileConfirmedAt}
 	<ConfirmProfileView {session} {store} onConfirmed={() => navigate('choose-groups')} />
 {:else if view === 'choose-groups'}
 	<ChooseGroupsView {session} {store} onDone={() => navigate('groups')} />

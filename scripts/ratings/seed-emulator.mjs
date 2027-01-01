@@ -9,6 +9,7 @@ import { initializeApp, getApps } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { createHmac, randomBytes, scryptSync } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 
 const PROJECT = process.env.GCLOUD_PROJECT ?? 'demo-ratings';
 const PEPPER = process.env.PIN_PEPPER ?? 'emulator-only-local-pepper-do-not-use-in-prod';
@@ -234,6 +235,75 @@ async function seed() {
 	}
 
 	console.log(`Seeded ${PROJECT} emulator: ${TEACHERS.length} teachers, ${GROUPS.length} groups.`);
+
+	await warmUpFunctions();
+}
+
+/**
+ * Хост емулятора Functions. `emulators:exec` не виставляє `FUNCTIONS_EMULATOR_HOST`, тож
+ * без запасного шляху прогрів мовчки не виконувався (REVIEW-4 R4-02) — порт беремо з
+ * конфігу емуляторів відповідного проєкту.
+ */
+function functionsHost() {
+	if (process.env.FUNCTIONS_EMULATOR_HOST) return process.env.FUNCTIONS_EMULATOR_HOST;
+	const file = PROJECT === 'demo-ratings-test' ? 'firebase.ratings.test.json' : 'firebase.ratings.json';
+	try {
+		const cfg = JSON.parse(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
+		const port = cfg?.emulators?.functions?.port;
+		return port ? `127.0.0.1:${port}` : null;
+	} catch {
+		return null;
+	}
+}
+
+/** Імена всіх callable-функцій з `functions/src/index.ts` (без запланованих). */
+function callableNames() {
+	const src = readFileSync(new URL('../../functions/src/index.ts', import.meta.url), 'utf8');
+	const names = [];
+	for (const m of src.matchAll(/export\s*\{([^}]*)\}\s*from\s*'\.\/callable\//g)) {
+		for (const n of m[1].split(',')) {
+			const name = n.trim();
+			if (name) names.push(name);
+		}
+	}
+	return names;
+}
+
+/**
+ * Прогрів ВСІХ callable-функцій. Перший виклик кожної функції в новому емуляторі коштує
+ * багато секунд (запуск воркера + завантаження бандлу): у e2e перші тести з `chromium`
+ * йшли 19–22 с проти 2–4 с на наступних проходах і на повільній машині впиралися в
+ * `expect`-таймаут 15 с (REVIEW-4 R4-02). Запит без авторизації відхиляється до будь-яких
+ * записів, тож побічних ефектів у даних немає; `loginWithPin` отримує неіснуючого викладача.
+ */
+async function warmUpFunctions() {
+	const host = functionsHost();
+	if (!host) {
+		console.warn('Прогрів Functions пропущено: не знайдено хост емулятора.');
+		return;
+	}
+	const names = callableNames();
+	let ok = 0;
+	let failed = 0;
+	const queue = [...names];
+	const worker = async () => {
+		for (let name = queue.shift(); name; name = queue.shift()) {
+			const data = name === 'loginWithPin' ? { teacherId: '__warmup__', pin: 'AAAA22', deviceId: 'warmup' } : {};
+			try {
+				await fetch(`http://${host}/${PROJECT}/europe-central2/${name}`, {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ data }),
+					signal: AbortSignal.timeout(90_000)
+				});
+				ok += 1;
+			} catch {
+				failed += 1;
+			}
+		}
+	};
+	await Promise.all(Array.from({ length: 4 }, worker));
+	console.log(`Прогрів Functions (${host}): ${ok} з ${names.length} callable відповіли, ${failed} без відповіді.`);
 }
 
 seed().catch((err) => {
