@@ -1,9 +1,9 @@
 .rt-shell {
-	--rt-border: rgba(128, 128, 128, 0.25);
+	--rt-border: var(--border-main, rgba(128, 128, 128, 0.25));
 	max-width: 960px;
-	margin: 0 auto;
-	padding: 0.75rem 1rem 4rem;
-	color: var(--text-primary, #1f2430);
+	margin-inline: auto;
+	padding: 1.5rem 1rem var(--page-pad-bottom, 4rem);
+	color: var(--text-main);
 	font-family: inherit;
 	box-sizing: border-box;
 	overflow-x: clip;
@@ -21,7 +21,7 @@
 	justify-content: space-between;
 	gap: 0.75rem;
 	padding: 0.5rem 0 0.75rem;
-	border-bottom: 1px solid var(--border-color, rgba(128, 128, 128, 0.25));
+	border-bottom: 1px solid var(--border-main);
 	margin-bottom: 1rem;
 	flex-wrap: wrap;
 }
@@ -31,19 +31,21 @@
 	font-size: 1.25rem;
 	font-weight: 700;
 	line-height: 1.25;
+	color: var(--text-title, var(--text-main));
 }
 
 .rt-muted {
-	color: var(--text-secondary, #5a6375);
+	color: var(--text-muted);
 	font-size: 0.9rem;
 }
 
 .rt-card {
-	background: var(--bg-card, var(--bg-secondary, rgba(128, 128, 128, 0.08)));
-	border: 1px solid var(--border-color, rgba(128, 128, 128, 0.25));
+	background: var(--bg-card);
+	border: 1px solid var(--border-main);
 	border-radius: 12px;
 	padding: 0.9rem 1rem;
 	margin-bottom: 0.75rem;
+	color: var(--text-main);
 }
 
 .rt-row {
@@ -72,9 +74,9 @@
 	min-width: 44px;
 	padding: 0.5rem 0.95rem;
 	border-radius: 10px;
-	border: 1px solid var(--border-color, rgba(128, 128, 128, 0.35));
-	background: var(--bg-secondary, rgba(128, 128, 128, 0.1));
-	color: var(--text-primary, inherit);
+	border: 1px solid var(--border-main);
+	background: var(--bg-surface);
+	color: var(--text-main);
 	font: inherit;
 	font-weight: 600;
 	cursor: pointer;
@@ -91,15 +93,15 @@
 }
 
 .rt-btn--primary {
-	background: var(--accent-primary, #1f5fa8);
-	color: var(--accent-contrast, #ffffff);
-	border-color: transparent;
+	background: var(--accent-primary);
+	color: var(--text-on-accent);
+	border-color: var(--btn-accent-border, transparent);
 }
 
 .rt-btn--danger {
-	border-color: #b42318;
-	color: #b42318;
-	background: rgba(180, 35, 24, 0.08);
+	border-color: var(--status-danger);
+	color: var(--status-danger);
+	background: color-mix(in srgb, var(--status-danger) 12%, transparent);
 }
 
 .rt-btn--ghost {
@@ -108,8 +110,8 @@
 }
 
 .rt-btn--active {
-	outline: 2px solid var(--accent-text, #1f5fa8);
-	background: rgba(31, 95, 168, 0.14);
+	outline: 2px solid var(--accent-text);
+	background: color-mix(in srgb, var(--accent-primary) 18%, var(--bg-surface));
 }
 
 .rt-input,
@@ -117,12 +119,16 @@
 	min-height: 44px;
 	padding: 0.5rem 0.75rem;
 	border-radius: 10px;
-	border: 1px solid var(--border-color, rgba(128, 128, 128, 0.4));
-	background: var(--bg-primary, #ffffff);
-	color: var(--text-primary, #1f2430);
+	border: 1px solid var(--border-main);
+	background: var(--bg-surface);
+	color: var(--text-main);
 	font: inherit;
 	font-size: 1rem;
 	width: 100%;
+}
+
+.rt-input::placeholder {
+	color: var(--text-muted);
 }
 
 .rt-pin-input {
@@ -140,30 +146,31 @@
 	border-radius: 999px;
 	font-size: 0.78rem;
 	font-weight: 700;
-	border: 1px solid var(--border-color, rgba(128, 128, 128, 0.3));
+	border: 1px solid var(--border-main);
+	color: var(--text-main);
 }
 
 .rt-badge--ok {
-	background: rgba(22, 163, 74, 0.14);
-	color: #166534;
-	border-color: rgba(22, 163, 74, 0.35);
+	background: color-mix(in srgb, var(--status-success) 16%, transparent);
+	color: var(--status-success);
+	border-color: color-mix(in srgb, var(--status-success) 45%, transparent);
 }
 
 .rt-badge--na {
-	background: rgba(100, 116, 139, 0.16);
-	color: var(--text-secondary, #475569);
+	background: var(--bg-surface);
+	color: var(--text-muted);
 }
 
 .rt-badge--warn {
-	background: rgba(217, 119, 6, 0.14);
-	color: #92400e;
-	border-color: rgba(217, 119, 6, 0.4);
+	background: color-mix(in srgb, var(--warning-color) 16%, transparent);
+	color: var(--warning-color);
+	border-color: color-mix(in srgb, var(--warning-color) 45%, transparent);
 }
 
 .rt-badge--err {
-	background: rgba(220, 38, 38, 0.12);
-	color: #991b1b;
-	border-color: rgba(220, 38, 38, 0.35);
+	background: color-mix(in srgb, var(--status-danger) 16%, transparent);
+	color: var(--status-danger);
+	border-color: color-mix(in srgb, var(--status-danger) 45%, transparent);
 }
 
 .rt-chips {
@@ -176,17 +183,17 @@
 	min-width: 44px;
 	min-height: 44px;
 	border-radius: 10px;
-	border: 1px solid var(--border-color, rgba(128, 128, 128, 0.35));
-	background: var(--bg-primary, transparent);
-	color: var(--text-primary, inherit);
+	border: 1px solid var(--border-main);
+	background: var(--bg-surface);
+	color: var(--text-main);
 	font: inherit;
 	font-weight: 600;
 	cursor: pointer;
 }
 
 .rt-chip--active {
-	background: var(--accent-primary, #1f5fa8);
-	color: var(--accent-contrast, #ffffff);
+	background: var(--accent-primary);
+	color: var(--text-on-accent);
 	border-color: transparent;
 }
 
@@ -203,7 +210,7 @@
 .rt-slider::-webkit-slider-runnable-track {
 	height: 12px;
 	border-radius: 999px;
-	background: var(--border-color, rgba(128, 128, 128, 0.35));
+	background: var(--border-main);
 }
 
 .rt-slider::-webkit-slider-thumb {
@@ -211,23 +218,23 @@
 	width: 44px;
 	height: 44px;
 	border-radius: 50%;
-	background: var(--accent-primary, #1f5fa8);
-	border: 3px solid var(--bg-primary, #ffffff);
+	background: var(--accent-primary);
+	border: 3px solid var(--bg-card);
 	margin-top: -16px;
 }
 
 .rt-slider::-moz-range-track {
 	height: 12px;
 	border-radius: 999px;
-	background: var(--border-color, rgba(128, 128, 128, 0.35));
+	background: var(--border-main);
 }
 
 .rt-slider::-moz-range-thumb {
 	width: 44px;
 	height: 44px;
 	border-radius: 50%;
-	background: var(--accent-primary, #1f5fa8);
-	border: 3px solid var(--bg-primary, #ffffff);
+	background: var(--accent-primary);
+	border: 3px solid var(--bg-card);
 }
 
 .rt-table-wrap {
@@ -243,7 +250,7 @@
 
 .rt-table th,
 .rt-table td {
-	border: 1px solid var(--border-color, rgba(128, 128, 128, 0.25));
+	border: 1px solid var(--border-main);
 	padding: 0.45rem 0.55rem;
 	text-align: left;
 	vertical-align: middle;
@@ -253,17 +260,21 @@
 	padding: 0.65rem 0.85rem;
 	border-radius: 10px;
 	margin-bottom: 0.75rem;
-	border: 1px solid var(--border-color, rgba(128, 128, 128, 0.3));
+	border: 1px solid var(--border-main);
+	color: var(--text-main);
+	background: var(--bg-surface);
 }
 
 .rt-banner--warn {
-	background: rgba(217, 119, 6, 0.12);
-	border-color: rgba(217, 119, 6, 0.4);
+	background: color-mix(in srgb, var(--warning-color) 14%, var(--bg-card));
+	border-color: color-mix(in srgb, var(--warning-color) 55%, transparent);
+	color: var(--text-main);
 }
 
 .rt-banner--err {
-	background: rgba(220, 38, 38, 0.1);
-	border-color: rgba(220, 38, 38, 0.4);
+	background: color-mix(in srgb, var(--status-danger) 14%, var(--bg-card));
+	border-color: color-mix(in srgb, var(--status-danger) 55%, transparent);
+	color: var(--text-main);
 }
 
 .rt-dots {
@@ -276,15 +287,15 @@
 	width: 10px;
 	height: 10px;
 	border-radius: 50%;
-	background: var(--border-color, rgba(128, 128, 128, 0.35));
+	background: var(--border-main);
 }
 
 .rt-dot--filled {
-	background: #16a34a;
+	background: var(--status-success);
 }
 
 .rt-link {
-	color: var(--accent-text, #1f5fa8);
+	color: var(--accent-text);
 	text-decoration: underline;
 }
 
@@ -295,7 +306,7 @@
 }
 
 .rt-pin-card {
-	border: 1px dashed #666;
+	border: 1px dashed var(--border-main);
 	border-radius: 10px;
 	padding: 1rem;
 	text-align: center;

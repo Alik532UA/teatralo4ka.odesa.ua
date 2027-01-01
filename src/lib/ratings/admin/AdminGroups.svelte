@@ -72,7 +72,6 @@
 				no: groupStudents.length + 1,
 				status: 'active'
 			});
-			await ratingsApi.adminManageGroup({ group: { id: activeGroup.id, subjects: activeGroup.subjects }, generateCells: true });
 			stuLast = '';
 			stuFirst = '';
 			await admin.loadAll();

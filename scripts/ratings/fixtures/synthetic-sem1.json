@@ -1,0 +1,37 @@
+{
+	"groups": [
+		{
+			"code": "SYN-6T",
+			"kind": "T",
+			"roster": { "1": "1", "2": "2", "3": "3" },
+			"subjects": [
+				{
+					"key": "acting",
+					"lessonsPerWeek": 2,
+					"isSlot": false,
+					"students": {
+						"1": { "inputs": { "att": "94%", "work": "90%" }, "finalShown": "10", "finalIsConstant": false },
+						"2": { "inputs": { "att": "-", "work": "—" }, "finalShown": "NA", "finalIsConstant": false },
+						"3": { "inputs": { "att": "94%", "work": "90%" }, "finalShown": "12", "finalIsConstant": true }
+					}
+				}
+			]
+		},
+		{
+			"code": "SYN-2E",
+			"kind": "E",
+			"roster": { "1": "1", "2": "2" },
+			"subjects": [
+				{
+					"key": "fairyTale",
+					"lessonsPerWeek": 1,
+					"isSlot": false,
+					"students": {
+						"1": { "inputs": { "att": "90", "beh": "11", "work": "90" }, "finalShown": "10", "finalIsConstant": false },
+						"2": { "inputs": { "att": "93,5%", "work": "90%" }, "finalShown": "10", "finalIsConstant": false }
+					}
+				}
+			]
+		}
+	]
+}

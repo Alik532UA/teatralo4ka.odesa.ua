@@ -6,11 +6,17 @@ import ratingsTarget from './ratings-target.json' with { type: 'json' };
  * До затвердження власником бойового ID (OQ-01) тут стоять значення для локального
  * емулятора `demo-ratings`. Запитів до `promo-web-hub` цей модуль не робить ніколи.
  */
+const emulatorProjectOverride =
+	typeof import.meta !== 'undefined' && import.meta.env?.VITE_RATINGS_PROJECT_ID
+		? String(import.meta.env.VITE_RATINGS_PROJECT_ID)
+		: undefined;
+const activeProjectId = emulatorProjectOverride || ratingsTarget.projectId;
+
 export const RATINGS_FIREBASE_CONFIG = {
 	apiKey: 'AIzaSyDemoRatingsEmulatorOnlyKey000000000',
-	authDomain: `${ratingsTarget.projectId}.firebaseapp.com`,
-	projectId: ratingsTarget.projectId,
-	storageBucket: `${ratingsTarget.projectId}.firebasestorage.app`,
+	authDomain: `${activeProjectId}.firebaseapp.com`,
+	projectId: activeProjectId,
+	storageBucket: `${activeProjectId}.firebasestorage.app`,
 	messagingSenderId: '000000000000',
 	appId: '1:000000000000:web:0000000000000000000000'
 } as const;
@@ -30,8 +36,13 @@ export function isRatingsEmulatorMode(): boolean {
 	return host === 'localhost' || host === '127.0.0.1';
 }
 
+function readPort(envVal: unknown, fallback: number): number {
+	const n = Number(envVal);
+	return Number.isInteger(n) && n > 0 && n < 65536 ? n : fallback;
+}
+
 export const RATINGS_EMULATOR_PORTS = {
-	auth: 9196,
-	firestore: 8184,
-	functions: 5101
+	auth: readPort(typeof import.meta !== 'undefined' ? import.meta.env?.VITE_RATINGS_EMU_AUTH_PORT : undefined, 9196),
+	firestore: readPort(typeof import.meta !== 'undefined' ? import.meta.env?.VITE_RATINGS_EMU_FS_PORT : undefined, 8184),
+	functions: readPort(typeof import.meta !== 'undefined' ? import.meta.env?.VITE_RATINGS_EMU_FN_PORT : undefined, 5101)
 } as const;

@@ -17,6 +17,8 @@
 	let notice = $state<string | null>(null);
 	let errorMsg = $state<string | null>(null);
 
+	let failedPins = $state<Array<{ id: string; reason: string }>>([]);
+
 	function csvCell(raw: string): string {
 		const neutralized = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
 		return `"${neutralized.replace(/"/g, '""')}"`;
@@ -26,9 +28,14 @@
 		busy = true;
 		notice = null;
 		errorMsg = null;
+		failedPins = [];
 		try {
 			const res = await ratingsApi.adminIssuePins({ teacherIds: ids });
 			revealedPins = res.issued;
+			failedPins = res.failed ?? [];
+			if (failedPins.length > 0) {
+				errorMsg = `Частковий збій: не видано PIN для ${failedPins.length} викладачів (${failedPins.map((f) => f.id).join(', ')}).`;
+			}
 			showResetAll = false;
 			confirmAllText = '';
 			await admin.loadAll();
@@ -140,6 +147,13 @@
 
 	{#if notice}<p class="rt-banner" data-testid="ratings-admin-teachers-message">{notice}</p>{/if}
 	{#if errorMsg}<p class="rt-banner rt-banner--err" role="alert" data-testid="ratings-admin-teachers-error">{errorMsg}</p>{/if}
+	{#if failedPins.length > 0}
+		<div class="rt-row">
+			<button type="button" class="rt-btn" disabled={busy} data-testid="ratings-admin-retry-failed-pins-btn" onclick={() => issueFor(failedPins.map((f) => f.id))}>
+				Повторити для невдалих ({failedPins.length})
+			</button>
+		</div>
+	{/if}
 
 	{#if showResetAll}
 		<div class="rt-card rt-banner--err rt-stack" data-testid="ratings-admin-reset-all-panel">

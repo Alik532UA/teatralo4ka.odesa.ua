@@ -2,20 +2,20 @@
  * Імпорт 1-го семестру з експорту Google Таблиць (.private/exports/*.json) у Firestore (08 §3.3).
  *
  * Правила безпеки:
- * - За замовчуванням лише `--plan` (звіт без запису).
+ * - За замовчуванням лише `--dry-run` / `--plan` (звіт без запису).
  * - Для запису у НЕ-`demo-*` проєкт обов'язковий прапорець `--i-am-the-owner`.
- * - Ідемпотентний: повторний запуск оновлює документи без дублікатів.
+ * - Ідемпотентний: повторний запуск оновлює документи за детермінованим `cellId` без дублікатів.
  * - Константа підсумкової (вписана вручну поверх формули) НЕ переноситься —
  *   підсумкова перераховується модулем `ratingCalc`, а розбіжність фіксується в `golden-diffs.md`.
  *
  * Використання:
- *   npx tsx scripts/ratings/import-sem1.mjs --file .private/exports/sem1.json --plan
- *   GCLOUD_PROJECT=demo-ratings npx tsx scripts/ratings/import-sem1.mjs --file .private/exports/sem1.json --apply
+ *   npx tsx scripts/ratings/import-sem1.mjs --file .private/exports/sem1.json --dry-run
+ *   GCLOUD_PROJECT=demo-ratings-test npx tsx scripts/ratings/import-sem1.mjs --file .private/exports/sem1.json --apply
  */
 import { readFileSync } from 'node:fs';
 import { initializeApp, getApps } from 'firebase-admin/app';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
-import { computeResult, DEFAULT_NA_THRESHOLD } from '../../src/lib/ratings/core/index.ts';
+import { planSem1Import } from './lib/importParser.mjs';
 
 function argValue(flag) {
 	const idx = process.argv.indexOf(flag);
@@ -25,7 +25,7 @@ function argValue(flag) {
 const file = argValue('--file');
 const isApply = process.argv.includes('--apply');
 const isOwner = process.argv.includes('--i-am-the-owner');
-const projectId = process.env.GCLOUD_PROJECT ?? 'demo-ratings';
+const projectId = process.env.GCLOUD_PROJECT ?? 'demo-ratings-test';
 const yearId = argValue('--year') ?? '2026-2027';
 
 if (!file) {
@@ -38,93 +38,17 @@ if (isApply && !projectId.startsWith('demo-') && !isOwner) {
 }
 
 const raw = JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
-const groups = Array.isArray(raw.groups) ? raw.groups : [];
-
-function parseInputCell(val, isBeh = false) {
-	if (val === undefined || val === null || val === '') return { kind: 'empty' };
-	const trimmed = String(val).trim();
-	if (trimmed === '-' || trimmed === '—') return { kind: 'dash' };
-	const num = Number(trimmed.replace('%', '').replace(',', '.').trim());
-	if (!Number.isFinite(num)) return { kind: 'empty' };
-	const intVal = Math.round(num);
-	if (isBeh) return { kind: 'num', src: 'grade', grade: Math.min(12, Math.max(0, intVal)) };
-	return { kind: 'num', src: 'percent', percent: Math.min(100, Math.max(0, intVal)) };
-}
-
-let totalStudents = 0;
-let totalCells = 0;
-let dashSubjects = 0;
-let partialDash = 0;
-let constants = 0;
-const prepared = [];
-
-for (const g of groups) {
-	const groupKind = g.kind === 'E' ? 'E' : 'T';
-	const groupId = `${yearId}_${g.code}`;
-	const subjects = Array.isArray(g.subjects) ? g.subjects : [];
-	for (const s of subjects) {
-		const lpw = s.lessonsPerWeek === 1 || s.lessonsPerWeek === 3 ? s.lessonsPerWeek : 2;
-		const stuMap = s.students ?? {};
-		for (const [noStr, rec] of Object.entries(stuMap)) {
-			const no = Number(noStr);
-			const inp = rec.inputs ?? {};
-			const attRaw = parseInputCell(inp.att, false);
-			const workRaw = parseInputCell(inp.work, false);
-			const midKey = groupKind === 'E' && !s.isSlot ? 'beh' : 'ctl';
-			const midRaw = parseInputCell(inp[midKey], midKey === 'beh');
-
-			const allDash =
-				attRaw.kind === 'dash' &&
-				workRaw.kind === 'dash' &&
-				(midRaw.kind === 'dash' || midRaw.kind === 'empty');
-			if (allDash) dashSubjects += 1;
-			else if (attRaw.kind === 'dash' || workRaw.kind === 'dash') partialDash += 1;
-			if (rec.finalIsConstant) constants += 1;
-
-			const att = attRaw.kind === 'num' ? attRaw : undefined;
-			const work = workRaw.kind === 'num' ? workRaw : undefined;
-			const beh = midKey === 'beh' && midRaw.kind === 'num' ? midRaw : undefined;
-			const ctl = midKey === 'ctl' && midRaw.kind === 'num' ? midRaw : undefined;
-
-			const result = computeResult(
-				{ na: allDash, att, beh, ctl, work },
-				{
-					groupKind,
-					subjectKind: s.isSlot ? (s.key === 'indSpeech' ? 'slotIndSpeech' : 'slotElective') : 'group',
-					subjectKey: s.key,
-					semester: 1,
-					lessonsPerWeek: lpw,
-					naThreshold: DEFAULT_NA_THRESHOLD
-				}
-			);
-
-			prepared.push({
-				groupId,
-				studentId: `${g.code}_no${no}`,
-				no,
-				subjectKey: s.key,
-				lessonsPerWeek: lpw,
-				na: allDash,
-				att,
-				beh,
-				ctl,
-				work,
-				result,
-				finalShown: rec.finalShown,
-				finalIsConstant: Boolean(rec.finalIsConstant)
-			});
-			totalCells += 1;
-		}
-	}
-	totalStudents += Object.keys(g.roster ?? {}).length;
-}
+const { summary, prepared, nonIntegerInputs } = planSem1Import(raw, { yearId });
 
 console.log(
-	`PLAN (${projectId}, ${yearId}): groups=${groups.length}, students=${totalStudents}, cells=${totalCells}, naAllDash=${dashSubjects}, partialDash=${partialDash}, manualConstants=${constants}`
+	`PLAN (${projectId}, ${yearId}): groups=${summary.groups}, students=${summary.students}, cells=${summary.cells}, naAllDash=${summary.naAllDash}, partialDash=${summary.partialDash}, manualConstants=${summary.manualConstants}, nonIntegerInputs=${summary.nonIntegerCount}`
 );
+if (nonIntegerInputs.length > 0) {
+	console.log(`WARNING: non-integer/out-of-range inputs detected: ${JSON.stringify(nonIntegerInputs.slice(0, 10))}`);
+}
 
 if (!isApply) {
-	console.log('Dry-run (--plan): запис не виконувався.');
+	console.log('Dry-run (--dry-run): запис не виконувався.');
 	process.exit(0);
 }
 
@@ -134,11 +58,10 @@ const batchSize = 350;
 for (let i = 0; i < prepared.length; i += batchSize) {
 	const batch = db.batch();
 	for (const c of prepared.slice(i, i + batchSize)) {
-		const cellId = `${yearId}_${c.studentId}_${c.subjectKey}`;
 		batch.set(
-			db.collection('cells').doc(cellId),
+			db.collection('cells').doc(c.cellId),
 			{
-				id: cellId,
+				id: c.cellId,
 				yearId,
 				groupId: c.groupId,
 				studentId: c.studentId,

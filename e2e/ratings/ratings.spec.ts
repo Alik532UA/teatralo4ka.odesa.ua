@@ -90,7 +90,7 @@ test.describe('Рейтинги ОТШ — викладач і адмін', () =
 		await expect(page.getByTestId('ratings-freeze-s1-btn')).toContainText('Відкритий');
 	});
 
-	test('teacher toggles NA and opens slot view', async ({ page }) => {
+	test('teacher toggles NA and opens slot view', async ({ page }, testInfo) => {
 		await page.goto('/ratings/');
 		await page.getByTestId('ratings-teacher-btn-test-master-t').click();
 		await page.getByTestId('ratings-pin-input').fill('TEST23');
@@ -98,12 +98,14 @@ test.describe('Рейтинги ОТШ — викладач і адмін', () =
 		await expect(page.getByTestId('ratings-my-groups-title')).toBeVisible();
 
 		await page.getByTestId('ratings-group-card-6Т-18').click();
-		await page.getByTestId('ratings-student-row-6xx18_s3').click();
+		const studentRowId = testInfo.project.name === 'mobile-375' ? '6xx18_s4' : '6xx18_s3';
+		await page.getByTestId(`ratings-student-row-${studentRowId}`).click();
 		const naBtn = page.getByTestId('ratings-na-acting-toggle');
 		await naBtn.click();
 		await expect(page.getByTestId('ratings-subject-acting-value')).toHaveText('NA');
 		await expect(page.getByTestId('ratings-sync-status')).toContainText('Усе збережено', { timeout: 15_000 });
 		await naBtn.click();
+		await expect(page.getByTestId('ratings-subject-acting-value')).toHaveText('—');
 		await expect(page.getByTestId('ratings-sync-status')).toContainText('Усе збережено', { timeout: 15_000 });
 		await expect(page.getByTestId('ratings-slots-section')).toBeVisible();
 	});
@@ -139,5 +141,28 @@ test.describe('Рейтинги ОТШ — викладач і адмін', () =
 			await teacherCtx.close();
 			await adminCtx.close();
 		}
+	});
+
+	test('admin reset-all requires exact confirmation word ПІДТВЕРДЖУЮ', async ({ page }) => {
+		await page.goto('/ratings/admin/');
+		await page.getByTestId('ratings-admin-email-input').fill('admin@demo.test');
+		await page.getByTestId('ratings-admin-password-input').fill('EmulatorAdminPassword123!');
+		await page.getByTestId('ratings-admin-login-btn').click();
+		await expect(page.getByTestId('ratings-admin-overview-section')).toBeVisible();
+
+		await page.getByTestId('ratings-admin-tab-teachers-btn').click();
+		await page.getByTestId('ratings-admin-reset-all-btn').click();
+		await expect(page.getByTestId('ratings-admin-reset-all-panel')).toBeVisible();
+
+		const confirmBtn = page.getByTestId('ratings-admin-reset-confirm-btn');
+		const input = page.getByTestId('ratings-admin-reset-confirm-input');
+		await expect(confirmBtn).toBeDisabled();
+		await input.fill('підтверджую');
+		await expect(confirmBtn).toBeDisabled();
+		await input.fill('ПІДТВЕРДЖУЮ');
+		await expect(confirmBtn).toBeEnabled();
+		// Закриваємо без натискання, щоб не скидати PIN для інших тестів у прогоні.
+		await page.getByTestId('ratings-admin-reset-all-btn').click();
+		await expect(page.getByTestId('ratings-admin-reset-all-panel')).toBeHidden();
 	});
 });

@@ -1,4 +1,4 @@
-import { initializeApp, getApps, getApp } from "firebase/app";
+import { initializeApp, getApps } from "firebase/app";
 import { initializeAppCheck, ReCaptchaV3Provider } from "firebase/app-check";
 import { getAuth } from "firebase/auth";
 import {
@@ -41,7 +41,8 @@ function perf(label: string) {
 }
 
 perf('firebase/config: module start');
-const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+// Шукаємо саме '[DEFAULT]', бо розділ рейтингів тримає окремий іменований app 'ratings'.
+const app = getApps().find((a) => a.name === '[DEFAULT]') ?? initializeApp(firebaseConfig);
 perf('firebase/config: initializeApp done');
 
 // ── App Check (reCAPTCHA v3) ────────────────────────────────────────────────

@@ -369,16 +369,19 @@ const ratingsTargetJson = JSON.parse(
 const ratingsFunctionsOrigin = /** @type {`https://${string}.${string}`} */ (
 	`https://${ratingsTargetJson.region}-${ratingsTargetJson.projectId}.cloudfunctions.net`
 );
-// Лише для окремої E2E-збірки (`npm run test:e2e:ratings`): у продакшн-збірці вимкнено (N-02).
+// Лише для окремої E2E/dev-збірки (`npm run test:e2e:ratings`, `dev:ratings`): у продакшн-збірці вимкнено (N-02).
+const emuFsPort = Number(process.env.RATINGS_EMU_FS_PORT || 8184);
+const emuAuthPort = Number(process.env.RATINGS_EMU_AUTH_PORT || 9196);
+const emuFnPort = Number(process.env.RATINGS_EMU_FN_PORT || 5101);
 const ratingsEmulatorOrigins =
 	process.env.RATINGS_E2E_EMULATORS === '1'
-		? /** @type {const} */ ([
-				'http://127.0.0.1:8184',
-				'http://127.0.0.1:9196',
-				'http://127.0.0.1:5101',
-				'http://localhost:8184',
-				'http://localhost:9196',
-				'http://localhost:5101'
+		? /** @type {(`http://127.0.0.1:${number}` | `http://localhost:${number}`)[]} */ ([
+				`http://127.0.0.1:${emuFsPort}`,
+				`http://127.0.0.1:${emuAuthPort}`,
+				`http://127.0.0.1:${emuFnPort}`,
+				`http://localhost:${emuFsPort}`,
+				`http://localhost:${emuAuthPort}`,
+				`http://localhost:${emuFnPort}`
 			])
 		: /** @type {const} */ ([]);
 const HIDDEN_ENTRIES = [

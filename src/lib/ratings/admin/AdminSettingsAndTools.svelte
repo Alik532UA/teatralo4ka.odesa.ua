@@ -11,7 +11,7 @@
 	let busy = $state(false);
 	let notice = $state<string | null>(null);
 	let errorMsg = $state<string | null>(null);
-	let recalcPreview = $state<{ totalCells: number; changedCount: number; diffs: Array<Record<string, unknown>> } | null>(null);
+	let recalcPreview = $state<{ totalCells: number; changedCount: number; diffHash?: string; diffs: Array<Record<string, unknown>> } | null>(null);
 	let integrityList = $state<string[] | null>(null);
 	let naThresholdDraft = $state<number | null>(null);
 	let directorDraft = $state<string | null>(null);
@@ -70,10 +70,14 @@
 		busy = true;
 		errorMsg = null;
 		try {
-			const res = await ratingsApi.adminRecalculate({ yearId: admin.yearId, dryRun });
+			const res = await ratingsApi.adminRecalculate({
+				yearId: admin.yearId,
+				dryRun,
+				...(dryRun ? {} : { expectedDiffHash: recalcPreview?.diffHash })
+			});
 			recalcPreview = res;
 			notice = dryRun
-				? `Попередній перегляд: зміниться ${res.changedCount} із ${res.totalCells} клітинок.`
+				? `Попередній перегляд: зміниться ${res.changedCount} із ${res.totalCells} клітинок (хеш ${res.diffHash ?? '—'}).`
 				: `Перераховано! Змінено ${res.changedCount} клітинок.`;
 			if (!dryRun) await admin.loadAll();
 		} catch (e) {

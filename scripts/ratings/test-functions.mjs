@@ -14,14 +14,16 @@ import { dirname } from 'node:path';
 import { initializeApp, getApps } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
+import { buildBackupPayload } from '../../functions/src/scheduled/backup.ts';
+import { restoreBackupPayload } from '../../functions/src/lib/backupRestore.ts';
 import { generateSalt, hashPin, isValidPinFormat } from '../../functions/src/lib/pin.ts';
 import { computeBackoffSec } from '../../functions/src/lib/security.ts';
 
-const PROJECT = process.env.GCLOUD_PROJECT ?? 'demo-ratings';
+const PROJECT = process.env.GCLOUD_PROJECT ?? 'demo-ratings-test';
 const REGION = 'europe-central2';
-const FN_HOST = process.env.FUNCTIONS_EMULATOR_HOST ?? '127.0.0.1:5101';
-const FS_HOST = process.env.FIRESTORE_EMULATOR_HOST ?? '127.0.0.1:8184';
-const AUTH_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOST ?? '127.0.0.1:9196';
+const FN_HOST = process.env.FUNCTIONS_EMULATOR_HOST ?? '127.0.0.1:5201';
+const FS_HOST = process.env.FIRESTORE_EMULATOR_HOST ?? '127.0.0.1:8284';
+const AUTH_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOST ?? '127.0.0.1:9296';
 const PEPPER = process.env.PIN_PEPPER ?? 'emulator-only-local-pepper-do-not-use-in-prod';
 
 if (!PROJECT.startsWith('demo-')) {
@@ -292,7 +294,20 @@ const record = (name) => {
 	console.log(`PASS ${name}`);
 };
 
+async function assertEmptyEmulator() {
+	if (process.env.RATINGS_ALLOW_NON_EMPTY_EMU === '1') return;
+	for (const col of ['years', 'groups', 'teachers']) {
+		const snap = await db.collection(col).limit(1).get();
+		if (!snap.empty) {
+			throw new Error(
+				`REFUSED (R3-06): емулятор ${PROJECT} (${FS_HOST}) не порожній — знайдено документи в '${col}'. Запускайте тести на ізольованому порожньому емуляторі.`
+			);
+		}
+	}
+}
+
 async function run() {
+	await assertEmptyEmulator();
 	await seedTestData();
 	const adminToken = await signInPassword('admin@demo.test', 'EmulatorAdminPassword123!');
 
@@ -609,6 +624,135 @@ async function run() {
 	assert.equal(await fsReadStatus('cells/2026-2027_g1_s1_dance', subjToken), 403, 'old token must fail immediately after sv++');
 	record('SEC-05: adminIssuePins increments sv and invalidates old token immediately');
 
+	// --- R3-01: adminRecalculate requires frozen semester + matching diffHash and preserves concurrent edits ---
+	await db.collection('cells').doc(cellAct).update({
+		s1: {
+			na: false,
+			att: { src: 'percent', percent: 94, t: Date.now() },
+			work: { src: 'percent', percent: 90, t: Date.now() },
+			result: { state: 'num', value: 1, inputsCount: 2, rawGrade: 1 } // навмисно хибний кеш для diff
+		}
+	});
+	const preview1 = await callCallable('adminRecalculate', { yearId: '2026-2027', dryRun: true }, adminToken);
+	assert.equal(preview1.ok, true);
+	assert.ok(preview1.result.changedCount >= 1, 'expected at least 1 recalc diff');
+	assert.ok(typeof preview1.result.diffHash === 'string' && preview1.result.diffHash.length >= 8);
+
+	// Без expectedDiffHash — відмова
+	const applyNoHash = await callCallable('adminRecalculate', { yearId: '2026-2027', dryRun: false }, adminToken);
+	assert.equal(applyNoHash.ok, false);
+	assert.equal(applyNoHash.status, 'FAILED_PRECONDITION');
+
+	// Без заморожування — відмова
+	const applyUnfrozen = await callCallable(
+		'adminRecalculate',
+		{ yearId: '2026-2027', dryRun: false, expectedDiffHash: preview1.result.diffHash },
+		adminToken
+	);
+	assert.equal(applyUnfrozen.ok, false);
+	assert.equal(applyUnfrozen.status, 'FAILED_PRECONDITION');
+
+	// Паралельна правка через applyChanges ПІСЛЯ preview не затирається
+	const concurrentEdit = await callCallable(
+		'applyChanges',
+		{
+			opId: `op-r301-${Date.now()}`,
+			changes: [{ cellId: cellAct, sem: 1, field: 'work', value: { kind: 'num', src: 'percent', percent: 99 }, t: Date.now() + 5000 }]
+		},
+		adminToken
+	);
+	assert.equal(concurrentEdit.ok, true);
+	await callCallable('adminFreezeSemester', { yearId: '2026-2027', semester: 1, frozen: true }, adminToken);
+	const staleApply = await callCallable(
+		'adminRecalculate',
+		{ yearId: '2026-2027', dryRun: false, expectedDiffHash: preview1.result.diffHash },
+		adminToken
+	);
+	assert.equal(staleApply.ok, false, 'stale diffHash must be rejected after concurrent applyChanges');
+	const preservedWork = (await db.collection('cells').doc(cellAct).get()).data()?.s1?.work?.percent;
+	assert.equal(preservedWork, 99, 'concurrent edit must NOT be overwritten');
+
+	// Свіжий preview після заморожування + apply з правильним hash
+	await db.collection('cells').doc(cellAct).update({ 's1.result.value': 2 });
+	const preview2 = await callCallable('adminRecalculate', { yearId: '2026-2027', dryRun: true }, adminToken);
+	const applyOk = await callCallable(
+		'adminRecalculate',
+		{ yearId: '2026-2027', dryRun: false, expectedDiffHash: preview2.result.diffHash },
+		adminToken
+	);
+	assert.equal(applyOk.ok, true);
+	assert.equal((await db.collection('cells').doc(cellAct).get()).data()?.s1?.work?.percent, 99);
+	await callCallable('adminFreezeSemester', { yearId: '2026-2027', semester: 1, frozen: false }, adminToken);
+	record('R3-01: adminRecalculate enforces frozen semester, diffHash guard, and preserves concurrent applyChanges');
+
+	// --- R3-05: adminManageStudent creates subject cells + updates readers in 1 call; adminResolveConflict handles missing cell ---
+	const stuRes = await callCallable(
+		'adminManageStudent',
+		{ yearId: '2026-2027', groupId: '2026-2027_6Т-18', studentId: 'g1_r305_new', last: 'Тест', first: 'Новачок', no: 99, status: 'active' },
+		adminToken
+	);
+	assert.equal(stuRes.ok, true);
+	assert.equal(stuRes.result.createdCells, 6, 'must create all 6 subject cells server-side');
+	const newStuCell = await db.collection('cells').doc('2026-2027_g1_r305_new_acting').get();
+	assert.equal(newStuCell.exists, true);
+	assert.equal(newStuCell.data()?.readers?.includes('t_master'), true, 'recomputeGroupReaders must populate readers on new student cells');
+
+	// Missing claimant cell in adminResolveConflict does NOT crash transaction
+	const missConfId = '2026-2027_g1_miss_indSpeech';
+	await db.collection('conflicts').doc(missConfId).set({
+		id: missConfId,
+		yearId: '2026-2027',
+		groupId: '2026-2027_6Т-18',
+		studentId: 'g1_s4',
+		slot: 'indSpeech',
+		state: 'open',
+		claimants: [{ teacherId: 't_master', name: 'Тест Майстер', cellId: 'nonexistent_cell_r305', state: 'active' }]
+	});
+	const missRes = await callCallable('adminResolveConflict', { conflictId: missConfId, decision: 'keepActive' }, adminToken);
+	assert.equal(missRes.ok, true);
+	assert.deepEqual(missRes.result.missingCellIds, ['nonexistent_cell_r305']);
+	record('R3-05: adminManageStudent creates cells + readers atomically; adminResolveConflict handles missing claimant cell');
+
+	// --- R3-04: backup payload excludes teacherAuth and restore round-trip works ---
+	const { payload, counts } = await buildBackupPayload(db);
+	assert.equal('teacherAuth' in payload, false, 'teacherAuth must NEVER be included in backup payload');
+	assert.ok((counts.cells ?? 0) > 0);
+	const testDocRef = db.collection('subjects').doc('r304_restore_probe');
+	await testDocRef.set({ key: 'r304_restore_probe', title: 'Probe', short: 'P', kind: 'group', order: 999 });
+	const snapPayload = (await buildBackupPayload(db)).payload;
+	await testDocRef.delete();
+	assert.equal((await testDocRef.get()).exists, false);
+	const restored = await restoreBackupPayload(db, snapPayload);
+	assert.equal((await testDocRef.get()).exists, true);
+	assert.ok((restored.restoredCounts.subjects ?? 0) >= 1);
+	await testDocRef.delete();
+	record('R3-04: backup excludes teacherAuth and restoreBackupPayload restores deleted docs cleanly');
+
+	// --- R3-02: adminIssuePins handles 70 synthetic teachers within timeout and reports partial/skipped cleanly ---
+	const synthIds = Array.from({ length: 70 }, (_, i) => `synth_t_${String(i + 1).padStart(2, '0')}`);
+	const synthBatch = db.batch();
+	for (const id of synthIds) {
+		synthBatch.set(db.collection('teachers').doc(id), {
+			id,
+			displayName: `Синтетичний ${id}`,
+			shortName: id,
+			subjects: ['acting'],
+			active: true,
+			hasPin: false,
+			profileConfirmedAt: Timestamp.now()
+		});
+	}
+	await synthBatch.commit();
+	const bulkStart = Date.now();
+	const bulkRes = await callCallable('adminIssuePins', { teacherIds: [...synthIds, 'missing_teacher_xyz'] }, adminToken);
+	const bulkMs = Date.now() - bulkStart;
+	assert.equal(bulkRes.ok, true);
+	assert.equal(bulkRes.result.issued.length, 70);
+	assert.equal(bulkRes.result.failed.length, 0);
+	assert.deepEqual(bulkRes.result.skipped, ['missing_teacher_xyz']);
+	for (const item of bulkRes.result.issued) usedPins.add(item.pin);
+	record(`R3-02: adminIssuePins issued 70 synthetic teachers + 1 skipped in ${bulkMs}ms`);
+
 	// --- SEC-12: no plaintext PIN anywhere in audit ---
 	const allAudit = await db.collection('audit').get();
 	const auditBlob = JSON.stringify(allAudit.docs.map((d) => d.data()));
@@ -624,17 +768,55 @@ async function run() {
 		writeFileSync(pinsFile, JSON.stringify([...usedPins]), 'utf8');
 	}
 
-	// --- SEC-15: cold-open read budget (15 students × 6 subjects) ---
-	const subjEnrollSnap = await db.collection('enrollments').where('groupId', '==', '2026-2027_6Т-18').where('readers', 'array-contains', 't_subj').get();
-	const subjCellsSnap = await db.collection('cells').where('groupId', '==', '2026-2027_6Т-18').where('readers', 'array-contains', 't_subj').get();
-	const teacherColdReads = subjEnrollSnap.size + subjCellsSnap.size + 1; // +1 group doc
+	// --- SEC-15 + R3-07: isolated cold-open read budget (15 students × 6 subjects, unique groupId) ---
+	const isoGid = `2026-2027_SEC15-${Date.now()}`;
+	const isoSubjs = ['acting', 'dance', 'vocal', 'stageSpeech', 'stageMove', 'choir'];
+	const isoBatch = db.batch();
+	isoBatch.set(db.collection('groups').doc(isoGid), {
+		id: isoGid,
+		yearId: '2026-2027',
+		code: 'SEC15',
+		kind: 'T',
+		masterTeacherIds: ['t_master'],
+		readers: ['t_master', 't_subj'],
+		studentCount: 15
+	});
+	for (let i = 1; i <= 15; i += 1) {
+		const sid = `sec15_s${i}`;
+		isoBatch.set(db.collection('enrollments').doc(`2026-2027_${sid}`), {
+			yearId: '2026-2027',
+			studentId: sid,
+			groupId: isoGid,
+			no: i,
+			status: 'active',
+			readers: ['t_master', 't_subj']
+		});
+		for (const sk of isoSubjs) {
+			const readers = sk === 'dance' ? ['t_subj', 't_master'] : ['t_master'];
+			const cid = `2026-2027_${sid}_${sk}`;
+			isoBatch.set(db.collection('cells').doc(cid), {
+				id: cid,
+				yearId: '2026-2027',
+				groupId: isoGid,
+				studentId: sid,
+				subjectKey: sk,
+				kind: 'subject',
+				readers,
+				writers: sk === 'dance' ? ['t_subj'] : ['t_master']
+			});
+		}
+	}
+	await isoBatch.commit();
+	const subjEnrollSnap = await db.collection('enrollments').where('groupId', '==', isoGid).where('readers', 'array-contains', 't_subj').get();
+	const subjCellsSnap = await db.collection('cells').where('groupId', '==', isoGid).where('readers', 'array-contains', 't_subj').get();
+	const teacherColdReads = subjEnrollSnap.size + subjCellsSnap.size + 1;
 	assert.ok(teacherColdReads <= 60, `teacher cold-open reads ${teacherColdReads} > 60`);
 
-	const masterEnrollSnap = await db.collection('enrollments').where('groupId', '==', '2026-2027_6Т-18').where('readers', 'array-contains', 't_master').get();
-	const masterCellsSnap = await db.collection('cells').where('groupId', '==', '2026-2027_6Т-18').where('readers', 'array-contains', 't_master').get();
+	const masterEnrollSnap = await db.collection('enrollments').where('groupId', '==', isoGid).where('readers', 'array-contains', 't_master').get();
+	const masterCellsSnap = await db.collection('cells').where('groupId', '==', isoGid).where('readers', 'array-contains', 't_master').get();
 	const masterColdReads = masterEnrollSnap.size + masterCellsSnap.size + 1;
 	assert.ok(masterColdReads <= 140, `master cold-open reads ${masterColdReads} > 140`);
-	record(`SEC-15: cold-open read budget OK (teacher=${teacherColdReads}<=60, master=${masterColdReads}<=140)`);
+	record(`SEC-15: isolated cold-open read budget OK (teacher=${teacherColdReads}<=60, master=${masterColdReads}<=140)`);
 
 	console.log(`\nALL ${passed.length} Cloud Functions emulator integration tests passed.`);
 }

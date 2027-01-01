@@ -121,10 +121,12 @@ assert.match(teacherSrc, /existingActor\s*!==\s*actorKey/, 'applyChanges must ve
 assert.match(teacherSrc, /naUpdatedAt/, 'applyChanges must enforce LWW on na');
 assert.match(teacherSrc, /export const listGroupCodes/, 'listGroupCodes callable must exist');
 const backupSrc = readFileSync('functions/src/scheduled/backup.ts', 'utf8');
+const restoreSrc = readFileSync('functions/src/lib/backupRestore.ts', 'utf8');
+const combinedBackupSrc = `${backupSrc}\n${restoreSrc}`;
 for (const col of ['years', 'settings', 'subjects', 'teachers', 'students', 'groups', 'enrollments', 'assignments', 'slotStatus', 'cells', 'conflicts']) {
-	assert.match(backupSrc, new RegExp(`'${col}'`), `backup.ts must include ${col}`);
+	assert.match(restoreSrc, new RegExp(`'${col}'`), `backupRestore.ts must include ${col}`);
 }
-assert.equal(/'teacherAuth'/.test(backupSrc.replace(/\/\/.*$/gm, '')), false, 'backup.ts must NOT dump teacherAuth hashes');
+assert.equal(/'teacherAuth'/.test(combinedBackupSrc.replace(/\/\/.*$/gm, '')), false, 'backup must NOT dump teacherAuth hashes');
 
 // 9. Parity & regression invariants across seed and admin functions
 const seedSrc = readFileSync('scripts/ratings/seed-emulator.mjs', 'utf8');

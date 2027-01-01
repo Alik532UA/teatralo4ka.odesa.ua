@@ -3,9 +3,9 @@
  *
  * Запускається через: `npm run check:ratings:rules`
  */
-const FS_HOST = process.env.FIRESTORE_EMULATOR_HOST ?? '127.0.0.1:8184';
-const AUTH_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOST ?? '127.0.0.1:9196';
-const PROJECT = process.env.GCLOUD_PROJECT ?? 'demo-ratings';
+const FS_HOST = process.env.FIRESTORE_EMULATOR_HOST ?? '127.0.0.1:8284';
+const AUTH_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOST ?? '127.0.0.1:9296';
+const PROJECT = process.env.GCLOUD_PROJECT ?? 'demo-ratings-test';
 const BASE = `http://${FS_HOST}/v1/projects/${PROJECT}/databases/(default)/documents`;
 const OWNER = { Authorization: 'Bearer owner' };
 
