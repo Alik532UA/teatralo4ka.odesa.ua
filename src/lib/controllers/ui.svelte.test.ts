@@ -4,6 +4,7 @@ vi.mock('$app/env', () => ({ browser: true }));
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { UIState, ui } from './ui.svelte';
+import { getStorageKey } from '../config/storage';
 import { storage } from '../services/storage';
 
 /**
@@ -179,5 +180,29 @@ describe('UIState — перше застосування теми без пла
 		await state.setTheme(state.theme === 'dark' ? 'light' : 'dark');
 		expect(shifting()).toBe(true);
 		storage.remove('theme');
+	});
+});
+
+describe('UIState — вибраний шрифт', () => {
+	const attr = () => document.documentElement.getAttribute('data-font');
+
+	beforeEach(() => {
+		storage.remove('font');
+		document.documentElement.removeAttribute('data-font');
+	});
+
+	it('застосовується й без скрипта першого кадру — саме так відкривається /admin', () => {
+		storage.set('font', 'previous');
+		new UIState();
+		expect(attr()).toBe('previous');
+		storage.remove('font');
+	});
+
+	it('вибір в іншій вкладці доходить без перезавантаження', () => {
+		new UIState();
+		window.dispatchEvent(new StorageEvent('storage', { key: getStorageKey('font'), newValue: 'previous' }));
+		expect(attr()).toBe('previous');
+		window.dispatchEvent(new StorageEvent('storage', { key: getStorageKey('font'), newValue: 'zakon' }));
+		expect(attr()).toBeNull();
 	});
 });

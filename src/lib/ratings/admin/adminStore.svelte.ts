@@ -102,8 +102,9 @@ export class AdminRatingsStore {
 		return this.groups.find((g) => g.id === groupId)?.code ?? groupId;
 	}
 
-	async loadAll(): Promise<void> {
-		this.loading = true;
+	/** `silent` — перечитати без «завантаження», щоб вкладка не втратила свій стан і повідомлення. */
+	async loadAll(options: { silent?: boolean } = {}): Promise<void> {
+		this.loading = !options.silent;
 		this.error = null;
 		try {
 			const { db } = getRatingsFirebase();

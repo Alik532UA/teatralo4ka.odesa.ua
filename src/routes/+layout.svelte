@@ -214,8 +214,10 @@
 
 
 	// В адмінці гарячі новини й мінімапа накривають робочі кнопки; шапку та підвал
-	// сайту там ховає `styles/admin.css`.
-	const isAdmin = $derived(page.route.id?.startsWith('/admin') ?? false);
+	// сайту там ховає `styles/admin.css`, а в адмінці рейтингів — її власна шапка.
+	const isAdmin = $derived(
+		(page.route.id?.startsWith('/admin') || page.route.id === '/ratings/admin') ?? false
+	);
 
 	const seoKey = $derived(routeToSeoKey(page.url.pathname));
 	const currentLocale = $derived(($locale as string) || 'uk');

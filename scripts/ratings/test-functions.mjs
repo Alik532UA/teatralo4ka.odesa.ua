@@ -820,6 +820,60 @@ async function run() {
 	assert.ok(masterColdReads <= 140, `master cold-open reads ${masterColdReads} > 140`);
 	record(`SEC-15: isolated cold-open read budget OK (teacher=${teacherColdReads}<=60, master=${masterColdReads}<=140)`);
 
+	// --- IMP-01: adminImport — перегляд, запис, повтор без дублів, оцінки не чіпаються ---
+	const impFile = {
+		format: 'otsh-ratings-import',
+		version: 1,
+		yearId: '2026-2027',
+		teachers: [{ id: 'imp_teacher', name: 'Імпортний Викладач Тестович', subjects: ['acting'] }],
+		groups: [
+			{
+				code: '9Т',
+				department: 'T',
+				kind: 'T',
+				subjects: [{ key: 'acting', lessonsPerWeek: 2 }],
+				students: [{ name: 'Тестовий Перший' }, { name: 'Тестовий Другий' }]
+			}
+		],
+		assignments: [{ teacher: 'imp_teacher', group: '9Т', subject: 'acting' }]
+	};
+	const impGroup = db.collection('groups').doc('2026-2027_9Т');
+	const impPreview = await callCallable('adminImport', { file: impFile }, adminToken);
+	assert.equal(impPreview.ok, true);
+	assert.deepEqual(impPreview.result.errors, []);
+	assert.equal(impPreview.result.summary.students.create, 2);
+	assert.equal((await impGroup.get()).exists, false, 'preview must not write');
+	const impStale = await callCallable('adminImport', { file: impFile, apply: true, planHash: 'stale' }, adminToken);
+	assert.equal(impStale.status, 'FAILED_PRECONDITION');
+	const impApply = await callCallable('adminImport', { file: impFile, apply: true, planHash: impPreview.result.hash }, adminToken);
+	assert.equal(impApply.ok, true, impApply.message);
+	assert.equal((await impGroup.get()).data().studentCount, 2);
+	const impCells = await db.collection('cells').where('groupId', '==', impGroup.id).get();
+	assert.equal(impCells.size, 2);
+	await impCells.docs[0].ref.update({ s1: { att: 10 } });
+	const impAgain = await callCallable('adminImport', { file: impFile }, adminToken);
+	assert.equal(impAgain.result.summary.students.create, 0);
+	assert.equal(impAgain.result.summary.assignments.create, 0);
+	assert.equal(impAgain.result.summary.cells, 0);
+	const impRepeat = await callCallable('adminImport', { file: impFile, apply: true, planHash: impAgain.result.hash }, adminToken);
+	assert.equal(impRepeat.ok, true, impRepeat.message);
+	assert.deepEqual((await impCells.docs[0].ref.get()).data().s1, { att: 10 });
+	const impBad = await callCallable('adminImport', { file: { ...impFile, extra: 1 } }, adminToken);
+	assert.ok(impBad.result.errors.length > 0);
+	const impAudit = await db.collection('audit').where('action', '==', 'import.apply').get();
+	assert.equal(JSON.stringify(impAudit.docs.map((d) => d.data())).includes('Тестовий'), false);
+	record('IMP-01: adminImport previews, applies once, keeps grades and logs no student names');
+
+	// --- IMP-02: призначення до першого PIN дають доступ після його видачі ---
+	const beforePin = (await impGroup.get()).data().readers;
+	assert.equal(beforePin.includes('imp_teacher'), false);
+	const impPin = await callCallable('adminIssuePins', { teacherIds: ['imp_teacher'] }, adminToken);
+	assert.equal(impPin.ok, true);
+	assert.equal((await impGroup.get()).data().readers.includes('imp_teacher'), true);
+	const afterPinCells = await db.collection('cells').where('groupId', '==', impGroup.id).get();
+	assert.ok(afterPinCells.docs.every((d) => d.data().writers.includes('imp_teacher')));
+	record('IMP-02: first PIN grants access for assignments made before it');
+
 	console.log(`\nALL ${passed.length} Cloud Functions emulator integration tests passed.`);
 }
 

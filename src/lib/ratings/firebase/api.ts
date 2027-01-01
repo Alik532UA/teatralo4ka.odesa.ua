@@ -1,3 +1,4 @@
+import type { ImportReport } from '../import/plan.ts';
 import { httpsCallable } from 'firebase/functions';
 import type { LessonsPerWeek, Semester, SlotType } from '../core/index.ts';
 import type { ApplyChangeResult } from '../outbox/flush.ts';
@@ -86,5 +87,6 @@ export const ratingsApi = {
 		{ yearId?: string; groupId: string; studentId: string; last?: string; first?: string; no?: number; status?: 'active' | 'left' },
 		{ ok: boolean; createdCells?: number }
 	>('adminManageStudent'),
+	adminImport: callFn<{ file: unknown; apply?: boolean; planHash?: string }, ImportReport>('adminImport', 300_000),
 	adminTriggerBackup: callFn<Record<string, never>, { ok: boolean; path: string; counts: Record<string, number> }>('adminTriggerBackup', 300_000)
 };

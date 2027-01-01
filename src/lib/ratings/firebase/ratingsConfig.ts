@@ -1,3 +1,4 @@
+import { session } from '#lib/services/storage';
 import { RATINGS_PUBLIC_CONFIG } from './publicConfig.ts';
 import ratingsTarget from './ratings-target.json' with { type: 'json' };
 
@@ -9,6 +10,7 @@ import ratingsTarget from './ratings-target.json' with { type: 'json' };
  * ключами, щоб жоден dev-запуск не зачепив бойові дані.
  */
 const EMULATOR_PROJECT_ID = 'demo-ratings';
+const BACKEND_KEY = 'ratings-backend';
 const emulatorProjectOverride =
 	typeof import.meta !== 'undefined' && import.meta.env?.VITE_RATINGS_PROJECT_ID
 		? String(import.meta.env.VITE_RATINGS_PROJECT_ID)
@@ -44,8 +46,47 @@ export function isRatingsEmulatorMode(): boolean {
 	const envFlag = import.meta.env.VITE_RATINGS_EMULATOR as string | undefined;
 	if (envFlag === '1') return true;
 	if (envFlag === '0') return false;
+	return isLocalHost() && !isRatingsLiveFromDev();
+}
+
+function isLocalHost(): boolean {
 	const host = window.location.hostname;
 	return host === 'localhost' || host === '127.0.0.1';
+}
+
+/*
+ * Перемикач «емулятор / справжня база» для локальної розробки.
+ *
+ * Типове — емулятор. Вибір «справжня база» живе в `sessionStorage`, тобто лише в
+ * цій вкладці: нова вкладка знову працює з емулятором. У продакшн-збірці
+ * (`import.meta.env.DEV === false`) і в E2E (`VITE_RATINGS_EMULATOR=1`) гілки немає.
+ */
+export function canSwitchRatingsBackend(): boolean {
+	return (
+		import.meta.env.DEV === true &&
+		typeof window !== 'undefined' &&
+		!import.meta.env.VITE_RATINGS_EMULATOR &&
+		isLocalHost()
+	);
+}
+
+export function isRatingsLiveFromDev(): boolean {
+	return canSwitchRatingsBackend() && session.get(BACKEND_KEY) === 'live';
+}
+
+/** Застосунок Firebase створюється раз на сторінку, тому після зміни — перезавантаження. */
+export function setRatingsLiveFromDev(live: boolean): void {
+	if (live) session.set(BACKEND_KEY, 'live');
+	else session.remove(BACKEND_KEY);
+	window.location.reload();
+}
+
+/**
+ * Черга незбережених оцінок: із емулятора вона не сміє потрапити в бойову базу,
+ * хоч адреса сторінки та id викладачів можуть збігатися.
+ */
+export function ratingsOutboxName(): string {
+	return isRatingsLiveFromDev() ? 'ratings-outbox-live' : 'ratings-outbox';
 }
 
 function readPort(envVal: unknown, fallback: number): number {

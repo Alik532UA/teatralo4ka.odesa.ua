@@ -1,6 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getStorageKey } from '#lib/config/storage';
 import target from '../firebase/ratings-target.json' with { type: 'json' };
+
+// Фасад сховища працює лише в браузері; у заглушці `$app/env` браузера немає.
+vi.mock('$app/env', () => ({ browser: true }));
 
 async function loadConfig(hostname: string) {
 	vi.resetModules();
@@ -31,5 +35,42 @@ describe('конфіг Firebase рейтингів (D-22)', () => {
 
 		expect(RATINGS_FIREBASE_CONFIG.projectId.startsWith('demo-')).toBe(true);
 		expect(RATINGS_FIREBASE_CONFIG.apiKey).toContain('Demo');
+	});
+});
+
+describe('перемикач бази в dev', () => {
+	afterEach(() => {
+		vi.unstubAllGlobals();
+		vi.unstubAllEnvs();
+		sessionStorage.clear();
+	});
+
+	async function loadWithChoice(hostname: string, dev: boolean) {
+		vi.stubEnv('DEV', dev);
+		sessionStorage.setItem(getStorageKey('ratings-backend'), 'live');
+		return loadConfig(hostname);
+	}
+
+	it('вибір «справжня база» веде на бойовий проєкт і має власну чергу оцінок', async () => {
+		const config = await loadWithChoice('localhost', true);
+
+		expect(config.isRatingsEmulatorMode()).toBe(false);
+		expect(config.RATINGS_FIREBASE_CONFIG.projectId).toBe(target.projectId);
+		expect(config.ratingsOutboxName()).toBe('ratings-outbox-live');
+	});
+
+	it('у продакшн-збірці на localhost вибір нічого не важить', async () => {
+		const config = await loadWithChoice('localhost', false);
+
+		expect(config.canSwitchRatingsBackend()).toBe(false);
+		expect(config.RATINGS_FIREBASE_CONFIG.projectId.startsWith('demo-')).toBe(true);
+		expect(config.ratingsOutboxName()).toBe('ratings-outbox');
+	});
+
+	it('E2E-прапорець сильніший за вибір', async () => {
+		vi.stubEnv('VITE_RATINGS_EMULATOR', '1');
+		const config = await loadWithChoice('localhost', true);
+
+		expect(config.isRatingsEmulatorMode()).toBe(true);
 	});
 });

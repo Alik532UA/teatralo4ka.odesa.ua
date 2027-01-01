@@ -289,12 +289,19 @@ npm run firebase:whoami # перевірити, під ким CLI
 - **Списки анкети лежать у базі рядками з JSON** (`packSubmissionLists` / `unpackSubmissionLists` у `schemas/submissions.ts`): анкета анонімна, а правила вміють зважити список лише тоді, коли він із рядків. Анкети, подані раніше мапами, читаються й далі.
 - **Приватні контакти (`/admin/contacts`, `graduateContacts` у Firestore):** захищений каталог телефонів/Telegram із CSV-імпортом/експортом (`graduateContactsCsv.ts` захищає всі комірки формул, включно з ідентифікаторами та номерами) і суворою валідацією елементів списків у `firebase/firestore.rules`.
 
+## Рейтинги: локальна розробка й база
+
+- `npm run emulators:ratings` + `npm run dev:ratings` (або `npm run dev`) — на localhost типово емулятор (`demo-ratings`).
+- У `vite dev` на localhost у шапці `/ratings` є перемикач «емулятор / справжня база». Вибір живе лише в цій вкладці (`sessionStorage`), черга незбережених оцінок — окрема (`ratings-outbox-live`). У продакшн-збірці й E2E перемикача немає.
+- Справжня база з localhost потребує двох дозволів у консолях власника: веб-ключ `teatralo4ka` має дозволяти `http://localhost:*/*`, а debug-токен App Check (SDK друкує його в консолі браузера) треба зареєструвати. Токен — секрет: не комітити й не пересилати.
+- Імпорт складу: вкладка «Імпорт» (`adminImport`); файли з іменами дітей у репозиторій не класти.
+
 ## Команди перевірки та збірки
 
 ```
 npm run check          # svelte-check, має бути 0 помилок і 0 попереджень
 npm run lint           # eslint, має бути 0 помилок
-npm test               # юніт-інваріанти vitest (200 файлів; число під гейтом doc-numbers)
+npm test               # юніт-інваріанти vitest (202 файлів; число під гейтом doc-numbers)
 npm run build:masters  # збірка веб-аватарів та постерів із assets/masters-raw/
 npm run bump-version   # автоінкремент версії
 npm run build          # збірка сайту; postbuild перевіряє sitemap і бандл

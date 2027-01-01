@@ -112,17 +112,27 @@ export async function recomputeGroupReaders(firestore: Firestore, groupId: strin
 
 /** Перерахунок readers для всіх груп, у яких згадано викладача. */
 export async function recomputeTeacherReaders(firestore: Firestore, teacherId: string): Promise<void> {
-	const [assignSnap, groupSnap] = await Promise.all([
-		firestore.collection('assignments').where('teacherId', '==', teacherId).get(),
-		firestore.collection('groups').where('readers', 'array-contains', teacherId).get()
-	]);
+	await recomputeReadersForTeachers(firestore, [teacherId]);
+}
+
+/**
+ * Те саме для багатьох викладачів, кожна група — один раз. Потрібне й після
+ * видачі PIN: доступ мають лише викладачі з `teacherAuth`, тож призначення,
+ * зроблені ДО першого PIN, самі в `readers` не потрапляють.
+ */
+export async function recomputeReadersForTeachers(firestore: Firestore, teacherIds: string[]): Promise<void> {
 	const groupIds = new Set<string>();
-	for (const d of assignSnap.docs) {
-		const g = d.data().groupId;
-		if (typeof g === 'string') groupIds.add(g);
-	}
-	for (const d of groupSnap.docs) {
-		groupIds.add(d.id);
+	for (const teacherId of teacherIds) {
+		const [assignSnap, readerSnap, masterSnap] = await Promise.all([
+			firestore.collection('assignments').where('teacherId', '==', teacherId).get(),
+			firestore.collection('groups').where('readers', 'array-contains', teacherId).get(),
+			firestore.collection('groups').where('masterTeacherIds', 'array-contains', teacherId).get()
+		]);
+		for (const d of assignSnap.docs) {
+			const g = d.data().groupId;
+			if (typeof g === 'string') groupIds.add(g);
+		}
+		for (const d of [...readerSnap.docs, ...masterSnap.docs]) groupIds.add(d.id);
 	}
 	for (const groupId of groupIds) {
 		await recomputeGroupReaders(firestore, groupId);

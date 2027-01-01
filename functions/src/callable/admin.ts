@@ -20,7 +20,7 @@ import {
 } from '../lib/cells.ts';
 import { ADMIN_CALLABLE_OPTS, getPinPepper, PIN_PEPPER } from '../lib/env.ts';
 import { generatePin, generateSalt, hashPin } from '../lib/pin.ts';
-import { recomputeGroupReaders, recomputeTeacherReaders } from '../lib/readers.ts';
+import { recomputeGroupReaders, recomputeReadersForTeachers, recomputeTeacherReaders } from '../lib/readers.ts';
 import { runBackupSnapshot } from '../scheduled/backup.ts';
 
 export const adminIssuePins = onCall(
@@ -96,6 +96,10 @@ export const adminIssuePins = onCall(
 			);
 		}
 
+		await recomputeReadersForTeachers(
+			firestore,
+			issued.map((x) => x.id)
+		);
 		await rebuildLoginRoster();
 		// Увага: PIN НЕ записується в журнал! (SEC-12)
 		await writeAudit({

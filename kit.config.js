@@ -373,8 +373,11 @@ const ratingsFunctionsOrigin = /** @type {`https://${string}.${string}`} */ (
 const emuFsPort = Number(process.env.RATINGS_EMU_FS_PORT || 8184);
 const emuAuthPort = Number(process.env.RATINGS_EMU_AUTH_PORT || 9196);
 const emuFnPort = Number(process.env.RATINGS_EMU_FN_PORT || 5101);
+// Будь-який dev-сервер (`vite dev`) теж має пускати емулятор: без цього перемикач
+// бази на `npm run dev` впирався б у політику. `vite build` сюди не потрапляє.
+const isViteDevServer = process.argv.some((arg) => arg === 'dev' || arg === 'serve');
 const ratingsEmulatorOrigins =
-	process.env.RATINGS_E2E_EMULATORS === '1'
+	process.env.RATINGS_E2E_EMULATORS === '1' || isViteDevServer
 		? /** @type {(`http://127.0.0.1:${number}` | `http://localhost:${number}`)[]} */ ([
 				`http://127.0.0.1:${emuFsPort}`,
 				`http://127.0.0.1:${emuAuthPort}`,

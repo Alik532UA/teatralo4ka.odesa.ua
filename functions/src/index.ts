@@ -28,4 +28,5 @@ export {
 	adminManageStudent,
 	adminTriggerBackup
 } from './callable/admin.ts';
+export { adminImport } from './callable/import.ts';
 export { scheduledBackup } from './scheduled/backup.ts';

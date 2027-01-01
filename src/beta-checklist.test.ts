@@ -410,7 +410,12 @@ describe('чеклист бета-тестування: сторінка поз�
 					f !== 'src/lib/ratings/firebase/ratingsConfig.ts'
 			)
 			.filter((f) => !OWN_ROUTE.test(f) && !REPORT_TEXT.has(f))
-			.filter((f) => HIDDEN_ROUTES.some((route) => readFileSync(f, 'utf8').includes(route)));
+			// Специфікатор імпорту — не посилання: `'../firebase/ratingsConfig.ts'` містить
+			// `/ratings` лише як шлях до файлу в репозиторії.
+			.filter((f) => {
+				const text = readFileSync(f, 'utf8').replace(/\bfrom\s+['"]\.[^'"]*['"]/g, '');
+				return HIDDEN_ROUTES.some((route) => text.includes(route));
+			});
 		expect(
 			linked,
 			'посилання на службову сторінку з коду сайту — окрім переліку у config/hiddenRoutes.ts'

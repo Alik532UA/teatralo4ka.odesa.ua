@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { ratingsApi } from '../firebase/api.ts';
+	import AdminStaffPicker from './AdminStaffPicker.svelte';
 	import type { AdminRatingsStore } from './adminStore.svelte.ts';
 
 	interface Props {
@@ -11,6 +12,7 @@
 	let revealedPins = $state<Array<{ id: string; name: string; pin: string }> | null>(null);
 	let confirmAllText = $state('');
 	let showResetAll = $state(false);
+	let showPicker = $state(false);
 	let newId = $state('');
 	let newName = $state('');
 	let newSubjects = $state('');
@@ -195,7 +197,28 @@
 		<input type="text" class="rt-input" style="max-width:220px;" placeholder="Прізвище Ім'я" bind:value={newName} data-testid="ratings-admin-new-tname-input" />
 		<input type="text" class="rt-input" style="max-width:220px;" placeholder="Предмети (через кому)" bind:value={newSubjects} data-testid="ratings-admin-new-tsubj-input" />
 		<button type="submit" class="rt-btn rt-btn--primary" disabled={busy} data-testid="ratings-admin-add-teacher-btn">Додати</button>
+		<button
+			type="button"
+			class="rt-btn"
+			class:rt-btn--active={showPicker}
+			aria-expanded={showPicker}
+			data-testid="ratings-admin-pick-staff-btn"
+			onclick={() => (showPicker = !showPicker)}
+		>
+			Вибрати з існуючих
+		</button>
 	</form>
+
+	{#if showPicker}
+		<AdminStaffPicker
+			{admin}
+			ondone={(message) => {
+				showPicker = false;
+				errorMsg = null;
+				notice = message;
+			}}
+		/>
+	{/if}
 
 	<div class="rt-table-wrap">
 		<table class="rt-table">

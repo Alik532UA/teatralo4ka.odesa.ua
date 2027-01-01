@@ -1,3 +1,4 @@
+import { getStorageKey } from '../config/storage';
 import { storage } from '../services/storage';
 import { SCROLLBAR_MODE_IDS, type ScrollbarMode } from '../config/scrollbarModes';
 import { defaultsToApply, type AdminDefaults } from '../utils/uiDefaults';
@@ -193,8 +194,14 @@ export class UIState {
 			// ключем від іншої версії (чи зміна формату) при `=== 'true'` читався б як
 			// «вимкнено» — тобто клавіші тихо зникли б у людей, які нічого не вибирали.
 			// Не 'true' і не 'false' означає «не сказано», і діє типове значення.
-			// Атрибут уже поставив скрипт першого кадру — тут лише стан кнопок.
-			this.zakonFont = storage.get('font') !== 'previous';
+			// Атрибут ставить і тут, а не лише скрипт першого кадру: той читає назву
+			// ключа з `<meta>`, якої немає на сторінках без SSR (`/admin`), і там
+			// вибраний «попередній» шрифт не застосовувався.
+			this.applyFont(storage.get('font') !== 'previous');
+			// Вибір в іншій вкладці (сайт і адмінка поруч) доходить без перезавантаження.
+			window.addEventListener('storage', (event) => {
+				if (event.key === getStorageKey('font')) this.applyFont(event.newValue !== 'previous');
+			});
 
 			const hotkeys = storage.get('hotkeysEnabled');
 			if (hotkeys === 'true' || hotkeys === 'false') {
@@ -436,11 +443,16 @@ export class UIState {
 		storage.set('hotkeysEnabled', enabled ? 'true' : 'false');
 	};
 
-	setZakonFont = (enabled: boolean) => {
+	private applyFont(enabled: boolean): void {
 		this.zakonFont = enabled;
-		storage.set('font', enabled ? 'zakon' : 'previous');
+		if (typeof document === 'undefined') return;
 		if (enabled) document.documentElement.removeAttribute('data-font');
 		else document.documentElement.setAttribute('data-font', 'previous');
+	}
+
+	setZakonFont = (enabled: boolean) => {
+		storage.set('font', enabled ? 'zakon' : 'previous');
+		this.applyFont(enabled);
 	};
 
 	setScrollbarMode = (mode: ScrollbarMode) => {

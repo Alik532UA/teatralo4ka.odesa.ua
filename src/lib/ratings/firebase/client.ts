@@ -81,6 +81,11 @@ export function getRatingsFirebase(): RatingsFirebaseBundle {
 		connectFunctionsEmulator(functions, '127.0.0.1', RATINGS_EMULATOR_PORTS.functions);
 		emulatorsConnected = true;
 	} else if (!useEmulator && RATINGS_APP_CHECK_SITE_KEY && typeof window !== 'undefined') {
+		// reCAPTCHA не знає localhost. SDK надрукує в консолі debug-токен, який
+		// власник один раз додає в App Check; у продакшн-збірці рядка немає.
+		if (import.meta.env.DEV) {
+			(self as unknown as Record<string, unknown>).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+		}
 		initializeAppCheck(app, {
 			provider: new ReCaptchaEnterpriseProvider(RATINGS_APP_CHECK_SITE_KEY),
 			isTokenAutoRefreshEnabled: true

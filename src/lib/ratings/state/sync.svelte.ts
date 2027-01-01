@@ -1,3 +1,4 @@
+import { ratingsOutboxName } from '../firebase/ratingsConfig.ts';
 import { SvelteMap } from 'svelte/reactivity';
 import { ratingsApi } from '../firebase/api.ts';
 import { OutboxEngine } from '../outbox/flush.ts';
@@ -85,7 +86,7 @@ export class SyncController {
 	async init(): Promise<() => void> {
 		this.online = typeof navigator !== 'undefined' ? navigator.onLine : true;
 		try {
-			this.store = await openIdbOutboxStore();
+			this.store = await openIdbOutboxStore(ratingsOutboxName());
 		} catch {
 			this.store = createMemoryOutboxStore();
 		}
