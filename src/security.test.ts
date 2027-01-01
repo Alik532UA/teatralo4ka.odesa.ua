@@ -71,7 +71,7 @@ describe('безпека — інваріанти по джерелах', () => 
 	 * Тут ловиться справжній секрет, вписаний у код. Шаблони — за формою, а не
 	 * за назвою: назву легко перейменувати.
 	 *
-	 * ОДИН файл має право містити ключ `AIza…`, і рівно один. Веб-ключ Firebase
+	 * Лише файли зі списку мають право містити ключ `AIza…` — по одному на проєкт Firebase. Веб-ключ Firebase
 	 * не є секретом: він приїжджає в кожну сторінку разом із бандлом, і сховати
 	 * його неможливо в принципі (SECURITY-v9 § 4.1, § 4.2.1
 	 * `SEC-CONFIG-IN-SOURCE`).
@@ -82,8 +82,12 @@ describe('безпека — інваріанти по джерелах', () => 
 	 * ключ, службовий акаунт, токен, JWT — винятків не має ніде.
 	 */
 	const PUBLIC_CONFIG = 'src/lib/firebase/config.ts';
+	/** Другий проєкт (`teatralo4ka`, рейтинги): окремий файл лише зі значеннями. */
+	const RATINGS_PUBLIC_CONFIG = 'src/lib/ratings/firebase/publicConfig.ts';
 	/** `walk` повертає шляхи в розділювачах ОС — на Windows це `\`. */
 	const isPublicConfig = (file: string) => file.replace(/\\/g, '/').endsWith(PUBLIC_CONFIG);
+	const mayHoldWebKey = (file: string) =>
+		isPublicConfig(file) || file.replace(/\\/g, '/').endsWith(RATINGS_PUBLIC_CONFIG);
 
 	it('у джерелах немає вписаних секретів', () => {
 		const patterns: [string, RegExp][] = [
@@ -99,7 +103,7 @@ describe('безпека — інваріанти по джерелах', () => 
 			for (const [name, re] of patterns) {
 				if (re.test(text)) bad.push(`${file}: схоже на ${name}`);
 			}
-			if (!isPublicConfig(file) && GOOGLE_KEY.test(text)) {
+			if (!mayHoldWebKey(file) && GOOGLE_KEY.test(text)) {
 				bad.push(`${file}: схоже на Google API key`);
 			}
 		}
@@ -116,6 +120,10 @@ describe('безпека — інваріанти по джерелах', () => 
 			sources.filter(isPublicConfig).length,
 			`${PUBLIC_CONFIG} не знайдено серед джерел — виняток застарів`
 		).toBe(1);
+		expect(
+			sources.filter(mayHoldWebKey).length,
+			`${RATINGS_PUBLIC_CONFIG} не знайдено серед джерел — виняток застарів`
+		).toBe(2);
 	});
 
 	/**

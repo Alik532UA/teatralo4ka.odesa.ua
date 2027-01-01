@@ -178,6 +178,8 @@ jobs:
           VITE_PROJECT_ID: teatralo4ka
           # Бюджет розміру звітує на релізному шляху; жорстко міряється окремо.
           BUDGET_SOFT: '1'
+          # A-21: збірка падає, якщо ratings-target.json знову вкаже на demo-проєкт.
+          RATINGS_REQUIRE_PROD: '1'
         run: npm run build
 
       # CI-CD-AND-TOOLS-v10 § 1.5 — перевірка «артефакт збірки не комітиться».

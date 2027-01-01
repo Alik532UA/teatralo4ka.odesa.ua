@@ -1,28 +1,40 @@
+import { RATINGS_PUBLIC_CONFIG } from './publicConfig.ts';
 import ratingsTarget from './ratings-target.json' with { type: 'json' };
 
 /**
- * Конфігурація ОКРЕМОГО Firebase-проєкту для рейтингової системи ОТШ (05 §5).
+ * Конфігурація ОКРЕМОГО Firebase-проєкту театральної школи `teatralo4ka` (05 §5, D-22).
+ * Запитів до `promo-web-hub` цей модуль не робить ніколи.
  *
- * До затвердження власником бойового ID (OQ-01) тут стоять значення для локального
- * емулятора `demo-ratings`. Запитів до `promo-web-hub` цей модуль не робить ніколи.
+ * Локальна розробка й тести (емулятори) працюють лише з demo-проєктом і вигаданими
+ * ключами, щоб жоден dev-запуск не зачепив бойові дані.
  */
+const EMULATOR_PROJECT_ID = 'demo-ratings';
 const emulatorProjectOverride =
 	typeof import.meta !== 'undefined' && import.meta.env?.VITE_RATINGS_PROJECT_ID
 		? String(import.meta.env.VITE_RATINGS_PROJECT_ID)
 		: undefined;
-const activeProjectId = emulatorProjectOverride || ratingsTarget.projectId;
 
-export const RATINGS_FIREBASE_CONFIG = {
-	apiKey: 'AIzaSyDemoRatingsEmulatorOnlyKey000000000',
-	authDomain: `${activeProjectId}.firebaseapp.com`,
-	projectId: activeProjectId,
-	storageBucket: `${activeProjectId}.firebasestorage.app`,
-	messagingSenderId: '000000000000',
-	appId: '1:000000000000:web:0000000000000000000000'
-} as const;
+function emulatorConfig(projectId: string): typeof RATINGS_PUBLIC_CONFIG {
+	return {
+		apiKey: 'AIzaSyDemoRatingsEmulatorOnlyKey000000000',
+		authDomain: `${projectId}.firebaseapp.com`,
+		projectId,
+		storageBucket: `${projectId}.firebasestorage.app`,
+		messagingSenderId: '000000000000',
+		appId: '1:000000000000:web:0000000000000000000000'
+	};
+}
 
-/** Публічний site key reCAPTCHA v3 для нового проєкту (замінити після Етапу 0). */
-export const RATINGS_APP_CHECK_SITE_KEY = '';
+export const RATINGS_FIREBASE_CONFIG = isRatingsEmulatorMode()
+	? emulatorConfig(emulatorProjectOverride || EMULATOR_PROJECT_ID)
+	: RATINGS_PUBLIC_CONFIG;
+
+/**
+ * Публічний site key reCAPTCHA Enterprise (Google Cloud Fraud Defense) проєкту `teatralo4ka`,
+ * домен teatralo4ka.odesa.ua. Класичний reCAPTCHA v3 в App Check застарів; секретний ключ
+ * для Enterprise-провайдера не потрібен.
+ */
+export const RATINGS_APP_CHECK_SITE_KEY = '6LcRk1YuAAAAABkbq6EjckF4kDRJvf_GC4nNHhyV';
 
 export const RATINGS_REGION = ratingsTarget.region;
 export const RATINGS_FUNCTIONS_ORIGIN = `https://${ratingsTarget.region}-${ratingsTarget.projectId}.cloudfunctions.net`;

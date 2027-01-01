@@ -1,5 +1,5 @@
 import { deleteApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
-import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check';
 import {
 	browserLocalPersistence,
 	browserSessionPersistence,
@@ -82,7 +82,7 @@ export function getRatingsFirebase(): RatingsFirebaseBundle {
 		emulatorsConnected = true;
 	} else if (!useEmulator && RATINGS_APP_CHECK_SITE_KEY && typeof window !== 'undefined') {
 		initializeAppCheck(app, {
-			provider: new ReCaptchaV3Provider(RATINGS_APP_CHECK_SITE_KEY),
+			provider: new ReCaptchaEnterpriseProvider(RATINGS_APP_CHECK_SITE_KEY),
 			isTokenAutoRefreshEnabled: true
 		});
 	}

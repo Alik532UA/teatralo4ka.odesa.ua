@@ -87,7 +87,7 @@ const app = initializeApp(ratingsConfig, 'ratings');                 // named ap
 const db  = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
 const auth = getAuth(app);                                           // persistence: browserLocalPersistence
 const functions = getFunctions(app, 'europe-central2');
-// App Check: initializeAppCheck(app, { provider: new ReCaptchaV3Provider(siteKey), isTokenAutoRefreshEnabled: true })
+// App Check: initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(siteKey), isTokenAutoRefreshEnabled: true })
 // Емулятор: якщо import.meta.env.VITE_RATINGS_EMULATOR === '1' → connect*Emulator(...)
 ```
 - Конфіг нового проєкту — **літерал у джерелі** (публічні значення; обґрунтування в існуючому `config.ts`), окремий файл

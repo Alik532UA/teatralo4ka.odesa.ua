@@ -44,7 +44,7 @@ A8  Усі групи з вересня 2027
 ### 2.1. Бойове підключення (A-21, A-22)
 
 1. Замінити `src/lib/ratings/firebase/ratings-target.json` на бойовий `projectId` і `region`.
-2. **Після заміни `ratings-target.json` на бойовий проєкт виставити `RATINGS_REQUIRE_PROD=1` у `.github/workflows/deploy.yml`** (у кроці збірки), щоб `scripts/ratings/check-prod-target.mjs` блокував деплой на `demo-*` із кодом виходу `1`. До того часу `RATINGS_REQUIRE_PROD=1` у `deploy.yml` не виставляється — зміна CI-workflow потребує окремого явного «так» власника.
+2. **Після заміни `ratings-target.json` на бойовий проєкт виставити `RATINGS_REQUIRE_PROD=1` у `.github/workflows/deploy.yml`** (у кроці збірки), щоб `scripts/ratings/check-prod-target.mjs` блокував деплой на `demo-*` із кодом виходу `1`. Виставлено 2027-01-01 за окремим «так» власника (проєкт `teatralo4ka`, D-22).
 3. У бойовій збірці не виставляти `RATINGS_E2E_EMULATORS=1`: `scripts/ratings/check-prod-csp.mjs` у `postbuild` перевіряє, що ані `kit.config.js` CSP, ані `build/ratings/index.html` / `build/ratings/admin/index.html` не містять `127.0.0.1` і `localhost`.
 4. Для адмін-акаунта на бойовому проєкті увімкнути MFA (Identity Platform) та перевірити, що анонімний вхід вимкнено (SEC-13).
 

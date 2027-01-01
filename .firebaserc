@@ -2,7 +2,7 @@
 	"projects": {
 		"default": "promo-web-hub",
 		"hub": "promo-web-hub",
-		"ratings": "demo-ratings",
+		"ratings": "teatralo4ka",
 		"staging": "demo-ratings-staging"
 	}
 }
