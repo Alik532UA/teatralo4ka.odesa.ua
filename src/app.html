@@ -142,6 +142,11 @@
 					document.documentElement.classList.add('has-custom-scrollbar');
 				}
 
+				// Шрифт: типовий Zakon стоїть у CSS без атрибута, тож тут лише відмова.
+				if (readStorage('font-first-frame') === 'previous') {
+					document.documentElement.setAttribute('data-font', 'previous');
+				}
+
 				var t = readStorage('theme-first-frame');
 				if (t === 'dark-blue') {
 					document.documentElement.setAttribute('data-theme', 'dark-blue');

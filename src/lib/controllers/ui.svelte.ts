@@ -131,6 +131,8 @@ export class UIState {
 	 * виходу саме тоді, коли сайт зламався.
 	 */
 	hotkeysEnabled = $state(true);
+	/** Типовий шрифт — Zakon; `false` лише тоді, коли людина сама його вимкнула. */
+	zakonFont = $state(true);
 
 	/**
 	 * Чи відкрита накладка пошуку.
@@ -191,6 +193,9 @@ export class UIState {
 			// ключем від іншої версії (чи зміна формату) при `=== 'true'` читався б як
 			// «вимкнено» — тобто клавіші тихо зникли б у людей, які нічого не вибирали.
 			// Не 'true' і не 'false' означає «не сказано», і діє типове значення.
+			// Атрибут уже поставив скрипт першого кадру — тут лише стан кнопок.
+			this.zakonFont = storage.get('font') !== 'previous';
+
 			const hotkeys = storage.get('hotkeysEnabled');
 			if (hotkeys === 'true' || hotkeys === 'false') {
 				this.hotkeysEnabled = hotkeys === 'true';
@@ -429,6 +434,13 @@ export class UIState {
 	setHotkeysEnabled = (enabled: boolean) => {
 		this.hotkeysEnabled = enabled;
 		storage.set('hotkeysEnabled', enabled ? 'true' : 'false');
+	};
+
+	setZakonFont = (enabled: boolean) => {
+		this.zakonFont = enabled;
+		storage.set('font', enabled ? 'zakon' : 'previous');
+		if (enabled) document.documentElement.removeAttribute('data-font');
+		else document.documentElement.setAttribute('data-font', 'previous');
 	};
 
 	setScrollbarMode = (mode: ScrollbarMode) => {

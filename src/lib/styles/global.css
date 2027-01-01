@@ -41,6 +41,8 @@
  * навмисно живе одним сімейством: `--font-heading` дорівнює `--font-main`.
  * Це рішення дизайну, а не пропуск, тож змінювати його тут ми не стали.
  */
+@import './zakon.css';
+
 @font-face {
 	font-family: 'e-Ukraine';
 	src: url('/fonts/e-Ukraine-Regular.woff2') format('woff2');

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import DebugSettingsDropdown from "./DebugSettingsDropdown.svelte";
+	import FontSettingsGroup from "./FontSettingsGroup.svelte";
 	import { t, locale } from "svelte-i18n";
 	import { ui } from "#lib/controllers/ui.svelte";
 	import type { DebugPanelConfig } from "#lib/services/settings";
@@ -206,6 +207,7 @@
 			{/if}
 		</div>
 	</div>
+	<FontSettingsGroup {sfx} />
 	<!--
 		WCAG SC 2.1.4 «Character Key Shortcuts», рівень A (HOTKEYS-v9 § 3).
 
