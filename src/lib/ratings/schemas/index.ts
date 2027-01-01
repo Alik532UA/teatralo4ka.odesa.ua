@@ -6,12 +6,13 @@ import { z } from 'zod';
  * Конвенція репозиторію: схеми лише валідують і відкидають непридатне, не підставляючи типові значення.
  */
 
-export const PIN_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+/** PIN — лише цифри (D-24): його диктують і набирають з телефона. */
+export const PIN_ALPHABET = '0123456789';
 export const pinSchema = z
 	.string()
 	.transform((s) => s.toUpperCase().replace(/[\s-]+/g, ''))
 	.refine((s) => s.length === 6 && [...s].every((ch) => PIN_ALPHABET.includes(ch)), {
-		message: 'PIN має містити 6 символів дозволеного алфавіту'
+		message: 'PIN має містити 6 цифр'
 	});
 
 export const groupKindSchema = z.enum(['E', 'T']);

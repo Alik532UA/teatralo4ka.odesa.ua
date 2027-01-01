@@ -48,20 +48,20 @@ for (let i = 0; i < 50; i += 1) {
 	const pin = generatePin();
 	assert.equal(pin.length, 6);
 	assert.equal(isValidPinFormat(pin), true);
-	assert.equal(/[IO01]/.test(pin), false, 'PIN must exclude I, O, 0, 1');
+	assert.match(pin, /^\d{6}$/, 'PIN must be six digits');
 }
-assert.equal(normalizePin('ab-cd 23'), 'ABCD23');
+assert.equal(normalizePin('12-34 56'), '123456');
 assert.equal(isValidPinFormat('ABC01O'), false);
 
 // 2. scrypt (N=32768) + HMAC + timingSafeEqual
 const salt = generateSalt();
-const pin = 'AB23CD';
+const pin = '482913';
 const start = Date.now();
 const hash = hashPin(pin, salt, PEPPER);
 const elapsed = Date.now() - start;
 assert.equal(verifyPin(pin, salt, hash, PEPPER), true);
-assert.equal(verifyPin('ab-23 cd', salt, hash, PEPPER), true);
-assert.equal(verifyPin('ZZZZZZ', salt, hash, PEPPER), false);
+assert.equal(verifyPin('48-29 13', salt, hash, PEPPER), true);
+assert.equal(verifyPin('000000', salt, hash, PEPPER), false);
 assert.equal(verifyPin(pin, salt, hash, 'wrong-pepper'), false);
 assert.ok(hash !== pin && !hash.includes(pin));
 

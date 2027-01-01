@@ -30,3 +30,4 @@ export {
 } from './callable/admin.ts';
 export { adminImport } from './callable/import.ts';
 export { scheduledBackup } from './scheduled/backup.ts';
+export { adminGetPins } from './callable/pins.ts';

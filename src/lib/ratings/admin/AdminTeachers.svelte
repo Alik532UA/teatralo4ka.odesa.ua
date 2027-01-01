@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { ratingsApi } from '../firebase/api.ts';
+	import { onMount, tick } from 'svelte';
+	import { toast } from '#lib/controllers/toast.svelte';
 	import AdminStaffPicker from './AdminStaffPicker.svelte';
+	import AdminTeacherTable from './AdminTeacherTable.svelte';
 	import type { AdminRatingsStore } from './adminStore.svelte.ts';
 
 	interface Props {
@@ -20,6 +23,29 @@
 	let errorMsg = $state<string | null>(null);
 
 	let failedPins = $state<Array<{ id: string; reason: string }>>([]);
+	/** Чинні PIN за id викладача (D-24). */
+	let pins = $state<Record<string, string>>({});
+	let revealPanel = $state<HTMLElement | null>(null);
+
+	async function loadPins() {
+		try {
+			pins = (await ratingsApi.adminGetPins({})).pins;
+		} catch (e) {
+			errorMsg = e instanceof Error ? e.message : 'Не вдалося завантажити PIN.';
+		}
+	}
+
+	onMount(() => void loadPins());
+
+	/** Кнопка в рядку: заміна чинного PIN виводить викладача з системи, тож спершу питаємо. */
+	async function issueOne(teacherId: string) {
+		const teacher = admin.teachers.find((t) => t.id === teacherId);
+		if (teacher?.hasPin) {
+			const agreed = await toast.confirm(`Видати новий PIN: ${teacher.displayName}? Старий перестане діяти, викладач вийде з системи.`);
+			if (!agreed) return;
+		}
+		await issueFor([teacherId]);
+	}
 
 	function csvCell(raw: string): string {
 		const neutralized = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
@@ -33,7 +59,11 @@
 		failedPins = [];
 		try {
 			const res = await ratingsApi.adminIssuePins({ teacherIds: ids });
-			revealedPins = res.issued;
+			pins = { ...pins, ...Object.fromEntries(res.issued.map((p) => [p.id, p.pin])) };
+			// Один PIN видно прямо в його рядку; картки для друку — лише коли їх кілька.
+			const [first] = res.issued;
+			revealedPins = res.issued.length > 1 ? res.issued : null;
+			if (res.issued.length === 1 && first) notice = `PIN для ${first.name}: ${first.pin}`;
 			failedPins = res.failed ?? [];
 			if (failedPins.length > 0) {
 				errorMsg = `Частковий збій: не видано PIN для ${failedPins.length} викладачів (${failedPins.map((f) => f.id).join(', ')}).`;
@@ -41,6 +71,8 @@
 			showResetAll = false;
 			confirmAllText = '';
 			await admin.refreshTeachers();
+			await tick();
+			revealPanel?.scrollIntoView({ block: 'start' });
 		} catch (e) {
 			errorMsg = e instanceof Error ? e.message : 'Не вдалося видати PIN.';
 		} finally {
@@ -171,9 +203,9 @@
 	{/if}
 
 	{#if revealedPins}
-		<div class="rt-card rt-banner--warn rt-stack" data-testid="ratings-admin-pin-reveal-panel">
+		<div class="rt-card rt-banner--warn rt-stack" style="scroll-margin-top:9rem;" bind:this={revealPanel} data-testid="ratings-admin-pin-reveal-panel">
 			<div class="rt-between">
-				<strong>PIN показано ОДИН РАЗ — збережіть або роздрукуйте зараз!</strong>
+				<strong>Нові PIN. Вони також видні в таблиці нижче.</strong>
 				<div class="rt-row rt-no-print">
 					<button type="button" class="rt-btn" data-testid="ratings-admin-pins-csv-btn" onclick={downloadPinsCsv}>CSV</button>
 					<button type="button" class="rt-btn" data-testid="ratings-admin-pins-print-btn" onclick={() => window.print()}>Друк карток</button>
@@ -220,32 +252,13 @@
 		/>
 	{/if}
 
-	<div class="rt-table-wrap">
-		<table class="rt-table">
-			<thead><tr><th>Ім'я</th><th>Предмети</th><th>Статус</th><th>PIN</th><th>Дії</th></tr></thead>
-			<tbody>
-				{#each admin.teachers as t (t.id)}
-					<tr>
-						<td><strong>{t.displayName}</strong><div class="rt-muted">{t.id}</div></td>
-						<td>{t.subjects.map((k) => admin.subjectTitle(k)).join(', ') || '—'}</td>
-						<td>
-							{#if t.active}<span class="rt-badge rt-badge--ok">активний</span>{:else}<span class="rt-badge rt-badge--err">відключено</span>{/if}
-							{#if t.profileNeedsFix}<span class="rt-badge rt-badge--warn">уточнити</span>{/if}
-						</td>
-						<td>{t.hasPin ? 'є' : 'немає'}</td>
-						<td>
-							<div class="rt-row">
-								<button type="button" class="rt-btn" disabled={busy} data-testid="ratings-admin-issue-{t.id}-btn" onclick={() => issueFor([t.id])}>PIN</button>
-								<button type="button" class="rt-btn" disabled={busy} data-testid="ratings-admin-unlock-{t.id}-btn" onclick={() => unlock(t.id)}>Розблок.</button>
-								<button type="button" class="rt-btn" disabled={busy} data-testid="ratings-admin-revoke-{t.id}-btn" onclick={() => revoke(t.id)}>Вийти скрізь</button>
-								<button type="button" class="rt-btn rt-btn--danger" disabled={busy} data-testid="ratings-admin-toggle-active-{t.id}-btn" onclick={() => setActive(t.id, !t.active)}>
-									{t.active ? 'Відключити' : 'Активувати'}
-								</button>
-							</div>
-						</td>
-					</tr>
-				{/each}
-			</tbody>
-		</table>
-	</div>
+	<AdminTeacherTable
+		{admin}
+		{pins}
+		{busy}
+		onissue={issueOne}
+		onunlock={unlock}
+		onrevoke={revoke}
+		onactive={setActive}
+	/>
 </section>

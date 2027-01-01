@@ -67,7 +67,10 @@ export const adminIssuePins = onCall(
 							const [tSnap, aSnap] = await Promise.all([tx.get(tRef), tx.get(aRef)]);
 							if (!tSnap.exists) return null;
 							const nextSv = Number(aSnap.data()?.sv ?? 0) + 1;
+							// `pin` відкритим текстом — щоб адмін міг його подивитися (D-24). Правила
+							// забороняють клієнтам читати teacherAuth, у бекап колекція не потрапляє.
 							tx.set(aRef, {
+								pin,
 								pinHash,
 								pinSalt: salt,
 								pinSetAt: Timestamp.now(),

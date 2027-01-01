@@ -83,7 +83,7 @@
 		{:else if rosterError}
 			<p class="rt-banner rt-banner--err" role="alert" data-testid="ratings-roster-error">{rosterError}</p>
 		{:else if filtered.length === 0}
-			<p class="rt-muted" data-testid="ratings-roster-empty-text">Нікого не знайдено.</p>
+			<p class="rt-muted" data-testid="ratings-roster-empty-text">Нікого не знайдено. Якщо вас тут немає, вам ще не видали PIN.</p>
 		{:else}
 			<div class="rt-stack" style="margin-top:0.75rem;" data-testid="ratings-roster-list">
 				{#each filtered as t (t.id)}
@@ -113,14 +113,13 @@
 				<strong>{selected.name}</strong>
 			</div>
 
-			<label for="rt-pin-field" data-testid="ratings-pin-label">Введіть PIN (6 символів)</label>
+			<label for="rt-pin-field" data-testid="ratings-pin-label">Введіть PIN (6 цифр)</label>
 			<input
 				id="rt-pin-field"
 				type="text"
 				class="rt-input rt-pin-input"
-				inputmode="text"
+				inputmode="numeric"
 				autocomplete="one-time-code"
-				autocapitalize="characters"
 				spellcheck="false"
 				placeholder="______"
 				value={pin}

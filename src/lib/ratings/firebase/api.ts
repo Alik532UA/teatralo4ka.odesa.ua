@@ -68,6 +68,7 @@ export const ratingsApi = {
 		{ teacherIds: string[] | 'all' },
 		{ issued: Array<{ id: string; name: string; pin: string }>; failed?: Array<{ id: string; reason: string }>; skipped?: string[] }
 	>('adminIssuePins', 300_000),
+	adminGetPins: callFn<Record<string, never>, { pins: Record<string, string> }>('adminGetPins'),
 	adminSetTeacher: callFn<{ teacherId: string; create?: boolean; patch?: Record<string, unknown> }, { ok: boolean }>('adminSetTeacher'),
 	adminSetAssignment: callFn<{ teacherId: string; groupId: string; yearId?: string; subjectKey: string; status: 'active' | 'pending' | 'rejected' | 'delete' }, { ok: boolean }>('adminSetAssignment'),
 	adminResolveConflict: callFn<

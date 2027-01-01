@@ -137,6 +137,6 @@ if (exitCode !== 0) process.exit(exitCode);
 
 assert.ok(Array.isArray(pins) && pins.length >= 5, 'SEC-12: expected list of tested PINs');
 for (const pin of pins) {
-	assert.equal(combinedLog.includes(pin), false, `SEC-12 FAIL: PIN leaked into emulator logs: ${pin}`);
+	assert.equal(new RegExp(`(?<!\\d)${pin}(?!\\d)`).test(combinedLog), false, `SEC-12 FAIL: PIN leaked into emulator logs: ${pin}`);
 }
 console.log(`PASS SEC-12 (logs): 0 plaintext PINs found across ${combinedLog.length} chars of emulator logs (${pins.length} PINs checked).`);

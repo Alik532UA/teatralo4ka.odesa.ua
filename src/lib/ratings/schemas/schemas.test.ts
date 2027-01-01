@@ -3,10 +3,10 @@ import { applyChangesPayloadSchema, fieldValueSchema, pinSchema, semesterCellSch
 
 describe('rating schemas', () => {
 	it('normalizes valid 6-char PIN and rejects forbidden alphabet chars', () => {
-		expect(pinSchema.parse('ab-cd 23')).toBe('ABCD23');
-		expect(pinSchema.safeParse('ABCDO1').success).toBe(false);
-		expect(pinSchema.safeParse('ABC0I2').success).toBe(false);
-		expect(pinSchema.safeParse('ABC').success).toBe(false);
+		expect(pinSchema.parse('12-34 56')).toBe('123456');
+		expect(pinSchema.safeParse('ABCD23').success).toBe(false);
+		expect(pinSchema.safeParse('1234567').success).toBe(false);
+		expect(pinSchema.safeParse('123').success).toBe(false);
 	});
 
 	it('validates FieldValue discriminated union strictly', () => {

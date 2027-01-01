@@ -21,7 +21,7 @@ test.describe('Рейтинги ОТШ — викладач і адмін', () =
 		// Окремий викладач на кожен браузерний проєкт, щоб backoff не впливав на повторний прогін.
 		const targetTid = testInfo.project.name === 'mobile-375' ? 'test-master-e' : 'test-dance';
 		await page.getByTestId(`ratings-teacher-btn-${targetTid}`).click();
-		await page.getByTestId('ratings-pin-input').fill('WRNG23');
+		await page.getByTestId('ratings-pin-input').fill('111111');
 		await page.getByTestId('ratings-submit-pin-btn').click();
 		await expect(page.getByTestId('ratings-lockout-warning')).toBeVisible();
 	});
@@ -29,7 +29,7 @@ test.describe('Рейтинги ОТШ — викладач і адмін', () =
 	test('teacher logs in, edits linked fields, sees autosave, and checks mobile width', async ({ page }) => {
 		await page.goto('/ratings/');
 		await page.getByTestId('ratings-teacher-btn-test-master-t').click();
-		await page.getByTestId('ratings-pin-input').fill('TEST23');
+		await page.getByTestId('ratings-pin-input').fill('482923');
 		await page.getByTestId('ratings-submit-pin-btn').click();
 
 		await expect(page.getByTestId('ratings-my-groups-title')).toBeVisible();
@@ -55,7 +55,7 @@ test.describe('Рейтинги ОТШ — викладач і адмін', () =
 	test('offline edit triggers logout guard and persists queued record', async ({ page, context }) => {
 		await page.goto('/ratings/');
 		await page.getByTestId('ratings-teacher-btn-test-master-t').click();
-		await page.getByTestId('ratings-pin-input').fill('TEST23');
+		await page.getByTestId('ratings-pin-input').fill('482923');
 		await page.getByTestId('ratings-submit-pin-btn').click();
 		await expect(page.getByTestId('ratings-my-groups-title')).toBeVisible();
 
@@ -70,7 +70,7 @@ test.describe('Рейтинги ОТШ — викладач і адмін', () =
 		await expect(page.getByTestId('ratings-sync-status')).toContainText('Усе збережено', { timeout: 20_000 });
 	});
 
-	test('admin logs in, issues PIN once, freezes semester', async ({ page }) => {
+	test('admin logs in, sees and reissues a PIN, freezes semester', async ({ page }) => {
 		await page.goto('/ratings/admin/');
 		await page.getByTestId('ratings-admin-email-input').fill('admin@demo.test');
 		await page.getByTestId('ratings-admin-password-input').fill('EmulatorAdminPassword123!');
@@ -78,10 +78,14 @@ test.describe('Рейтинги ОТШ — викладач і адмін', () =
 		await expect(page.getByTestId('ratings-admin-overview-section')).toBeVisible();
 
 		await page.getByTestId('ratings-admin-tab-teachers-btn').click();
+		const pinCell = page.getByTestId('ratings-admin-row-pin-test-vocal-text');
+		// Обидва проєкти Playwright ділять одну базу, тому значення з посіву вже могли замінити.
+		await expect(pinCell).toHaveText(/^\d{6}$/);
+		const before = await pinCell.innerText();
 		await page.getByTestId('ratings-admin-issue-test-vocal-btn').click();
-		await expect(page.getByTestId('ratings-admin-pin-reveal-panel')).toBeVisible();
-		await page.getByTestId('ratings-admin-pins-dismiss-btn').click();
-		await expect(page.getByTestId('ratings-admin-pin-reveal-panel')).toBeHidden();
+		await page.getByTestId('confirm-modal-confirm-btn').click();
+		await expect(pinCell).not.toHaveText(before);
+		await expect(pinCell).toHaveText(/^\d{6}$/);
 
 		await page.getByTestId('ratings-admin-tab-settings-btn').click();
 		await page.getByTestId('ratings-freeze-s1-btn').click();
@@ -93,7 +97,7 @@ test.describe('Рейтинги ОТШ — викладач і адмін', () =
 	test('teacher toggles NA and opens slot view', async ({ page }, testInfo) => {
 		await page.goto('/ratings/');
 		await page.getByTestId('ratings-teacher-btn-test-master-t').click();
-		await page.getByTestId('ratings-pin-input').fill('TEST23');
+		await page.getByTestId('ratings-pin-input').fill('482923');
 		await page.getByTestId('ratings-submit-pin-btn').click();
 		await expect(page.getByTestId('ratings-my-groups-title')).toBeVisible();
 
@@ -123,7 +127,7 @@ test.describe('Рейтинги ОТШ — викладач і адмін', () =
 
 		await page.goto('/ratings/');
 		await page.getByTestId('ratings-teacher-btn-test-master-t').click();
-		await page.getByTestId('ratings-pin-input').fill('TEST23');
+		await page.getByTestId('ratings-pin-input').fill('482923');
 		await page.getByTestId('ratings-submit-pin-btn').click();
 		await expect(page.getByTestId('ratings-my-groups-title')).toBeVisible();
 
@@ -168,7 +172,7 @@ test.describe('Рейтинги ОТШ — викладач і адмін', () =
 
 			await page1.goto('/ratings/');
 			await page1.getByTestId('ratings-teacher-btn-test-master-t').click();
-			await page1.getByTestId('ratings-pin-input').fill('TEST23');
+			await page1.getByTestId('ratings-pin-input').fill('482923');
 			await page1.getByTestId('ratings-submit-pin-btn').click();
 			await expect(page1.getByTestId('ratings-my-groups-title')).toBeVisible();
 
@@ -200,7 +204,7 @@ test.describe('Рейтинги ОТШ — викладач і адмін', () =
 		const targetPct = testInfo.project.name === 'mobile-375' ? '93' : '91';
 		await page.goto('/ratings/');
 		await page.getByTestId('ratings-teacher-btn-test-master-t').click();
-		await page.getByTestId('ratings-pin-input').fill('TEST23');
+		await page.getByTestId('ratings-pin-input').fill('482923');
 		await page.getByTestId('ratings-submit-pin-btn').click();
 		await expect(page.getByTestId('ratings-my-groups-title')).toBeVisible();
 		await page.getByTestId('ratings-group-card-6Т-18').click();
@@ -241,7 +245,7 @@ test.describe('Рейтинги ОТШ — викладач і адмін', () =
 			const t1Page = await t1Ctx.newPage();
 			await t1Page.goto('/ratings/');
 			await t1Page.getByTestId('ratings-teacher-btn-test-speech').click();
-			await t1Page.getByTestId('ratings-pin-input').fill('TEST67');
+			await t1Page.getByTestId('ratings-pin-input').fill('482967');
 			await t1Page.getByTestId('ratings-submit-pin-btn').click();
 			await expect(t1Page.getByTestId('ratings-my-groups-title')).toBeVisible();
 			await t1Page.getByTestId('ratings-group-card-6Т-18').click();
@@ -253,7 +257,7 @@ test.describe('Рейтинги ОТШ — викладач і адмін', () =
 			const t2Page = await t2Ctx.newPage();
 			await t2Page.goto('/ratings/');
 			await t2Page.getByTestId('ratings-teacher-btn-test-master-t').click();
-			await t2Page.getByTestId('ratings-pin-input').fill('TEST23');
+			await t2Page.getByTestId('ratings-pin-input').fill('482923');
 			await t2Page.getByTestId('ratings-submit-pin-btn').click();
 			await expect(t2Page.getByTestId('ratings-my-groups-title')).toBeVisible();
 			await t2Page.getByTestId('ratings-group-card-6Т-18').click();
@@ -300,7 +304,7 @@ test.describe('Рейтинги ОТШ — викладач і адмін', () =
 			const teacherPage = await teacherCtx.newPage();
 			await teacherPage.goto('/ratings/');
 			await teacherPage.getByTestId('ratings-teacher-btn-test-speech').click();
-			await teacherPage.getByTestId('ratings-pin-input').fill('TEST67');
+			await teacherPage.getByTestId('ratings-pin-input').fill('482967');
 			await teacherPage.getByTestId('ratings-submit-pin-btn').click();
 			await expect(teacherPage.getByTestId('ratings-my-groups-title')).toBeVisible();
 

@@ -34,12 +34,12 @@ const YEAR = '2026-2027';
 
 // Фіксовані тестові PIN (виключно для локального емулятора!)
 const TEACHERS = [
-	{ id: 'test-master-t', displayName: 'Тестова Майстриня Театр', shortName: 'Тестова М.Т.', subjects: ['acting', 'stageSpeech', 'indSpeech'], pin: 'TEST23', confirmed: true },
-	{ id: 'test-master-e', displayName: 'Тестовий Майстер Естет', shortName: 'Тестовий М.Е.', subjects: ['acting', 'fairyTale'], pin: 'TEST34', confirmed: true },
-	{ id: 'test-dance', displayName: 'Тестова Хореографиня', shortName: 'Тестова Х.Т.', subjects: ['dance'], pin: 'TEST45', confirmed: true },
-	{ id: 'test-vocal', displayName: 'Тестовий Вокаліст', shortName: 'Тестовий В.О.', subjects: ['vocal', 'elective'], pin: 'TEST56', confirmed: false },
-	{ id: 'test-speech', displayName: 'Тестова Мовленниця', shortName: 'Тестова М.С.', subjects: ['stageSpeech', 'indSpeech'], pin: 'TEST67', confirmed: true },
-	{ id: 'test-disabled', displayName: 'Тестовий Відключений', shortName: 'Тестовий В.І.', subjects: ['dance'], pin: 'TEST78', active: false, confirmed: true }
+	{ id: 'test-master-t', displayName: 'Тестова Майстриня Театр', shortName: 'Тестова М.Т.', subjects: ['acting', 'stageSpeech', 'indSpeech'], pin: '482923', confirmed: true },
+	{ id: 'test-master-e', displayName: 'Тестовий Майстер Естет', shortName: 'Тестовий М.Е.', subjects: ['acting', 'fairyTale'], pin: '482934', confirmed: true },
+	{ id: 'test-dance', displayName: 'Тестова Хореографиня', shortName: 'Тестова Х.Т.', subjects: ['dance'], pin: '482945', confirmed: true },
+	{ id: 'test-vocal', displayName: 'Тестовий Вокаліст', shortName: 'Тестовий В.О.', subjects: ['vocal', 'elective'], pin: '482956', confirmed: false },
+	{ id: 'test-speech', displayName: 'Тестова Мовленниця', shortName: 'Тестова М.С.', subjects: ['stageSpeech', 'indSpeech'], pin: '482967', confirmed: true },
+	{ id: 'test-disabled', displayName: 'Тестовий Відключений', shortName: 'Тестовий В.І.', subjects: ['dance'], pin: '482978', active: false, confirmed: true }
 ];
 
 const GROUPS = [
@@ -142,6 +142,7 @@ async function seed() {
 		});
 		const salt = randomBytes(16).toString('base64');
 		await db.collection('teacherAuth').doc(t.id).set({
+			pin: t.pin,
 			pinHash: hashPin(t.pin, salt),
 			pinSalt: salt,
 			pinSetAt: Timestamp.now(),
@@ -288,7 +289,7 @@ async function warmUpFunctions() {
 	const queue = [...names];
 	const worker = async () => {
 		for (let name = queue.shift(); name; name = queue.shift()) {
-			const data = name === 'loginWithPin' ? { teacherId: '__warmup__', pin: 'AAAA22', deviceId: 'warmup' } : {};
+			const data = name === 'loginWithPin' ? { teacherId: '__warmup__', pin: '000000', deviceId: 'warmup' } : {};
 			try {
 				await fetch(`http://${host}/${PROJECT}/europe-central2/${name}`, {
 					method: 'POST',

@@ -9,13 +9,13 @@ export function normalizePin(raw: string): string {
 	return raw.toUpperCase().replace(/[\s-]+/g, '');
 }
 
-/** Перевірка формату PIN (6 символів з алфавіту 32 знаків). */
+/** Перевірка формату PIN (6 цифр). */
 export function isValidPinFormat(raw: string): boolean {
 	const pin = normalizePin(raw);
 	return pin.length === 6 && [...pin].every((ch) => PIN_ALPHABET.includes(ch));
 }
 
-/** Криптостійка генерація 6-символьного PIN (`crypto.randomInt`). */
+/** Криптостійка генерація 6-значного PIN (`crypto.randomInt`). */
 export function generatePin(): string {
 	let out = '';
 	for (let i = 0; i < 6; i += 1) {

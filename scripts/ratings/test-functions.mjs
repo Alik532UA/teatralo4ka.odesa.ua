@@ -110,11 +110,11 @@ async function seedTestData() {
 	});
 
 	const teachers = [
-		{ id: 't_master', name: 'Тест Майстер', pin: 'MSTR23', active: true, subjects: ['acting', 'indSpeech'] },
-		{ id: 't_subj', name: 'Тест Предмет', pin: 'SUBJ34', active: true, subjects: ['dance', 'indSpeech'] },
-		{ id: 't_subj2', name: 'Тест Претендент', pin: 'PRTN45', active: true, subjects: ['vocal', 'indSpeech'] },
-		{ id: 't_other', name: 'Тест Інший', pin: 'THRT56', active: true, subjects: ['acting'] },
-		{ id: 't_disabled', name: 'Тест Вимкнений', pin: 'DSBL67', active: false, subjects: ['dance'] }
+		{ id: 't_master', name: 'Тест Майстер', pin: '739123', active: true, subjects: ['acting', 'indSpeech'] },
+		{ id: 't_subj', name: 'Тест Предмет', pin: '739134', active: true, subjects: ['dance', 'indSpeech'] },
+		{ id: 't_subj2', name: 'Тест Претендент', pin: '739145', active: true, subjects: ['vocal', 'indSpeech'] },
+		{ id: 't_other', name: 'Тест Інший', pin: '739156', active: true, subjects: ['acting'] },
+		{ id: 't_disabled', name: 'Тест Вимкнений', pin: '739167', active: false, subjects: ['dance'] }
 	];
 
 	for (const t of teachers) {
@@ -287,7 +287,7 @@ async function seedTestData() {
 	}
 }
 
-const usedPins = new Set(['MSTR23', 'SUBJ34', 'PRTN45', 'THRT56', 'DSBL67']);
+const usedPins = new Set(['739123', '739134', '739145', '739156', '739167']);
 const passed = [];
 const record = (name) => {
 	passed.push(name);
@@ -317,22 +317,22 @@ async function run() {
 		[1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 900, 900]
 	);
 
-	const unknownRes = await callCallable('loginWithPin', { teacherId: 'nonexistent_xyz', pin: 'MSTR23', deviceId: 'dev1' });
+	const unknownRes = await callCallable('loginWithPin', { teacherId: 'nonexistent_xyz', pin: '739123', deviceId: 'dev1' });
 	assert.equal(unknownRes.ok, false);
 	assert.equal(unknownRes.status, 'PERMISSION_DENIED');
 	assert.equal(unknownRes.message, 'Невірний PIN');
 	assert.equal((await db.collection('loginAttempts').doc('nonexistent_xyz').get()).exists, false, 'unknown teacherId must NOT create loginAttempts doc');
 
-	const disabledRes = await callCallable('loginWithPin', { teacherId: 't_disabled', pin: 'DSBL67', deviceId: 'dev1' });
+	const disabledRes = await callCallable('loginWithPin', { teacherId: 't_disabled', pin: '739167', deviceId: 'dev1' });
 	assert.equal(disabledRes.ok, false);
 	assert.equal(disabledRes.status, 'PERMISSION_DENIED');
 	assert.equal(disabledRes.message, 'Невірний PIN');
 
-	const badFormatRes = await callCallable('loginWithPin', { teacherId: 't_subj', pin: 'WRONG0', deviceId: 'dev1' });
+	const badFormatRes = await callCallable('loginWithPin', { teacherId: 't_subj', pin: '12345X', deviceId: 'dev1' });
 	assert.equal(badFormatRes.ok, false);
 	assert.equal(badFormatRes.status, 'PERMISSION_DENIED');
 
-	const wrong1 = await callCallable('loginWithPin', { teacherId: 't_subj', pin: 'WRNG23', deviceId: 'dev1' });
+	const wrong1 = await callCallable('loginWithPin', { teacherId: 't_subj', pin: '111111', deviceId: 'dev1' });
 	assert.equal(wrong1.ok, false);
 	assert.equal(wrong1.status, 'PERMISSION_DENIED');
 	assert.equal(wrong1.message, 'Невірний PIN');
@@ -340,30 +340,30 @@ async function run() {
 	record('SEC-07: unknown/disabled/wrong-PIN identical response and no loginAttempts spam');
 
 	// SEC-08: правильний PIN під час блокування відхиляється
-	const duringLock = await callCallable('loginWithPin', { teacherId: 't_subj', pin: 'SUBJ34', deviceId: 'dev2' });
+	const duringLock = await callCallable('loginWithPin', { teacherId: 't_subj', pin: '739134', deviceId: 'dev2' });
 	assert.equal(duringLock.ok, false);
 	assert.equal(duringLock.status, 'RESOURCE_EXHAUSTED');
 	record('SEC-08: valid PIN rejected during lockout across devices');
 
 	// Перевірка росту backoff (2s → 4s)
 	await db.collection('loginAttempts').doc('t_subj').update({ lockedUntil: Timestamp.fromMillis(Date.now() - 1000) });
-	const wrong2 = await callCallable('loginWithPin', { teacherId: 't_subj', pin: 'WRNG23', deviceId: 'dev2' });
+	const wrong2 = await callCallable('loginWithPin', { teacherId: 't_subj', pin: '111111', deviceId: 'dev2' });
 	assert.equal(wrong2.details?.retryAfterMs, 2000);
 	await db.collection('loginAttempts').doc('t_subj').update({ lockedUntil: Timestamp.fromMillis(Date.now() - 1000) });
-	const wrong3 = await callCallable('loginWithPin', { teacherId: 't_subj', pin: 'WRNG23', deviceId: 'dev3' });
+	const wrong3 = await callCallable('loginWithPin', { teacherId: 't_subj', pin: '111111', deviceId: 'dev3' });
 	assert.equal(wrong3.details?.retryAfterMs, 4000);
 	await db.collection('loginAttempts').doc('t_subj').update({ lockedUntil: Timestamp.fromMillis(Date.now() - 1000) });
-	const subjLogin = await callCallable('loginWithPin', { teacherId: 't_subj', pin: 'SUBJ34', deviceId: 'dev1' });
+	const subjLogin = await callCallable('loginWithPin', { teacherId: 't_subj', pin: '739134', deviceId: 'dev1' });
 	assert.equal(subjLogin.ok, true);
 	const afterOkAtt = (await db.collection('loginAttempts').doc('t_subj').get()).data();
 	assert.equal(afterOkAtt?.fails, 0);
 	record('SEC-06: exponential backoff 1s -> 2s -> 4s and reset on success');
 
-	const masterLogin = await callCallable('loginWithPin', { teacherId: 't_master', pin: 'MSTR23', deviceId: 'dev1' });
+	const masterLogin = await callCallable('loginWithPin', { teacherId: 't_master', pin: '739123', deviceId: 'dev1' });
 	assert.equal(masterLogin.ok, true);
-	const subj2Login = await callCallable('loginWithPin', { teacherId: 't_subj2', pin: 'PRTN45', deviceId: 'dev1' });
+	const subj2Login = await callCallable('loginWithPin', { teacherId: 't_subj2', pin: '739145', deviceId: 'dev1' });
 	assert.equal(subj2Login.ok, true);
-	const otherLogin = await callCallable('loginWithPin', { teacherId: 't_other', pin: 'THRT56', deviceId: 'dev1' });
+	const otherLogin = await callCallable('loginWithPin', { teacherId: 't_other', pin: '739156', deviceId: 'dev1' });
 	assert.equal(otherLogin.ok, true);
 
 	const masterToken = await exchangeCustomToken(masterLogin.result.token);
@@ -626,6 +626,12 @@ async function run() {
 	assert.equal(await fsReadStatus('cells/2026-2027_g1_s1_dance', subjToken), 403, 'old token must fail immediately after sv++');
 	record('SEC-05: adminIssuePins increments sv and invalidates old token immediately');
 
+	const pinsRes = await callCallable('adminGetPins', {}, adminToken);
+	assert.equal(pinsRes.ok, true);
+	assert.equal(pinsRes.result.pins.t_subj, newPin);
+	assert.equal(await fsReadStatus('teacherAuth/t_subj', adminToken), 403, 'PIN is readable only through the callable');
+	record('D-24: adminGetPins returns the current PIN, direct reads of teacherAuth stay denied');
+
 	// --- R3-01: adminRecalculate requires frozen semester + matching diffHash and preserves concurrent edits ---
 	await db.collection('cells').doc(cellAct).update({
 		s1: {
@@ -759,7 +765,7 @@ async function run() {
 	const allAudit = await db.collection('audit').get();
 	const auditBlob = JSON.stringify(allAudit.docs.map((d) => d.data()));
 	for (const pin of usedPins) {
-		assert.equal(auditBlob.includes(pin), false, `PIN leaked into audit collection: ${pin}`);
+		assert.equal(new RegExp(`(?<!\\d)${pin}(?!\\d)`).test(auditBlob), false, `PIN leaked into audit collection: ${pin}`);
 	}
 	record(`SEC-12: 0 plaintext PINs found across ${allAudit.size} audit documents`);
 
