@@ -439,11 +439,13 @@ async function run() {
 	assert.equal(futureRes.result.results[0].status, 'ok');
 	const futureAudit = (await db.collection('audit').where('opId', '==', futureOp).get()).docs[0].data();
 	assert.equal(futureAudit.after[0].clockClamped, true, 'future timestamp must be flagged as clockClamped');
+	// Час не зсуваємо в майбутнє: інакше наступні записи з `Date.now()` стають «stale»,
+	// якщо тест біжить швидше за зсув (так впав CI: 'stale' !== 'ok' у перевірці frozen).
 	const afterFutureRes = await callCallable(
 		'applyChanges',
 		{
 			opId: `op-after-future-${Date.now()}`,
-			changes: [{ cellId: cellAct, sem: 1, field: 'work', value: { kind: 'num', src: 'percent', percent: 95 }, t: Date.now() + 2000 }]
+			changes: [{ cellId: cellAct, sem: 1, field: 'work', value: { kind: 'num', src: 'percent', percent: 95 }, t: Date.now() }]
 		},
 		masterToken
 	);
