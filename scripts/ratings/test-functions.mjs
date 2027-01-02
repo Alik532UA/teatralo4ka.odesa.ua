@@ -761,6 +761,14 @@ async function run() {
 	for (const item of bulkRes.result.issued) usedPins.add(item.pin);
 	record(`R3-02: adminIssuePins issued 70 synthetic teachers + 1 skipped in ${bulkMs}ms`);
 
+	// --- YEAR-01: the current year can only be one that exists ---
+	const missingYear = await callCallable('adminUpdateSettings', { target: 'ui', patch: { currentYearId: '2099-2100' } }, adminToken);
+	assert.equal(missingYear.status, 'NOT_FOUND');
+	const setYear = await callCallable('adminUpdateSettings', { target: 'ui', patch: { currentYearId: '2026-2027' } }, adminToken);
+	assert.equal(setYear.ok, true);
+	assert.equal((await db.collection('settings').doc('ui').get()).data().currentYearId, '2026-2027');
+	record('YEAR-01: currentYearId is saved only for an existing school year');
+
 	// --- SEC-12: no plaintext PIN anywhere in audit ---
 	const allAudit = await db.collection('audit').get();
 	const auditBlob = JSON.stringify(allAudit.docs.map((d) => d.data()));

@@ -1,13 +1,17 @@
 <script lang="ts">
 	import { ratingsApi } from '../firebase/api.ts';
 	import type { AdminRatingsStore } from './adminStore.svelte.ts';
+	import type { AdminView } from './adminView.ts';
+	import { label } from './labels.ts';
 
 	interface Props {
 		admin: AdminRatingsStore;
+		view: AdminView;
+		onview: (patch: Partial<AdminView>) => void;
 	}
-	let { admin }: Props = $props();
+	let { admin, view, onview }: Props = $props();
 
-	let filter = $state<'open' | 'resolved'>('open');
+	const filter = $derived(view.view === 'resolved' ? 'resolved' : 'open');
 	let noteById = $state<Record<string, string>>({});
 	let busy = $state(false);
 	let errorMsg = $state<string | null>(null);
@@ -37,8 +41,8 @@
 	<div class="rt-between">
 		<h2 class="rt-title">Суперечності (слоти)</h2>
 		<div class="rt-row">
-			<button type="button" class="rt-btn" class:rt-btn--active={filter === 'open'} data-testid="ratings-conflicts-open-btn" onclick={() => (filter = 'open')}>Відкриті</button>
-			<button type="button" class="rt-btn" class:rt-btn--active={filter === 'resolved'} data-testid="ratings-conflicts-resolved-btn" onclick={() => (filter = 'resolved')}>Закриті</button>
+			<button type="button" class="rt-btn" class:rt-btn--active={filter === 'open'} data-testid="ratings-conflicts-open-btn" onclick={() => onview({ view: null })}>Відкриті</button>
+			<button type="button" class="rt-btn" class:rt-btn--active={filter === 'resolved'} data-testid="ratings-conflicts-resolved-btn" onclick={() => onview({ view: 'resolved' })}>Закриті</button>
 		</div>
 	</div>
 
@@ -51,12 +55,12 @@
 			<div class="rt-card rt-stack" data-testid="ratings-conflict-card-{c.id}">
 				<div class="rt-between">
 					<strong>{admin.groupCode(c.groupId)} · {admin.studentName(c.studentId)} · {admin.subjectTitle(c.slot)}</strong>
-					<span class="rt-badge" class:rt-badge--warn={c.state === 'open'} class:rt-badge--ok={c.state === 'resolved'}>{c.state}</span>
+					<span class="rt-badge" class:rt-badge--warn={c.state === 'open'} class:rt-badge--ok={c.state === 'resolved'}>{label(c.state)}</span>
 				</div>
 				<div class="rt-stack">
 					{#each c.claimants as cl (cl.cellId)}
 						<div class="rt-between">
-							<span>{cl.name} <span class="rt-badge">{cl.state}</span></span>
+							<span>{cl.name} <span class="rt-badge">{label(cl.state)}</span></span>
 							{#if c.state === 'open'}
 								<div class="rt-row">
 									<button type="button" class="rt-btn" disabled={busy} data-testid="ratings-cf-replace-{cl.teacherId}-btn" onclick={() => resolve(c.id, 'replace', cl.teacherId)}>Зробити активним</button>
@@ -73,7 +77,7 @@
 						<button type="button" class="rt-btn" disabled={busy} data-testid="ratings-cf-both-{c.id}-btn" onclick={() => resolve(c.id, 'both')}>Визнати кілька предметів</button>
 					</div>
 				{:else if c.resolution}
-					<p class="rt-muted" style="margin:0;">Рішення: {c.resolution.decision} — {c.resolution.note || 'без примітки'}</p>
+					<p class="rt-muted" style="margin:0;">Рішення: {label(c.resolution.decision)} — {c.resolution.note || 'без примітки'}</p>
 				{/if}
 			</div>
 		{/each}

@@ -70,7 +70,8 @@ test.describe('Рейтинги ОТШ — викладач і адмін', () =
 		await expect(page.getByTestId('ratings-sync-status')).toContainText('Усе збережено', { timeout: 20_000 });
 	});
 
-	test('admin logs in, sees and reissues a PIN, freezes semester', async ({ page }) => {
+	test('admin logs in, sees and reissues a PIN, freezes semester', async ({ page, context }) => {
+		await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 		await page.goto('/ratings/admin/');
 		await page.getByTestId('ratings-admin-email-input').fill('admin@demo.test');
 		await page.getByTestId('ratings-admin-password-input').fill('EmulatorAdminPassword123!');
@@ -78,19 +79,30 @@ test.describe('Рейтинги ОТШ — викладач і адмін', () =
 		await expect(page.getByTestId('ratings-admin-overview-section')).toBeVisible();
 
 		await page.getByTestId('ratings-admin-tab-teachers-btn').click();
-		const pinCell = page.getByTestId('ratings-admin-row-pin-test-vocal-text');
+		const pinCell = page.getByTestId('ratings-admin-copy-pin-test-vocal-btn');
 		// Обидва проєкти Playwright ділять одну базу, тому значення з посіву вже могли замінити.
 		await expect(pinCell).toHaveText(/^\d{6}$/);
 		const before = await pinCell.innerText();
+		// Натискання на PIN копіює його й каже про це.
+		await pinCell.click();
+		await expect(page.getByText('PIN скопійовано в буфер обміну')).toBeVisible();
+		expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(before);
 		await page.getByTestId('ratings-admin-issue-test-vocal-btn').click();
 		await page.getByTestId('confirm-modal-confirm-btn').click();
 		await expect(pinCell).not.toHaveText(before);
 		await expect(pinCell).toHaveText(/^\d{6}$/);
 
+		// Вкладка живе в адресі: оновлення сторінки не повертає на «Огляд».
+		await page.reload();
+		await expect(page.getByTestId('ratings-admin-teachers-section')).toBeVisible({ timeout: 15_000 });
+		await expect(page).toHaveURL(/tab=teachers/);
+
 		await page.getByTestId('ratings-admin-tab-settings-btn').click();
 		await page.getByTestId('ratings-freeze-s1-btn').click();
+		await page.getByTestId('confirm-modal-confirm-btn').click();
 		await expect(page.getByTestId('ratings-freeze-s1-btn')).toContainText('Закритий');
 		await page.getByTestId('ratings-freeze-s1-btn').click();
+		await page.getByTestId('confirm-modal-confirm-btn').click();
 		await expect(page.getByTestId('ratings-freeze-s1-btn')).toContainText('Відкритий');
 	});
 
@@ -277,7 +289,7 @@ test.describe('Рейтинги ОТШ — викладач і адмін', () =
 			await adminPage.getByTestId('ratings-admin-tab-conflicts-btn').click();
 			const card = adminPage.getByTestId(`ratings-conflict-card-${conflictId}`);
 			await expect(card).toBeVisible({ timeout: 15_000 });
-			await expect(card).toContainText('open');
+			await expect(card).toContainText('відкрита');
 
 			await adminPage.getByTestId(`ratings-cf-note-${conflictId}-input`).fill(noteText);
 			await adminPage.getByTestId(`ratings-cf-keep-${conflictId}-btn`).click();
@@ -286,7 +298,7 @@ test.describe('Рейтинги ОТШ — викладач і адмін', () =
 			await adminPage.getByTestId('ratings-conflicts-resolved-btn').click();
 			const resolvedCard = adminPage.getByTestId(`ratings-conflict-card-${conflictId}`);
 			await expect(resolvedCard).toBeVisible({ timeout: 15_000 });
-			await expect(resolvedCard).toContainText('keepActive');
+			await expect(resolvedCard).toContainText('лишено поточного');
 			await expect(resolvedCard).toContainText(noteText);
 		} finally {
 			await t1Ctx.close();
@@ -317,7 +329,8 @@ test.describe('Рейтинги ОТШ — викладач і адмін', () =
 
 			await adminPage.getByTestId('ratings-admin-tab-teachers-btn').click();
 			await adminPage.getByTestId('ratings-admin-revoke-test-speech-btn').click();
-			await expect(adminPage.getByTestId('ratings-admin-teachers-message')).toContainText('Сесії відкликано');
+			await adminPage.getByTestId('confirm-modal-confirm-btn').click();
+			await expect(adminPage.getByText('Сесії відкликано')).toBeVisible();
 
 			// Після sv++ + revokeRefreshTokens викладача одразу викидає на екран входу.
 			await teacherPage.reload();
@@ -349,5 +362,45 @@ test.describe('Рейтинги ОТШ — викладач і адмін', () =
 		// Закриваємо без натискання, щоб не скидати PIN для інших тестів у прогоні.
 		await page.getByTestId('ratings-admin-reset-all-btn').click();
 		await expect(page.getByTestId('ratings-admin-reset-all-panel')).toBeHidden();
+	});
+
+	test('admin opens the next school year and teachers follow the current one', async ({ page, browser }, testInfo) => {
+		// Рік створюється раз на базу, а обидва проєкти ділять одну.
+		test.skip(testInfo.project.name !== 'chromium');
+		await page.goto('/ratings/admin/?tab=settings');
+		await page.getByTestId('ratings-admin-email-input').fill('admin@demo.test');
+		await page.getByTestId('ratings-admin-password-input').fill('EmulatorAdminPassword123!');
+		await page.getByTestId('ratings-admin-login-btn').click();
+
+		await page.getByTestId('ratings-admin-new-year-btn').click();
+		await expect(page.getByTestId('ratings-admin-new-year-input')).toHaveValue('2027-2028');
+		await expect(page.getByTestId('ratings-admin-roll-2Е-1-input')).toHaveValue('3Е-1');
+		await page.getByTestId('ratings-admin-new-year-check-btn').click();
+		await expect(page.getByTestId('ratings-admin-new-year-message')).toContainText('груп 2');
+		await page.getByTestId('ratings-admin-new-year-create-btn').click();
+		await expect(page).toHaveURL(/year=2027-2028/);
+		await expect(page.getByTestId('ratings-admin-year-select')).toHaveValue('2027-2028');
+
+		await page.getByTestId('ratings-admin-make-current-btn').click();
+		await page.getByTestId('confirm-modal-confirm-btn').click();
+		await expect(page.getByText('Поточний рік: 2027-2028')).toBeVisible();
+
+		const teacherContext = await browser.newContext();
+		await blockAnalytics(teacherContext);
+		const teacher = await teacherContext.newPage();
+		await teacher.goto('/ratings/');
+		await teacher.getByTestId('ratings-teacher-btn-test-master-t').click();
+		await teacher.getByTestId('ratings-pin-input').fill('482923');
+		await teacher.getByTestId('ratings-submit-pin-btn').click();
+		await expect(teacher.getByTestId('ratings-group-card-7Т-18')).toBeVisible();
+		await expect(teacher.getByTestId('ratings-group-card-6Т-18')).toHaveCount(0);
+		await teacherContext.close();
+
+		// Попередній рік лишається доступним, і його можна знову зробити поточним.
+		await page.getByTestId('ratings-admin-year-select').selectOption('2026-2027');
+		await expect(page).toHaveURL(/year=2026-2027/);
+		await page.getByTestId('ratings-admin-make-current-btn').click();
+		await page.getByTestId('confirm-modal-confirm-btn').click();
+		await expect(page.getByText('Поточний рік: 2026-2027')).toBeVisible();
 	});
 });

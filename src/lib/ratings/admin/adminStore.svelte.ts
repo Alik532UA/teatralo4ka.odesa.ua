@@ -9,10 +9,12 @@ import {
 	RATINGS_GROUPS_LIMIT,
 	RATINGS_SECURITY_LIMIT,
 	RATINGS_SUBJECTS_LIMIT,
-	RATINGS_TEACHERS_LIMIT
+	RATINGS_TEACHERS_LIMIT,
+	RATINGS_YEARS_LIMIT
 } from '#lib/firebase/queryLimits';
 import { SvelteSet } from 'svelte/reactivity';
 import { getRatingsFirebase } from '../firebase/client.ts';
+import { DEFAULT_YEAR_ID } from '../schemas/index.ts';
 import type { AssignmentRecord, CellRecord, EnrollmentRecord, GroupRecord, SubjectRecord } from '../state/data.svelte.ts';
 
 type RatingsDb = ReturnType<typeof getRatingsFirebase>['db'];
@@ -72,7 +74,13 @@ export interface AdminBackupRow {
 export class AdminRatingsStore {
 	loading = $state(false);
 	error = $state<string | null>(null);
-	yearId = $state('2026-2027');
+	yearId = $state(DEFAULT_YEAR_ID);
+	/** Усі роки в базі й той із них, який бачать викладачі. */
+	years = $state<string[]>([]);
+	currentYearId = $state(DEFAULT_YEAR_ID);
+	/** Рік з адреси сторінки; `null` — поточний. */
+	requestedYear: string | null = null;
+	private loadSeq = 0;
 	yearDoc = $state<Record<string, unknown> | null>(null);
 	cardsSettings = $state<Record<string, unknown>>({});
 	teachers = $state<AdminTeacherRow[]>([]);
@@ -106,8 +114,24 @@ export class AdminRatingsStore {
 	async loadAll(options: { silent?: boolean } = {}): Promise<void> {
 		this.loading = !options.silent;
 		this.error = null;
+		const seq = ++this.loadSeq;
 		try {
 			const { db } = getRatingsFirebase();
+			const [yearsSnap, uiSnap] = await Promise.all([
+				getDocs(query(collection(db, 'years'), limit(RATINGS_YEARS_LIMIT))),
+				getDoc(doc(db, 'settings', 'ui'))
+			]);
+			if (seq !== this.loadSeq) return;
+			this.years = yearsSnap.docs.map((d) => d.id).sort();
+			this.currentYearId = String(uiSnap.data()?.currentYearId ?? DEFAULT_YEAR_ID);
+			const asked = this.requestedYear;
+			const wanted = asked && this.years.includes(asked) ? asked : this.currentYearId;
+			if (wanted !== this.yearId) {
+				// Дані іншого року не мають стояти під новою назвою.
+				this.clear();
+				this.loading = true;
+				this.yearId = wanted;
+			}
 			const [
 				ySnap,
 				cSetSnap,
@@ -135,6 +159,7 @@ export class AdminRatingsStore {
 				getDocs(query(collection(db, 'securityEvents'), orderBy('at', 'desc'), limit(RATINGS_SECURITY_LIMIT))),
 				getDocs(query(collection(db, 'backups'), orderBy('at', 'desc'), limit(RATINGS_BACKUPS_LIMIT)))
 			]);
+			if (seq !== this.loadSeq) return;
 			this.yearDoc = ySnap.exists() ? (ySnap.data() as Record<string, unknown>) : null;
 			this.cardsSettings = cSetSnap.exists() ? (cSetSnap.data() as Record<string, unknown>) : {};
 			this.teachers = tSnap.docs
@@ -156,7 +181,7 @@ export class AdminRatingsStore {
 		} catch (e) {
 			this.error = e instanceof Error ? e.message : 'Не вдалося завантажити дані адмін-панелі.';
 		} finally {
-			this.loading = false;
+			if (seq === this.loadSeq) this.loading = false;
 		}
 	}
 

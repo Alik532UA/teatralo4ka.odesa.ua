@@ -29,6 +29,7 @@
 		selected = initial;
 		try {
 			// Використовуємо легкий callable-довідник без оцінок, імен учнів і readers.
+			await store.yearReady;
 			const res = await ratingsApi.listGroupCodes({ yearId: store.yearId });
 			allGroups = res.groups;
 		} catch {

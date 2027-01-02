@@ -53,9 +53,10 @@
 
 <section class="rt-stack" data-testid="ratings-admin-stats-section">
 	<h2 class="rt-title">Заповнення ({semester} семестр)</h2>
+	<p class="rt-muted" style="margin:0;">Зелене — 100 %, жовте — від 60 %, червоне — менше. «Скопіювати» дає готовий текст нагадування.</p>
 	{#if copyError}<p class="rt-banner rt-banner--err" role="alert">{copyError}</p>{/if}
-	<div class="rt-table-wrap">
-		<table class="rt-table">
+	<div class="rt-table-wrap rt-table-wrap--sticky">
+		<table class="rt-table rt-table--compact">
 			<thead>
 				<tr>
 					<th>Група</th>
@@ -74,7 +75,7 @@
 							</td>
 						{/each}
 						<td>
-							<button type="button" class="rt-btn" data-testid="ratings-remind-{g.code}-btn" onclick={() => copyReminder(g.id, g.code)}>
+							<button type="button" class="rt-btn rt-btn--sm rt-nowrap" data-testid="ratings-remind-{g.code}-btn" onclick={() => copyReminder(g.id, g.code)}>
 								{copied === g.code ? '✓ Скопійовано' : 'Скопіювати'}
 							</button>
 						</td>

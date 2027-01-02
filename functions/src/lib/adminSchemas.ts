@@ -61,6 +61,7 @@ export const cardsSettingsPatchSchema = z
 
 export const uiSettingsPatchSchema = z
 	.object({
-		otherSubjects: z.enum(['hidden', 'dimmed']).optional()
+		otherSubjects: z.enum(['hidden', 'dimmed']).optional(),
+		currentYearId: z.string().regex(/^\d{4}-\d{4}$/).optional()
 	})
 	.strict();

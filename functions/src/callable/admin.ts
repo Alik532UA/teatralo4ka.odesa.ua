@@ -598,6 +598,10 @@ export const adminUpdateSettings = onCall(ADMIN_CALLABLE_OPTS, async (request) =
 	} else if (raw.target === 'ui') {
 		const parsed = uiSettingsPatchSchema.safeParse(raw.patch);
 		if (!parsed.success) throw new HttpsError('invalid-argument', 'Невірний формат налаштувань UI');
+		const current = parsed.data.currentYearId;
+		if (current && !(await firestore.collection('years').doc(current).get()).exists) {
+			throw new HttpsError('not-found', `Навчального року ${current} ще немає`);
+		}
 		await firestore.collection('settings').doc('ui').set(parsed.data, { merge: true });
 	} else {
 		throw new HttpsError('invalid-argument', 'Невірні дані налаштувань');

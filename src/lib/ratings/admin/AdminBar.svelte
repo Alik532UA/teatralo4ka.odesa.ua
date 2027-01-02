@@ -1,18 +1,3 @@
-<script lang="ts" module>
-	export type AdminTab =
-		| 'overview'
-		| 'stats'
-		| 'conflicts'
-		| 'teachers'
-		| 'groups'
-		| 'assignments'
-		| 'import'
-		| 'audit'
-		| 'security'
-		| 'settings'
-		| 'tools';
-</script>
-
 <script lang="ts">
 	/**
 	 * Шапка адмінки рейтингів — замість шапки й підвалу сайту, як в адмінці сайту
@@ -37,11 +22,20 @@
 		Wrench
 	} from '@lucide/svelte';
 	import BackendSwitch from '../components/BackendSwitch.svelte';
+	import type { AdminTab } from './adminView.ts';
 
 	interface Props {
 		activeTab: AdminTab;
 		semester: 1 | 2;
 		isAdmin: boolean;
+		years: string[];
+		yearId: string;
+		currentYearId: string;
+		loading: boolean;
+		/** Скільки на вкладці чекає дії. */
+		badges: Partial<Record<AdminTab, number>>;
+		/** `null` — «новий рік». */
+		onyear: (yearId: string | null) => void;
 		ontab: (tab: AdminTab) => void;
 		onsemester: (semester: 1 | 2) => void;
 		onrefresh: () => void;
@@ -49,7 +43,20 @@
 		/** Адресу прихованого розділу знає лише його маршрут, а не компонент. */
 		backHref: string;
 	}
-	let { activeTab, semester, isAdmin, ontab, onsemester, onrefresh, onlogout, backHref }: Props = $props();
+	let {
+		activeTab, semester, isAdmin, years, yearId, currentYearId, loading, badges,
+		ontab, onsemester, onyear, onrefresh, onlogout, backHref
+	}: Props = $props();
+
+	// Заголовки таблиць липнуть під шапкою, а її висота залежить від ширини екрана.
+	let height = $state(0);
+	$effect(() => document.documentElement.style.setProperty('--rt-bar-h', `${height}px`));
+
+	function pickYear(select: HTMLSelectElement) {
+		const value = select.value;
+		select.value = yearId;
+		onyear(value === 'new' ? null : value);
+	}
 
 	const TABS: Array<{ id: AdminTab; label: string; icon: typeof Users }> = [
 		{ id: 'overview', label: 'Огляд', icon: LayoutDashboard },
@@ -66,7 +73,7 @@
 	];
 </script>
 
-<header class="rt-admin-bar rt-no-print" data-testid="ratings-admin-header">
+<header class="rt-admin-bar rt-no-print" bind:offsetHeight={height} data-testid="ratings-admin-header">
 	<BackendSwitch />
 
 	<div class="rt-admin-bar__top">
@@ -79,6 +86,12 @@
 
 		<div class="rt-admin-bar__end">
 			{#if isAdmin}
+				<select class="rt-admin-bar__year" aria-label="Навчальний рік" value={yearId} onchange={(e) => pickYear(e.currentTarget)} data-testid="ratings-admin-year-select">
+					{#each years.length ? years : [yearId] as year (year)}
+						<option value={year}>{year}{year === currentYearId ? ' · поточний' : ''}</option>
+					{/each}
+					<option value="new">+ Новий рік…</option>
+				</select>
 				{#each [1, 2] as const as value (value)}
 					<button
 						type="button"
@@ -90,7 +103,7 @@
 						{value === 1 ? 'I' : 'II'} сем.
 					</button>
 				{/each}
-				<button type="button" class="rt-admin-bar__link" data-testid="ratings-admin-refresh-btn" onclick={onrefresh}>
+				<button type="button" class="rt-admin-bar__link" disabled={loading} data-testid="ratings-admin-refresh-btn" onclick={onrefresh}>
 					<RefreshCw size={17} aria-hidden="true" />
 					<span class="rt-admin-bar__label">Оновити</span>
 				</button>
@@ -121,6 +134,7 @@
 				>
 					<Icon size={17} aria-hidden="true" />
 					<span>{tab.label}</span>
+					{#if badges[tab.id]}<span class="rt-admin-bar__count">{badges[tab.id]}</span>{/if}
 				</button>
 			{/each}
 		</nav>
@@ -161,6 +175,25 @@
 		gap: 0.25rem;
 		margin-left: auto;
 	}
+	.rt-admin-bar__year {
+		min-height: 44px;
+		padding: 0 0.5rem;
+		border: var(--hairline-width) solid var(--border-main);
+		border-radius: 12px;
+		background: var(--bg-surface);
+		color: var(--text-main);
+		font: inherit;
+		font-size: 0.9rem;
+		font-weight: 600;
+	}
+	.rt-admin-bar__count {
+		min-width: 1.4em;
+		padding: 0 0.3em;
+		border: var(--hairline-width) solid currentColor;
+		border-radius: 999px;
+		font-size: 0.75rem;
+		line-height: 1.5;
+	}
 	.rt-admin-bar__tabs {
 		display: flex;
 		flex-wrap: wrap;
@@ -196,7 +229,23 @@
 		background: var(--accent-primary);
 		color: var(--text-on-accent);
 	}
+	@media (min-width: 901px) and (max-width: 1500px) {
+		/* Одинадцять вкладок мають стати в один ряд: значки поступаються підписам. */
+		.rt-admin-bar__tabs :global(svg) {
+			display: none;
+		}
+	}
 	@media (max-width: 900px) {
+		/* Рік і семестр стають поруч зі стрілкою «назад», а не окремим рядом. */
+		.rt-admin-bar__end {
+			display: contents;
+		}
+		.rt-admin-bar__top {
+			column-gap: 0.25rem;
+		}
+		.rt-admin-bar__year {
+			max-width: 9.5rem;
+		}
 		/* Вкладки — одним рядом, що гортається: інакше шапка займає пів екрана. */
 		.rt-admin-bar__tabs {
 			flex-wrap: nowrap;

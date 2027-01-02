@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { toast } from '#lib/controllers/toast.svelte';
 	import { ratingsApi } from '../firebase/api.ts';
 	import type { AdminRatingsStore } from './adminStore.svelte.ts';
 
@@ -24,6 +25,10 @@
 	const s2Frozen = $derived(Boolean((admin.yearDoc?.semesters as Record<string, { frozen?: boolean }> | undefined)?.['2']?.frozen));
 
 	async function toggleFreeze(sem: 1 | 2, frozen: boolean) {
+		const question = frozen
+			? `Закрити семестр ${sem} (${admin.yearId})? Викладачі не зможуть міняти оцінки.`
+			: `Відкрити семестр ${sem} (${admin.yearId}) для змін?`;
+		if (!(await toast.confirm(question))) return;
 		busy = true;
 		errorMsg = null;
 		try {

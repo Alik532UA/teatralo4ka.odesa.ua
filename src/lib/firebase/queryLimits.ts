@@ -61,6 +61,7 @@ export const ADMIN_NEW_SUBMISSIONS_LIMIT = 100;
 
 /** Стелі для запитів рейтингової системи (окремий проєкт Firebase). */
 export const RATINGS_GROUPS_LIMIT = 200;
+export const RATINGS_YEARS_LIMIT = 50;
 export const RATINGS_TEACHERS_LIMIT = 300;
 export const RATINGS_SUBJECTS_LIMIT = 100;
 export const RATINGS_ENROLLMENTS_LIMIT = 2000;

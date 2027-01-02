@@ -1,11 +1,16 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { browser } from '$app/env';
 	import { signInWithEmailAndPassword } from 'firebase/auth';
 	import { resolve } from '$app/paths';
 	import { getRatingsFirebase } from '#lib/ratings/firebase/client';
 	import { RatingsSession } from '#lib/ratings/state/session.svelte';
 	import { AdminRatingsStore } from '#lib/ratings/admin/adminStore.svelte';
-	import AdminBar, { type AdminTab } from '#lib/ratings/admin/AdminBar.svelte';
+	import AdminBar from '#lib/ratings/admin/AdminBar.svelte';
+	import { changeView, readView, viewQuery, type AdminView } from '#lib/ratings/admin/adminView';
+	import { semesterByDate, type YearSemesters } from '#lib/ratings/admin/years';
 	import AdminAssignments from '#lib/ratings/admin/AdminAssignments.svelte';
 	import AdminAuditAndSecurity from '#lib/ratings/admin/AdminAuditAndSecurity.svelte';
 	import AdminConflicts from '#lib/ratings/admin/AdminConflicts.svelte';
@@ -15,6 +20,7 @@
 	import AdminStats from '#lib/ratings/admin/AdminStats.svelte';
 	import AdminImport from '#lib/ratings/admin/AdminImport.svelte';
 	import AdminTeachers from '#lib/ratings/admin/AdminTeachers.svelte';
+	import AdminYears from '#lib/ratings/admin/AdminYears.svelte';
 
 
 	const session = new RatingsSession();
@@ -23,8 +29,25 @@
 	let email = $state('');
 	let password = $state('');
 	let authErr = $state<string | null>(null);
-	let activeTab = $state<AdminTab>('overview');
-	let semester = $state<1 | 2>(1);
+	const view = $derived(readView(browser ? page.url.search : ''));
+	const yearParam = $derived(view.year);
+	const semester = $derived(
+		view.sem ?? semesterByDate(admin.yearDoc?.semesters as YearSemesters | undefined, new Date().toLocaleDateString('sv-SE'))
+	);
+	const badges = $derived({
+		conflicts: admin.conflicts.filter((c) => c.state === 'open').length,
+		assignments: admin.assignments.filter((a) => a.status === 'pending').length,
+		teachers: admin.teachers.filter((t) => t.active && !t.hasPin).length
+	});
+
+	/** Перехід між вкладками лишає слід в історії, вибір усередині вкладки — ні. */
+	function go(patch: Partial<AdminView>) {
+		const next = changeView(view, patch);
+		const replace = next.tab === view.tab && next.year === view.year;
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- той самий маршрут, міняється лише запит
+		void goto(page.url.pathname + viewQuery(next), { replace, reset: false });
+		if (next.tab !== view.tab) window.scrollTo(0, 0);
+	}
 
 	async function loginAdmin(e: Event) {
 		e.preventDefault();
@@ -39,9 +62,12 @@
 	}
 
 	$effect(() => {
-		if (session.isAdmin) {
+		const year = yearParam;
+		if (!session.isAdmin) return;
+		untrack(() => {
+			admin.requestedYear = year;
 			void admin.loadAll();
-		}
+		});
 	});
 
 	onMount(() => session.start());
@@ -52,12 +78,18 @@
 </svelte:head>
 
 <AdminBar
-	{activeTab}
+	activeTab={view.tab}
 	{semester}
 	isAdmin={session.isAdmin}
+	years={admin.years}
+	yearId={admin.yearId}
+	currentYearId={admin.currentYearId}
+	loading={admin.loading}
+	{badges}
 	backHref={resolve('/ratings')}
-	ontab={(tab) => (activeTab = tab)}
-	onsemester={(value) => (semester = value)}
+	ontab={(tab) => go({ tab })}
+	onsemester={(sem) => go({ sem })}
+	onyear={(year) => go(year ? { year, group: null } : { tab: 'settings', view: 'newyear' })}
 	onrefresh={() => admin.loadAll()}
 	onlogout={async () => {
 		admin.clear();
@@ -65,7 +97,7 @@
 	}}
 />
 
-<div class="rt-shell">
+<div class="rt-shell rt-shell--wide">
 {#if !session.ready}
 	<p class="rt-muted">Завантаження…</p>
 {:else if !session.isAdmin}
@@ -83,25 +115,26 @@
 
 	{#if admin.loading && admin.groups.length === 0}
 		<p class="rt-muted">Завантаження даних…</p>
-	{:else if activeTab === 'overview'}
-		<AdminOverview {admin} {semester} />
-	{:else if activeTab === 'stats'}
+	{:else if view.tab === 'overview'}
+		<AdminOverview {admin} {semester} onview={go} />
+	{:else if view.tab === 'stats'}
 		<AdminStats {admin} {semester} />
-	{:else if activeTab === 'conflicts'}
-		<AdminConflicts {admin} />
-	{:else if activeTab === 'import'}
+	{:else if view.tab === 'conflicts'}
+		<AdminConflicts {admin} {view} onview={go} />
+	{:else if view.tab === 'import'}
 		<AdminImport {admin} />
-	{:else if activeTab === 'teachers'}
-		<AdminTeachers {admin} />
-	{:else if activeTab === 'groups'}
-		<AdminGroups {admin} />
-	{:else if activeTab === 'assignments'}
+	{:else if view.tab === 'teachers'}
+		<AdminTeachers {admin} {view} onview={go} loginUrl={browser ? location.origin + resolve('/ratings') : ''} />
+	{:else if view.tab === 'groups'}
+		<AdminGroups {admin} {view} onview={go} />
+	{:else if view.tab === 'assignments'}
 		<AdminAssignments {admin} />
-	{:else if activeTab === 'audit'}
+	{:else if view.tab === 'audit'}
 		<AdminAuditAndSecurity {admin} mode="audit" />
-	{:else if activeTab === 'security'}
+	{:else if view.tab === 'security'}
 		<AdminAuditAndSecurity {admin} mode="security" />
-	{:else if activeTab === 'settings'}
+	{:else if view.tab === 'settings'}
+		<AdminYears {admin} {view} onview={go} />
 		<AdminSettingsAndTools {admin} mode="settings" />
 	{:else}
 		<AdminSettingsAndTools {admin} mode="tools" />

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { AdminRatingsStore } from './adminStore.svelte.ts';
+	import { label } from './labels.ts';
 
 	interface Props {
 		admin: AdminRatingsStore;
@@ -10,14 +11,14 @@
 	let actionFilter = $state('');
 
 	const filteredAudit = $derived(
-		admin.audit.filter((a) => !actionFilter.trim() || a.action.includes(actionFilter.trim()))
+		admin.audit.filter((a) => `${a.action} ${label(a.action)}`.includes(actionFilter.trim()))
 	);
 
 	function fmtActor(actorType: string, actorId: string): string {
 		if (actorType === 'admin') return 'адміністратор';
 		if (actorType === 'system') return 'система';
 		if (actorId === 'unknown') return 'невідомий';
-		return `${actorType}: ${admin.teacherName(actorId)}`;
+		return admin.teacherName(actorId);
 	}
 
 	function fmtTime(raw: unknown): string {
@@ -32,7 +33,7 @@
 	<section class="rt-stack" data-testid="ratings-admin-audit-section">
 		<div class="rt-between">
 			<h2 class="rt-title">Журнал змін</h2>
-			<input type="search" class="rt-input" style="max-width:240px;" placeholder="Фільтр за дією (cell.change)" bind:value={actionFilter} data-testid="ratings-audit-filter-input" />
+			<input type="search" class="rt-input" style="max-width:240px;" placeholder="Фільтр за дією" aria-label="Фільтр журналу за дією" bind:value={actionFilter} data-testid="ratings-audit-filter-input" />
 		</div>
 		<div class="rt-table-wrap">
 			<table class="rt-table">
@@ -42,7 +43,7 @@
 						<tr>
 							<td>{fmtTime(a.at)}</td>
 							<td>{fmtActor(a.actorType, a.actorId)}</td>
-							<td><code>{a.action}</code></td>
+							<td title={a.action}>{label(a.action)}</td>
 							<td class="rt-muted">{a.groupId ? admin.groupCode(a.groupId) : ''} {a.after ? JSON.stringify(a.after).slice(0, 100) : ''}</td>
 						</tr>
 					{/each}
@@ -63,8 +64,8 @@
 						{#each admin.securityEvents as ev (ev.id)}
 							<tr>
 								<td>{fmtTime(ev.at)}</td>
-								<td><span class="rt-badge rt-badge--err">{ev.type}</span></td>
-								<td>{ev.teacherId ?? '—'}</td>
+								<td><span class="rt-badge rt-badge--err">{label(ev.type)}</span></td>
+								<td>{ev.teacherId ? admin.teacherName(ev.teacherId) : '—'}</td>
 								<td>{ev.count}</td>
 							</tr>
 						{/each}

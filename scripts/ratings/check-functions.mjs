@@ -156,10 +156,10 @@ assert.match(adminSrc, /runTransaction[\s\S]*slotStatus/, 'adminResolveConflict 
 assert.match(adminSrc, /prevFinalYear !== nextFinal\.year/, 'adminRecalculate must detect stale final year values');
 assert.match(teacherSrc, /existingState === 'rejected'/, 'claimSlot must reject re-claiming a rejected slot');
 
-// 10. CSV formula injection guard in AdminTeachers.svelte
-const teachersUiSrc = readFileSync('src/lib/ratings/admin/AdminTeachers.svelte', 'utf8');
-assert.match(teachersUiSrc, /csvCell/, 'AdminTeachers CSV export must neutralize formula prefixes');
-assert.match(teachersUiSrc, /\\uFEFF/, 'AdminTeachers CSV export must include UTF-8 BOM');
+// 10. CSV formula injection guard in AdminPinCards.svelte
+const teachersUiSrc = readFileSync('src/lib/ratings/admin/AdminPinCards.svelte', 'utf8');
+assert.match(teachersUiSrc, /csvCell/, 'PIN CSV export must neutralize formula prefixes');
+assert.match(teachersUiSrc, /\\uFEFF/, 'PIN CSV export must include UTF-8 BOM');
 
 // 11. Outbox and PDF safety invariants
 const flushSrc = readFileSync('src/lib/ratings/outbox/flush.ts', 'utf8');

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { ratingsApi } from '../firebase/api.ts';
 	import type { AdminRatingsStore } from './adminStore.svelte.ts';
+	import { label } from './labels.ts';
 
 	interface Props {
 		admin: AdminRatingsStore;
@@ -8,6 +9,16 @@
 	let { admin }: Props = $props();
 	let busy = $state(false);
 	let errorMsg = $state<string | null>(null);
+
+	let search = $state('');
+
+	const subjectName = (key: string) => admin.subjectTitle(key.replace(/^slot:/, ''));
+	const rows = $derived.by(() => {
+		const needle = search.trim().toLocaleLowerCase('uk');
+		return admin.assignments.filter((a) =>
+			`${admin.groupCode(a.groupId)} ${subjectName(a.subjectKey)} ${admin.teacherName(a.teacherId)}`.toLocaleLowerCase('uk').includes(needle)
+		);
+	});
 
 	const pending = $derived(admin.assignments.filter((a) => a.status === 'pending'));
 
@@ -54,11 +65,13 @@
 		</div>
 	{/if}
 
-	<div class="rt-table-wrap">
-		<table class="rt-table">
+	<input type="search" class="rt-input" style="max-width:320px;" placeholder="Пошук: група, предмет, викладач" aria-label="Пошук призначень" bind:value={search} data-testid="ratings-admin-assignment-search-input" />
+
+	<div class="rt-table-wrap rt-table-wrap--sticky">
+		<table class="rt-table rt-table--compact">
 			<thead><tr><th>Група</th><th>Предмет</th><th>Викладач</th><th>Статус</th></tr></thead>
 			<tbody>
-				{#each admin.assignments as a (a.id)}
+				{#each rows as a (a.id)}
 					<tr>
 						<td>{admin.groupCode(a.groupId)}</td>
 						<td>
@@ -68,7 +81,7 @@
 							{/if}
 						</td>
 						<td>{admin.teacherName(a.teacherId)}</td>
-						<td><span class="rt-badge">{a.status}</span></td>
+						<td><span class="rt-badge">{label(a.status)}</span></td>
 					</tr>
 				{/each}
 			</tbody>
