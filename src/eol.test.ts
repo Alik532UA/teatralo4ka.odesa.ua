@@ -49,7 +49,7 @@ import { existsSync, readFileSync } from 'node:fs';
  */
 
 /** Рядок виводу `git ls-files --eol`: `i/lf    w/lf    attr/…   	шлях`. */
-type Запис = { index: string; worktree: string; path: string };
+type Запис = { index: string; worktree: string; attr: string; path: string };
 
 function прочитатиEol(): Запис[] {
 	const вивід = execFileSync('git', ['ls-files', '--eol'], {
@@ -61,8 +61,8 @@ function прочитатиEol(): Запис[] {
 		// `i/<eol> w/<eol> attr/<атрибути><TAB><шлях>` — шлях відділений табуляцією,
 		// і саме тому розбір не по пробілах: пробіли бувають і в назвах файлів, і
 		// в самому полі атрибутів (`attr/text=auto eol=lf `).
-		const m = /^i\/(\S+)\s+w\/(\S+)\s+attr\/[^\t]*\t(.+)$/.exec(рядок);
-		if (m) записи.push({ index: m[1], worktree: m[2], path: m[3] });
+		const m = /^i\/(\S+)\s+w\/(\S+)\s+attr\/([^\t]*)\t(.+)$/.exec(рядок);
+		if (m) записи.push({ index: m[1], worktree: m[2], attr: m[3], path: m[4] });
 	}
 	return записи;
 }
@@ -103,7 +103,13 @@ describe('кінці рядків (AI-AGENT-PITFALLS-v9, PIT-EOL-GATE)', () => {
 		// `-text` — двійкові, `none` — порожні: у них кінців рядків немає взагалі,
 		// і порівнювати колонки нема з чим.
 		const текстові = записи.filter((з) => з.index !== '-text' && з.index !== 'none');
-		const розбіжні = текстові.filter((з) => з.worktree !== з.index && з.worktree !== 'none');
+		const розбіжні = текстові.filter((з) => {
+			if (з.worktree === 'none') return false;
+			// Явний виняток у `.gitattributes` (`*.cmd text eol=crlf`): в індексі
+			// файл лежить із LF, а в робочому дереві має CRLF для `cmd.exe`.
+			const очікуваний = /\beol=crlf\b/.test(з.attr) ? 'crlf' : з.index;
+			return з.worktree !== очікуваний;
+		});
 		expect(
 			розбіжні.map((з) => `${з.path} (i/${з.index} w/${з.worktree})`),
 			'робоче дерево й індекс мають різні кінці рядків: локальний прогін і CI ' +

@@ -84,8 +84,7 @@
 			</button>
 			{#if !hiddenSet.has(phone)}
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-				<a
-					href={withDraft(phoneTelegramHref(phone))}
+				<a href={withDraft(phoneTelegramHref(phone))}
 					class="cac-guess"
 					target="_blank"
 					rel="external noopener noreferrer"
@@ -103,8 +102,7 @@
 	{#each telegrams as tg (tg)}
 		<li class="cac-row">
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-			<a
-				href={withDraft(telegramHandleHref(tg))}
+			<a href={withDraft(telegramHandleHref(tg))}
 				class="cac-chip cac-chip--tg"
 				target="_blank"
 				rel="external noopener noreferrer"

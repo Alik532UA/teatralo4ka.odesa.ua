@@ -144,8 +144,7 @@
 				{#each displayedItems as [id, title, subtitle] (id)}
 					{@const href = getEntityHref(categoryId, id)}
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- адреса сутності формується динамічно з getEntityHref -->
-					<a
-						href={localizedPath(href, currentLang)}
+					<a href={localizedPath(href, currentLang)}
 						class="missing-pill"
 						title={isEn ? `Open ${title}` : `Відкрити ${title}`}
 						data-testid="stats-missing-link-{id}"

@@ -792,8 +792,7 @@
 				<li class="master-item">
 					{#if master.href}
 						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-						<a
-							href={master.href}
+						<a href={master.href}
 							class="master-link-wrapper"
 							title={master.fullName}
 							data-testid="galaxy-card-master-link-{master.slug ||
@@ -837,8 +836,7 @@
 				<li class="master-item teacher-item">
 					{#if teacher.href}
 						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-						<a
-							href={teacher.href}
+						<a href={teacher.href}
 							class="teacher-link-wrapper"
 							title={teacher.fullName}
 							data-testid="galaxy-card-teacher-link-{teacher.slug ||

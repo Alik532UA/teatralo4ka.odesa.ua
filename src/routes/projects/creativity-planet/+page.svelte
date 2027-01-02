@@ -116,8 +116,7 @@
 				<div class="panel-header">
 					<nav class="panel-nav">
 						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-						<a
-							href={localizedPath("/projects/", мова_uk)}
+						<a href={localizedPath("/projects/", мова_uk)}
 							class="panel-link"
 							data-testid="creativity-planet-back-link"
 						>
@@ -126,8 +125,7 @@
 						</a>
 
 						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-						<a
-							href={localizedPath(
+						<a href={localizedPath(
 								"/projects/galaxy-graduates/",
 								мова_uk,
 							)}

@@ -38,9 +38,8 @@
 					позначений запис у репертуарі майстра.
 				-->
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-				<a
+				<a href={mark.href}
 					class="mark mark--{mark.tone ?? 'plain'}"
-					href={mark.href}
 					target="_blank"
 					rel="external noopener noreferrer"
 					title={mark.title}

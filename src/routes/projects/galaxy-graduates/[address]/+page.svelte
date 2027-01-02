@@ -163,8 +163,7 @@
 				{/if}
 
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-				<a
-					href={домівка}
+				<a href={домівка}
 					class="card__action card__close"
 					aria-label={$t("common.close", { default: "Закрити" })}
 					title={учень

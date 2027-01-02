@@ -110,8 +110,7 @@
 		{#each sections as item (item.id)}
 			{@const name = isEn ? item.nameEn : item.nameUk}
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-			<a
-				href="#{item.id}"
+			<a href="#{item.id}"
 				class="toc-btn"
 				class:active={activeId === item.id}
 				aria-current={activeId === item.id ? 'true' : undefined}

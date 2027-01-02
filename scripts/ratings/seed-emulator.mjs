@@ -32,6 +32,9 @@ function hashPin(pin, saltBase64) {
 
 const YEAR = '2026-2027';
 
+const ADMIN_EMAIL = 'admin@demo.test';
+const ADMIN_PASSWORD = 'EmulatorAdminPassword123!';
+
 // Фіксовані тестові PIN (виключно для локального емулятора!)
 const TEACHERS = [
 	{ id: 'test-master-t', displayName: 'Тестова Майстриня Театр', shortName: 'Тестова М.Т.', subjects: ['acting', 'stageSpeech', 'indSpeech'], pin: '482923', confirmed: true },
@@ -77,9 +80,9 @@ const GROUPS = [
 async function seed() {
 	// Адмін для емулятора
 	try {
-		await auth.getUserByEmail('admin@demo.test');
+		await auth.getUserByEmail(ADMIN_EMAIL);
 	} catch {
-		const u = await auth.createUser({ email: 'admin@demo.test', password: 'EmulatorAdminPassword123!' });
+		const u = await auth.createUser({ email: ADMIN_EMAIL, password: ADMIN_PASSWORD });
 		await auth.setCustomUserClaims(u.uid, { role: 'admin' });
 	}
 
@@ -237,7 +240,18 @@ async function seed() {
 
 	console.log(`Seeded ${PROJECT} emulator: ${TEACHERS.length} teachers, ${GROUPS.length} groups.`);
 
-	await warmUpFunctions();
+	// Прогрів потрібен лише e2e: у ручному перегляді він тримав сайт закритим кілька хвилин.
+	if (process.env.RATINGS_SEED_SKIP_WARMUP !== '1') await warmUpFunctions();
+	// Лише на прохання локального перегляду: у CI вхідні дані в лог не друкуються.
+	if (process.env.RATINGS_SEED_SHOW_LOGINS === '1') printTestLogins();
+}
+
+function printTestLogins() {
+	console.log('\nТестові входи (лише емулятор):');
+	console.log(`  Адмін: ${ADMIN_EMAIL}  пароль: ${ADMIN_PASSWORD}`);
+	for (const t of TEACHERS.filter((x) => x.active !== false)) {
+		console.log(`  ${t.displayName}: PIN ${t.pin}`);
+	}
 }
 
 /**

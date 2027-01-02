@@ -43,9 +43,10 @@ describe('перелік сторінок для пошуку', () => {
 	});
 
 	it('причина винятку непорожня', () => {
-		for (const [slug, reason] of Object.entries(PAGES_WITHOUT_ROUTE)) {
-			expect(reason.trim().length, `${slug}: причина порожня`).toBeGreaterThan(20);
-		}
+		const bad = Object.entries(PAGES_WITHOUT_ROUTE)
+			.filter(([, reason]) => reason.trim().length <= 20)
+			.map(([slug]) => slug);
+		expect(bad, `винятки з порожньою або закороткою причиною: ${bad.join(', ')}`).toEqual([]);
 	});
 
 	/**

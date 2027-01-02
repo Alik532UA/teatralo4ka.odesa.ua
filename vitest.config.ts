@@ -17,6 +17,9 @@ export default defineConfig({
 	plugins: [svelte({ configFile: false })],
 	test: {
 		globals: true,
+		expect: {
+			requireAssertions: true
+		},
 		/*
 		 * ТИПОВЕ СЕРЕДОВИЩЕ — `node`, а jsdom оголошується файлом, якому він
 		 * справді потрібен (CODE-QUALITY-v9 § 4.1, `CQ-COMPONENT-ENV`:

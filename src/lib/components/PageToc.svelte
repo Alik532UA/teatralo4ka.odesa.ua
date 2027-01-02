@@ -126,8 +126,7 @@
 						тієї самої сторінки, а не перехід між маршрутами.
 					-->
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-					<a
-						href="#{item.id}"
+					<a href="#{item.id}"
 						class="page-toc__link"
 						class:active={activeId === item.id}
 						aria-current={activeId === item.id ? 'true' : undefined}

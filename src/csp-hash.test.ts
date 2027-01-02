@@ -82,8 +82,10 @@ describe('CSP: хеш інлайн-скрипта збігається з тим
 
 	it('CRLF-хеш у політику НЕ потрапляє', () => {
 		const raw = inlineScript();
-		if (!raw.includes('\r')) return; // на Linux порівнювати нема з чим
-		const crlfHash = sha256(raw);
+		// Якщо checkout уже в LF, будуємо CRLF-варіант штучно, щоб перевірка
+		// виконувала твердження завжди (requireAssertions: true).
+		const crlfText = raw.includes('\r') ? raw : asBrowserSees(raw).replace(/\n/g, '\r\n');
+		const crlfHash = sha256(crlfText);
 		expect(
 			cspHashes,
 			`у script-src лежить хеш над CRLF (${crlfHash}) — браузер його не приймає`
