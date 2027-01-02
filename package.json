@@ -127,7 +127,7 @@
 		"firebase": "^13.5.1",
 		"html-to-image": "^2.3.100",
 		"idb": "^8.0.4",
-		"isomorphic-dompurify": "^3.19.0",
+		"isomorphic-dompurify": "^4.10.0",
 		"lowlight": "^3.3.0",
 		"pdf-lib": "^1.17.1",
 		"qrcode": "^1.5.4",
