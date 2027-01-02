@@ -132,8 +132,8 @@ export class UIState {
 	 * виходу саме тоді, коли сайт зламався.
 	 */
 	hotkeysEnabled = $state(true);
-	/** Типовий шрифт — Zakon; `false` лише тоді, коли людина сама його вимкнула. */
-	zakonFont = $state(true);
+	/** Типовий шрифт — e-Ukraine; `true` лише тоді, коли людина сама увімкнула Zakon. */
+	zakonFont = $state(false);
 
 	/**
 	 * Чи відкрита накладка пошуку.
@@ -196,11 +196,11 @@ export class UIState {
 			// Не 'true' і не 'false' означає «не сказано», і діє типове значення.
 			// Атрибут ставить і тут, а не лише скрипт першого кадру: той читає назву
 			// ключа з `<meta>`, якої немає на сторінках без SSR (`/admin`), і там
-			// вибраний «попередній» шрифт не застосовувався.
-			this.applyFont(storage.get('font') !== 'previous');
+			// увімкнений Zakon не застосовувався.
+			this.applyFont(storage.get('font') === 'zakon');
 			// Вибір в іншій вкладці (сайт і адмінка поруч) доходить без перезавантаження.
 			window.addEventListener('storage', (event) => {
-				if (event.key === getStorageKey('font')) this.applyFont(event.newValue !== 'previous');
+				if (event.key === getStorageKey('font')) this.applyFont(event.newValue === 'zakon');
 			});
 
 			const hotkeys = storage.get('hotkeysEnabled');
@@ -446,12 +446,12 @@ export class UIState {
 	private applyFont(enabled: boolean): void {
 		this.zakonFont = enabled;
 		if (typeof document === 'undefined') return;
-		if (enabled) document.documentElement.removeAttribute('data-font');
-		else document.documentElement.setAttribute('data-font', 'previous');
+		if (enabled) document.documentElement.setAttribute('data-font', 'zakon');
+		else document.documentElement.removeAttribute('data-font');
 	}
 
 	setZakonFont = (enabled: boolean) => {
-		storage.set('font', enabled ? 'zakon' : 'previous');
+		storage.set('font', enabled ? 'zakon' : 'default');
 		this.applyFont(enabled);
 	};
 

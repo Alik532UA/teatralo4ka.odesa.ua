@@ -142,9 +142,9 @@
 					document.documentElement.classList.add('has-custom-scrollbar');
 				}
 
-				// Шрифт: типовий Zakon стоїть у CSS без атрибута, тож тут лише відмова.
-				if (readStorage('font-first-frame') === 'previous') {
-					document.documentElement.setAttribute('data-font', 'previous');
+				// Шрифт: Zakon — за бажанням, атрибут дістає лише той, хто його увімкнув.
+				if (readStorage('font-first-frame') === 'zakon') {
+					document.documentElement.setAttribute('data-font', 'zakon');
 				}
 
 				var t = readStorage('theme-first-frame');

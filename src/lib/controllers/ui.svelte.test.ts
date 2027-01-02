@@ -192,17 +192,17 @@ describe('UIState — вибраний шрифт', () => {
 	});
 
 	it('застосовується й без скрипта першого кадру — саме так відкривається /admin', () => {
-		storage.set('font', 'previous');
+		storage.set('font', 'zakon');
 		new UIState();
-		expect(attr()).toBe('previous');
+		expect(attr()).toBe('zakon');
 		storage.remove('font');
 	});
 
 	it('вибір в іншій вкладці доходить без перезавантаження', () => {
 		new UIState();
-		window.dispatchEvent(new StorageEvent('storage', { key: getStorageKey('font'), newValue: 'previous' }));
-		expect(attr()).toBe('previous');
 		window.dispatchEvent(new StorageEvent('storage', { key: getStorageKey('font'), newValue: 'zakon' }));
+		expect(attr()).toBe('zakon');
+		window.dispatchEvent(new StorageEvent('storage', { key: getStorageKey('font'), newValue: 'default' }));
 		expect(attr()).toBeNull();
 	});
 });
